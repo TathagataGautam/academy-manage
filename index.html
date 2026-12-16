@@ -204,6 +204,15 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .photo-field{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
 .photo-preview{flex:0 0 auto;width:72px;height:72px;border-radius:50%;background:var(--accent-soft);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;color:var(--accent-dark);font-weight:800}
 .photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+/* academy logo: ek baar upload, hamesha wahi — header/login/document me */
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-logo{flex:0 0 auto;width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-soft);background:#fff}
+.login-logo{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover;margin:2px auto 10px;border:2px solid var(--accent-soft);background:#fff}
+.logo-preview{width:84px;height:84px}
+.receipt-head{display:flex;align-items:center;gap:11px;margin-bottom:2px}
+.receipt-head h3{margin:0}
+.doc-logo{flex:0 0 auto;width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-soft);background:#fff}
+.idcard .id-logo{display:block;width:58px;height:58px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:2px solid var(--accent-soft);background:#fff}
 .photo-actions{flex:1;min-width:0}
 .photo-actions label{margin-top:0}
 .idcard .photo{overflow:hidden}
@@ -233,13 +242,14 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 <body>
 <div id="loadBar"></div>
 <header>
-  <h1>तथागत PSC Academy</h1>
+  <div class="brand"><img id="brandLogo" class="brand-logo hidden" alt=""><h1>तथागत PSC Academy</h1></div>
   <div class="who"><div id="whoName"></div><button id="langBtn" title="Hindi / English">हिंदी</button><button id="logoutBtn" class="hidden">Logout</button></div>
 </header>
 <main>
   <!-- LOGIN -->
   <section id="view-login" class="card">
-    <h2>Login</h2>
+    <img id="loginLogo" class="login-logo hidden" alt="">
+    <h2 style="text-align:center">Login</h2>
     <label>Email</label><input id="loginEmail" type="email" autocomplete="username">
     <label>Password</label><input id="loginPass" type="password" autocomplete="current-password">
     <button class="btn" id="loginBtn" style="width:100%">Login करो</button>
@@ -960,6 +970,17 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <button class="btn ghost small" data-csv="visitors">Visitor CSV</button>
         <button class="btn ghost small" data-csv="inventory_items">Stock CSV</button>
       </div>
+      <h2 style="margin-top:16px">🖼️ Academy Logo</h2>
+      <p class="muted">Logo एक बार upload कर दो — फिर हमेशा वही logo ऊपर header में, ID card, letter, receipt, salary slip और उनकी image में लगेगा। बदलना हो तो नया logo चुनकर Save कर दो, हटाना हो तो Logo हटाओ दबाओ — तब तय (पुराना) logo लगेगा।</p>
+      <div id="logoNotice"></div>
+      <div class="photo-field"><div class="photo-preview logo-preview" id="logoPreview">🖼️</div>
+      <div class="photo-actions"><label>Logo की photo चुनो (अपने आप छोटी हो जाएगी)</label>
+      <input id="logoFile" type="file" accept="image/*">
+      <div class="row" style="margin-top:6px"><button type="button" class="btn small" id="logoSave" disabled>Logo Save करो</button>
+      <button type="button" class="btn small ghost hidden" id="logoRemove">Logo हटाओ</button>
+      <span class="muted" id="logoInfo"></span></div>
+      </div></div>
+      <div class="err" id="logoErr"></div>
       <h2 style="margin-top:16px">📄 Joining Letter — Terms &amp; Conditions</h2>
       <p class="muted">Teacher/Staff add होने पर joining letter इन्हीं terms के साथ बनेगा। एक line में एक term लिखो — बदलकर Save कर दो, save रहेगा।</p>
       <div id="termsNotice"></div>
@@ -1011,6 +1032,9 @@ let staffPlusReady = false;  // schema_staff_plus.sql chala hai ya nahi
 let libAttState = {}, libAttReady = false, libAttMarked = false;
 let empAttCache = {};        // "teacher:id:month" -> {present,absent,leave,half}
 let joiningTermsText = null; // app_settings se; null = default terms
+let academyLogoPath = null;  // app_settings 'academy_logo' = photos bucket ka path
+let academyLogoUrl = "";     // download kiya logo (object URL); khali = embedded fallback
+let academyLogoErr = false;  // app_settings/logo load nahi hua (migration baki)
 const DEFAULT_JOINING_TERMS = [
   "समय पर academy आना होगा और अपने batch की class समय से शुरू करनी होगी।",
   "अपने batch की attendance रोज़ लगानी होगी और fees की जानकारी सही रखनी होगी।",
@@ -1790,6 +1814,28 @@ const I18N = [
 ["📄 Joining Letter — Terms & Conditions", "📄 Joining Letter — Terms & Conditions"],
 ["Teacher/Staff add होने पर joining letter इन्हीं terms के साथ बनेगा। एक line में एक term लिखो — बदलकर Save कर दो, save रहेगा।", "The joining letter for a new teacher/staff is made with these terms. One term per line — change and save, it stays saved."],
 ["Terms Save करो", "Save terms"],["Joining Letter", "Joining Letter"],
+["🖼️ Academy Logo", "🖼️ Academy Logo"],
+["Logo एक बार upload कर दो — फिर हमेशा वही logo ऊपर header में, ID card, letter, receipt, salary slip और उनकी image में लगेगा। बदलना हो तो नया logo चुनकर Save कर दो, हटाना हो तो Logo हटाओ दबाओ — तब तय (पुराना) logo लगेगा।", "Upload the logo once — the same logo will then always appear in the header, ID card, letters, receipts, salary slips and their images. To change it, pick a new logo and save; to remove it, tap Remove logo — the built-in logo will be used."],
+["Logo की photo चुनो (अपने आप छोटी हो जाएगी)", "Pick the logo image (it will be shrunk automatically)"],
+["Logo Save करो", "Save logo"],["Logo हटाओ", "Remove logo"],
+["Logo तैयार है", "Logo ready"],
+["Logo save हो गया — अब हर जगह यही logo लगेगा", "Logo saved — this logo will now be used everywhere"],
+["Logo हट गया — अब तय (पुराना) logo लगेगा", "Logo removed — the built-in logo will be used now"],
+["पहले logo की photo चुनो।", "First pick the logo image."],
+["Logo सिर्फ़ Admin बदल सकता है।", "Only the Admin can change the logo."],
+["Logo save नहीं हुआ", "Logo could not be saved"],
+["Logo नहीं लगा: ", "Logo failed: "],
+["अभी कोई logo upload नहीं है — तय (पुराना) logo लग रहा है।", "No logo uploaded yet — the built-in logo is being used."],
+["Logo upload किया हुआ है — हर जगह यही लगेगा।", "A logo is uploaded — it will be used everywhere."],
+["Logo चालू करने के लिए Supabase SQL Editor में schema_logo.sql Run करना बाकी है। तब तक तय (पुराना) logo लगेगा।", "schema_logo.sql still has to be run in the Supabase SQL Editor to enable the logo. Until then the built-in logo will be used."],
+["Academy logo बदला", "Academy logo changed"],
+["Academy logo हटाया", "Academy logo removed"],
+["Upload किया logo हटाऊँ? फिर तय (पुराना) logo लगेगा।", "Remove the uploaded logo? The built-in logo will be used."],
+["Logo save नहीं हुआ — पहले Supabase SQL Editor में schema_logo.sql Run करो।", "Logo could not be saved — first run schema_logo.sql in the Supabase SQL Editor."],
+["कुल fees", "Total fees"],["बाकी Due", "Balance due"],
+["Fees पूरी जमा है", "Fees fully paid"],["पहले जमा", "Paid earlier"],
+["कुल देना है", "Total payable"],["पहले दी", "Paid earlier"],
+["Salary पूरी हो गई है", "Salary fully paid"],
 ["Letter print करो", "Print letter"],["Letter share करो", "Share letter"],
 ["Salary छिपाओ", "Hide salary"],["Salary दिखाओ", "Show salary"],["Terms बदलो", "Change terms"],
 ["Terms सिर्फ़ Admin बदल सकता है।", "Only the Admin can change the terms."],
@@ -1911,6 +1957,15 @@ async function applyReverse(row, redo) {
     await sb.from(tbl).delete().eq("profile_id", row.record_id);
     const rows = (to || []).map(r => ({ profile_id: r.profile_id, batch_id: r.batch_id }));
     if (rows.length) await sb.from(tbl).insert(rows);
+    return;
+  }
+  if (tbl === "app_settings") {  // logo/terms: key se upsert ya delete
+    const key = (to || from)?.key;
+    if (!key) return;
+    if (!to || to.value == null)
+      await sb.from(tbl).delete().eq("key", key);
+    else await sb.from(tbl).upsert({ key, value: to.value,
+      updated_at: new Date().toISOString() });
     return;
   }
   if (tbl === "profile_rights") {  // library rights: purane hatao, chune hue lagao
@@ -2593,15 +2648,162 @@ const DOC_LOGO = "data:image/jpeg;base64,"
   + "AtIP8LKQED9CffTGlIQkJSAABgAdBp0xXCP/AGfp/X6C3TrTSuY3UrjlqrFQb5b7xASxHP8A7TXQH+I5V76ZdGjVJJcGcpynyGjRo0yA0aNGgA0aNGgA0aNG"
   + "gA0aNGgA0aNGgA0aNGgA0aNGgA0Y0aNAEGZRqXOJM2mw5JP/AFWEL/qNVrljWq4cqt+mg/wx0p/ppg0aVJmi1Zx4bF9uxrVbxtt6mnH70dKv6jVjDolKgqCo"
   + "VMhxiPNphCP6DU/RopIHqzly2GNGjRpmYaNGjQAaNGjQAaNGjQAaNGjQAaNGjQB//9k=";
-let _docLogoPromise = null;
+// ---------- Academy logo: ek baar upload, hamesha wahi ----------
+// Admin Settings me logo upload karta hai: photo compress hokar Supabase
+// Storage 'photos' bucket me jaati hai, uska path app_settings
+// ('academy_logo') me save rehta hai. Phir header, login, ID card,
+// letter/receipt/slip aur unki image — sab me wahi logo lagta hai.
+// Upload na ho (ya migration baki ho) to upar wala embedded logo fallback.
+const logoSrc = () => academyLogoUrl || DOC_LOGO;
+let _docLogoPromise = null, _docLogoSrc = "";
 function loadDocLogo() {
-  if (!_docLogoPromise) _docLogoPromise = new Promise(res => {
-    const i = new Image();
-    i.onload = () => res(i); i.onerror = () => res(null);
-    i.src = DOC_LOGO;
-  });
+  const src = logoSrc();
+  if (!_docLogoPromise || _docLogoSrc !== src) {
+    _docLogoSrc = src;
+    _docLogoPromise = new Promise(res => {
+      const i = new Image();
+      i.onload = () => res(i); i.onerror = () => res(null);
+      i.src = src;
+    });
+  }
   return _docLogoPromise;
 }
+// Document (receipt/letter/slip) ke upar logo + academy naam
+const docHeadHtml = () =>
+  `<div class="receipt-head"><img class="doc-logo" src="${logoSrc()}" alt=""><h3>तथागत PSC Academy, Ramanujganj</h3></div>`;
+function applyAcademyLogo() {
+  const src = logoSrc();
+  ["brandLogo", "loginLogo"].forEach(id => {
+    const el = $(id); if (!el) return;
+    el.src = src; el.classList.remove("hidden");
+  });
+  let fav = document.querySelector('link[rel="icon"]');
+  if (!fav) { fav = document.createElement("link"); fav.rel = "icon"; document.head.appendChild(fav); }
+  fav.href = src;
+  const prev = $("logoPreview");
+  if (prev && !pendingLogoBlob) prev.innerHTML = `<img src="${src}" alt="">`;
+  const rm = $("logoRemove");
+  if (rm) rm.classList.toggle("hidden", !academyLogoPath);
+  const info = $("logoInfo");
+  if (info && !pendingLogoBlob) info.textContent = academyLogoPath
+    ? "Logo upload किया हुआ है — हर जगह यही लगेगा।"
+    : "अभी कोई logo upload नहीं है — तय (पुराना) logo लग रहा है।";
+  const notice = $("logoNotice");
+  if (notice) notice.innerHTML = academyLogoErr
+    ? '<div class="notice">Logo चालू करने के लिए Supabase SQL Editor में schema_logo.sql Run करना बाकी है। तब तक तय (पुराना) logo लगेगा।</div>' : "";
+}
+async function loadAcademyLogo() {
+  try {
+    const { data, error } = await sb.from("app_settings")
+      .select("*").eq("key", "academy_logo").maybeSingle();
+    if (error) throw error;
+    academyLogoErr = false;
+    const path = data?.value || null;
+    if (path === academyLogoPath && (path ? academyLogoUrl : true)) { applyAcademyLogo(); return; }
+    academyLogoPath = path;
+    if (academyLogoUrl) { URL.revokeObjectURL(academyLogoUrl); academyLogoUrl = ""; }
+    if (path) {
+      const { data: blob, error: dlErr } = await sb.storage.from("photos").download(path);
+      if (!dlErr && blob) academyLogoUrl = URL.createObjectURL(blob);
+    }
+  } catch (e) { academyLogoErr = true; /* embedded logo fallback chalega */ }
+  applyAcademyLogo();
+}
+// Logo browser me hi chhota karo: max 400px, safed background (PNG ki
+// pardarshita kaali na ho), JPEG 60KB ke andar.
+async function compressLogo(file) {
+  const bmp = window.createImageBitmap ? await createImageBitmap(file) : null;
+  const img = bmp || await new Promise((res, rej) => {
+    const i = new Image(), url = URL.createObjectURL(file);
+    i.onload = () => { URL.revokeObjectURL(url); res(i); };
+    i.onerror = rej; i.src = url;
+  });
+  const w0 = img.width, h0 = img.height;
+  for (const maxDim of [400, 320, 256, 200]) {
+    const scale = Math.min(1, maxDim / Math.max(w0, h0));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w0 * scale));
+    c.height = Math.max(1, Math.round(h0 * scale));
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    for (let q = 0.88; q >= 0.4; q -= 0.08) {
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+      if (blob && blob.size <= 60 * 1024) return blob;
+    }
+  }
+  const c = document.createElement("canvas");
+  const scale = Math.min(1, 160 / Math.max(w0, h0));
+  c.width = Math.max(1, Math.round(w0 * scale)); c.height = Math.max(1, Math.round(h0 * scale));
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, "image/jpeg", 0.4));
+}
+let pendingLogoBlob = null, pendingLogoUrl = "";
+if ($("logoFile")) $("logoFile").onchange = async () => {
+  const f = $("logoFile").files && $("logoFile").files[0];
+  if (!f) return;
+  $("logoErr").textContent = ""; $("logoInfo").textContent = "…";
+  try {
+    pendingLogoBlob = await compressLogo(f);
+    if (pendingLogoUrl) URL.revokeObjectURL(pendingLogoUrl);
+    pendingLogoUrl = URL.createObjectURL(pendingLogoBlob);
+    $("logoPreview").innerHTML = `<img src="${pendingLogoUrl}" alt="">`;
+    $("logoInfo").textContent =
+      "Logo तैयार है · " + Math.max(1, Math.round(pendingLogoBlob.size / 1024)) + " KB";
+    $("logoSave").disabled = false;
+  } catch (e) {
+    pendingLogoBlob = null; $("logoSave").disabled = true;
+    $("logoErr").textContent = "Logo नहीं लगा: " + e.message;
+  }
+};
+if ($("logoSave")) $("logoSave").onclick = async () => {
+  if (!isSuperAdmin()) return $("logoErr").textContent = "Logo सिर्फ़ Admin बदल सकता है।";
+  if (!pendingLogoBlob) return $("logoErr").textContent = "पहले logo की photo चुनो।";
+  $("logoErr").textContent = ""; $("logoSave").disabled = true;
+  const oldPath = academyLogoPath;
+  const path = "logo/academy-logo-" + Date.now() + ".jpg";
+  try {
+    const { error: upErr } = await sb.storage.from("photos")
+      .upload(path, pendingLogoBlob, { contentType: "image/jpeg", upsert: false });
+    if (upErr) throw upErr;
+    const { data: after, error } = await sb.from("app_settings")
+      .upsert({ key: "academy_logo", value: path, updated_at: new Date().toISOString() })
+      .select().single();
+    if (error) { await sb.storage.from("photos").remove([path]); throw error; }
+    if (oldPath && oldPath !== path) await sb.storage.from("photos").remove([oldPath]);
+    academyLogoPath = path; academyLogoErr = false;
+    if (academyLogoUrl) URL.revokeObjectURL(academyLogoUrl);
+    academyLogoUrl = pendingLogoUrl; pendingLogoUrl = ""; pendingLogoBlob = null;
+    $("logoFile").value = "";
+    applyAcademyLogo();
+    await logAction("update", "app_settings", null, "Academy logo बदला",
+      { key: "academy_logo", value: oldPath }, after);
+    toast("Logo save हो गया — अब हर जगह यही logo लगेगा", true);
+  } catch (e) {
+    $("logoSave").disabled = false;
+    $("logoErr").textContent = "Logo save नहीं हुआ — पहले Supabase SQL Editor में schema_logo.sql Run करो। (" + e.message + ")";
+  }
+};
+if ($("logoRemove")) $("logoRemove").onclick = async () => {
+  if (!isSuperAdmin()) return $("logoErr").textContent = "Logo सिर्फ़ Admin बदल सकता है।";
+  if (!academyLogoPath) return;
+  if (!confirm("Upload किया logo हटाऊँ? फिर तय (पुराना) logo लगेगा।")) return;
+  $("logoErr").textContent = "";
+  const oldPath = academyLogoPath;
+  const { error } = await sb.from("app_settings").delete().eq("key", "academy_logo");
+  if (error) return $("logoErr").textContent =
+    "Logo save नहीं हुआ — पहले Supabase SQL Editor में schema_logo.sql Run करो। (" + error.message + ")";
+  await sb.storage.from("photos").remove([oldPath]);
+  academyLogoPath = null;
+  if (academyLogoUrl) { URL.revokeObjectURL(academyLogoUrl); academyLogoUrl = ""; }
+  applyAcademyLogo();
+  await logAction("delete", "app_settings", null, "Academy logo हटाया",
+    { key: "academy_logo", value: oldPath }, null);
+  toast("Logo हट गया — अब तय (पुराना) logo लगेगा", true);
+};
+applyAcademyLogo();   // login screen par bhi logo (upload wala aane tak embedded)
 function docImageButtons() {
   return `<button class="btn small" onclick="shareDocImage(this)">🖼️ Image भेजो — share sheet से WhatsApp चुनो</button>
        <button class="btn small ghost" onclick="downloadDocImage(this)">⬇️ Image download करो</button>`;
@@ -2668,7 +2870,8 @@ async function makeDocImageBlob() {
     if (ci > 0 && ci <= 42) {
       const label = line.slice(0, ci), value = line.slice(ci + 2);
       blocks.push({ type: "row", label, value,
-        hi: /दी गई रकम|जमा रकम|Net/i.test(label) });
+        hi: /दी गई रकम|जमा रकम|Net|कुल fees|कुल देना है|बाकी Due/i.test(label),
+        dueWarn: /^बाकी Due/.test(label) && /^₹[1-9]/.test(value) });
       continue;
     }
     blocks.push({ type: "para", text: line });
@@ -2729,7 +2932,9 @@ async function makeDocImageBlob() {
     x.fillStyle = "#fff"; x.fill();
     if (logo) {
       x.save(); x.beginPath(); x.arc(lx, ly, 62, 0, Math.PI * 2); x.clip();
-      x.drawImage(logo, lx - 62, ly - 62, 124, 124);
+      const ls = Math.max(124 / logo.width, 124 / logo.height);
+      x.drawImage(logo, lx - logo.width * ls / 2, ly - logo.height * ls / 2,
+        logo.width * ls, logo.height * ls);
       x.restore();
     } else {
       x.fillStyle = "#14532d"; x.font = F(800, 62);
@@ -2803,10 +3008,11 @@ async function makeDocImageBlob() {
         y += b.h; continue;
       }
       if (b.type === "row") {
-        if (b.hi) { rr(left - 18, y + 4, IW + 36, b.h - 6, 18); x.fillStyle = "#e8f5ec"; x.fill(); }
+        if (b.hi) { rr(left - 18, y + 4, IW + 36, b.h - 6, 18);
+          x.fillStyle = b.dueWarn ? "#fff3d6" : "#e8f5ec"; x.fill(); }
         x.fillStyle = "#66766a"; x.font = F(600, 32);
         b.ll.forEach((l, i) => x.fillText(l, left, y + 44 + i * 44));
-        x.fillStyle = b.hi ? "#14532d" : "#1c2b1e";
+        x.fillStyle = b.dueWarn ? "#b45309" : b.hi ? "#14532d" : "#1c2b1e";
         x.font = F(b.hi ? 800 : 700, b.hi ? 42 : 34);
         b.vl.forEach((l, i) => x.fillText(l, left + labelW + 28, y + (b.hi ? 52 : 46) + i * (b.hi ? 56 : 46)));
         y += b.h;
@@ -3396,6 +3602,7 @@ async function refreshAllInner() {
       joiningTermsText = ts.data?.value || null;
       if (ts.error) staffPlusReady = false;
     }
+    await loadAcademyLogo();   // upload wala logo (na ho to embedded fallback)
     const termsEl = $("joiningTerms");
     if (termsEl && document.activeElement !== termsEl)
       termsEl.value = joiningTermsText || DEFAULT_JOINING_TERMS;
@@ -3812,7 +4019,7 @@ function admissionLetterText(s) {
     "संपर्क: 89594 83233"].filter(Boolean).join("\n");
 }
 function idCardHtml(s) {
-  return `<div class="idcard"><h3>तथागत PSC Academy</h3>
+  return `<div class="idcard"><img class="id-logo" src="${logoSrc()}" alt=""><h3>तथागत PSC Academy</h3>
     <div class="muted" style="text-align:center">Ramanujganj · Student ID Card</div>
     <div class="photo">${photoSrc(s) ? `<img src="${esc(photoSrc(s))}" alt="">` : "Photo"}</div>
     <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>नाम</span><b>${esc(s.name)}</b></div>
@@ -3854,7 +4061,7 @@ window.showAdmissionLetter = (id, fromNewAdmission) => {
   const returnTo = fromNewAdmission ? {
     view: "students", sel: "stuListCard", label: "सब Student",
     origin: focusOrigin.students || "students", scrollY: 0 } : null;
-  openDoc("Admission Letter", `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
+  openDoc("Admission Letter", `<div class="receipt">${docHeadHtml()}
     <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
     <div class="row" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">Letter print करो</button>
@@ -4212,7 +4419,11 @@ $("feeSave").onclick = async () => {
   toast(months > 1 ? `Advance fees जमा हो गई — ${months} महीने` : `Fees जमा हो गई · Receipt ${after[0]?.receipt_no}`, true);
   if (months > 1) {
     showReceipt("fees", { ...after[0], month: startMonth + " से " + addMonths(startMonth, months - 1),
+      amount_due: after.reduce((a, r) => a + Number(r.amount_due || 0), 0),
       amount_paid: paidTotal, advance_months: months, advance_discount: advDiscount,
+      advance_group: groupId,
+      paid_before: feePaymentsCache.filter(f => f.student_id === sid && f.month === startMonth)
+        .reduce((a, f) => a + Number(f.amount_paid || 0), 0),
       receipt_no: after.map(r => r.receipt_no).filter(Boolean).join(", ") }, s);
   } else showReceipt("fees", after[0], s);
   setPickerValue("feeStudent", ""); $("feeStudentSearch").value = "";
@@ -4223,20 +4434,69 @@ $("feeSave").onclick = async () => {
 };
 // ---------- Receipt: print / share ----------
 function receiptText(kind, r, person) {
+  const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+  // Advance group ki purani receipt dobara khule to poora group ek saath
+  if (kind !== "library" && r.advance_group) {
+    const grp = feePaymentsCache.filter(f => f.advance_group === r.advance_group)
+      .sort((a, b) => a.month.localeCompare(b.month));
+    if (grp.length > 1) {
+      const first = grp[0];
+      r = { ...first,
+        month: first.month + " से " + grp[grp.length - 1].month,
+        amount_due: grp.reduce((a, f) => a + Number(f.amount_due || 0), 0),
+        amount_paid: grp.reduce((a, f) => a + Number(f.amount_paid || 0), 0),
+        advance_months: grp.length,
+        advance_discount: grp.reduce((a, f) => a + Number(f.advance_discount || 0), 0),
+        paid_before: feePaymentsCache.filter(f => f.student_id === r.student_id
+          && f.month === first.month && f.advance_group !== r.advance_group
+          && (!f.created_at || !first.created_at || f.created_at < first.created_at))
+          .reduce((a, f) => a + Number(f.amount_paid || 0), 0),
+        receipt_no: grp.map(f => f.receipt_no).filter(Boolean).join(", ") };
+    }
+  }
   const lines = [
     "तथागत PSC Academy, Ramanujganj",
     kind === "library" ? "Library Fees Receipt" : "Fees Receipt",
     (kind === "library" ? "Member का नाम" : "Student का नाम") + ": " + (person?.name || "—"),
   ];
   if (kind !== "library" && person) lines.push("Batch: " + batchName(person.batch_id));
-  lines.push("महीना: " + r.month,
-    "जमा रकम: ₹" + Number(kind === "library" ? r.amount : r.amount_paid).toLocaleString("en-IN"));
+  lines.push("महीना: " + r.month);
   (Array.isArray(r.heads) ? r.heads : []).forEach(h =>
-    lines.push(h.head + ": ₹" + Number(h.amount).toLocaleString("en-IN")));
-  if (Number(r.previous_balance)) lines.push("पिछला बाकी: ₹" + Number(r.previous_balance).toLocaleString("en-IN"));
+    lines.push(h.head + ": " + inr(h.amount)));
+  if (Number(r.previous_balance)) lines.push("पिछला बाकी: " + inr(r.previous_balance));
   if (Number(r.advance_months) > 1) lines.push("Advance fees: " + r.advance_months + " महीने");
-  if (Number(r.advance_discount)) lines.push("Advance / साल भर की छूट: ₹" + Number(r.advance_discount).toLocaleString("en-IN"));
-  if (r.late_fee) lines.push("Late fee: ₹" + Number(r.late_fee).toLocaleString("en-IN"));
+  if (Number(r.advance_discount)) lines.push("Advance / साल भर की छूट: " + inr(r.advance_discount));
+  if (r.late_fee) lines.push("Late fee: " + inr(r.late_fee));
+  // Kul fees, jama aur baki Due — saaf alag line me (image me bhi yahi)
+  const paid = Number(kind === "library" ? r.amount : r.amount_paid) || 0;
+  let kul = 0, paidBefore = Number(r.paid_before || 0);
+  if (kind === "library") {
+    kul = Number(person?.fee_amount || 0);
+    if (!paidBefore) {
+      const rows = libPayments.filter(f => f.member_id === r.member_id && f.month === r.month
+        && f.id !== r.id && (!f.created_at || !r.created_at || f.created_at < r.created_at));
+      paidBefore = rows.reduce((a, f) => a + Number(f.amount || 0), 0);
+    }
+  } else {
+    kul = Number(r.amount_due || 0) + Number(r.late_fee || 0);
+    if (!kul && person)   // purani entry me amount_due na ho to tay fees se
+      kul = studentFeeCalc(person).due
+        + (Array.isArray(r.heads) ? r.heads.reduce((a, h) => a + Number(h.amount || 0), 0) : 0)
+        + Number(r.previous_balance || 0) + Number(r.late_fee || 0);
+    if (!paidBefore && /^\d{4}-\d{2}$/.test(String(r.month))) {
+      const rows = feePaymentsCache.filter(f => f.student_id === r.student_id
+        && f.month === r.month && f.id !== r.id
+        && (!f.created_at || !r.created_at || f.created_at < r.created_at));
+      paidBefore = rows.reduce((a, f) => a + Number(f.amount_paid || 0), 0);
+    }
+  }
+  if (kul > 0) lines.push("कुल fees: " + inr(kul));
+  lines.push("जमा रकम: " + inr(paid));
+  if (paidBefore > 0) lines.push("पहले जमा: " + inr(paidBefore));
+  if (kul > 0) {
+    const baki = Math.max(kul - paidBefore - paid, 0);
+    lines.push("बाकी Due: " + (baki > 0 ? inr(baki) : "Fees पूरी जमा है"));
+  }
   lines.push("तारीख़: " + r.paid_on, "तरीका: " + r.method,
     "Receipt नंबर: " + (r.receipt_no || ""), "धन्यवाद!");
   return lines.join("\n");
@@ -4246,7 +4506,7 @@ function showReceipt(kind, r, person) {
   const sendMobile = person?.mobile || person?.father_mobile || person?.mother_mobile || "";
   window._lastReceiptText = txt;
   openDoc(kind === "library" ? "Library Fees Receipt" : "Fees Receipt",
-    `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
+    `<div class="receipt">${docHeadHtml()}
     <div class="muted">${kind === "library" ? "Library Fees Receipt" : "Fees Receipt"}</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
@@ -4852,6 +5112,7 @@ function salarySlipText(p) {
   const x = e.x;
   const baseSalary = e.kind === "teacher"
     ? Number(teacherPrivate[x?.id]?.monthly_salary || 0) : staffSalary(x?.id);
+  let salaryDueLine = "";
   const lines = ["तथागत PSC Academy, Ramanujganj", "Salary Slip",
     "नाम: " + (x?.name || "—"),
     "प्रकार: " + e.label,
@@ -4873,6 +5134,22 @@ function salarySlipText(p) {
       lines.push("Advance कटौती: ₹" + Number(p.advance_recovery).toLocaleString("en-IN"));
     const bal = x ? advanceBalance(e.kind, x.id) : 0;
     if (bal) lines.push("Advance बाकी: ₹" + bal.toLocaleString("en-IN"));
+    // Is mahine ka kul dena, pehle di aur baki Due — saaf alag line me
+    if (baseSalary > 0 && x) {
+      const upTo = (staffPayments.some(v => v.id === p.id) ? staffPayments : [...staffPayments, p]).filter(v => v.type === "salary" && v.month === p.month
+        && (e.kind === "teacher" ? v.teacher_id === x.id : v.staff_id === x.id)
+        && (v.id === p.id || !v.created_at || !p.created_at || v.created_at < p.created_at));
+      const sum = k => upTo.reduce((a, v) => a + Number(v[k] || 0), 0);
+      const kul = baseSalary + sum("bonus") - sum("deduction")
+        - sum("absent_deduction") - sum("advance_recovery");
+      const paidUpTo = upTo.reduce((a, v) => a + Number(v.amount || 0), 0);
+      const paidBefore = Math.max(paidUpTo - Number(p.amount || 0), 0);
+      lines.push("कुल देना है: ₹" + Math.max(kul, 0).toLocaleString("en-IN"));
+      if (paidBefore > 0) lines.push("पहले दी: ₹" + paidBefore.toLocaleString("en-IN"));
+      const baki = Math.max(kul - paidUpTo, 0);
+      salaryDueLine = "बाकी Due: " + (baki > 0
+        ? "₹" + baki.toLocaleString("en-IN") : "Salary पूरी हो गई है");
+    }
   } else {
     const led = employeeAdvances.find(a => a.id === p.advance_ledger_id);
     if (led && Number(led.monthly_recovery))
@@ -4880,8 +5157,9 @@ function salarySlipText(p) {
     const bal = x ? advanceBalance(e.kind, x.id) : 0;
     if (bal) lines.push("कुल advance बाकी: ₹" + bal.toLocaleString("en-IN"));
   }
-  lines.push("दी गई रकम (Net): ₹" + Number(p.amount).toLocaleString("en-IN"),
-    "तारीख़: " + p.paid_on, "तरीका: " + p.method,
+  lines.push("दी गई रकम (Net): ₹" + Number(p.amount).toLocaleString("en-IN"));
+  if (salaryDueLine) lines.push(salaryDueLine);
+  lines.push("तारीख़: " + p.paid_on, "तरीका: " + p.method,
     "Receipt नंबर: " + (p.receipt_no || ""));
   if (p.note) lines.push("Note: " + p.note);
   return lines.join("\n");
@@ -4891,7 +5169,7 @@ window.showSalarySlip = id => {
   const txt = salarySlipText(p);
   window._lastReceiptText = txt;
   const sendMobile = empOfPayment(p).x?.mobile || "";
-  openDoc("Salary Slip", `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
+  openDoc("Salary Slip", `<div class="receipt">${docHeadHtml()}
     <div class="muted">Salary Slip</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
@@ -4943,7 +5221,7 @@ window.showJoiningLetter = async (kind, id, showSalary) => {
     "तथागत PSC Academy, Ramanujganj");
   const txt = lines.join("\n");
   window._lastReceiptText = txt;
-  openDoc("Joining Letter", `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
+  openDoc("Joining Letter", `<div class="receipt">${docHeadHtml()}
     <div class="muted">Joining / Appointment Letter</div>
     <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px;text-align:left">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
     <div class="row" style="margin-top:10px">

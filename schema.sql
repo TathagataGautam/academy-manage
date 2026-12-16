@@ -2233,8 +2233,12 @@ drop policy if exists app_settings_select on public.app_settings;
 drop policy if exists app_settings_super_insert on public.app_settings;
 drop policy if exists app_settings_super_update on public.app_settings;
 drop policy if exists app_settings_super_delete on public.app_settings;
+-- Academy logo (key='academy_logo', schema_logo.sql): Admin ek baar
+-- upload kare, path yahin save rahe, har active login wale ke document
+-- me wahi logo lage. Baaki settings sirf Admin+Principal ko.
 create policy app_settings_select on public.app_settings for select to authenticated
-  using (public.is_admin());
+  using (public.is_admin()
+         or (key = 'academy_logo' and public.is_active_user()));
 create policy app_settings_super_insert on public.app_settings for insert to authenticated
   with check (public.is_super_admin());
 create policy app_settings_super_update on public.app_settings for update to authenticated
