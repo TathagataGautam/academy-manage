@@ -79,6 +79,24 @@ a{color:var(--green2)}
     <label>Password</label><input id="loginPass" type="password" autocomplete="current-password">
     <button class="btn" id="loginBtn" style="width:100%">Login करो</button>
     <div class="err" id="loginErr"></div>
+    <p style="margin:12px 0 0"><a href="#" id="forgotLink">Password भूल गए?</a></p>
+    <div id="forgotBox" class="hidden">
+      <label>अपना Email डालो — password बदलने का link email पर जाएगा</label>
+      <input id="forgotEmail" type="email" autocomplete="username">
+      <button class="btn" id="forgotBtn" style="width:100%">Reset link भेजो</button>
+      <div class="err" id="forgotMsg"></div>
+    </div>
+  </section>
+
+  <!-- NAYA PASSWORD (reset link se aane par) -->
+  <section id="view-reset" class="card hidden">
+    <h2>नया Password बनाओ</h2>
+    <label>नया Password (कम से कम 6 अक्षर)</label>
+    <input id="resetPass" type="password" autocomplete="new-password">
+    <label>फिर से वही Password</label>
+    <input id="resetPass2" type="password" autocomplete="new-password">
+    <button class="btn" id="resetBtn" style="width:100%">Password बदलो</button>
+    <div class="err" id="resetErr"></div>
   </section>
 
   <!-- DASHBOARD -->
@@ -483,11 +501,66 @@ async function undoFromHistory(id) {
 }
 
 // ---------- Login / session ----------
-async function init() {
-  const { data: { session } } = await sb.auth.getSession();
-  if (session) await afterLogin(session.user);
+// Password reset link se aaye ho to seedha naya-password screen dikhao, dashboard nahi.
+let recoveryMode = /type=recovery/.test(location.hash);
+function showResetScreen() {
+  recoveryMode = true;
+  $("view-login").classList.add("hidden");
+  $("view-reset").classList.remove("hidden");
 }
+sb.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") showResetScreen();
+});
+async function init() {
+  if (recoveryMode) { showResetScreen(); return; }
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && !recoveryMode) await afterLogin(session.user);
+}
+$("forgotLink").onclick = (e) => {
+  e.preventDefault();
+  $("forgotBox").classList.toggle("hidden");
+  if (!$("forgotEmail").value) $("forgotEmail").value = $("loginEmail").value.trim();
+  $("forgotMsg").textContent = "";
+};
+$("forgotBtn").onclick = async () => {
+  const email = $("forgotEmail").value.trim();
+  $("forgotMsg").style.color = "";
+  if (!email || !email.includes("@"))
+    return $("forgotMsg").textContent = "सही email डालो।";
+  $("forgotBtn").disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://manage.tathagatapsc.in/" });
+  $("forgotBtn").disabled = false;
+  if (error) return $("forgotMsg").textContent =
+    "Link नहीं गया: " + error.message + " — थोड़ी देर बाद फिर कोशिश करो, या Admin से कहो।";
+  $("forgotMsg").style.color = "var(--green)";
+  $("forgotMsg").textContent =
+    "अगर यह email system में है तो password बदलने का link भेज दिया गया है। अपना email check करो — spam/junk folder भी देख लेना। Link खोलकर नया password बना लो।";
+};
+$("resetBtn").onclick = async () => {
+  const p1 = $("resetPass").value, p2 = $("resetPass2").value;
+  $("resetErr").style.color = "";
+  if (p1.length < 6) return $("resetErr").textContent = "Password कम से कम 6 अक्षर का रखो।";
+  if (p1 !== p2) return $("resetErr").textContent = "दोनों password एक जैसे नहीं हैं — फिर से डालो।";
+  $("resetBtn").disabled = true;
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  $("resetBtn").disabled = false;
+  if (error) return $("resetErr").textContent =
+    "Password नहीं बदला: " + error.message + " — link पुराना हो गया हो तो login page से नया link मँगाओ।";
+  $("resetErr").style.color = "var(--green)";
+  $("resetErr").textContent = "Password बदल गया। अब नए password से login करो।";
+  recoveryMode = false;
+  history.replaceState(null, "", location.pathname);
+  await sb.auth.signOut();
+  setTimeout(() => {
+    $("view-reset").classList.add("hidden");
+    $("view-login").classList.remove("hidden");
+    $("loginErr").style.color = "var(--green)";
+    $("loginErr").textContent = "Password बदल गया — नए password से login करो।";
+  }, 1200);
+};
 $("loginBtn").onclick = async () => {
+  $("loginErr").style.color = "";
   $("loginErr").textContent = "";
   const { data, error } = await sb.auth.signInWithPassword({
     email: $("loginEmail").value.trim(), password: $("loginPass").value });

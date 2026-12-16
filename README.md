@@ -112,3 +112,9 @@ Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent dele
 | Rights देना — role बदलना, login Active/Inactive | ✅ किसी को भी | — (सिर्फ़ teacher/staff login बंद/चालू) | — | — |
 | हटाओ (Trash) / Restore / permanent delete | ✅ | — (सिर्फ़ Inactive) | — | — |
 | Undo/Redo | किसी का भी | सिर्फ़ अपना | सिर्फ़ अपना | सिर्फ़ अपना |
+
+### 10. Password भूल गए? (Forgot Password)
+- Login screen पर **"Password भूल गए?"** link है। Email डालने पर password बदलने का link उस email पर जाता है; link खोलने पर नया password बनाने का screen आता है।
+- **सबके शुरू के password Admin ही तय करेगा** — नया login Supabase Authentication में बनाते समय Admin password रखकर उस व्यक्ति को देगा। बाद में कोई भूल जाए तो वह खुद reset link से बदल सकता है।
+- ध्यान रहे: Supabase के free default email से reset link जाता है, पर उसकी **limit है — घंटे में कुछ ही email** जाते हैं, और कभी-कभी email spam/junk में भी चला जाता है। Link न पहुँचे या देर हो तो घबराना नहीं: **Admin Supabase → Authentication → Users** में जाकर उस user का password खुद बदल सकता है।
+- Reset link **https://manage.tathagatapsc.in/** पर वापस आता है — Supabase → Authentication → URL Configuration में यह पता Site URL / Redirect URLs में होना चाहिए, वरना link काम नहीं करेगा।
