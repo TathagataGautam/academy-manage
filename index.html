@@ -161,6 +161,18 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .backbar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .backbar .back-title{font-weight:750;color:var(--accent-dark);font-size:15px;min-width:0}
 #docBox .receipt{margin-top:0}
+/* profile screen (eSkooly jaisi): naam par click = sirf profile */
+.prof-head{display:flex;gap:14px;align-items:center}
+.prof-photo{flex:0 0 auto;width:72px;height:72px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.prof-name{font-size:20px;font-weight:800;color:var(--accent-dark);overflow-wrap:normal;word-break:normal}
+.prof-sec{margin-top:16px}
+.prof-sec h3{font-size:14px;color:var(--accent-dark);margin:0 0 4px}
+.prof-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dotted var(--border);font-size:14px}
+.prof-row:last-child{border-bottom:0}
+.prof-row span{color:var(--muted);flex:0 0 auto}
+.prof-row b{text-align:right;overflow-wrap:normal;word-break:normal}
+.name-link{cursor:pointer}
+.name-link:hover{color:var(--accent);text-decoration:underline}
 #docBox .idcard{margin:0 auto}
 /* accordion card/section: header par click = expand, phir click = collapse */
 .acc-head{width:100%;display:flex;align-items:center;gap:9px;background:none;border:0;padding:2px 0;font-size:16px;font-weight:750;color:var(--accent-dark);cursor:pointer;text-align:left;font-family:inherit}
@@ -829,6 +841,12 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
     <div class="backbar"><button class="btn small ghost" onclick="closeDoc()">← वापस</button><span class="back-title" id="docTitle"></span></div>
     <div class="card" id="docCard"><div id="docBox"></div></div>
   </section>
+
+  <!-- PROFILE: student / teacher / staff — naam par click, sirf profile -->
+  <section id="view-profile" class="hidden">
+    <div class="backbar"><button class="btn small ghost" onclick="closeProfile()">← वापस</button><span class="back-title" id="profTitle"></span></div>
+    <div class="card" id="profCard"><div id="profBox"></div></div>
+  </section>
 </main>
 <nav id="bottomNav" class="hidden">
   <button data-view="dashboard" class="on"><span>🏠</span>Dashboard</button>
@@ -1006,6 +1024,22 @@ const I18N = [
 ["सबकी fees आ गई है 🎉","All fees have been received 🎉"],
 ["अभी कोई activity नहीं है।","No activity yet."],
 ["हाज़िर","Present"],
+// Profile screen
+["Profile","Profile"],["Student Profile","Student Profile"],
+["Teacher Profile","Teacher Profile"],["Staff Profile","Staff Profile"],
+["जानकारी","Details"],["पिता","Father"],["माता","Mother"],
+["जन्म तारीख़","Date of birth"],["लड़का","Boy"],["लड़की","Girl"],
+["Admission तारीख़","Admission date"],["पिछला बाकी","Previous balance"],
+["इस महीने जमा","Paid this month"],["कुल बाकी","Total due"],
+["Fees पूरी जमा है","Fees fully paid"],["पिछली जमा fees","Recent fee payments"],
+["अभी कोई fees जमा नहीं हुई है।","No fee payment yet."],
+["इस महीने की attendance","Attendance this month"],
+["Library member है","Library member"],["Library member नहीं है","Not a library member"],
+["Fees जमा करो","Collect fees"],["Call करो","Call"],
+["पढ़ाता है","Teaches"],["कोई batch नहीं","No batch"],
+["महीने की salary","Monthly salary"],["जुड़ा","Joined"],
+["जानकारी आ रही है…","Loading details…"],
+["नाम पर click करो — profile खुलेगा।","Tap a name to open the profile."],["तय fees","Fixed fees"],
 // Students
 ["नाम या Admission No. से खोजो…","Search by name or Admission No.…"],
 ["सब","All"],["+ नया Student","+ New Student"],["नया Student","New Student"],
@@ -1859,6 +1893,9 @@ function resetFocus(view) {
 // One thing one time: document apni screen par akela khulta hai, upar
 // ← Back, band karne par wapas wahi screen/list jahan se aaye the.
 function openDoc(title, html, returnTo) {
+  // profile se letter/ID khula ho to Back profile par hi wapas aaye
+  if (!docReturn && !returnTo && currentProfile && !$("view-profile").classList.contains("hidden"))
+    returnTo = { profile: currentProfile };
   if (!docReturn) docReturn = returnTo || {
     view: currentView, sel: focusSel[currentView],
     label: focusLabel[currentView], origin: focusOrigin[currentView],
@@ -1868,6 +1905,7 @@ function openDoc(title, html, returnTo) {
   $("docBox").innerHTML = html;
   ["dashboard","students","attendance","fees","library","more"].forEach(x =>
     $("view-" + x).classList.add("hidden"));
+  $("view-profile").classList.add("hidden");
   $("view-doc").classList.remove("hidden");
   window.scrollTo(0, 0);
 }
@@ -1875,6 +1913,7 @@ window.closeDoc = () => {
   const r = docReturn; docReturn = null;
   $("view-doc").classList.add("hidden");
   $("docBox").innerHTML = "";
+  if (r && r.profile) { reopenProfile(r.profile); return; }
   if (!r || !SECTIONS[r.view]) { showView(currentView || "dashboard"); return; }
   focusSel[r.view] = r.sel;
   focusLabel[r.view] = r.label;
@@ -1902,11 +1941,210 @@ function docSendNotice(mobile) {
   return docNumber(mobile) ? ""
     : '<div class="notice">Mobile number नहीं है — WhatsApp/SMS भेजने के लिए जानकारी में number जोड़ो।</div>';
 }
+
+// ---------- Profile screen (student / teacher / staff) ----------
+// List me naam par click = sirf profile (one thing one time), ← Back
+// wapas wahi list. Data maujooda tables se hi — naya table nahi.
+let profileReturn = null;   // profile band karne par wapas kahan
+let currentProfile = null;  // {kind:"student"|"teacher"|"staff", id}
+const initials = name => (String(name || "?").trim().split(/\s+/).slice(0, 2)
+  .map(w => w[0]).join("") || "?").toUpperCase();
+const profRow = (label, val) => val || val === 0
+  ? `<div class="prof-row"><span>${label}</span><b>${val}</b></div>` : "";
+function contactBtns(mobile) {
+  const num = docNumber(mobile);
+  if (!num) return "";
+  return `<a class="btn small ghost" href="tel:+${num}">Call करो</a>
+    <a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}">WhatsApp</a>`;
+}
+function openProfile(kind, id, title, html) {
+  if (!profileReturn) profileReturn = {
+    view: currentView, sel: focusSel[currentView],
+    label: focusLabel[currentView], origin: focusOrigin[currentView],
+    scrollY: window.scrollY };
+  currentProfile = { kind, id };
+  $("profTitle").textContent = title;
+  $("profBox").innerHTML = html;
+  ["dashboard","students","attendance","fees","library","more"].forEach(x =>
+    $("view-" + x).classList.add("hidden"));
+  $("view-doc").classList.add("hidden");
+  $("view-profile").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+function reopenProfile(pr) {   // document se wapas profile par
+  if (!pr) return;
+  if (pr.kind === "student") showStudentProfile(pr.id);
+  else if (pr.kind === "teacher") showTeacherProfile(pr.id);
+  else showStaffProfile(pr.id);
+}
+window.closeProfile = () => {
+  const r = profileReturn; profileReturn = null; currentProfile = null;
+  $("view-profile").classList.add("hidden");
+  $("profBox").innerHTML = "";
+  if (!r || !SECTIONS[r.view]) { showView(currentView || "dashboard"); return; }
+  focusSel[r.view] = r.sel;
+  focusLabel[r.view] = r.label;
+  if (r.origin) focusOrigin[r.view] = r.origin;
+  showView(r.view, true);
+  applyFocus(r.view);
+  window.scrollTo(0, r.scrollY || 0);
+};
+function profHead(name, subHtml) {
+  return `<div class="prof-head"><div class="prof-photo">${esc(initials(name))}</div>
+    <div><div class="prof-name">${esc(name)}</div><div class="sub">${subHtml}</div></div></div>`;
+}
+window.showStudentProfile = async id => {
+  const s = students.find(x => x.id === id); if (!s) return;
+  const badge = `<span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span>`;
+  const parentRow = (label, name, mob, occ) => (name || mob)
+    ? `<div class="prof-row"><span>${label}</span><b>${esc(name || "—")}${occ ? " · " + esc(occ) : ""}${mob ? "<br>" + esc(mob) : ""}</b></div>
+       ${mob ? `<div class="row" style="justify-content:flex-end;margin:2px 0 6px">${contactBtns(mob)}</div>` : ""}` : "";
+  const lib = libMembers.find(m => m.active && !m.deleted_at &&
+    (m.student_id === s.id || (s.mobile && m.mobile === s.mobile) ||
+     (s.father_mobile && m.mobile === s.father_mobile)));
+  const head = profHead(s.name, `${badge} ${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`);
+  const details = `<div class="prof-sec"><h3>जानकारी</h3>
+    ${profRow("Admission No.", esc(s.admission_no || "—"))}
+    ${profRow("Batch", esc(batchName(s.batch_id)))}
+    ${s.class_name ? profRow("Class", esc(s.class_name)) : ""}
+    ${s.dob ? profRow("जन्म तारीख़", esc(s.dob)) : ""}
+    ${s.gender ? profRow("लिंग", esc(s.gender === "male" ? "लड़का" : s.gender === "female" ? "लड़की" : s.gender)) : ""}
+    ${s.category ? profRow("Category", esc(s.category)) : ""}
+    ${s.religion ? profRow("धर्म", esc(s.religion)) : ""}
+    ${s.admission_date ? profRow("Admission तारीख़", esc(s.admission_date)) : ""}
+    ${Number(s.discount) ? profRow("छूट", "₹" + Number(s.discount).toLocaleString("en-IN")) : ""}
+    ${s.address ? profRow("पता", esc(s.address)) : ""}
+    ${parentRow("पिता", s.father_name || s.parent_name, s.father_mobile || s.mobile, s.father_occupation)}
+    ${parentRow("माता", s.mother_name, s.mother_mobile, s.mother_occupation)}
+    ${profRow("Library", lib ? "Library member है" + (lib.seat_no ? " · Seat " + lib.seat_no : "") : "Library member नहीं है")}
+  </div>`;
+  const actions = `<div class="row" style="margin-top:14px">
+    ${isAdmin() ? `<button class="btn small" onclick="editStudentFromProfile('${s.id}')">बदलो</button>` : ""}
+    <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
+    <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
+    ${isAdmin() ? `<button class="btn small ghost" onclick="collectFromDefaulter('${s.id}','${thisMonth()}')">Fees जमा करो</button>` : ""}
+  </div>`;
+  openProfile("student", id, "Student Profile",
+    head + details + `<div class="prof-sec" id="profFeesAtt"><p class="muted">जानकारी आ रही है…</p></div>` + actions);
+  // Fees + is mahine ki attendance maujooda tables se
+  const month = thisMonth();
+  const mStart = month + "-01";
+  const d = new Date(mStart + "T00:00:00"); d.setMonth(d.getMonth() + 1);
+  const mEnd = d.toLocaleDateString("en-CA");
+  const [feeRes, attRes] = await Promise.all([
+    sb.from("fees_payments").select("*").eq("student_id", id)
+      .is("deleted_at", null).order("month", { ascending: false }).limit(24),
+    sb.from("attendance").select("status").eq("student_id", id)
+      .gte("date", mStart).lt("date", mEnd).is("deleted_at", null),
+  ]);
+  if (!currentProfile || currentProfile.id !== id) return;  // beech me band ho gaya
+  const fees = feeRes.data || [];
+  const calc = studentFeeCalc(s);
+  const prev = previousBalance(id, month, fees);
+  const paid = fees.filter(f => f.month === month)
+    .reduce((a, f) => a + Number(f.amount_paid || 0), 0);
+  const late = (new Date().getDate() > 7 && paid < calc.due + prev && calc.due + prev > 0) ? 100 : 0;
+  const balance = Math.max(calc.due + prev + late - paid, 0);
+  const att = attRes.data || [];
+  const cnt = st => att.filter(a => a.status === st).length;
+  const recent = fees.filter(f => Number(f.amount_paid) > 0).slice(0, 6);
+  $("profFeesAtt").innerHTML = `
+    <h3>Fees</h3>
+    ${calc.base ? profRow("तय fees", "₹" + calc.due.toLocaleString("en-IN") + (calc.discount ? " (छूट ₹" + calc.discount.toLocaleString("en-IN") + ")" : "")) : ""}
+    ${prev ? profRow("पिछला बाकी", "₹" + prev.toLocaleString("en-IN")) : ""}
+    ${profRow("इस महीने जमा", "₹" + paid.toLocaleString("en-IN"))}
+    ${late ? profRow("late fee", "₹100") : ""}
+    ${profRow("कुल बाकी", balance > 0
+      ? `<span class="badge due">बाकी ₹${balance.toLocaleString("en-IN")}</span>`
+      : `<span class="badge">Fees पूरी जमा है</span>`)}
+    <h3 style="margin-top:12px">पिछली जमा fees</h3>
+    ${recent.length ? recent.map(f => `<div class="prof-row"><span>${esc(f.month)} · ${esc(f.paid_on || "")}</span>
+      <b>₹${Number(f.amount_paid).toLocaleString("en-IN")}${f.receipt_no ? " · " + esc(f.receipt_no) : ""}</b></div>`).join("")
+      : '<p class="muted">अभी कोई fees जमा नहीं हुई है।</p>'}
+    <h3 style="margin-top:12px">इस महीने की attendance</h3>
+    ${profRow("हाज़िर", cnt("present"))}${profRow("ग़ैरहाज़िर", cnt("absent"))}${profRow("छुट्टी", cnt("leave"))}`;
+};
+window.editStudentFromProfile = id => {
+  profileReturn = null; currentProfile = null;
+  $("view-profile").classList.add("hidden");
+  showView("students", true);
+  editStudent(id);
+};
+window.showTeacherProfile = async id => {
+  const t = teachers.find(x => x.id === id); if (!t) return;
+  const { data: links } = await sb.from("batch_teachers").select("*").eq("teacher_id", id);
+  const myB = (links || []).map(l => batchName(l.batch_id)).join(", ");
+  const month = thisMonth(), mStart = month + "-01";
+  const d = new Date(mStart + "T00:00:00"); d.setMonth(d.getMonth() + 1);
+  const { data: att } = await sb.from("teacher_attendance").select("status")
+    .eq("teacher_id", id).gte("date", mStart).lt("date", d.toLocaleDateString("en-CA"))
+    .is("deleted_at", null);
+  const cnt = st => (att || []).filter(a => a.status === st).length;
+  openProfile("teacher", id, "Teacher Profile",
+    profHead(t.name, `<span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span> Teacher`) +
+    `<div class="prof-sec"><h3>जानकारी</h3>
+      ${profRow("पढ़ाता है", esc(myB || "कोई batch नहीं"))}
+      ${t.mobile ? profRow("Mobile", esc(t.mobile)) : ""}
+      ${t.email ? profRow("Email", esc(t.email)) : ""}
+    </div>
+    ${t.mobile ? `<div class="row" style="margin-top:8px">${contactBtns(t.mobile)}</div>` : ""}
+    <div class="prof-sec"><h3>इस महीने की attendance</h3>
+      ${profRow("हाज़िर", cnt("present"))}${profRow("ग़ैरहाज़िर", cnt("absent"))}
+      ${profRow("छुट्टी", cnt("leave"))}${profRow("आधा दिन", cnt("half"))}
+    </div>
+    ${isAdmin() ? `<div class="row" style="margin-top:14px">
+      <button class="btn small" onclick="editTeacherFromProfile('${t.id}')">बदलो</button></div>` : ""}`);
+};
+window.editTeacherFromProfile = async id => {
+  profileReturn = null; currentProfile = null;
+  $("view-profile").classList.add("hidden");
+  showView("more", true);
+  focusSection("more", "teacherCard", "Teaching Staff");
+  buildMenus();
+  await editTeacher(id);
+};
+window.showStaffProfile = async id => {
+  const x = staff.find(v => v.id === id); if (!x) return;
+  const month = thisMonth(), mStart = month + "-01";
+  const d = new Date(mStart + "T00:00:00"); d.setMonth(d.getMonth() + 1);
+  const { data: att } = staffReady
+    ? await sb.from("staff_attendance").select("status").eq("staff_id", id)
+        .gte("date", mStart).lt("date", d.toLocaleDateString("en-CA")).is("deleted_at", null)
+    : { data: [] };
+  const cnt = st => (att || []).filter(a => a.status === st).length;
+  openProfile("staff", id, "Staff Profile",
+    profHead(x.name, `<span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>${x.post ? " " + esc(x.post) : ""}`) +
+    `<div class="prof-sec"><h3>जानकारी</h3>
+      ${x.post ? profRow("पद (Post)", esc(x.post)) : ""}
+      ${x.mobile ? profRow("Mobile", esc(x.mobile)) : ""}
+      ${x.email ? profRow("Email", esc(x.email)) : ""}
+      ${x.joining_date ? profRow("जुड़ने की तारीख़", esc(x.joining_date)) : ""}
+      ${isSuperAdmin() && staffSalary(x.id) ? profRow("महीने की salary", "₹" + staffSalary(x.id).toLocaleString("en-IN")) : ""}
+    </div>
+    ${x.mobile ? `<div class="row" style="margin-top:8px">${contactBtns(x.mobile)}</div>` : ""}
+    <div class="prof-sec"><h3>इस महीने की attendance</h3>
+      ${profRow("हाज़िर", cnt("present"))}${profRow("ग़ैरहाज़िर", cnt("absent"))}
+      ${profRow("छुट्टी", cnt("leave"))}${profRow("आधा दिन", cnt("half"))}
+    </div>
+    ${isAdmin() ? `<div class="row" style="margin-top:14px">
+      <button class="btn small" onclick="editStaffFromProfile('${x.id}')">बदलो</button></div>` : ""}`);
+};
+window.editStaffFromProfile = id => {
+  profileReturn = null; currentProfile = null;
+  $("view-profile").classList.add("hidden");
+  showView("more", true);
+  focusSection("more", "staffCard", "Non-Teaching Staff");
+  buildMenus();
+  editStaff(id);
+};
+
 function showView(v, keepFocus) {
   currentView = v;
   const doc = $("view-doc");
   if (doc) doc.classList.add("hidden");   // tab badla to document band
-  docReturn = null;
+  const prof = $("view-profile");
+  if (prof) prof.classList.add("hidden"); // tab badla to profile bhi band
+  docReturn = null; profileReturn = null; currentProfile = null;
   if (!keepFocus) {   // neeche wale tab se aana = sirf us tab ka clean menu
     focusSel[v] = null; focusLabel[v] = "";
     ctxOpen[v] = -1;
@@ -2411,6 +2649,7 @@ window.carryForward = (sid, month) => {
   toast("बाकी अगले महीने में जुड़ गया — Previous Balance में दिखेगा।");
 };
 window.collectFromDefaulter = (sid, month) => {
+  $("view-profile").classList.add("hidden"); profileReturn = null; currentProfile = null;
   showView("fees", true);
   focusSection("fees", "feeCollectCard", "Fees जमा करो");
   buildMenus();
@@ -2442,7 +2681,7 @@ function renderStudents() {
   .filter(s => !q || s.name.toLowerCase().includes(q) || (s.admission_no||"").toLowerCase().includes(q) || (s.mobile||"").includes(q));
   $("stuList").innerHTML = list.length ? list.map(s => `
     <div class="item"><div>
-      <div class="name">${esc(s.name)} <span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span></div>
+      <div class="name"><span class="name-link" onclick="showStudentProfile('${s.id}')">${esc(s.name)}</span> <span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span></div>
       <div class="sub">${s.admission_no ? "ID " + esc(s.admission_no) + " · " : ""}${esc(batchName(s.batch_id))}${s.mobile ? " · " + esc(s.mobile) : ""}${Number(s.discount) ? " · छूट ₹" + Number(s.discount) : ""}</div>
       <details><summary style="cursor:pointer" class="sub">पूरी जानकारी</summary><div class="sub">
       ${s.father_name ? "पिता: " + esc(s.father_name) + (s.father_mobile ? " (" + esc(s.father_mobile) + ")" : "") + (s.father_occupation ? " · " + esc(s.father_occupation) : "") + "<br>" : ""}
@@ -3049,7 +3288,7 @@ async function renderTeachers() {
   $("teaList").innerHTML = activeTeachers.length ? activeTeachers.map(t => {
     const myB = (links || []).filter(l => l.teacher_id === t.id).map(l => batchName(l.batch_id)).join(", ");
     return `<div class="item"><div>
-      <div class="name">${esc(t.name)} <span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span></div>
+      <div class="name"><span class="name-link" onclick="showTeacherProfile('${t.id}')">${esc(t.name)}</span> <span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span></div>
       <div class="sub">${esc(myB || "कोई batch नहीं")}${t.mobile ? " · " + esc(t.mobile) : ""}</div></div>
       ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
         <button class="btn small ghost" onclick="editTeacher('${t.id}')">बदलो</button></div>` : ""}
@@ -3146,7 +3385,7 @@ function renderStaff() {
   const list = staff.filter(x => x.active && !x.deleted_at).filter(x => !q || (x.name + " " + (x.post || "")).toLowerCase().includes(q));
   $("staffList").innerHTML = list.length ? list.map(x => `
     <div class="item"><div>
-      <div class="name">${esc(x.name)} <span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>
+      <div class="name"><span class="name-link" onclick="showStaffProfile('${x.id}')">${esc(x.name)}</span> <span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>
       ${x.post ? `<span class="badge">${esc(x.post)}</span>` : ""}</div>
       <div class="sub">${x.mobile ? esc(x.mobile) + " · " : ""}${x.joining_date ? "जुड़ा " + esc(x.joining_date) : ""}${isSuperAdmin() && staffSalary(x.id) ? " · salary ₹" + staffSalary(x.id).toLocaleString("en-IN") + "/महीना" : ""}</div>
     </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
@@ -4262,7 +4501,7 @@ $("sesSave").onclick = async () => {
 
 // ---------- Active / Inactive alag screen + Alumni ----------
 // Inactive/Delete sirf yahin se — main list me button nahi, galti nahi hogi.
-function activeRow(name, sub, status, toggleFn, deleteFn, restoreFn, id, extra) {
+function activeRow(name, sub, status, toggleFn, deleteFn, restoreFn, id, extra, profileFn) {
   const badge = status === "trash" ? '<span class="badge off">Trash</span>'
     : status === "active" ? '<span class="badge">Active</span>' : '<span class="badge off">Inactive</span>';
   const btns = status === "trash"
@@ -4270,7 +4509,7 @@ function activeRow(name, sub, status, toggleFn, deleteFn, restoreFn, id, extra) 
     : `<button class="btn small ${status === "active" ? "amber" : ""}" onclick="${toggleFn}('${id}')">${status === "active" ? "Inactive" : "Active"}</button>
        ${extra || ""}
        ${isSuperAdmin() ? `<button class="btn small danger" onclick="${deleteFn}('${id}')">हटाओ</button>` : ""}`;
-  return `<div class="item"><div><div class="name">${esc(name)} ${badge}</div>
+  return `<div class="item"><div><div class="name">${profileFn ? `<span class="name-link" onclick="${profileFn}('${id}')">${esc(name)}</span>` : esc(name)} ${badge}</div>
     <div class="sub">${esc(sub || "")}</div></div>
     <div class="row" style="flex:0 0 auto">${btns}</div></div>`;
 }
@@ -4296,14 +4535,14 @@ function renderActiveScreen() {
   $("activeStudents").innerHTML = stuRows.map(x =>
     activeRow(x.name, [batchName(x.batch_id), x.admission_no ? "ID " + x.admission_no : "", x.left_reason || ""].filter(Boolean).join(" · "),
       st(x), "toggleStudent", "deleteStudent", "restoreStudent", x.id,
-      x.active && !x.deleted_at ? `<button class="btn small ghost" onclick="markAlumni('${x.id}')">Alumni बनाओ</button>` : "")
+      x.active && !x.deleted_at ? `<button class="btn small ghost" onclick="markAlumni('${x.id}')">Alumni बनाओ</button>` : "", "showStudentProfile")
   ).join("") || '<p class="muted">कोई student नहीं मिला।</p>';
   $("activeTeachers").innerHTML = teaRows.map(x =>
-    activeRow(x.name, x.mobile || "", st(x), "toggleTeacher", "deleteTeacher", "restoreTeacher", x.id)
+    activeRow(x.name, x.mobile || "", st(x), "toggleTeacher", "deleteTeacher", "restoreTeacher", x.id, "", "showTeacherProfile")
   ).join("") || '<p class="muted">कोई teacher नहीं मिला।</p>';
   $("activeStaff").innerHTML = staffRows.map(x =>
     activeRow(x.name, [x.post || "", x.mobile || ""].filter(Boolean).join(" · "),
-      st(x), "toggleStaff", "deleteStaff", "restoreStaff", x.id)
+      st(x), "toggleStaff", "deleteStaff", "restoreStaff", x.id, "", "showStaffProfile")
   ).join("") || '<p class="muted">कोई staff नहीं मिला।</p>';
   const alumni = students.filter(x => !x.deleted_at && !x.active && (x.left_reason || "").toLowerCase().includes("alumni"));
   $("alumniCount").textContent = alumni.length;
