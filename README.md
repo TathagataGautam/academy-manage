@@ -1,0 +1,54 @@
+# तथागत PSC Academy — Management System (Phase 1)
+
+manage.tathagatapsc.in पर चलेगा। Page GitHub से, data Supabase (project: tathagata-academy, Mumbai) में।
+Phase 1: Login, Student, Teacher, Batch, Attendance, Fees (7 तारीख़ + ₹100 late fee), Active/Inactive, Trash/Restore, Undo/Redo, History, CSV download.
+
+## Setup — क्रम से (एक बार)
+
+### 1. Database बनाओ (schema.sql)
+1. supabase.com → project **tathagata-academy** खोलो
+2. बाईं ओर **SQL Editor** → **New query**
+3. `schema.sql` का पूरा content paste करो → **Run**
+4. "Success" आए तो तालिकाएँ, नियम (RLS) सब बन गए।
+
+### 2. अपना Admin login बनाओ
+1. Supabase → **Authentication → Users → Add user → Create new user**
+2. Email: अपना email, Password: मज़बूत password (note में रख लो, किसी को मत भेजो)
+3. "Auto Confirm User" चालू रखो → Create
+4. बने हुए user की **UID** copy करो
+5. SQL Editor में यह चलाओ (UID और नाम बदलकर):
+   ```sql
+   insert into public.profiles (id, name, role)
+   values ('यहाँ-UID-paste-करो', 'Tathagata', 'admin');
+   ```
+
+### 3. Teacher का login (जब teacher जोड़ना हो)
+1. Authentication → Users → Add user (teacher का email + password, Auto Confirm चालू)
+2. SQL Editor में:
+   ```sql
+   insert into public.profiles (id, name, role)
+   values ('teacher-की-UID', 'Teacher का नाम', 'teacher');
+   ```
+3. App में ज़्यादा → Teacher → नया Teacher: वही नाम लिखो (नाम profile से मेल खाए तो login अपने आप जुड़ जाएगा), batch चुनो।
+   Teacher सिर्फ़ अपने batch के student देखेगा, attendance लगाएगा, fees जमा करेगा।
+   Inactive करने पर उसका login बंद हो जाएगा।
+
+### 4. Website पर डालो (GitHub Pages + subdomain)
+1. GitHub पर नया repo बनाओ, जैसे `academy-manage` (public चलेगा — data Supabase में login के पीछे है, page में कोई गुप्त चीज़ नहीं; publishable key public-safe है)
+2. इस folder की `index.html` repo में डालो → Settings → Pages → Branch: main → Save
+3. Pages में Custom domain: `manage.tathagatapsc.in` लिखो
+4. Hostinger DNS में नया record: Type **CNAME**, Name **manage**, Target **tathagatagautam.github.io**
+5. कुछ मिनट बाद https://manage.tathagatapsc.in खुलेगा। Pages में "Enforce HTTPS" चालू कर दो।
+
+## रोज़ का काम
+- **Attendance:** नीचे Attendance → batch → तारीख़ → हाज़िर/ग़ैरहाज़िर/छुट्टी → Save
+- **Fees:** नीचे Fees → student → रकम → Save, receipt number अपने आप बनेगा (TPA-2026-001)
+- **ग़लती हो जाए:** नीचे "हो गया · Undo" पट्टी आएगी; पुराना काम ज़्यादा → History से Undo/Redo (30 दिन तक)
+- **Student गया:** हटाओ मत, **Inactive** करो — list से हट जाएगा, हिसाब सुरक्षित रहेगा
+- **Backup:** महीने में एक बार ज़्यादा → Settings से तीनों CSV download करके phone में रख लो
+
+## ध्यान रहे
+- **service_role key कभी किसी को मत दो** — app में सिर्फ़ publishable key है, असली सुरक्षा login + RLS नियमों से है।
+- Database password भूल जाओ तो Supabase Settings → Database से reset हो जाता है।
+- Free project एक हफ़्ता बिल्कुल इस्तेमाल न हो तो सो जाता है — रोज़ इस्तेमाल से नहीं सोएगा; सो जाए तो Supabase dashboard से एक click में जाग जाता है, data नहीं मिटता।
+- Internet चाहिए — net न हो तो entry बाद में डालनी होगी।

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>तथागत PSC Academy — Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#14532d;--green2:#166534;--light:#dcfce7;--bg:#f4f7f4;--card:#fff;--text:#1a2b1a;--muted:#5b6b5b;--red:#b91c1c;--amber:#b45309;--border:#d7e3d7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;padding-bottom:70px}
+header{background:var(--green);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header h1{font-size:17px}
+header .who{font-size:12px;opacity:.9;text-align:right}
+header button{background:#fff;color:var(--green);border:0;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin-bottom:10px;color:var(--green)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:#fff}
+.btn{display:inline-block;background:var(--green2);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn.small{padding:6px 10px;font-size:13px;margin-top:0}
+.btn.ghost{background:#fff;color:var(--green2);border:1px solid var(--green2)}
+.btn.danger{background:var(--red)}
+.btn.amber{background:var(--amber)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.row .btn{flex:0 0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--light);border-radius:12px;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block;color:var(--green)}
+.stat span{font-size:12px;color:var(--muted)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}
+.item .name{font-weight:600}
+.item .sub{font-size:12px;color:var(--muted)}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--light);color:var(--green);font-weight:700}
+.badge.off{background:#fee2e2;color:var(--red)}
+.badge.due{background:#fef3c7;color:var(--amber)}
+.chips{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:99px;border:1px solid var(--green2);background:#fff;color:var(--green2);cursor:pointer;font-size:13px;font-weight:600}
+.chip.on{background:var(--green2);color:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:10}
+nav button{flex:1;background:none;border:0;padding:10px 2px;font-size:12px;color:var(--muted);cursor:pointer}
+nav button.on{color:var(--green);font-weight:700}
+nav button span{display:block;font-size:19px}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#1a2b1a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:50;max-width:92vw;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+#toast button{background:#ffd98a;border:0;border-radius:8px;padding:4px 12px;font-weight:700;margin-left:10px;cursor:pointer}
+.att-btn{flex:0 0 auto;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:600}
+.att-btn.p.on{background:var(--green2);color:#fff}
+.att-btn.a.on{background:var(--red);color:#fff}
+.att-btn.l.on{background:var(--amber);color:#fff}
+.hidden{display:none!important}
+.err{color:var(--red);font-size:13px;margin-top:8px}
+.muted{color:var(--muted);font-size:13px}
+a{color:var(--green2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>तथागत PSC Academy</h1>
+  <div class="who"><div id="whoName"></div><button id="logoutBtn" class="hidden">Logout</button></div>
+</header>
+<main>
+  <!-- LOGIN -->
+  <section id="view-login" class="card">
+    <h2>Login</h2>
+    <label>Email</label><input id="loginEmail" type="email" autocomplete="username">
+    <label>Password</label><input id="loginPass" type="password" autocomplete="current-password">
+    <button class="btn" id="loginBtn" style="width:100%">Login करो</button>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="view-dashboard" class="hidden">
+    <div class="card"><h2>Dashboard</h2><div class="stats" id="dashStats"></div></div>
+    <div class="card"><h2>इस महीने fees बाकी</h2><div id="dashDue"></div></div>
+  </section>
+
+  <!-- STUDENTS -->
+  <section id="view-students" class="hidden">
+    <div class="card">
+      <h2>Student</h2>
+      <input id="stuSearch" placeholder="नाम से खोजो…">
+      <div class="chips" id="stuFilter">
+        <button class="chip on" data-f="active">Active</button>
+        <button class="chip" data-f="inactive">Inactive</button>
+        <button class="chip" data-f="all">सब</button>
+        <button class="chip" data-f="trash">Trash</button>
+      </div>
+      <div id="stuList"></div>
+      <button class="btn" id="stuAddBtn">+ नया Student</button>
+    </div>
+    <div class="card hidden" id="stuFormCard">
+      <h2 id="stuFormTitle">नया Student</h2>
+      <input type="hidden" id="stuId">
+      <label>नाम *</label><input id="stuName">
+      <label>पिता/माता का नाम</label><input id="stuParent">
+      <label>Mobile (parent का)</label><input id="stuMobile" inputmode="tel">
+      <label>Class</label><input id="stuClass">
+      <label>Batch</label><select id="stuBatch"></select>
+      <label>Fees (₹) — खाली छोड़ो तो batch की fees</label><input id="stuFee" inputmode="numeric">
+      <label>पता</label><input id="stuAddress">
+      <div class="row"><button class="btn" id="stuSave">Save</button>
+      <button class="btn ghost" id="stuCancel">रद्द</button></div>
+      <div class="err" id="stuErr"></div>
+    </div>
+  </section>
+
+  <!-- ATTENDANCE -->
+  <section id="view-attendance" class="hidden">
+    <div class="card">
+      <h2>Attendance</h2>
+      <label>Batch</label><select id="attBatch"></select>
+      <label>तारीख़</label><input id="attDate" type="date">
+      <div id="attList" style="margin-top:10px"></div>
+      <button class="btn" id="attSave" style="width:100%">Attendance Save करो</button>
+      <div class="err" id="attErr"></div>
+    </div>
+  </section>
+
+  <!-- FEES -->
+  <section id="view-fees" class="hidden">
+    <div class="card">
+      <h2>Fees जमा करो</h2>
+      <label>Student</label><select id="feeStudent"></select>
+      <div class="row">
+        <div><label>महीना</label><input id="feeMonth" type="month"></div>
+        <div><label>तय रकम (₹)</label><input id="feeDue" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label>जमा रकम (₹)</label><input id="feePaid" inputmode="numeric"></div>
+        <div><label>तारीख़</label><input id="feeDate" type="date"></div>
+      </div>
+      <label>तरीका</label>
+      <select id="feeMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select>
+      <div id="feeLateInfo" class="muted" style="margin-top:8px"></div>
+      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="feeWaive" style="width:auto"> Late fee माफ़ करो</label>
+      <button class="btn" id="feeSave" style="width:100%">Fees Save करो</button>
+      <div class="err" id="feeErr"></div>
+    </div>
+    <div class="card"><h2>इस महीने की बाकी fees</h2><div id="feeDueList"></div></div>
+    <div class="card"><h2>हाल की जमा fees</h2><div id="feeRecent"></div></div>
+  </section>
+
+  <!-- MORE -->
+  <section id="view-more" class="hidden">
+    <div class="card">
+      <h2>Teacher</h2><div id="teaList"></div>
+      <button class="btn" id="teaAddBtn">+ नया Teacher</button>
+      <div class="hidden" id="teaForm">
+        <input type="hidden" id="teaId">
+        <label>नाम *</label><input id="teaName">
+        <label>Mobile</label><input id="teaMobile" inputmode="tel">
+        <label>Login email (Supabase Auth में बनाया हुआ)</label><input id="teaEmail" type="email">
+        <label>कौन-से batch पढ़ाता है</label><div id="teaBatches"></div>
+        <div class="row"><button class="btn" id="teaSave">Save</button>
+        <button class="btn ghost" id="teaCancel">रद्द</button></div>
+        <div class="err" id="teaErr"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Batch</h2><div id="batchList"></div>
+      <button class="btn" id="batchAddBtn">+ नया Batch</button>
+      <div class="hidden" id="batchForm">
+        <input type="hidden" id="batchId">
+        <label>Batch का नाम *</label><input id="batchName">
+        <div class="row">
+          <div><label>समय</label><input id="batchTiming" placeholder="4:00–6:00 PM"></div>
+          <div><label>दिन</label><input id="batchDays" placeholder="सोम–शनि"></div>
+        </div>
+        <div class="row">
+          <div><label>Fees (₹)</label><input id="batchFee" inputmode="numeric"></div>
+          <div><label>Fees का समय</label><select id="batchCycle"><option value="monthly">हर महीने</option><option value="yearly">साल की</option></select></div>
+        </div>
+        <div class="row"><button class="btn" id="batchSave">Save</button>
+        <button class="btn ghost" id="batchCancel">रद्द</button></div>
+        <div class="err" id="batchErr"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Settings / Data</h2>
+      <p class="muted">Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।</p>
+      <div class="row">
+        <button class="btn ghost small" data-csv="students">Student CSV</button>
+        <button class="btn ghost small" data-csv="fees_payments">Fees CSV</button>
+        <button class="btn ghost small" data-csv="attendance">Attendance CSV</button>
+      </div>
+    </div>
+    <div class="card"><h2>History (किसने, कब, क्या)</h2><div id="historyList"></div></div>
+  </section>
+</main>
+<nav id="bottomNav" class="hidden">
+  <button data-view="dashboard" class="on"><span>🏠</span>Dashboard</button>
+  <button data-view="students"><span>🎒</span>Student</button>
+  <button data-view="attendance"><span>✅</span>Attendance</button>
+  <button data-view="fees"><span>💰</span>Fees</button>
+  <button data-view="more"><span>☰</span>ज़्यादा</button>
+</nav>
+<div id="toast"></div>
+<script>
+const SUPABASE_URL = "https://mcwevosxaiwuziseiqmw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_eauuHDJoD-MyicP0rGRkMw_ABVD4Qgs"; // publishable/anon — public-safe, असली सुरक्षा RLS से
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD local
+const thisMonth = () => today().slice(0,7);
+let me = null;             // profile {id,name,role,active}
+let batches = [], students = [], teachers = [];
+let stuFilterVal = "active";
+let attState = {};         // student_id -> status
+let lastAction = null;     // undo के लिए activity_log row
+
+// ---------- Toast + Undo/Redo ----------
+function toast(msg, undoable) {
+  const t = $("toast");
+  t.innerHTML = esc(msg) + (undoable ? ' <button id="undoBtn">Undo</button>' : "");
+  t.style.display = "block";
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = "none", undoable ? 12000 : 3500);
+  if (undoable) $("undoBtn").onclick = () => doUndo(false);
+}
+async function logAction(action, table, recordId, desc, before, after) {
+  const { data } = await sb.from("activity_log").insert({
+    actor: me.id, actor_name: me.name, action, table_name: table,
+    record_id: recordId, description: desc, before_data: before, after_data: after
+  }).select().single();
+  lastAction = data || null;
+  return lastAction;
+}
+async function applyReverse(row, redo) {
+  // undo: after -> before ; redo: before -> after
+  const from = redo ? row.before_data : row.after_data;
+  const to   = redo ? row.after_data  : row.before_data;
+  const tbl = row.table_name;
+  if (Array.isArray(to)) {           // attendance batch-save जैसा bulk
+    for (const rec of to) {
+      if (rec._deleted) await sb.from(tbl).delete().eq("id", rec.id);
+      else await sb.from(tbl).upsert(rec);
+    }
+    return;
+  }
+  if (!to) {                          // insert का undo = record हटाओ (soft)
+    if (tbl === "fees_payments" || tbl === "attendance")
+      await sb.from(tbl).update({deleted_at: new Date().toISOString()}).eq("id", row.record_id);
+    else
+      await sb.from(tbl).update({deleted_at: new Date().toISOString()}).eq("id", row.record_id);
+    return;
+  }
+  const clean = {...to}; delete clean.created_at;
+  const { error } = await sb.from(tbl).upsert(clean);
+  if (error) throw error;
+}
+async function doUndo(redo) {
+  if (!lastAction) return;
+  try {
+    await applyReverse(lastAction, redo);
+    await sb.from("activity_log").update({undone: !redo}).eq("id", lastAction.id);
+    $("toast").innerHTML = redo ? "Redo हो गया" : 'वापस हो गया <button id="redoBtn">Redo</button>';
+    if (!redo) $("redoBtn").onclick = () => doUndo(true);
+    setTimeout(() => $("toast").style.display = "none", 6000);
+    await refreshAll();
+  } catch (e) { toast("Undo नहीं हुआ: " + e.message); }
+}
+async function undoFromHistory(id) {
+  const { data: row } = await sb.from("activity_log").select("*").eq("id", id).single();
+  if (!row) return;
+  if (Date.now() - new Date(row.created_at) > 30*24*3600*1000) return toast("30 दिन से पुराना काम वापस नहीं होगा");
+  lastAction = row;
+  await doUndo(row.undone);
+}
+
+// ---------- Login / session ----------
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) await afterLogin(session.user);
+}
+$("loginBtn").onclick = async () => {
+  $("loginErr").textContent = "";
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: $("loginEmail").value.trim(), password: $("loginPass").value });
+  if (error) return $("loginErr").textContent = "Login नहीं हुआ: " + error.message;
+  await afterLogin(data.user);
+};
+$("logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function afterLogin(user) {
+  const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).single();
+  if (!prof) { $("loginErr").textContent = "तुम्हारा profile नहीं बना है — Admin से कहो।"; await sb.auth.signOut(); return; }
+  if (!prof.active) { $("loginErr").textContent = "तुम्हारा login बंद है — Admin से कहो।"; await sb.auth.signOut(); return; }
+  me = prof;
+  $("whoName").textContent = me.name + (me.role === "admin" ? " (Admin)" : " (Teacher)");
+  $("logoutBtn").classList.remove("hidden");
+  $("view-login").classList.add("hidden");
+  $("bottomNav").classList.remove("hidden");
+  $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth();
+  showView("dashboard");
+  await refreshAll();
+}
+function showView(v) {
+  ["dashboard","students","attendance","fees","more"].forEach(x =>
+    $("view-" + x).classList.toggle("hidden", x !== v));
+  document.querySelectorAll("#bottomNav button").forEach(b =>
+    b.classList.toggle("on", b.dataset.view === v));
+  if (v === "dashboard") renderDashboard();
+  if (v === "more") renderHistory();
+}
+document.querySelectorAll("#bottomNav button").forEach(b =>
+  b.onclick = () => showView(b.dataset.view));
+
+async function refreshAll() {
+  const [b, s, t] = await Promise.all([
+    sb.from("batches").select("*").is("deleted_at", null).order("name"),
+    sb.from("students").select("*").order("name"),
+    sb.from("teachers").select("*").is("deleted_at", null).order("name"),
+  ]);
+  batches = b.data || []; students = s.data || []; teachers = t.data || [];
+  fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches();
+  renderAttendance(); renderFeeForm(); renderDashboard();
+}
+const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
+const isAdmin = () => me && me.role === "admin";
+
+// ---------- Dashboard ----------
+async function renderDashboard() {
+  if (!me) return;
+  const activeStu = students.filter(s => s.active && !s.deleted_at).length;
+  const [{ count: attCount }, feesRes] = await Promise.all([
+    sb.from("attendance").select("id", {count:"exact", head:true})
+      .eq("date", today()).eq("status","present").is("deleted_at", null),
+    sb.from("fees_payments").select("*").eq("month", thisMonth()).is("deleted_at", null),
+  ]);
+  const fees = feesRes.data || [];
+  const collected = fees.reduce((a,f) => a + Number(f.amount_paid), 0);
+  $("dashStats").innerHTML = `
+    <div class="stat"><b>${activeStu}</b><span>Active student</span></div>
+    <div class="stat"><b>${attCount ?? 0}</b><span>आज हाज़िर</span></div>
+    <div class="stat"><b>₹${collected.toLocaleString("en-IN")}</b><span>इस महीने fees आई</span></div>
+    <div class="stat"><b>${batches.filter(b=>b.active).length}</b><span>चल रहे batch</span></div>`;
+  renderDueList($("dashDue"), fees);
+}
+function dueRows(fees) {
+  const paidBy = {};
+  fees.forEach(f => paidBy[f.student_id] = (paidBy[f.student_id]||0) + Number(f.amount_paid));
+  return students.filter(s => s.active && !s.deleted_at).map(s => {
+    const batch = batches.find(b => b.id === s.batch_id);
+    const due = Number(s.fee_amount ?? batch?.fee_amount ?? 0);
+    const paid = paidBy[s.id] || 0;
+    const late = (new Date().getDate() > 7 && paid < due) ? 100 : 0;
+    return { s, due, paid, late, balance: due + late - paid };
+  }).filter(r => r.due > 0 && r.balance > 0);
+}
+function renderDueList(el, fees) {
+  const rows = dueRows(fees);
+  el.innerHTML = rows.length ? rows.map(r => `
+    <div class="item"><div><div class="name">${esc(r.s.name)}</div>
+    <div class="sub">${esc(batchName(r.s.batch_id))} · तय ₹${r.due} · जमा ₹${r.paid}${r.late ? " · late fee ₹100" : ""}</div></div>
+    <span class="badge due">बाकी ₹${r.balance}</span></div>`).join("")
+    : '<p class="muted">सबकी fees आ गई है 🎉</p>';
+}
+
+// ---------- Students ----------
+function fillBatchSelects() {
+  const opts = batches.filter(b => b.active)
+    .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  $("stuBatch").innerHTML = '<option value="">— batch चुनो —</option>' + opts;
+  $("attBatch").innerHTML = opts || '<option value="">कोई batch नहीं</option>';
+}
+function renderStudents() {
+  const q = $("stuSearch").value.trim().toLowerCase();
+  let list = students.filter(s => {
+    if (stuFilterVal === "trash") return !!s.deleted_at;
+    if (s.deleted_at) return false;
+    if (stuFilterVal === "active") return s.active;
+    if (stuFilterVal === "inactive") return !s.active;
+    return true;
+  }).filter(s => !q || s.name.toLowerCase().includes(q));
+  $("stuList").innerHTML = list.length ? list.map(s => `
+    <div class="item"><div>
+      <div class="name">${esc(s.name)} <span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span></div>
+      <div class="sub">${esc(batchName(s.batch_id))}${s.class_name ? " · " + esc(s.class_name) : ""}${s.mobile ? " · " + esc(s.mobile) : ""}</div>
+    </div><div class="row" style="flex:0 0 auto">
+      ${s.deleted_at
+        ? `<button class="btn small" onclick="restoreStudent('${s.id}')">Restore</button>`
+        : `<button class="btn small ghost" onclick="editStudent('${s.id}')">बदलो</button>
+           <button class="btn small ${s.active ? "amber" : ""}" onclick="toggleStudent('${s.id}')">${s.active ? "Inactive" : "Active"}</button>
+           ${isAdmin() ? `<button class="btn small danger" onclick="deleteStudent('${s.id}')">हटाओ</button>` : ""}`}
+    </div></div>`).join("")
+    : '<p class="muted">कोई student नहीं मिला।</p>';
+  $("stuAddBtn").style.display = isAdmin() ? "" : "none";
+}
+$("stuSearch").oninput = renderStudents;
+document.querySelectorAll("#stuFilter .chip").forEach(c => c.onclick = () => {
+  document.querySelectorAll("#stuFilter .chip").forEach(x => x.classList.remove("on"));
+  c.classList.add("on"); stuFilterVal = c.dataset.f; renderStudents();
+});
+$("stuAddBtn").onclick = () => {
+  $("stuId").value = ""; $("stuFormTitle").textContent = "नया Student";
+  ["stuName","stuParent","stuMobile","stuClass","stuFee","stuAddress"].forEach(i => $(i).value = "");
+  $("stuFormCard").classList.remove("hidden"); $("stuName").focus();
+};
+$("stuCancel").onclick = () => $("stuFormCard").classList.add("hidden");
+window.editStudent = id => {
+  const s = students.find(x => x.id === id); if (!s) return;
+  $("stuId").value = s.id; $("stuFormTitle").textContent = "Student बदलो";
+  $("stuName").value = s.name; $("stuParent").value = s.parent_name || "";
+  $("stuMobile").value = s.mobile || ""; $("stuClass").value = s.class_name || "";
+  $("stuBatch").value = s.batch_id || ""; $("stuFee").value = s.fee_amount ?? "";
+  $("stuAddress").value = s.address || "";
+  $("stuFormCard").classList.remove("hidden"); window.scrollTo(0, document.body.scrollHeight);
+};
+$("stuSave").onclick = async () => {
+  const name = $("stuName").value.trim();
+  if (!name) return $("stuErr").textContent = "नाम ज़रूरी है।";
+  const rec = { name, parent_name: $("stuParent").value.trim() || null,
+    mobile: $("stuMobile").value.trim() || null, class_name: $("stuClass").value.trim() || null,
+    batch_id: $("stuBatch").value || null,
+    fee_amount: $("stuFee").value ? Number($("stuFee").value) : null,
+    address: $("stuAddress").value.trim() || null, updated_at: new Date().toISOString() };
+  const id = $("stuId").value;
+  let before = null, after, error;
+  if (id) {
+    before = students.find(s => s.id === id);
+    ({ data: after, error } = await sb.from("students").update(rec).eq("id", id).select().single());
+  } else {
+    ({ data: after, error } = await sb.from("students").insert(rec).select().single());
+  }
+  if (error) return $("stuErr").textContent = error.message;
+  await logAction(id ? "update" : "insert", "students", after.id,
+    (id ? "Student बदला: " : "Student जोड़ा: ") + name, before, after);
+  $("stuFormCard").classList.add("hidden");
+  await refreshAll(); toast("Student save हो गया", true);
+};
+window.toggleStudent = async id => {
+  const s = students.find(x => x.id === id);
+  const { data: after, error } = await sb.from("students")
+    .update({active: !s.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("update", "students", id,
+    s.name + (after.active ? " Active हुआ" : " Inactive हुआ"), s, after);
+  await refreshAll(); toast(after.active ? "Active हो गया" : "Inactive हो गया", true);
+};
+window.deleteStudent = async id => {
+  const s = students.find(x => x.id === id);
+  const typed = prompt(`"${s.name}" को हटाना है तो नाम लिखकर पक्का करो।\nRecord Trash में जाएगा, वहाँ से Restore हो सकेगा।\nFees/attendance का हिसाब हो तो Inactive करना सही रहेगा।`);
+  if (typed !== s.name) return toast("नाम मेल नहीं खाया — नहीं हटाया।");
+  const { data: after, error } = await sb.from("students")
+    .update({deleted_at: new Date().toISOString()}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", "students", id, "Student हटाया: " + s.name, s, after);
+  await refreshAll(); toast("Trash में चला गया", true);
+};
+window.restoreStudent = async id => {
+  const s = students.find(x => x.id === id);
+  const { data: after, error } = await sb.from("students")
+    .update({deleted_at: null}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("restore", "students", id, "Student वापस आया: " + s.name, s, after);
+  await refreshAll(); toast("वापस आ गया", true);
+};
+
+// ---------- Attendance ----------
+async function renderAttendance() {
+  const batchId = $("attBatch").value, date = $("attDate").value || today();
+  const list = students.filter(s => s.active && !s.deleted_at && s.batch_id === batchId);
+  attState = {};
+  if (batchId) {
+    const { data } = await sb.from("attendance").select("*")
+      .eq("batch_id", batchId).eq("date", date).is("deleted_at", null);
+    (data || []).forEach(a => attState[a.student_id] = a.status);
+  }
+  list.forEach(s => { if (!attState[s.id]) attState[s.id] = "present"; });
+  $("attList").innerHTML = list.length ? list.map(s => `
+    <div class="item"><div class="name">${esc(s.name)}</div>
+    <div class="row" style="flex:0 0 auto">
+      <button class="att-btn p ${attState[s.id]==="present"?"on":""}" onclick="setAtt('${s.id}','present',this)">हाज़िर</button>
+      <button class="att-btn a ${attState[s.id]==="absent"?"on":""}" onclick="setAtt('${s.id}','absent',this)">ग़ैरहाज़िर</button>
+      <button class="att-btn l ${attState[s.id]==="leave"?"on":""}" onclick="setAtt('${s.id}','leave',this)">छुट्टी</button>
+    </div></div>`).join("")
+    : '<p class="muted">इस batch में कोई Active student नहीं है।</p>';
+}
+window.setAtt = (sid, status, btn) => {
+  attState[sid] = status;
+  btn.parentElement.querySelectorAll(".att-btn").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on");
+};
+$("attBatch").onchange = renderAttendance;
+$("attDate").onchange = renderAttendance;
+$("attSave").onclick = async () => {
+  const batchId = $("attBatch").value, date = $("attDate").value;
+  if (!batchId || !date) return $("attErr").textContent = "Batch और तारीख़ चुनो।";
+  const { data: before } = await sb.from("attendance").select("*")
+    .eq("batch_id", batchId).eq("date", date);
+  const rows = Object.entries(attState).map(([student_id, status]) =>
+    ({ student_id, batch_id: batchId, date, status, marked_by: me.id, deleted_at: null }));
+  const { data: after, error } = await sb.from("attendance")
+    .upsert(rows, { onConflict: "student_id,date" }).select();
+  if (error) return $("attErr").textContent = error.message;
+  // undo के लिए: पहले जो नहीं था वह _deleted निशान के साथ
+  const beforeIds = new Set((before || []).map(r => r.id));
+  const beforeForUndo = (after || []).map(r =>
+    beforeIds.has(r.id) ? (before.find(b => b.id === r.id)) : { id: r.id, _deleted: true });
+  await logAction("update", "attendance", null,
+    `Attendance save: ${batchName(batchId)} · ${date} · ${rows.length} student`,
+    beforeForUndo, after);
+  toast("Attendance save हो गई", true);
+  renderDashboard();
+};
+
+// ---------- Fees ----------
+function renderFeeForm() {
+  const list = students.filter(s => s.active && !s.deleted_at);
+  $("feeStudent").innerHTML = list.map(s =>
+    `<option value="${s.id}">${esc(s.name)} (${esc(batchName(s.batch_id))})</option>`).join("")
+    || '<option value="">कोई student नहीं</option>';
+  feeStudentChanged(); renderFeesLists();
+}
+function feeStudentChanged() {
+  const s = students.find(x => x.id === $("feeStudent").value);
+  const batch = s && batches.find(b => b.id === s.batch_id);
+  const due = s ? Number(s.fee_amount ?? batch?.fee_amount ?? 0) : 0;
+  $("feeDue").value = due || "";
+  $("feePaid").value = due || "";
+  feeLateChanged();
+}
+function feeLateChanged() {
+  const d = $("feeDate").value ? new Date($("feeDate").value) : new Date();
+  const late = d.getDate() > 7;
+  $("feeLateInfo").textContent = late
+    ? "⚠️ 7 तारीख़ के बाद जमा हो रही है — ₹100 late fee लगेगा" + ($("feeWaive").checked ? " (माफ़ किया गया)" : "")
+    : "7 तारीख़ तक है — late fee नहीं लगेगा।";
+}
+$("feeStudent").onchange = feeStudentChanged;
+$("feeDate").onchange = feeLateChanged;
+$("feeWaive").onchange = feeLateChanged;
+$("feeSave").onclick = async () => {
+  const sid = $("feeStudent").value;
+  if (!sid) return $("feeErr").textContent = "Student चुनो।";
+  const paidOn = $("feeDate").value || today();
+  const late = new Date(paidOn).getDate() > 7 && !$("feeWaive").checked ? 100 : 0;
+  const rec = { student_id: sid, month: $("feeMonth").value || thisMonth(),
+    amount_due: Number($("feeDue").value || 0), amount_paid: Number($("feePaid").value || 0),
+    late_fee: late, late_fee_waived: $("feeWaive").checked, paid_on: paidOn,
+    method: $("feeMethod").value, collected_by: me.id };
+  const { data: after, error } = await sb.from("fees_payments").insert(rec).select().single();
+  if (error) return $("feeErr").textContent = error.message;
+  const s = students.find(x => x.id === sid);
+  await logAction("insert", "fees_payments", after.id,
+    `Fees जमा: ${s?.name} ₹${rec.amount_paid} (${after.receipt_no})`, null, after);
+  toast(`Fees जमा हो गई · Receipt ${after.receipt_no}`, true);
+  renderFeesLists(); renderDashboard();
+};
+async function renderFeesLists() {
+  const { data } = await sb.from("fees_payments").select("*")
+    .is("deleted_at", null).order("created_at", {ascending:false}).limit(50);
+  const all = data || [];
+  renderDueList($("feeDueList"), all.filter(f => f.month === thisMonth()));
+  $("feeRecent").innerHTML = all.length ? all.slice(0, 15).map(f => {
+    const s = students.find(x => x.id === f.student_id);
+    return `<div class="item"><div><div class="name">${esc(s?.name || "—")} · ₹${Number(f.amount_paid).toLocaleString("en-IN")}</div>
+      <div class="sub">${esc(f.month)} · ${esc(f.paid_on)} · ${esc(f.method)} · Receipt ${esc(f.receipt_no || "")}${f.late_fee ? " · late fee ₹" + f.late_fee : ""}</div></div></div>`;
+  }).join("") : '<p class="muted">अभी कोई fees जमा नहीं हुई।</p>';
+}
+
+// ---------- Teachers ----------
+async function renderTeachers() {
+  const { data: links } = await sb.from("batch_teachers").select("*");
+  $("teaList").innerHTML = teachers.length ? teachers.map(t => {
+    const myB = (links || []).filter(l => l.teacher_id === t.id).map(l => batchName(l.batch_id)).join(", ");
+    return `<div class="item"><div>
+      <div class="name">${esc(t.name)} <span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span></div>
+      <div class="sub">${esc(myB || "कोई batch नहीं")}${t.mobile ? " · " + esc(t.mobile) : ""}</div></div>
+      ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+        <button class="btn small ghost" onclick="editTeacher('${t.id}')">बदलो</button>
+        <button class="btn small ${t.active ? "amber" : ""}" onclick="toggleTeacher('${t.id}')">${t.active ? "Inactive" : "Active"}</button>
+        <button class="btn small danger" onclick="deleteTeacher('${t.id}')">हटाओ</button></div>` : ""}
+    </div>`;
+  }).join("") : '<p class="muted">कोई teacher नहीं है।</p>';
+  $("teaAddBtn").style.display = isAdmin() ? "" : "none";
+  $("teaBatches").innerHTML = batches.filter(b => b.active).map(b =>
+    `<label class="row" style="justify-content:flex-start;gap:8px;color:var(--text)">
+       <input type="checkbox" class="teaBatchChk" value="${b.id}" style="width:auto"> ${esc(b.name)}</label>`).join("");
+}
+$("teaAddBtn").onclick = () => {
+  $("teaId").value = ""; ["teaName","teaMobile","teaEmail"].forEach(i => $(i).value = "");
+  document.querySelectorAll(".teaBatchChk").forEach(c => c.checked = false);
+  $("teaForm").classList.remove("hidden");
+};
+$("teaCancel").onclick = () => $("teaForm").classList.add("hidden");
+window.editTeacher = async id => {
+  const t = teachers.find(x => x.id === id); if (!t) return;
+  $("teaId").value = t.id; $("teaName").value = t.name;
+  $("teaMobile").value = t.mobile || ""; $("teaEmail").value = t.email || "";
+  const { data: links } = await sb.from("batch_teachers").select("*").eq("teacher_id", id);
+  const mine = new Set((links || []).map(l => l.batch_id));
+  document.querySelectorAll(".teaBatchChk").forEach(c => c.checked = mine.has(c.value));
+  $("teaForm").classList.remove("hidden");
+};
+$("teaSave").onclick = async () => {
+  const name = $("teaName").value.trim();
+  if (!name) return $("teaErr").textContent = "नाम ज़रूरी है।";
+  const email = $("teaEmail").value.trim() || null;
+  let profileId = null;
+  if (email) { // Auth user का profile email से जोड़ो (profile admin पहले बनाता है — README देखो)
+    const { data: profs } = await sb.from("profiles").select("id,name,role");
+    // email profiles में नहीं रहता; नाम से मिलान की कोशिश, न मिले तो बाद में जोड़ना होगा
+    const match = (profs || []).find(p => p.role === "teacher" && p.name === name);
+    if (match) profileId = match.id;
+  }
+  const rec = { name, mobile: $("teaMobile").value.trim() || null, email,
+    ...(profileId ? {profile_id: profileId} : {}), updated_at: new Date().toISOString() };
+  const id = $("teaId").value;
+  let before = null, after, error;
+  if (id) { before = teachers.find(t => t.id === id);
+    ({ data: after, error } = await sb.from("teachers").update(rec).eq("id", id).select().single());
+  } else ({ data: after, error } = await sb.from("teachers").insert(rec).select().single());
+  if (error) return $("teaErr").textContent = error.message;
+  const chosen = [...document.querySelectorAll(".teaBatchChk:checked")].map(c => c.value);
+  await sb.from("batch_teachers").delete().eq("teacher_id", after.id);
+  if (chosen.length) await sb.from("batch_teachers")
+    .insert(chosen.map(batch_id => ({ batch_id, teacher_id: after.id })));
+  await logAction(id ? "update" : "insert", "teachers", after.id,
+    (id ? "Teacher बदला: " : "Teacher जोड़ा: ") + name, before, after);
+  $("teaForm").classList.add("hidden");
+  await refreshAll(); toast("Teacher save हो गया", true);
+};
+window.toggleTeacher = async id => {
+  const t = teachers.find(x => x.id === id);
+  const { data: after, error } = await sb.from("teachers")
+    .update({active: !t.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  if (t.profile_id) await sb.from("profiles").update({active: after.active}).eq("id", t.profile_id);
+  await logAction("update", "teachers", id, t.name + (after.active ? " Active" : " Inactive (login बंद)"), t, after);
+  await refreshAll(); toast(after.active ? "Active हो गया" : "Inactive — login बंद", true);
+};
+window.deleteTeacher = async id => {
+  const t = teachers.find(x => x.id === id);
+  if (prompt(`"${t.name}" हटाना है तो नाम लिखो:`) !== t.name) return toast("नहीं हटाया।");
+  const { data: after, error } = await sb.from("teachers")
+    .update({deleted_at: new Date().toISOString(), active: false}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  if (t.profile_id) await sb.from("profiles").update({active: false}).eq("id", t.profile_id);
+  await logAction("delete", "teachers", id, "Teacher हटाया: " + t.name, t, after);
+  await refreshAll(); toast("Teacher हट गया", true);
+};
+
+// ---------- Batches ----------
+function renderBatches() {
+  $("batchList").innerHTML = batches.length ? batches.map(b => `
+    <div class="item"><div>
+      <div class="name">${esc(b.name)} <span class="badge ${b.active ? "" : "off"}">${b.active ? "चल रहा है" : "बंद"}</span></div>
+      <div class="sub">${esc(b.timing || "")}${b.days ? " · " + esc(b.days) : ""} · Fees ₹${Number(b.fee_amount).toLocaleString("en-IN")} ${b.fee_cycle === "yearly" ? "/साल" : "/महीना"} · ${students.filter(s=>s.batch_id===b.id&&s.active&&!s.deleted_at).length} student</div>
+    </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+      <button class="btn small ghost" onclick="editBatch('${b.id}')">बदलो</button>
+      <button class="btn small ${b.active ? "amber" : ""}" onclick="toggleBatch('${b.id}')">${b.active ? "बंद करो" : "चालू करो"}</button></div>` : ""}
+    </div>`).join("") : '<p class="muted">कोई batch नहीं है — पहला batch बनाओ।</p>';
+  $("batchAddBtn").style.display = isAdmin() ? "" : "none";
+}
+$("batchAddBtn").onclick = () => {
+  $("batchId").value = "";
+  ["batchName","batchTiming","batchDays","batchFee"].forEach(i => $(i).value = "");
+  $("batchForm").classList.remove("hidden");
+};
+$("batchCancel").onclick = () => $("batchForm").classList.add("hidden");
+window.editBatch = id => {
+  const b = batches.find(x => x.id === id); if (!b) return;
+  $("batchId").value = b.id; $("batchName").value = b.name;
+  $("batchTiming").value = b.timing || ""; $("batchDays").value = b.days || "";
+  $("batchFee").value = b.fee_amount; $("batchCycle").value = b.fee_cycle;
+  $("batchForm").classList.remove("hidden");
+};
+$("batchSave").onclick = async () => {
+  const name = $("batchName").value.trim();
+  if (!name) return $("batchErr").textContent = "Batch का नाम ज़रूरी है।";
+  const rec = { name, timing: $("batchTiming").value.trim() || null,
+    days: $("batchDays").value.trim() || null,
+    fee_amount: Number($("batchFee").value || 0), fee_cycle: $("batchCycle").value,
+    updated_at: new Date().toISOString() };
+  const id = $("batchId").value;
+  let before = null, after, error;
+  if (id) { before = batches.find(b => b.id === id);
+    ({ data: after, error } = await sb.from("batches").update(rec).eq("id", id).select().single());
+  } else ({ data: after, error } = await sb.from("batches").insert(rec).select().single());
+  if (error) return $("batchErr").textContent = error.message;
+  await logAction(id ? "update" : "insert", "batches", after.id,
+    (id ? "Batch बदला: " : "Batch बनाया: ") + name, before, after);
+  $("batchForm").classList.add("hidden");
+  await refreshAll(); toast("Batch save हो गया", true);
+};
+window.toggleBatch = async id => {
+  const b = batches.find(x => x.id === id);
+  const { data: after, error } = await sb.from("batches")
+    .update({active: !b.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("update", "batches", id, b.name + (after.active ? " चालू" : " बंद"), b, after);
+  await refreshAll(); toast(after.active ? "Batch चालू" : "Batch बंद", true);
+};
+
+// ---------- History + CSV ----------
+async function renderHistory() {
+  const { data } = await sb.from("activity_log").select("*")
+    .order("created_at", {ascending:false}).limit(50);
+  $("historyList").innerHTML = (data || []).length ? data.map(r => `
+    <div class="item"><div>
+      <div class="name" style="font-size:14px">${esc(r.description || r.action)}</div>
+      <div class="sub">${esc(r.actor_name || "")} · ${new Date(r.created_at).toLocaleString("hi-IN")}${r.undone ? " · वापस किया गया" : ""}</div>
+    </div><button class="btn small ghost" onclick="undoFromHistory('${r.id}')">${r.undone ? "Redo" : "Undo"}</button></div>`).join("")
+    : '<p class="muted">अभी कोई history नहीं है।</p>';
+}
+window.undoFromHistory = undoFromHistory;
+document.querySelectorAll("[data-csv]").forEach(btn => btn.onclick = async () => {
+  if (!isAdmin()) return toast("Data download सिर्फ़ Admin कर सकता है।");
+  const table = btn.dataset.csv;
+  const { data, error } = await sb.from(table).select("*");
+  if (error) return toast(error.message);
+  if (!data.length) return toast("Data खाली है।");
+  const cols = Object.keys(data[0]);
+  const csv = [cols.join(",")].concat(data.map(r =>
+    cols.map(c => `"${String(r[c] ?? "").replace(/"/g,'""')}"`).join(","))).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type:"text/csv"}));
+  a.download = table + "-" + today() + ".csv"; a.click();
+});
+
+init();
+</script>
+</body>
+</html>
