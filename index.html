@@ -509,6 +509,17 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <h2 style="margin-top:16px">⚠️ देर से वापस (overdue)</h2><div id="overdueList"></div>
       <h2 style="margin-top:16px">बाहर गई किताबें</h2><div id="issuedList"></div>
     </div>
+
+    <div class="card" id="libAttCard">
+      <h2>✅ Library Attendance</h2>
+      <div id="libAttNotice"></div>
+      <p class="muted">Library member की हाज़िरी — सब पहले से हाज़िर (P) चुने हैं, सिर्फ़ ग़ैरहाज़िर (A) / छुट्टी (L) वाले को tap करो। यह screen सिर्फ़ Admin/Principal और Library attendance का tick पाए teacher को दिखेगी।</p>
+      <label>तारीख़</label><input id="libAttDate" type="date">
+      <div id="libAttList" style="margin-top:8px"></div>
+      <div id="libAttSummary" class="muted" style="margin-top:8px"></div>
+      <button class="btn" id="libAttSave" style="width:100%">Library Attendance Save करो</button>
+      <div class="err" id="libAttErr"></div>
+    </div>
   </section>
 
   <!-- MORE -->
@@ -659,6 +670,36 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="row" style="margin-top:6px"><button type="button" class="btn small ghost hidden" id="teaPhotoRemove">Photo हटाओ</button><span class="muted" id="teaPhotoInfo"></span></div>
       </div></div>
         <label>Mobile</label><input id="teaMobile" inputmode="tel">
+        <div class="row">
+          <div><label>Qualification (पढ़ाई)</label><input id="teaQualification" placeholder="जैसे M.Sc, B.Ed"></div>
+          <div><label>Experience (अनुभव)</label><input id="teaExperience" placeholder="जैसे 5 साल"></div>
+        </div>
+        <div class="row">
+          <div><label>जन्म तारीख़ (DOB)</label><input id="teaDob" type="date"></div>
+          <div><label>लिंग</label><select id="teaGender"><option value="">— चुनो —</option><option value="male">पुरुष</option><option value="female">महिला</option><option value="other">अन्य</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>जुड़ने की तारीख़</label><input id="teaJoining" type="date"></div>
+          <div><label>Full time / Part time</label><select id="teaEmployment"><option value="full_time">Full time</option><option value="part_time">Part time</option></select></div>
+        </div>
+        <label>पता (Address)</label><input id="teaAddress">
+        <div id="teaPrivateBox">
+          <label>महीने की salary (₹) — सिर्फ़ Admin को दिखेगी</label>
+          <input id="teaSalary" inputmode="numeric">
+          <div class="row">
+            <div><label>Aadhaar / ID नंबर (चाहो तो) — सिर्फ़ Admin</label><input id="teaIdNo"></div>
+            <div><label>UPI ID — सिर्फ़ Admin</label><input id="teaUpi" placeholder="जैसे naam@upi"></div>
+          </div>
+          <div class="row">
+            <div><label>Bank का नाम — सिर्फ़ Admin</label><input id="teaBankName"></div>
+            <div><label>Account नंबर — सिर्फ़ Admin</label><input id="teaBankAccount"></div>
+            <div><label>IFSC — सिर्फ़ Admin</label><input id="teaBankIfsc"></div>
+          </div>
+          <div class="row">
+            <div><label>Emergency contact — नाम</label><input id="teaEmergencyName"></div>
+            <div><label>Emergency contact — mobile</label><input id="teaEmergencyMobile" inputmode="tel"></div>
+          </div>
+        </div>
         <label>Login email</label><input id="teaEmail" type="email">
         <p class="muted">तुम्हारा यह add करना ही असली entry है। Teacher login screen पर इसी email से अपना password बनाएगा — system email मिलाकर उसे इसी record से जोड़ देगा और ऊपर tick किए batch के attendance rights उसे मिल जाएँगे।</p>
         <label>कौन-से batch पढ़ाता है</label><div id="teaBatches" class="batch-checks"></div>
@@ -700,10 +741,34 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         </div>
         <label>Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए)</label>
         <p class="muted">तुम्हारा यह add करना ही असली entry है। Staff login screen पर इसी email से अपना password बनाएगा — system email मिलाकर उसे इसी record से जोड़ देगा।</p>
+        <div class="row">
+          <div><label>Qualification (पढ़ाई)</label><input id="staffQualification" placeholder="जैसे 12th, B.A"></div>
+          <div><label>Experience (अनुभव)</label><input id="staffExperience" placeholder="जैसे 3 साल"></div>
+        </div>
+        <div class="row">
+          <div><label>जन्म तारीख़ (DOB)</label><input id="staffDob" type="date"></div>
+          <div><label>लिंग</label><select id="staffGender"><option value="">— चुनो —</option><option value="male">पुरुष</option><option value="female">महिला</option><option value="other">अन्य</option></select></div>
+        </div>
+        <label>Full time / Part time</label>
+        <select id="staffEmployment"><option value="full_time">Full time</option><option value="part_time">Part time</option></select>
+        <label>पता (Address)</label><input id="staffAddress">
         <input id="staffEmail" type="email">
         <div id="staffSalaryBox">
           <label>महीने की salary (₹) — यह सिर्फ़ Admin को दिखेगी</label>
           <input id="staffSalary" inputmode="numeric">
+          <div class="row">
+            <div><label>Aadhaar / ID नंबर (चाहो तो) — सिर्फ़ Admin</label><input id="staffIdNo"></div>
+            <div><label>UPI ID — सिर्फ़ Admin</label><input id="staffUpi" placeholder="जैसे naam@upi"></div>
+          </div>
+          <div class="row">
+            <div><label>Bank का नाम — सिर्फ़ Admin</label><input id="staffBankName"></div>
+            <div><label>Account नंबर — सिर्फ़ Admin</label><input id="staffBankAccount"></div>
+            <div><label>IFSC — सिर्फ़ Admin</label><input id="staffBankIfsc"></div>
+          </div>
+          <div class="row">
+            <div><label>Emergency contact — नाम</label><input id="staffEmergencyName"></div>
+            <div><label>Emergency contact — mobile</label><input id="staffEmergencyMobile" inputmode="tel"></div>
+          </div>
         </div>
         <div class="row"><button class="btn" id="staffSave">Save</button>
         <button class="btn ghost" id="staffCancel">रद्द</button></div>
@@ -713,8 +778,9 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       </div>
       <div class="inner-part" id="staffPayBox">
         <h2 style="margin-top:18px">Salary / Advance दो</h2>
-        <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं।</p>
-        <label>Staff — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="staffPayStaffSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="staffPayStaff"><div class="pick-list hidden" id="staffPayStaffList"></div><div class="pick-chosen hidden" id="staffPayStaffChosen"></div></div>
+        <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं। Teaching (Teacher) और Non-Teaching Staff दोनों की salary यहीं से जाएगी।</p>
+        <div id="staffPlusNotice"></div>
+        <label>Teacher / Staff — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="staffPayStaffSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="staffPayStaff"><div class="pick-list hidden" id="staffPayStaffList"></div><div class="pick-chosen hidden" id="staffPayStaffChosen"></div></div>
         <div class="row">
           <div><label>किस महीने की</label><input id="staffPayMonth" type="month"></div>
           <div><label>प्रकार</label><select id="staffPayType">
@@ -731,6 +797,18 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
           <div><label>कटौती / Deduction (₹)</label><input id="staffPayDeduction" inputmode="numeric" placeholder="0"></div>
         </div>
         <div id="payrollHeadsTick"></div>
+        <div id="staffAttInfo" class="fee-break hidden"></div>
+        <div class="row" id="absentDedRow">
+          <div><label>ग़ैरहाज़िरी की कटौती (₹) — सुझाव है, बदल सकते हो, 0 भी कर सकते हो</label>
+          <input id="staffPayAbsentDed" inputmode="numeric" placeholder="0"></div>
+          <div><label>Advance / Loan कटौती (₹) — बाकी से अपने आप सुझाव</label>
+          <input id="staffPayRecovery" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="row hidden" id="advanceLedgerRow">
+          <div><label>हर महीने कितना कटेगा (₹) — Advance देते समय तय करो</label>
+          <input id="staffPayMonthlyRecovery" inputmode="numeric" placeholder="जैसे 1000"></div>
+        </div>
+        <div id="advanceInfo" class="fee-break hidden"></div>
         <div id="staffNetInfo" class="fee-break hidden"></div>
         <label>Note</label><input id="staffPayNote" placeholder="जैसे advance घर के काम के लिए">
         <button class="btn" id="staffPaySave" style="width:100%">Payment Save करो</button>
@@ -882,6 +960,12 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <button class="btn ghost small" data-csv="visitors">Visitor CSV</button>
         <button class="btn ghost small" data-csv="inventory_items">Stock CSV</button>
       </div>
+      <h2 style="margin-top:16px">📄 Joining Letter — Terms &amp; Conditions</h2>
+      <p class="muted">Teacher/Staff add होने पर joining letter इन्हीं terms के साथ बनेगा। एक line में एक term लिखो — बदलकर Save कर दो, save रहेगा।</p>
+      <div id="termsNotice"></div>
+      <textarea id="joiningTerms" rows="9" style="width:100%"></textarea>
+      <button class="btn small" id="termsSave">Terms Save करो</button>
+      <div class="err" id="termsErr"></div>
     </div>
     <div class="card acc" id="historyCard"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">History (किसने, कब, क्या)</span><span class="badge acc-count" id="historyCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="historyList" style="margin-top:8px"></div></div></div></div>
   </section>
@@ -922,6 +1006,20 @@ let me = null;             // profile {id,name,role,active}
 let batches = [], students = [], teachers = [];
 let libMembers = [], libPayments = [], books = [], bookIssues = [], libSettings = null, libReady = false;
 let staff = [], staffPrivate = {}, staffPayments = [], staffReady = false;
+let teacherPrivate = {}, employeeAdvances = [], profileRights = [];
+let staffPlusReady = false;  // schema_staff_plus.sql chala hai ya nahi
+let libAttState = {}, libAttReady = false, libAttMarked = false;
+let empAttCache = {};        // "teacher:id:month" -> {present,absent,leave,half}
+let joiningTermsText = null; // app_settings se; null = default terms
+const DEFAULT_JOINING_TERMS = [
+  "समय पर academy आना होगा और अपने batch की class समय से शुरू करनी होगी।",
+  "अपने batch की attendance रोज़ लगानी होगी और fees की जानकारी सही रखनी होगी।",
+  "छुट्टी लेनी हो तो पहले से बताना होगा, ताकि class का दूसरा इंतज़ाम हो सके।",
+  "Student और parents की जानकारी (नाम, mobile, fees) academy के बाहर किसी को नहीं देनी है।",
+  "Academy की किताबें, copy और सामान संभालकर रखना होगा।",
+  "काम छोड़ना हो तो कम से कम 15 दिन पहले बताना होगा, ताकि batch का इंतज़ाम हो सके।",
+  "Salary हर महीने तय तारीख़ के आसपास दी जाएगी; advance लिया हो तो वह salary से कटेगा।",
+].join("\n");
 let profiles = [];
 let sessions = [], incomeEntries = [], expenses = [], recurringExpenses = [], hisabFees = [], hisabReady = false;         // user management (sirf Admin ko dikhta hai)
 let staffFilterVal = "active";
@@ -1638,6 +1736,66 @@ const I18N = [
 ["Stock CSV", "Stock CSV"],
 [" महीने", " months"],
 ["← Menu", "← Menu"],["← वापस", "← Back"],["ID Card share करो", "Share ID card"],["Mobile number नहीं है — WhatsApp/SMS भेजने के लिए जानकारी में number जोड़ो।", "No mobile number — add a number in the details to send on WhatsApp/SMS."],["और दिखाओ — ", "Show more — "],[" बाकी", " remaining"],
+["Qualification (पढ़ाई)", "Qualification"],["Experience (अनुभव)", "Experience"],
+["जन्म तारीख़ (DOB)", "Date of birth"],["लिंग", "Gender"],["पुरुष", "Male"],["महिला", "Female"],["अन्य", "Other"],
+["जुड़ने की तारीख़", "Joining date"],["पता (Address)", "Address"],
+["महीने की salary (₹) — सिर्फ़ Admin को दिखेगी", "Monthly salary (₹) — Admin only"],
+["Aadhaar / ID नंबर (चाहो तो) — सिर्फ़ Admin", "Aadhaar / ID number (optional) — Admin only"],
+["UPI ID — सिर्फ़ Admin", "UPI ID — Admin only"],["Bank का नाम — सिर्फ़ Admin", "Bank name — Admin only"],
+["Account नंबर — सिर्फ़ Admin", "Account number — Admin only"],["IFSC — सिर्फ़ Admin", "IFSC — Admin only"],
+["Emergency contact — नाम", "Emergency contact — name"],["Emergency contact — mobile", "Emergency contact — mobile"],
+["जैसे M.Sc, B.Ed", "e.g. M.Sc, B.Ed"],["जैसे 5 साल", "e.g. 5 years"],["जैसे 3 साल", "e.g. 3 years"],
+["जैसे 12th, B.A", "e.g. 12th, B.A"],["जैसे naam@upi", "e.g. name@upi"],
+["यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं। Teaching (Teacher) और Non-Teaching Staff दोनों की salary यहीं से जाएगी।", "Only the Admin sees this, not even the Principal. Salary for both Teaching (Teacher) and Non-Teaching Staff is paid from here."],
+["Teacher / Staff — नाम के 3 अक्षर लिखो", "Teacher / Staff — type 3 letters of the name"],
+["ग़ैरहाज़िरी की कटौती (₹) — सुझाव है, बदल सकते हो, 0 भी कर सकते हो", "Absent deduction (₹) — a suggestion, you can change it or make it 0"],
+["Advance / Loan कटौती (₹) — बाकी से अपने आप सुझाव", "Advance / Loan recovery (₹) — suggested from the balance"],
+["हर महीने कितना कटेगा (₹) — Advance देते समय तय करो", "Monthly recovery (₹) — decide while giving the advance"],
+["जैसे 1000", "e.g. 1000"],["Salary दो", "Pay salary"],["पूरा हो गया", "Fully paid"],
+["कोई Active teacher/staff नहीं है।", "No active teacher/staff."],
+["इस महीने की attendance: हाज़िर ", "Attendance this month: present "],
+[" · ग़ैरहाज़िर ", " · absent "],[" · छुट्टी ", " · leave "],[" · आधा दिन ", " · half day "],
+[" · मंज़ूर छुट्टी ", " · approved leave "],[" दिन (कटौती नहीं)", " days (no deduction)"],
+["एक दिन की salary करीब ₹", "One day's salary is about ₹"],
+["ग़ैरहाज़िरी की कटौती का सुझाव ₹", "Suggested absent deduction ₹"],
+[" (नीचे बदल सकते हो, 0 भी कर सकते हो)", " (change it below, or make it 0)"],
+["Advance / Loan बाकी ₹", "Advance / Loan balance ₹"],[" को ₹", " — ₹"],[" दिया", " given"],
+[", हर महीने ₹", ", monthly recovery ₹"],[" कटना तय", " fixed"],[" — बाकी ₹", " — balance ₹"],
+["Teacher / Staff चुनो।", "Choose a teacher / staff."],
+["कटौती के बाद Net 0 या कम हो रहा है — रकम जाँचो।", "Net is 0 or less after deductions — check the amount."],
+["Advance बाकी सिर्फ़ ₹", "Advance balance is only ₹"],
+[" है — कटौती उससे ज़्यादा नहीं हो सकती।", " — recovery cannot be more than that."],
+["Advance ledger नहीं बना: ", "Advance ledger was not created: "],
+["Teacher ki salary ke liye pehle Supabase SQL Editor me schema_staff_plus.sql Run karo।", "For teacher salary, first run schema_staff_plus.sql in the Supabase SQL Editor."],
+["महीने की salary (Base): ₹", "Monthly salary (Base): ₹"],["इस बार की रकम: ₹", "Amount this time: ₹"],
+["ग़ैरहाज़िरी की कटौती: ₹", "Absent deduction: ₹"],["Advance कटौती: ₹", "Advance recovery: ₹"],
+["Advance बाकी: ₹", "Advance balance: ₹"],["हर महीने कटेगा: ₹", "Monthly recovery: ₹"],
+["कुल advance बाकी: ₹", "Total advance balance: ₹"],["भुगतान: ", "Payment: "],
+["✅ Library Attendance", "✅ Library Attendance"],["Library Attendance", "Library Attendance"],
+["Library member की हाज़िरी — सब पहले से हाज़िर (P) चुने हैं, सिर्फ़ ग़ैरहाज़िर (A) / छुट्टी (L) वाले को tap करो। यह screen सिर्फ़ Admin/Principal और Library attendance का tick पाए teacher को दिखेगी।", "Library member attendance — everyone is Present (P) by default, tap only Absent (A) / Leave (L). Only Admin/Principal and a teacher with the Library attendance tick sees this screen."],
+["Library Attendance Save करो", "Save library attendance"],
+["कोई Active library member नहीं है।", "No active library members."],
+["Seat नहीं", "No seat"],["इस तारीख़ की attendance लग चुकी ✓ · ", "Attendance marked for this date ✓ · "],
+["अभी नहीं लगी · ", "Not marked yet · "],[" member हाज़िर चुने हैं", " members marked present"],
+["Library attendance save हो गई", "Library attendance saved"],
+["Library attendance का right नहीं है — Admin से User / Rights में tick करवाओ।", "No library attendance right — ask the Admin to tick it in User / Rights."],
+["Library manage का right नहीं है — Admin से User / Rights में tick करवाओ।", "No library manage right — ask the Admin to tick it in User / Rights."],
+["Library fees collect करने का right नहीं है — Admin से User / Rights में Library manage tick करवाओ।", "No right to collect library fees — ask the Admin to tick Library manage in User / Rights."],
+["Library rights (tick वाला ही देखेगा):", "Library rights (only the ticked teacher sees it):"],
+["📚 Library manage (member / seat / किताबें / issue / library fees collect)", "📚 Library manage (members / seats / books / issue / collect library fees)"],
+["✅ Library attendance", "✅ Library attendance"],
+["Student attendance ऊपर batch tick से मिलेगी। बाकी (fees, हिसाब, salary) उसे नहीं दिखेगा।", "Student attendance comes from the batch ticks above. The rest (fees, accounts, salary) stays hidden."],
+["Library: ", "Library: "],["सब अपने आप", "Everything automatically"],
+["Library rights बदले: ", "Library rights changed: "],["कोई library right नहीं", "no library right"],
+["📄 Joining Letter — Terms & Conditions", "📄 Joining Letter — Terms & Conditions"],
+["Teacher/Staff add होने पर joining letter इन्हीं terms के साथ बनेगा। एक line में एक term लिखो — बदलकर Save कर दो, save रहेगा।", "The joining letter for a new teacher/staff is made with these terms. One term per line — change and save, it stays saved."],
+["Terms Save करो", "Save terms"],["Joining Letter", "Joining Letter"],
+["Letter print करो", "Print letter"],["Letter share करो", "Share letter"],
+["Salary छिपाओ", "Hide salary"],["Salary दिखाओ", "Show salary"],["Terms बदलो", "Change terms"],
+["Terms सिर्फ़ Admin बदल सकता है।", "Only the Admin can change the terms."],
+["Terms खाली नहीं हो सकते — एक line में एक term लिखो।", "Terms cannot be empty — one term per line."],
+["Terms save हो गए — अब हर joining letter इन्हीं terms से बनेगा", "Terms saved — every joining letter will use these terms"],
+["प्रकार", "Type"],["पद: ", "Post: "],["नाम: ", "Name: "],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1749,6 +1907,12 @@ async function applyReverse(row, redo) {
     if (rows.length) await sb.from(tbl).insert(rows);
     return;
   }
+  if (tbl === "profile_rights") {  // library rights: purane hatao, chune hue lagao
+    await sb.from(tbl).delete().eq("profile_id", row.record_id);
+    const rows = (to || []).map(r => ({ profile_id: r.profile_id, right_name: r.right_name }));
+    if (rows.length) await sb.from(tbl).insert(rows);
+    return;
+  }
   if (tbl === "combined_staff_attendance") {  // teacher + staff एक साथ save हुआ था
     for (const t of ["teacher_attendance", "staff_attendance"]) {
       for (const rec of (to?.[t] || [])) {
@@ -1771,7 +1935,8 @@ async function applyReverse(row, redo) {
     return;
   }
   if (!to) {                          // insert का undo = record हटाओ (soft)
-    const idCol = tbl === "staff_private" ? "staff_id" : "id"; // salary table की key staff_id है
+    const idCol = tbl === "staff_private" ? "staff_id"
+      : tbl === "teacher_private" ? "teacher_id" : "id"; // private table की key
     await sb.from(tbl).update({deleted_at: new Date().toISOString()}).eq(idCol, row.record_id);
     return;
   }
@@ -2077,7 +2242,7 @@ async function afterLogin(user) {
   $("view-login").classList.add("hidden");
   $("bottomNav").classList.remove("hidden");
   $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth(); $("defMonth").value = thisMonth();
-  $("libPayDate").value = today(); $("libPayMonth").value = thisMonth();
+  $("libPayDate").value = today(); $("libPayMonth").value = thisMonth(); $("libAttDate").value = today();
   $("combAttDate").value = today(); $("staffPayDate").value = today(); $("staffPayMonth").value = thisMonth(); $("salarySheetMonth").value = thisMonth();
   $("issueDate").value = today();
   $("hisabMonth").value = thisMonth(); $("hisabYear").value = today().slice(0,4);
@@ -2101,7 +2266,7 @@ const SECTIONS = {
   students: ["stuListCard","stuFormCard"],
   attendance: ["attCard"],
   fees: ["feeCollectCard","feeDueCard","feeHeadsCard","feeRecentCard"],
-  library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard"],
+  library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
   more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","settingsCard","historyCard"],
 };
 const DASH_WIDGETS = ["dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashBirthCard"];
@@ -2362,9 +2527,19 @@ window.showTeacherProfile = async id => {
   openProfile("teacher", id, "Teacher Profile",
     profHead(t.name, `<span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span> Teacher`, t) +
     `<div class="prof-sec"><h3>जानकारी</h3>
+      ${profRow("प्रकार", "Teaching Staff (Teacher) · " + employmentLabel(t.employment_type))}
       ${profRow("पढ़ाता है", esc(myB || "कोई batch नहीं"))}
+      ${t.qualification ? profRow("Qualification", esc(t.qualification)) : ""}
+      ${t.experience ? profRow("Experience", esc(t.experience)) : ""}
       ${t.mobile ? profRow("Mobile", esc(t.mobile)) : ""}
       ${t.email ? profRow("Email", esc(t.email)) : ""}
+      ${t.dob ? profRow("जन्म तारीख़", esc(t.dob)) : ""}
+      ${t.gender ? profRow("लिंग", esc(genderLabel(t.gender))) : ""}
+      ${t.joining_date ? profRow("जुड़ने की तारीख़", esc(t.joining_date)) : ""}
+      ${t.address ? profRow("पता", esc(t.address)) : ""}
+      ${isSuperAdmin() && teacherPrivate[t.id]?.monthly_salary ? profRow("महीने की salary", "₹" + Number(teacherPrivate[t.id].monthly_salary).toLocaleString("en-IN")) : ""}
+      ${isSuperAdmin() && teacherPrivate[t.id]?.upi_id ? profRow("UPI ID", esc(teacherPrivate[t.id].upi_id)) : ""}
+      ${isSuperAdmin() && teacherPrivate[t.id]?.emergency_mobile ? profRow("Emergency contact", esc((teacherPrivate[t.id].emergency_name || "") + " " + teacherPrivate[t.id].emergency_mobile)) : ""}
     </div>
     ${t.mobile ? `<div class="row" style="margin-top:8px">${contactBtns(t.mobile)}</div>` : ""}
     <div class="prof-sec"><h3>इस महीने की attendance</h3>
@@ -2372,7 +2547,8 @@ window.showTeacherProfile = async id => {
       ${profRow("छुट्टी", cnt("leave"))}${profRow("आधा दिन", cnt("half"))}
     </div>
     ${isAdmin() ? `<div class="row" style="margin-top:14px">
-      <button class="btn small" onclick="editTeacherFromProfile('${t.id}')">बदलो</button></div>` : ""}`);
+      <button class="btn small" onclick="editTeacherFromProfile('${t.id}')">बदलो</button>
+      <button class="btn small ghost" onclick="showJoiningLetter('teacher','${t.id}')">Joining Letter</button></div>` : ""}`);
 };
 window.editTeacherFromProfile = async id => {
   profileReturn = null; currentProfile = null;
@@ -2394,11 +2570,19 @@ window.showStaffProfile = async id => {
   openProfile("staff", id, "Staff Profile",
     profHead(x.name, `<span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>${x.post ? " " + esc(x.post) : ""}`, x) +
     `<div class="prof-sec"><h3>जानकारी</h3>
+      ${profRow("प्रकार", "Non-Teaching Staff · " + employmentLabel(x.employment_type))}
       ${x.post ? profRow("पद (Post)", esc(x.post)) : ""}
+      ${x.qualification ? profRow("Qualification", esc(x.qualification)) : ""}
+      ${x.experience ? profRow("Experience", esc(x.experience)) : ""}
       ${x.mobile ? profRow("Mobile", esc(x.mobile)) : ""}
       ${x.email ? profRow("Email", esc(x.email)) : ""}
+      ${x.dob ? profRow("जन्म तारीख़", esc(x.dob)) : ""}
+      ${x.gender ? profRow("लिंग", esc(genderLabel(x.gender))) : ""}
       ${x.joining_date ? profRow("जुड़ने की तारीख़", esc(x.joining_date)) : ""}
+      ${x.address ? profRow("पता", esc(x.address)) : ""}
       ${isSuperAdmin() && staffSalary(x.id) ? profRow("महीने की salary", "₹" + staffSalary(x.id).toLocaleString("en-IN")) : ""}
+      ${isSuperAdmin() && staffPrivate[x.id]?.upi_id ? profRow("UPI ID", esc(staffPrivate[x.id].upi_id)) : ""}
+      ${isSuperAdmin() && staffPrivate[x.id]?.emergency_mobile ? profRow("Emergency contact", esc((staffPrivate[x.id].emergency_name || "") + " " + staffPrivate[x.id].emergency_mobile)) : ""}
     </div>
     ${x.mobile ? `<div class="row" style="margin-top:8px">${contactBtns(x.mobile)}</div>` : ""}
     <div class="prof-sec"><h3>इस महीने की attendance</h3>
@@ -2406,7 +2590,8 @@ window.showStaffProfile = async id => {
       ${profRow("छुट्टी", cnt("leave"))}${profRow("आधा दिन", cnt("half"))}
     </div>
     ${isAdmin() ? `<div class="row" style="margin-top:14px">
-      <button class="btn small" onclick="editStaffFromProfile('${x.id}')">बदलो</button></div>` : ""}`);
+      <button class="btn small" onclick="editStaffFromProfile('${x.id}')">बदलो</button>
+      <button class="btn small ghost" onclick="showJoiningLetter('staff','${x.id}')">Joining Letter</button></div>` : ""}`);
 };
 window.editStaffFromProfile = id => {
   profileReturn = null; currentProfile = null;
@@ -2444,35 +2629,39 @@ document.querySelectorAll("#bottomNav button").forEach(b =>
 window.goCollectFees = () => { pendingOrigin = currentView; showView("fees", true); focusSection("fees", "feeCollectCard", "Fees जमा करो"); buildMenus(); setTimeout(() => $("feeStudentSearch").focus(), 60); };
 window.goAddStudent = () => { if (!pendingOrigin) pendingOrigin = currentView; showView("students", true); if (isAdmin()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };
 window.goAttendance = () => { pendingOrigin = currentView; showView("attendance", true); focusSection("attendance", "attCard", "Student Attendance"); buildMenus(); };
-window.goLibrary = () => { pendingOrigin = currentView; showView("library", true); focusSection("library", "libMainCard", "Seat Map"); buildMenus(); };
+window.goLibrary = () => { pendingOrigin = currentView; showView("library", true);
+  if (canLibraryManage()) focusSection("library", "libMainCard", "Seat Map");
+  else focusSection("library", "libAttCard", "Library Attendance");
+  buildMenus(); };
 
 // ---------- Heading / subheading menu (har tab + desktop sidebar) ----------
 const MENU = [
   { g: "Student", ic: "🎒", subs: [
     ["सब Student", "students", "stuListCard"],
-    ["नया Student", "students", "stuFormCard", "addStudent"],
+    ["नया Student", "students", "stuFormCard", "addStudent", "admin"],
     ["Active / Inactive", "more", "activeCard", null, "admin"],
     ["Alumni (पुराने student)", "more", "alumniList", null, "admin"],
     ["ID Card", "students", "stuListCard"] ] },
-  { g: "Fees", ic: "💰", subs: [
+  { g: "Fees", ic: "💰", need: "admin", subs: [
     ["Fees जमा करो", "fees", "feeCollectCard"],
     ["Advance Fees", "fees", "feeCollectCard", "advance"],
     ["Fees बाकी वाले (Defaulters)", "fees", "feeDueCard"],
     ["Fee Heads (Particulars) तय करो", "fees", "feeHeadsCard", null, "admin"],
     ["हाल की जमा fees", "fees", "feeRecentCard"] ] },
   { g: "Staff", ic: "👥", subs: [
-    ["Teaching Staff", "more", "teacherCard"],
-    ["Non-Teaching Staff", "more", "staffCard"],
+    ["Teaching Staff", "more", "teacherCard", null, "admin"],
+    ["Non-Teaching Staff", "more", "staffCard", null, "admin"],
     ["Staff Attendance", "more", "combAttCard", null, "admin"],
     ["Salary", "more", "staffPayBox", null, "super"],
     ["Leave (छुट्टी)", "more", "leaveCard"],
     ["Payroll Heads", "more", "payrollHeadsCard", null, "super"] ] },
   { g: "Library", ic: "📚", subs: [
-    ["Members", "library", "libMemberCard"],
-    ["Seat Map", "library", "libMainCard"],
-    ["Library Fees", "library", "libFeesCard"],
-    ["किताबें", "library", "bookCard"],
-    ["किताब दो / वापस लो", "library", "issueCard"] ] },
+    ["Members", "library", "libMemberCard", null, "library"],
+    ["Seat Map", "library", "libMainCard", null, "library"],
+    ["Library Fees", "library", "libFeesCard", null, "library"],
+    ["किताबें", "library", "bookCard", null, "library"],
+    ["किताब दो / वापस लो", "library", "issueCard", null, "library"],
+    ["Library Attendance", "library", "libAttCard", null, "libraryAtt"] ] },
   { g: "हिसाब", ic: "🧾", need: "admin", subs: [
     ["हिसाब", "more", "hisabCard"],
     ["Income", "more", "incHead"],
@@ -2484,7 +2673,7 @@ const MENU = [
     ["Notice / Event", "more", "noticeCard"],
     ["Visitor Register", "more", "visitorCard", null, "admin"],
     ["Inventory / Stock", "more", "inventoryCard", null, "admin"],
-    ["Batch", "more", "batchManageCard"],
+    ["Batch", "more", "batchManageCard", null, "admin"],
     ["Timetable (जल्द आएगा)", null, null, "soon"] ] },
   { g: "Settings", ic: "⚙️", subs: [
     ["User / Rights", "more", "userCard", null, "super"],
@@ -2501,7 +2690,7 @@ const TABMENUS = {
       ["आज ग़ैरहाज़िर student", "dashboard", "dashAbsentCard"],
       ["आज हाज़िर teacher / staff", "dashboard", "dashStaffCard"],
       ["जन्मदिन — आज / कल", "dashboard", "dashBirthCard"] ] },
-    { g: "Fees", ic: "💰", subs: [
+    { g: "Fees", ic: "💰", need: "admin", subs: [
       ["इस महीने fees — अंदाज़ा / जमा / बाकी", "dashboard", "dashFeeEstCard"],
       ["इस महीने fees बाकी", "dashboard", "dashDueCard"] ] },
     { g: "Academy", ic: "🏫", subs: [
@@ -2512,6 +2701,7 @@ const TABMENUS = {
   attendance: [
     { g: "Attendance", ic: "✅", subs: [
       ["Student Attendance", "attendance", "attCard"],
+      ["Library Attendance", "library", "libAttCard", null, "libraryAtt"],
       ["Staff Attendance", "more", "combAttCard", null, "admin"],
       ["Report", "dashboard", "dashCharts"] ] },
   ],
@@ -2542,7 +2732,10 @@ function openAccFor(el) {
     if (head) head.setAttribute("aria-expanded", "true");
   }
 }
-const menuAllowed = need => !need || (need === "admin" ? isAdmin() : isSuperAdmin());
+const menuAllowed = need => !need || (need === "admin" ? isAdmin()
+  : need === "library" ? canLibraryManage()
+  : need === "libraryAtt" ? canLibraryAtt()
+  : isSuperAdmin());
 function menuHTMLFor(ctx) {
   return MENU_CONTEXTS[ctx].map((grp, gi) => {
     if (!menuAllowed(grp.need)) return "";
@@ -2558,6 +2751,20 @@ function menuHTMLFor(ctx) {
 }
 function buildMenus() {
   if (!me) return;
+  // Neeche wale button bhi right ke hisab se: fees sirf Admin/Principal,
+  // library sirf manage/attendance tick wale ko (Admin/Principal ko sab)
+  document.querySelectorAll("#bottomNav button").forEach(b => {
+    if (b.dataset.view === "fees") b.style.display = isAdmin() ? "" : "none";
+    if (b.dataset.view === "library")
+      b.style.display = (canLibraryManage() || canLibraryAtt()) ? "" : "none";
+  });
+  document.querySelectorAll('button[onclick^="go"]').forEach(btn => {
+    const oc = btn.getAttribute("onclick") || "";
+    if (oc.startsWith("goCollectFees") || oc.startsWith("goAddStudent"))
+      btn.style.display = isAdmin() ? "" : "none";
+    if (oc.startsWith("goLibrary"))
+      btn.style.display = (canLibraryManage() || canLibraryAtt()) ? "" : "none";
+  });
   Object.keys(MENU_CONTEXTS).forEach(ctx => {
     const box = $(MENU_BOX[ctx]);
     if (!box) return;
@@ -2643,9 +2850,15 @@ setupPicker("issueBook", () => books.filter(b => bookAvailable(b) > 0).map(b => 
   id: b.id, label: b.title,
   sub: [b.author || "", b.category || "", bookAvailable(b) + " उपलब्ध"].filter(Boolean).join(" · "),
   search: (b.author || "") + " " + (b.category || "") })), null);
-setupPicker("staffPayStaff", () => staff.filter(x => x.active && !x.deleted_at).map(x => ({
-  id: x.id, label: x.name, sub: x.post || "", search: x.post || "" })),
-  () => staffPayChanged());
+setupPicker("staffPayStaff", () => [
+  ...teachers.filter(x => x.active && !x.deleted_at).map(x => ({
+    id: "teacher:" + x.id, label: x.name, sub: "Teaching Staff (Teacher)",
+    search: "teacher teaching " + (x.mobile || "") })),
+  ...staff.filter(x => x.active && !x.deleted_at).map(x => ({
+    id: "staff:" + x.id, label: x.name,
+    sub: "Non-Teaching Staff" + (x.post ? " · " + x.post : ""),
+    search: "staff non-teaching " + (x.post || "") + " " + (x.mobile || "") })),
+], () => staffPayChanged());
 
 async function refreshAll() {
   const bar = $("loadBar");
@@ -2683,6 +2896,32 @@ async function refreshAllInner() {
     (sp.data || []).forEach(r => staffPrivate[r.staff_id] = r);
     staffPayments = pay.data || [];
   } else { staffPrivate = {}; staffPayments = []; }
+  { // Staff Plus: teacher salary/private, advance ledger, library rights
+    const pr = await sb.from("profile_rights").select("*");
+    profileRights = pr.data || [];
+    staffPlusReady = !pr.error;
+    if (isSuperAdmin()) {
+      const [tp, adv] = await Promise.all([
+        sb.from("teacher_private").select("*").is("deleted_at", null),
+        sb.from("employee_advances").select("*").is("deleted_at", null)
+          .order("given_on", {ascending:true}),
+      ]);
+      teacherPrivate = {};
+      (tp.data || []).forEach(r => teacherPrivate[r.teacher_id] = r);
+      employeeAdvances = adv.data || [];
+      if (tp.error || adv.error) staffPlusReady = false;
+    } else { teacherPrivate = {}; employeeAdvances = []; }
+    if (isAdmin()) {   // joining letter terms (Admin badle, Principal padhe)
+      const ts = await sb.from("app_settings").select("*").eq("key", "joining_terms").maybeSingle();
+      joiningTermsText = ts.data?.value || null;
+      if (ts.error) staffPlusReady = false;
+    }
+    const termsEl = $("joiningTerms");
+    if (termsEl && document.activeElement !== termsEl)
+      termsEl.value = joiningTermsText || DEFAULT_JOINING_TERMS;
+    if ($("termsNotice")) $("termsNotice").innerHTML = staffPlusReady ? "" :
+      '<div class="notice">Terms save करने के लिए Supabase SQL Editor में schema_staff_plus.sql Run करना बाकी है। तब तक default terms से letter बनेगा।</div>';
+  }
   if (isSuperAdmin()) {
     const pr = await sb.from("profiles").select("*").order("name");
     profiles = pr.data || [];
@@ -2732,6 +2971,13 @@ const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
 const isSuperAdmin = () => me && me.role === "admin"; // Admin sabse upar: salary, settings, delete, user/role rights
 const isAdmin = () => me && (me.role === "admin" || me.role === "principal"); // roz ka bada kaam Admin + Principal dono
 const roleLabel = r => ({admin:"Admin", principal:"Principal", teacher:"Teacher", staff:"Staff"})[r] || r;
+// Library rights: Admin/Principal sab; teacher/staff sirf tick wala.
+// Migration na chala ho to purana vyavhaar (library sabko) bana rahe,
+// taaki code push aur SQL ke beech library band na ho jaye.
+const myRight = name => profileRights.some(r => r.profile_id === me?.id && r.right_name === name);
+const canLibraryManage = () => isAdmin() || myRight("library_manage")
+  || (!staffPlusReady && me && (me.role === "teacher" || me.role === "staff"));
+const canLibraryAtt = () => isAdmin() || myRight("library_attendance");
 
 // ---------- Dashboard ----------
 async function renderDashboard() {
@@ -3566,6 +3812,82 @@ async function renderFeesLists() {
   if ($("feeStudent").value) feeBreakdown();
 }
 
+// ---------- Teacher / Staff poori jaankari (Staff Plus) ----------
+// Qualification/experience/DOB/gender/address/joining/full-part time
+// main record me; salary + Aadhaar/ID + bank/UPI + emergency contact
+// private table me — sirf Admin ko dikhta hai (RLS bhi).
+const EMP_FIELD_IDS = ["Qualification","Experience","Dob","Gender","Address","Employment"];
+function empRec(prefix) {
+  return {
+    qualification: $(prefix + "Qualification").value.trim() || null,
+    experience: $(prefix + "Experience").value.trim() || null,
+    dob: $(prefix + "Dob").value || null,
+    gender: $(prefix + "Gender").value || null,
+    address: $(prefix + "Address").value.trim() || null,
+    employment_type: $(prefix + "Employment").value || "full_time",
+  };
+}
+function empFill(prefix, x) {
+  $(prefix + "Qualification").value = x?.qualification || "";
+  $(prefix + "Experience").value = x?.experience || "";
+  $(prefix + "Dob").value = x?.dob || "";
+  $(prefix + "Gender").value = x?.gender || "";
+  $(prefix + "Address").value = x?.address || "";
+  $(prefix + "Employment").value = x?.employment_type || "full_time";
+}
+function empPrivateFill(prefix, priv) {
+  $(prefix + "Salary").value = priv?.monthly_salary || "";
+  $(prefix + "IdNo").value = priv?.id_no || "";
+  $(prefix + "Upi").value = priv?.upi_id || "";
+  $(prefix + "BankName").value = priv?.bank_name || "";
+  $(prefix + "BankAccount").value = priv?.bank_account || "";
+  $(prefix + "BankIfsc").value = priv?.bank_ifsc || "";
+  $(prefix + "EmergencyName").value = priv?.emergency_name || "";
+  $(prefix + "EmergencyMobile").value = priv?.emergency_mobile || "";
+}
+async function empPrivateSave(prefix, table, keyCol, personId, name) {
+  if (!isSuperAdmin()) return "";
+  const rec = { [keyCol]: personId,
+    monthly_salary: Number($(prefix + "Salary").value || 0),
+    id_no: $(prefix + "IdNo").value.trim() || null,
+    upi_id: $(prefix + "Upi").value.trim() || null,
+    bank_name: $(prefix + "BankName").value.trim() || null,
+    bank_account: $(prefix + "BankAccount").value.trim() || null,
+    bank_ifsc: $(prefix + "BankIfsc").value.trim() || null,
+    emergency_name: $(prefix + "EmergencyName").value.trim() || null,
+    emergency_mobile: $(prefix + "EmergencyMobile").value.trim() || null,
+    deleted_at: null, updated_at: new Date().toISOString() };
+  const before = (table === "teacher_private" ? teacherPrivate : staffPrivate)[personId] || null;
+  let { data: after, error } = await sb.from(table).upsert(rec).select().single();
+  if (error && /(id_no|bank_|upi_id|emergency_)/.test(error.message || "")) {
+    // migration baki: kam se kam salary save ho jaye
+    const { id_no, upi_id, bank_name, bank_account, bank_ifsc,
+            emergency_name, emergency_mobile, ...oldRec } = rec;
+    ({ data: after, error } = await sb.from(table).upsert(oldRec).select().single());
+    if (!error) return "Record save ho gaya, par bank/ID/emergency ke liye schema_staff_plus.sql Run karna baki hai।";
+  }
+  if (error) return "Record save ho gaya, salary/private jaankari nahi: " + error.message;
+  await logAction(before ? "update" : "insert", table, personId,
+    `Salary/private jaankari: ${name} ₹${rec.monthly_salary.toLocaleString("en-IN")}/महीना`, before, after);
+  return "";
+}
+// Migration na chala ho to naye column hata kar dobara save karo
+async function saveEmpRecord(table, id, rec, stripKeys) {
+  const run = r => id
+    ? sb.from(table).update(r).eq("id", id).select().single()
+    : sb.from(table).insert(r).select().single();
+  let res = await run(rec);
+  if (res.error && /(qualification|experience|dob|gender|address|employment_type|joining_date)/.test(res.error.message || "")) {
+    const old = { ...rec };
+    stripKeys.forEach(k => delete old[k]);
+    res = await run(old);
+    if (!res.error) res.stripped = true;
+  }
+  return res;
+}
+const genderLabel = g => ({male:"पुरुष", female:"महिला", other:"अन्य"})[g] || g || "";
+const employmentLabel = t => t === "part_time" ? "Part time" : "Full time";
+
 // ---------- Teachers ----------
 async function renderTeachers() {
   const { data: links } = await sb.from("batch_teachers").select("*");
@@ -3574,9 +3896,10 @@ async function renderTeachers() {
     const myB = (links || []).filter(l => l.teacher_id === t.id).map(l => batchName(l.batch_id)).join(", ");
     return `<div class="item"><div class="person-line">${avatarHtml(t)}<div>
       <div class="name"><span class="name-link" onclick="showTeacherProfile('${t.id}')">${esc(t.name)}</span> <span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span></div>
-      <div class="sub">${esc(myB || "कोई batch नहीं")}${t.mobile ? " · " + esc(t.mobile) : ""}</div></div></div>
+      <div class="sub">${esc(myB || "कोई batch नहीं")}${t.mobile ? " · " + esc(t.mobile) : ""}${t.qualification ? " · " + esc(t.qualification) : ""}${t.employment_type === "part_time" ? " · Part time" : ""}${isSuperAdmin() && teacherPrivate[t.id]?.monthly_salary ? " · salary ₹" + Number(teacherPrivate[t.id].monthly_salary).toLocaleString("en-IN") + "/महीना" : ""}</div></div></div>
       ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
-        <button class="btn small ghost" onclick="editTeacher('${t.id}')">बदलो</button></div>` : ""}
+        <button class="btn small ghost" onclick="editTeacher('${t.id}')">बदलो</button>
+        <button class="btn small ghost" onclick="showJoiningLetter('teacher','${t.id}')">Joining Letter</button></div>` : ""}
     </div>`;
   }).join("") : '<p class="muted">कोई teacher नहीं है।</p>';
   $("teaAddBtn").style.display = isAdmin() ? "" : "none";
@@ -3585,6 +3908,8 @@ async function renderTeachers() {
 }
 $("teaAddBtn").onclick = () => {
   $("teaId").value = ""; ["teaName","teaMobile","teaEmail"].forEach(i => $(i).value = "");
+  empFill("tea", null); empPrivateFill("tea", null); $("teaJoining").value = today();
+  $("teaPrivateBox").style.display = isSuperAdmin() ? "" : "none";
   resetPhotoField("tea", null);
   document.querySelectorAll(".teaBatchChk").forEach(c => c.checked = false);
   $("teaForm").classList.remove("hidden");
@@ -3594,6 +3919,9 @@ window.editTeacher = async id => {
   const t = teachers.find(x => x.id === id); if (!t) return;
   $("teaId").value = t.id; $("teaName").value = t.name;
   $("teaMobile").value = t.mobile || ""; $("teaEmail").value = t.email || "";
+  empFill("tea", t); empPrivateFill("tea", teacherPrivate[t.id]);
+  $("teaJoining").value = t.joining_date || today();
+  $("teaPrivateBox").style.display = isSuperAdmin() ? "" : "none";
   resetPhotoField("tea", t);
   const { data: links } = await sb.from("batch_teachers").select("*").eq("teacher_id", id);
   const mine = new Set((links || []).map(l => l.batch_id));
@@ -3612,13 +3940,15 @@ $("teaSave").onclick = async () => {
     if (match) profileId = match.id;
   }
   const rec = { name, mobile: $("teaMobile").value.trim() || null, email,
+    ...empRec("tea"), joining_date: $("teaJoining").value || today(),
     ...(profileId ? {profile_id: profileId} : {}), updated_at: new Date().toISOString() };
   const id = $("teaId").value;
-  let before = null, after, error;
-  if (id) { before = teachers.find(t => t.id === id);
-    ({ data: after, error } = await sb.from("teachers").update(rec).eq("id", id).select().single());
-  } else ({ data: after, error } = await sb.from("teachers").insert(rec).select().single());
-  if (error) return $("teaErr").textContent = error.message;
+  let before = null;
+  if (id) before = teachers.find(t => t.id === id);
+  const saved = await saveEmpRecord("teachers", id, rec,
+    ["qualification","experience","dob","gender","address","employment_type","joining_date"]);
+  let after = saved.data;
+  if (saved.error) return $("teaErr").textContent = saved.error.message;
   const teaPhoto = await applyPhotoAfterSave("tea", "teachers", "teachers", after);
   after = teaPhoto.record;
   const chosen = [...document.querySelectorAll(".teaBatchChk:checked")].map(c => c.value);
@@ -3636,9 +3966,13 @@ $("teaSave").onclick = async () => {
   }
   await logAction(id ? "update" : "insert", "teachers", after.id,
     (id ? "Teacher बदला: " : "Teacher जोड़ा: ") + name, before, after);
+  const privErr = await empPrivateSave("tea", "teacher_private", "teacher_id", after.id, name);
   $("teaForm").classList.add("hidden");
   await refreshAll();
-  toast(teaPhoto.photoErr || "Teacher save हो गया", !teaPhoto.photoErr);
+  toast(privErr || teaPhoto.photoErr
+    || (saved.stripped ? "Teacher save हो गया, par nayi jaankari ke liye schema_staff_plus.sql Run karna baki hai।" : "Teacher save हो गया"),
+    !(privErr || teaPhoto.photoErr || saved.stripped));
+  if (!id) showJoiningLetter("teacher", after.id);   // naya teacher = joining letter turant
 };
 window.toggleTeacher = async id => {
   const t = teachers.find(x => x.id === id);
@@ -3685,9 +4019,10 @@ function renderStaff() {
     <div class="item"><div class="person-line">${avatarHtml(x)}<div>
       <div class="name"><span class="name-link" onclick="showStaffProfile('${x.id}')">${esc(x.name)}</span> <span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>
       ${x.post ? `<span class="badge">${esc(x.post)}</span>` : ""}</div>
-      <div class="sub">${x.mobile ? esc(x.mobile) + " · " : ""}${x.joining_date ? "जुड़ा " + esc(x.joining_date) : ""}${isSuperAdmin() && staffSalary(x.id) ? " · salary ₹" + staffSalary(x.id).toLocaleString("en-IN") + "/महीना" : ""}</div>
+      <div class="sub">${x.mobile ? esc(x.mobile) + " · " : ""}${x.joining_date ? "जुड़ा " + esc(x.joining_date) : ""}${x.qualification ? " · " + esc(x.qualification) : ""}${x.employment_type === "part_time" ? " · Part time" : ""}${isSuperAdmin() && staffSalary(x.id) ? " · salary ₹" + staffSalary(x.id).toLocaleString("en-IN") + "/महीना" : ""}</div>
     </div></div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
       <button class="btn small ghost" onclick="editStaff('${x.id}')">बदलो</button>
+      <button class="btn small ghost" onclick="showJoiningLetter('staff','${x.id}')">Joining Letter</button>
     </div>` : ""}</div>`).join("")
     : '<p class="muted">कोई staff नहीं मिला।</p>';
   $("staffAddBtn").style.display = isAdmin() ? "" : "none";
@@ -3698,7 +4033,8 @@ function renderStaff() {
 $("staffSearch").oninput = renderStaff;
 $("staffAddBtn").onclick = () => {
   $("staffId").value = "";
-  ["staffName","staffPost","staffMobile","staffEmail","staffSalary"].forEach(i => $(i).value = "");
+  ["staffName","staffPost","staffMobile","staffEmail"].forEach(i => $(i).value = "");
+  empFill("staff", null); empPrivateFill("staff", null);
   resetPhotoField("staff", null);
   $("staffJoining").value = today();
   $("staffForm").classList.remove("hidden"); $("staffName").focus();
@@ -3709,7 +4045,7 @@ window.editStaff = id => {
   $("staffId").value = x.id; $("staffName").value = x.name;
   $("staffPost").value = x.post || ""; $("staffMobile").value = x.mobile || "";
   $("staffEmail").value = x.email || ""; $("staffJoining").value = x.joining_date || today();
-  $("staffSalary").value = staffSalary(x.id) || "";
+  empFill("staff", x); empPrivateFill("staff", staffPrivate[x.id]);
   resetPhotoField("staff", x);
   $("staffForm").classList.remove("hidden");
 };
@@ -3726,14 +4062,16 @@ $("staffSave").onclick = async () => {
   }
   const rec = { name, post: $("staffPost").value.trim() || null,
     mobile: $("staffMobile").value.trim() || null, email,
+    ...empRec("staff"),
     joining_date: $("staffJoining").value || today(),
     ...(profileId ? {profile_id: profileId} : {}), updated_at: new Date().toISOString() };
   const id = $("staffId").value;
-  let before = null, after, error;
-  if (id) { before = staff.find(x => x.id === id);
-    ({ data: after, error } = await sb.from("staff").update(rec).eq("id", id).select().single());
-  } else ({ data: after, error } = await sb.from("staff").insert(rec).select().single());
-  if (error) return $("staffErr").textContent = error.message;
+  let before = null;
+  if (id) before = staff.find(x => x.id === id);
+  const saved = await saveEmpRecord("staff", id, rec,
+    ["qualification","experience","dob","gender","address","employment_type"]);
+  let after = saved.data;
+  if (saved.error) return $("staffErr").textContent = saved.error.message;
   const staffPhoto = await applyPhotoAfterSave("staff", "staff", "staff", after);
   after = staffPhoto.record;
   if (profileId)  // Admin ka add karna hi entry: account bana ho to Active
@@ -3741,20 +4079,14 @@ $("staffSave").onclick = async () => {
       .eq("id", profileId);
   await logAction(id ? "update" : "insert", "staff", after.id,
     (id ? "Staff बदला: " : "Staff जोड़ा: ") + name + (rec.post ? " (" + rec.post + ")" : ""), before, after);
-  // Salary अलग Admin-only table में
-  const salary = Number($("staffSalary").value || 0);
-  const beforePriv = staffPrivate[after.id] || null;
-  if (isSuperAdmin() && salary !== staffSalary(after.id)) {
-    const { data: privAfter, error: privErr } = await sb.from("staff_private")
-      .upsert({ staff_id: after.id, monthly_salary: salary, deleted_at: null,
-                updated_at: new Date().toISOString() }).select().single();
-    if (privErr) return $("staffErr").textContent = "Staff save हो गया, salary नहीं: " + privErr.message;
-    await logAction(beforePriv ? "update" : "insert", "staff_private", privAfter.staff_id,
-      `Salary तय: ${name} ₹${salary.toLocaleString("en-IN")}/महीना`, beforePriv, privAfter);
-  }
+  // Salary + bank/ID/emergency अलग Admin-only table में
+  const privErr = await empPrivateSave("staff", "staff_private", "staff_id", after.id, name);
   $("staffForm").classList.add("hidden");
   await refreshAll();
-  toast(staffPhoto.photoErr || "Staff save हो गया", !staffPhoto.photoErr);
+  toast(privErr || staffPhoto.photoErr
+    || (saved.stripped ? "Staff save हो गया, par nayi jaankari ke liye schema_staff_plus.sql Run karna baki hai।" : "Staff save हो गया"),
+    !(privErr || staffPhoto.photoErr || saved.stripped));
+  if (!id) showJoiningLetter("staff", after.id);   // naya staff = joining letter turant
 };
 window.toggleStaff = async id => {
   const x = staff.find(s => s.id === id);
@@ -3912,48 +4244,109 @@ $("combAttSave").onclick = async () => {
   renderCombinedAttendance(); renderDashboard();
 };
 
-// Salary / advance — सिर्फ़ Admin
+// Salary / Advance — सिर्फ़ Admin, Teaching + Non-Teaching दोनों
+// eSkooly se aage: attendance par absent katauti ka sujhav (Admin badal
+// sakta hai, zabardasti nahi), allowance/deduction heads, advance/loan
+// ledger (har mahine katauti ka sujhav, baki balance), payment mode,
+// partial payment, slip par base salary + heads + net, WhatsApp/SMS.
+const empKey = (kind, id) => kind + ":" + id;
+function empList() {
+  return [
+    ...teachers.filter(x => x.active && !x.deleted_at).map(x => ({
+      kind: "teacher", x, label: "Teaching Staff",
+      salary: Number(teacherPrivate[x.id]?.monthly_salary || 0) })),
+    ...staff.filter(x => x.active && !x.deleted_at).map(x => ({
+      kind: "staff", x, label: "Non-Teaching Staff" + (x.post ? " · " + x.post : ""),
+      salary: staffSalary(x.id) })),
+  ];
+}
+const empOfPayment = p => p.teacher_id
+  ? { kind: "teacher", x: teachers.find(v => v.id === p.teacher_id), label: "Teaching Staff" }
+  : { kind: "staff", x: staff.find(v => v.id === p.staff_id),
+      label: "Non-Teaching Staff" + ((staff.find(v => v.id === p.staff_id) || {}).post
+        ? " · " + staff.find(v => v.id === p.staff_id).post : "") };
+const payBase = p => p.base_amount != null ? Number(p.base_amount)
+  : Number(p.amount || 0) - Number(p.bonus || 0) + Number(p.deduction || 0)
+    + Number(p.absent_deduction || 0) + Number(p.advance_recovery || 0);
+// Advance/loan ledger: baki = diya gaya − salary se kata hua
+function advanceRows(kind, id) {
+  return employeeAdvances
+    .filter(a => !a.deleted_at && (kind === "teacher" ? a.teacher_id === id : a.staff_id === id))
+    .map(a => {
+      const recovered = staffPayments
+        .filter(p => p.advance_id === a.id && p.type === "salary")
+        .reduce((s, p) => s + Number(p.advance_recovery || 0), 0);
+      return { ...a, recovered, balance: Math.max(Number(a.amount) - recovered, 0) };
+    }).filter(a => a.balance > 0);
+}
+const advanceBalance = (kind, id) =>
+  advanceRows(kind, id).reduce((s, a) => s + a.balance, 0);
+
 function staffMonthRows(month) {
-  return staff.filter(x => x.active && !x.deleted_at).map(x => {
-    const pays = staffPayments.filter(p => p.staff_id === x.id && p.month === month);
-    const salaryPaid = pays.filter(p => p.type === "salary").reduce((a,p) => a + Number(p.amount), 0);
-    const advance = pays.filter(p => p.type === "advance").reduce((a,p) => a + Number(p.amount), 0);
-    const salary = staffSalary(x.id);
-    const bonus = pays.reduce((a,p) => a + Number(p.bonus || 0), 0);
-    const deduction = pays.reduce((a,p) => a + Number(p.deduction || 0), 0);
-    return { x, salary, salaryPaid, advance, bonus, deduction,
-      balance: salary + bonus - deduction - advance - salaryPaid };
+  return empList().map(({ kind, x, label, salary }) => {
+    const pays = staffPayments.filter(p => p.month === month
+      && (kind === "teacher" ? p.teacher_id === x.id : p.staff_id === x.id));
+    const salPays = pays.filter(p => p.type === "salary");
+    const salaryPaid = salPays.reduce((a,p) => a + Number(p.amount), 0);
+    const advanceGiven = pays.filter(p => p.type === "advance")
+      .reduce((a,p) => a + Number(p.amount), 0);
+    const bonus = salPays.reduce((a,p) => a + Number(p.bonus || 0), 0);
+    const deduction = salPays.reduce((a,p) => a + Number(p.deduction || 0), 0);
+    const absentDed = salPays.reduce((a,p) => a + Number(p.absent_deduction || 0), 0);
+    const recovery = salPays.reduce((a,p) => a + Number(p.advance_recovery || 0), 0);
+    const basePaid = salPays.reduce((a,p) => a + payBase(p), 0);
+    return { kind, x, label, salary, salaryPaid, advanceGiven, bonus, deduction,
+      absentDed, recovery, basePaid,
+      advBalance: advanceBalance(kind, x.id),
+      balance: salary + bonus - deduction - absentDed - recovery - salaryPaid };
   });
 }
 function renderStaffPay() {
   if (!isSuperAdmin()) return;
+  $("staffPlusNotice").innerHTML = staffPlusReady ? "" :
+    '<div class="notice">Teacher salary, advance ledger aur library rights ke liye Supabase SQL Editor me schema_staff_plus.sql Run karna baki hai। Tab tak non-teaching staff ki purani salary chalegi।</div>';
   refreshPicker("staffPayStaff");
   if ($("staffPayStaff").value) staffPayChanged();
+  // Is mahine jinki salary baki hai (unpaid list) + sabka hisab
   const rows = staffMonthRows(thisMonth());
-  $("staffDueList").innerHTML = rows.length ? rows.map(r => `
-    <div class="item"><div><div class="name">${esc(r.x.name)}</div>
-    <div class="sub">salary ₹${r.salary.toLocaleString("en-IN")}${r.bonus ? " · bonus ₹" + r.bonus.toLocaleString("en-IN") : ""}${r.deduction ? " · कटौती ₹" + r.deduction.toLocaleString("en-IN") : ""}${r.advance ? " · advance ₹" + r.advance.toLocaleString("en-IN") : ""} · दी ₹${r.salaryPaid.toLocaleString("en-IN")}</div></div>
-    ${r.balance > 0 ? `<span class="badge due">बाकी ₹${r.balance.toLocaleString("en-IN")}</span>`
+  const unpaid = rows.filter(r => r.balance > 0);
+  $("staffDueList").innerHTML = rows.length
+    ? (unpaid.length ? `<p class="muted">इस महीने ${unpaid.length} की salary बाकी है।</p>` : '<p class="muted">इस महीने सबकी salary पूरी हो गई 🎉</p>')
+      + rows.map(r => `
+    <div class="item"><div><div class="name">${esc(r.x.name)} <span class="badge">${esc(r.label)}</span></div>
+    <div class="sub">salary ₹${r.salary.toLocaleString("en-IN")}${r.bonus ? " · bonus ₹" + r.bonus.toLocaleString("en-IN") : ""}${r.deduction + r.absentDed ? " · कटौती ₹" + (r.deduction + r.absentDed).toLocaleString("en-IN") : ""}${r.recovery ? " · advance कटौती ₹" + r.recovery.toLocaleString("en-IN") : ""}${r.advanceGiven ? " · advance दिया ₹" + r.advanceGiven.toLocaleString("en-IN") : ""} · दी ₹${r.salaryPaid.toLocaleString("en-IN")}${r.advBalance ? " · advance बाकी ₹" + r.advBalance.toLocaleString("en-IN") : ""}</div></div>
+    ${r.balance > 0 ? `<span class="badge due">बाकी ₹${r.balance.toLocaleString("en-IN")}</span>
+      <button class="btn small" onclick="paySalaryTo('${r.kind}','${r.x.id}')">Salary दो</button>`
       : `<span class="badge">पूरा हो गया</span>`}</div>`).join("")
-    : '<p class="muted">कोई Active staff नहीं है।</p>';
+    : '<p class="muted">कोई Active teacher/staff नहीं है।</p>';
   renderSalarySheet();
-  $("staffPayRecent").innerHTML = staffPayments.length ? staffPayments.slice(0, 15).map(p => `
-    <div class="item"><div><div class="name">${esc(staffName(p.staff_id))} · ₹${Number(p.amount).toLocaleString("en-IN")} ${p.type === "advance" ? "(Advance)" : "(Salary)"}</div>
-    <div class="sub">${esc(p.month)} · ${esc(p.paid_on)} · ${esc(p.method)} · Receipt ${esc(p.receipt_no || "")}${Number(p.bonus) ? " · bonus ₹" + Number(p.bonus).toLocaleString("en-IN") : ""}${Number(p.deduction) ? " · कटौती ₹" + Number(p.deduction).toLocaleString("en-IN") : ""}${p.note ? " · " + esc(p.note) : ""}</div></div>
-    <button class="btn small ghost" onclick="showSalarySlip('${p.id}')">Salary Slip</button></div>`).join("")
-    : '<p class="muted">अभी कोई salary/advance नहीं दिया।</p>';
+  $("staffPayRecent").innerHTML = staffPayments.length ? staffPayments.slice(0, 15).map(p => {
+    const e = empOfPayment(p);
+    return `
+    <div class="item"><div><div class="name">${esc(e.x?.name || "—")} · ₹${Number(p.amount).toLocaleString("en-IN")} ${p.type === "advance" ? "(Advance)" : "(Salary)"}</div>
+    <div class="sub">${esc(e.label)} · ${esc(p.month)} · ${esc(p.paid_on)} · ${esc(p.method)} · Receipt ${esc(p.receipt_no || "")}${Number(p.bonus) ? " · bonus ₹" + Number(p.bonus).toLocaleString("en-IN") : ""}${Number(p.deduction) + Number(p.absent_deduction || 0) ? " · कटौती ₹" + (Number(p.deduction) + Number(p.absent_deduction || 0)).toLocaleString("en-IN") : ""}${Number(p.advance_recovery) ? " · advance कटौती ₹" + Number(p.advance_recovery).toLocaleString("en-IN") : ""}${p.note ? " · " + esc(p.note) : ""}</div></div>
+    <button class="btn small ghost" onclick="showSalarySlip('${p.id}')">Salary Slip</button></div>`;
+  }).join("") : '<p class="muted">अभी कोई salary/advance नहीं दिया।</p>';
 }
+window.paySalaryTo = (kind, id) => {
+  focusSection("more", "staffPayBox", "Salary");
+  buildMenus();
+  $("staffPayType").value = "salary";
+  setPickerValue("staffPayStaff", empKey(kind, id));
+  staffPayChanged();
+  window.scrollTo(0, 0);
+};
 function renderSalarySheet() {
   const month = $("salarySheetMonth").value || thisMonth();
   const rows = staffMonthRows(month);
   const tot = k => rows.reduce((a, r) => a + r[k], 0);
   $("salarySheet").innerHTML = rows.length ? rows.map(r => `
-    <div class="item"><div><div class="name">${esc(r.x.name)}${r.x.post ? ' <span class="badge">' + esc(r.x.post) + "</span>" : ""}</div>
-    <div class="sub">salary ₹${r.salary.toLocaleString("en-IN")} + bonus ₹${r.bonus.toLocaleString("en-IN")} − कटौती ₹${r.deduction.toLocaleString("en-IN")} − advance ₹${r.advance.toLocaleString("en-IN")} − दी ₹${r.salaryPaid.toLocaleString("en-IN")}</div></div>
+    <div class="item"><div><div class="name">${esc(r.x.name)} <span class="badge">${esc(r.label)}</span></div>
+    <div class="sub">salary ₹${r.salary.toLocaleString("en-IN")} + bonus ₹${r.bonus.toLocaleString("en-IN")} − कटौती ₹${(r.deduction + r.absentDed).toLocaleString("en-IN")} − advance कटौती ₹${r.recovery.toLocaleString("en-IN")} − दी ₹${r.salaryPaid.toLocaleString("en-IN")}${r.advBalance ? " · advance बाकी ₹" + r.advBalance.toLocaleString("en-IN") : ""}</div></div>
     <span class="badge ${r.balance > 0 ? "due" : ""}">${r.balance > 0 ? "बाकी ₹" + r.balance.toLocaleString("en-IN") : "पूरा"}</span></div>`).join("") +
     `<div class="item"><div class="name">कुल (${esc(month)})</div>
-     <span class="badge">salary ₹${tot("salary").toLocaleString("en-IN")} · दी ₹${(tot("salaryPaid") + tot("advance")).toLocaleString("en-IN")} · बाकी ₹${tot("balance").toLocaleString("en-IN")}</span></div>`
-    : '<p class="muted">कोई Active staff नहीं है।</p>';
+     <span class="badge">salary ₹${tot("salary").toLocaleString("en-IN")} · दी ₹${(tot("salaryPaid") + tot("advanceGiven")).toLocaleString("en-IN")} · बाकी ₹${tot("balance").toLocaleString("en-IN")} · advance बाकी ₹${tot("advBalance").toLocaleString("en-IN")}</span></div>`
+    : '<p class="muted">कोई Active teacher/staff नहीं है।</p>';
 }
 $("salarySheetMonth").onchange = renderSalarySheet;
 $("salarySheetPrint").onclick = () => {
@@ -3961,20 +4354,48 @@ $("salarySheetPrint").onclick = () => {
   const rows = staffMonthRows(month);
   const lines = ["तथागत PSC Academy, Ramanujganj", "Salary Sheet — " + month, ""];
   rows.forEach(r => lines.push(
-    `${r.x.name}${r.x.post ? " (" + r.x.post + ")" : ""}: salary ₹${r.salary} + bonus ₹${r.bonus} - कटौती ₹${r.deduction} - advance ₹${r.advance} - दी ₹${r.salaryPaid} = बाकी ₹${r.balance}`));
+    `${r.x.name} (${r.label}): salary ₹${r.salary} + bonus ₹${r.bonus} - कटौती ₹${r.deduction + r.absentDed} - advance कटौती ₹${r.recovery} - दी ₹${r.salaryPaid} = बाकी ₹${r.balance}` +
+    (r.advBalance ? ` · advance बाकी ₹${r.advBalance}` : "")));
   lines.push("", "कुल salary ₹" + rows.reduce((a,r)=>a+r.salary,0) +
-    " · कुल दी ₹" + rows.reduce((a,r)=>a+r.salaryPaid+r.advance,0) +
-    " · कुल बाकी ₹" + rows.reduce((a,r)=>a+r.balance,0));
+    " · कुल दी ₹" + rows.reduce((a,r)=>a+r.salaryPaid+r.advanceGiven,0) +
+    " · कुल बाकी ₹" + rows.reduce((a,r)=>a+r.balance,0) +
+    " · कुल advance बाकी ₹" + rows.reduce((a,r)=>a+r.advBalance,0));
   $("printArea").innerHTML = `<pre style="font-family:inherit;font-size:14px;white-space:pre-wrap;padding:24px">${esc(lines.join("\n"))}</pre>`;
   window.print();
 };
 function salarySlipText(p) {
-  const x = staff.find(v => v.id === p.staff_id);
+  const e = empOfPayment(p);
+  const x = e.x;
+  const baseSalary = e.kind === "teacher"
+    ? Number(teacherPrivate[x?.id]?.monthly_salary || 0) : staffSalary(x?.id);
   const lines = ["तथागत PSC Academy, Ramanujganj", "Salary Slip",
-    "नाम: " + (x?.name || "—") + (x?.post ? " (" + x.post + ")" : ""),
-    "महीना: " + p.month, "प्रकार: " + (p.type === "advance" ? "Advance" : "Salary")];
-  if (Number(p.bonus)) lines.push("Bonus: ₹" + Number(p.bonus).toLocaleString("en-IN"));
-  if (Number(p.deduction)) lines.push("कटौती: ₹" + Number(p.deduction).toLocaleString("en-IN"));
+    "नाम: " + (x?.name || "—"),
+    "प्रकार: " + e.label,
+    "महीना: " + p.month,
+    "भुगतान: " + (p.type === "advance" ? "Advance / Loan" : "Salary")];
+  if (p.type === "salary") {
+    if (baseSalary) lines.push("महीने की salary (Base): ₹" + baseSalary.toLocaleString("en-IN"));
+    lines.push("इस बार की रकम: ₹" + payBase(p).toLocaleString("en-IN"));
+    (Array.isArray(p.heads) ? p.heads : []).forEach(h =>
+      lines.push((h.type === "allowance" ? "Allowance — " : "Deduction — ") + h.name +
+        ": ₹" + Number(h.amount).toLocaleString("en-IN")));
+    if (Number(p.bonus) && !(p.heads || []).length)
+      lines.push("Bonus: ₹" + Number(p.bonus).toLocaleString("en-IN"));
+    if (Number(p.deduction) && !(p.heads || []).length)
+      lines.push("कटौती: ₹" + Number(p.deduction).toLocaleString("en-IN"));
+    if (Number(p.absent_deduction))
+      lines.push("ग़ैरहाज़िरी की कटौती: ₹" + Number(p.absent_deduction).toLocaleString("en-IN"));
+    if (Number(p.advance_recovery))
+      lines.push("Advance कटौती: ₹" + Number(p.advance_recovery).toLocaleString("en-IN"));
+    const bal = x ? advanceBalance(e.kind, x.id) : 0;
+    if (bal) lines.push("Advance बाकी: ₹" + bal.toLocaleString("en-IN"));
+  } else {
+    const led = employeeAdvances.find(a => a.id === p.advance_ledger_id);
+    if (led && Number(led.monthly_recovery))
+      lines.push("हर महीने कटेगा: ₹" + Number(led.monthly_recovery).toLocaleString("en-IN"));
+    const bal = x ? advanceBalance(e.kind, x.id) : 0;
+    if (bal) lines.push("कुल advance बाकी: ₹" + bal.toLocaleString("en-IN"));
+  }
   lines.push("दी गई रकम (Net): ₹" + Number(p.amount).toLocaleString("en-IN"),
     "तारीख़: " + p.paid_on, "तरीका: " + p.method,
     "Receipt नंबर: " + (p.receipt_no || ""));
@@ -3985,8 +4406,7 @@ window.showSalarySlip = id => {
   const p = staffPayments.find(v => v.id === id); if (!p) return;
   const txt = salarySlipText(p);
   window._lastReceiptText = txt;
-  const x = staff.find(v => v.id === p.staff_id);
-  const sendMobile = x?.mobile || "";
+  const sendMobile = empOfPayment(p).x?.mobile || "";
   openDoc("Salary Slip", `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
     <div class="muted">Salary Slip</div>
     ${txt.split("\n").slice(2).map(l => {
@@ -4000,58 +4420,262 @@ window.showSalarySlip = id => {
       ${docSendButtons(sendMobile, txt)}
     </div>${docSendNotice(sendMobile)}</div>`);
 };
-function staffPayChanged() {
-  const sid = $("staffPayStaff").value;
+
+// ---------- Joining / Appointment Letter (terms ke saath) ----------
+// Teacher/Staff add hote hi letter banta hai; list/profile se bhi khulta
+// hai. Apni screen par Print/Share/WhatsApp/SMS. Salary Admin chahe to
+// dikhe — button se chhupa/dikha sakta hai (Principal ko salary nahi
+// dikhti, isliye uske letter me salary aayegi hi nahi).
+window.showJoiningLetter = async (kind, id, showSalary) => {
+  const x = kind === "teacher" ? teachers.find(v => v.id === id) : staff.find(v => v.id === id);
+  if (!x) return;
+  let batchLine = "";
+  if (kind === "teacher") {
+    const { data: links } = await sb.from("batch_teachers").select("*").eq("teacher_id", id);
+    const names = (links || []).map(l => batchName(l.batch_id)).filter(Boolean);
+    if (names.length) batchLine = names.join(", ");
+  }
+  const salary = kind === "teacher"
+    ? Number(teacherPrivate[id]?.monthly_salary || 0) : staffSalary(id);
+  const withSalary = showSalary !== false && isSuperAdmin() && salary > 0;
+  const terms = (joiningTermsText || DEFAULT_JOINING_TERMS)
+    .split("\n").map(t => t.trim()).filter(Boolean);
+  const post = kind === "teacher" ? "Teacher (Teaching Staff)"
+    : (x.post || "Non-Teaching Staff");
+  const lines = ["तथागत PSC Academy, Ramanujganj",
+    "Joining / Appointment Letter",
+    "तारीख़: " + today(),
+    "",
+    "नाम: " + x.name,
+    "पद: " + post + " · " + employmentLabel(x.employment_type)];
+  if (batchLine) lines.push("Batch: " + batchLine);
+  if (x.joining_date) lines.push("जुड़ने की तारीख़: " + x.joining_date);
+  if (withSalary) lines.push("महीने की salary: ₹" + salary.toLocaleString("en-IN"));
+  lines.push("", "Terms & Conditions:");
+  terms.forEach((t, i) => lines.push((i + 1) + ". " + t));
+  lines.push("", "ऊपर के terms मानकर आप तथागत PSC Academy से जुड़ रहे हैं।",
+    "", "हस्ताक्षर: _______________",
+    "तथागत PSC Academy, Ramanujganj");
+  const txt = lines.join("\n");
+  window._lastReceiptText = txt;
+  openDoc("Joining Letter", `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
+    <div class="muted">Joining / Appointment Letter</div>
+    <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px;text-align:left">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">Letter print करो</button>
+      <button class="btn small ghost" onclick="shareReceipt()">Letter share करो</button>
+      ${docSendButtons(x.mobile, txt)}
+      ${isSuperAdmin() && salary > 0
+        ? `<button class="btn small ghost" onclick="showJoiningLetter('${kind}','${id}',${withSalary ? "false" : "true"})">${withSalary ? "Salary छिपाओ" : "Salary दिखाओ"}</button>` : ""}
+      ${isSuperAdmin()
+        ? `<button class="btn small ghost" onclick="goEditTerms()">Terms बदलो</button>` : ""}
+    </div>${docSendNotice(x.mobile)}</div>`);
+};
+window.goEditTerms = () => {
+  docReturn = null;
+  $("view-doc").classList.add("hidden");
+  showView("more", true);
+  focusSection("more", "settingsCard", "Settings / Data (CSV)");
+  buildMenus();
+  setTimeout(() => $("joiningTerms")?.focus(), 80);
+};
+$("termsSave").onclick = async () => {
+  if (!isSuperAdmin()) return $("termsErr").textContent = "Terms सिर्फ़ Admin बदल सकता है।";
+  const value = $("joiningTerms").value.trim();
+  if (!value) return $("termsErr").textContent = "Terms खाली नहीं हो सकते — एक line में एक term लिखो।";
+  $("termsErr").textContent = "";
+  const before = { key: "joining_terms", value: joiningTermsText || DEFAULT_JOINING_TERMS };
+  const { data: after, error } = await sb.from("app_settings")
+    .upsert({ key: "joining_terms", value, updated_at: new Date().toISOString() })
+    .select().single();
+  if (error) return $("termsErr").textContent =
+    "Terms save नहीं हुए — पहले Supabase SQL Editor में schema_staff_plus.sql Run करो। (" + error.message + ")";
+  joiningTermsText = value;
+  await logAction("update", "app_settings", null,
+    "Joining letter terms बदले", before, after);
+  toast("Terms save हो गए — अब हर joining letter इन्हीं terms से बनेगा", true);
+};
+// Chuna hua vyakti: picker value "teacher:<id>" / "staff:<id>"
+function payPerson() {
+  const v = $("staffPayStaff").value || "";
+  const [kind, id] = v.split(/:(.+)/).filter(Boolean);
+  if (!kind || !id) return null;
+  const row = staffMonthRows($("staffPayMonth").value || thisMonth())
+    .find(r => r.kind === kind && r.x.id === id);
+  return row || null;
+}
+async function empMonthAttendance(kind, id, month) {
+  const key = kind + ":" + id + ":" + month;
+  if (empAttCache[key]) return empAttCache[key];
+  const mStart = month + "-01";
+  const d = new Date(mStart + "T00:00:00"); d.setMonth(d.getMonth() + 1);
+  const tbl = kind === "teacher" ? "teacher_attendance" : "staff_attendance";
+  const col = kind === "teacher" ? "teacher_id" : "staff_id";
+  const { data } = await sb.from(tbl).select("status").eq(col, id)
+    .gte("date", mStart).lt("date", d.toLocaleDateString("en-CA")).is("deleted_at", null);
+  const att = data || [];
+  const cnt = st => att.filter(a => a.status === st).length;
+  // Manzoor chhutti ke din (leave_requests se) — katauti me nahi gine jayenge
+  const leaveDays = leaveRequests.filter(l => l.status === "approved" && !l.deleted_at
+      && (kind === "teacher" ? l.teacher_id === id : l.staff_id === id)
+      && (l.from_date || "").slice(0,7) <= month && (l.to_date || "").slice(0,7) >= month)
+    .reduce((s, l) => {
+      const from = new Date(Math.max(new Date(l.from_date), new Date(mStart)));
+      const to = new Date(Math.min(new Date(l.to_date), new Date(d) - 86400000));
+      return s + Math.max(Math.round((to - from) / 86400000) + 1, 0);
+    }, 0);
+  const res = { present: cnt("present"), absent: cnt("absent"),
+    leave: cnt("leave"), half: cnt("half_day"), leaveDays,
+    daysInMonth: new Date(+month.slice(0,4), +month.slice(5,7), 0).getDate() };
+  empAttCache[key] = res;
+  return res;
+}
+async function staffPayChanged() {
+  const row = payPerson();
+  const isAdvance = $("staffPayType").value === "advance";
+  $("advanceLedgerRow").classList.toggle("hidden", !isAdvance);
+  $("absentDedRow").classList.toggle("hidden", isAdvance);
+  if (!row) {
+    $("staffAttInfo").classList.add("hidden");
+    $("advanceInfo").classList.add("hidden");
+    renderStaffNet(null);
+    return;
+  }
+  if (!isAdvance && document.activeElement !== $("staffPayAmt")) {
+    // Bachi hui base salary prefill (partial di ho to bachi hui)
+    const remainingBase = Math.max(row.salary - row.basePaid, 0);
+    $("staffPayAmt").value = remainingBase || row.salary || "";
+  }
+  // Advance ledger: baki aur is mahine katauti ka sujhav
+  const advs = advanceRows(row.kind, row.x.id);
+  const advBox = $("advanceInfo");
+  if (advs.length) {
+    advBox.classList.remove("hidden");
+    advBox.innerHTML = "Advance / Loan बाकी ₹" + row.advBalance.toLocaleString("en-IN") +
+      advs.map(a => `<br>· ${esc(a.given_on)} को ₹${Number(a.amount).toLocaleString("en-IN")} दिया` +
+        (Number(a.monthly_recovery) ? `, हर महीने ₹${Number(a.monthly_recovery).toLocaleString("en-IN")} कटना तय` : "") +
+        ` — बाकी ₹${a.balance.toLocaleString("en-IN")}`).join("");
+    if (!isAdvance && document.activeElement !== $("staffPayRecovery")) {
+      const first = advs[0];
+      $("staffPayRecovery").value =
+        Math.min(first.balance, Number(first.monthly_recovery) || first.balance) || "";
+    }
+  } else {
+    advBox.classList.add("hidden");
+    if (document.activeElement !== $("staffPayRecovery")) $("staffPayRecovery").value = "";
+  }
+  renderStaffNet(row);
+  if (isAdvance) { $("staffAttInfo").classList.add("hidden"); return; }
+  // Is mahine ki attendance + absent katauti ka sujhav
   const month = $("staffPayMonth").value || thisMonth();
-  const row = staffMonthRows(month).find(r => r.x.id === sid);
-  if (row && document.activeElement !== $("staffPayAmt"))
-    $("staffPayAmt").value = Math.max(row.balance, 0) || row.salary || "";
+  const att = await empMonthAttendance(row.kind, row.x.id, month);
+  if (!payPerson() || payPerson().x.id !== row.x.id) return;  // beech me badal gaya
+  const perDay = att.daysInMonth ? row.salary / att.daysInMonth : 0;
+  const suggestion = Math.round((att.absent + att.half * 0.5) * perDay);
+  const box = $("staffAttInfo");
+  box.classList.remove("hidden");
+  box.innerHTML = `इस महीने की attendance: हाज़िर ${att.present} · ग़ैरहाज़िर ${att.absent}` +
+    ` · छुट्टी ${att.leave} · आधा दिन ${att.half}` +
+    (att.leaveDays ? ` · मंज़ूर छुट्टी ${att.leaveDays} दिन (कटौती नहीं)` : "") +
+    (row.salary ? `<br>एक दिन की salary करीब ₹${Math.round(perDay).toLocaleString("en-IN")} — ` +
+      `ग़ैरहाज़िरी की कटौती का सुझाव ₹${suggestion.toLocaleString("en-IN")} (नीचे बदल सकते हो, 0 भी कर सकते हो)` : "");
+  if (document.activeElement !== $("staffPayAbsentDed"))
+    $("staffPayAbsentDed").value = suggestion || "";
   renderStaffNet(row);
 }
 function renderStaffNet(row) {
   const box = $("staffNetInfo");
   if (!$("staffPayStaff").value) { box.classList.add("hidden"); return; }
+  const isAdvance = $("staffPayType").value === "advance";
   const base = Number($("staffPayAmt").value || 0);
-  const bonus = Number($("staffPayBonus").value || 0);
-  const deduction = Number($("staffPayDeduction").value || 0);
+  const bonus = isAdvance ? 0 : Number($("staffPayBonus").value || 0);
+  const deduction = isAdvance ? 0 : Number($("staffPayDeduction").value || 0);
+  const absentDed = isAdvance ? 0 : Number($("staffPayAbsentDed").value || 0);
+  const recovery = isAdvance ? 0 : Number($("staffPayRecovery").value || 0);
   box.classList.remove("hidden");
   box.innerHTML = (row ? `महीने की salary ₹${row.salary.toLocaleString("en-IN")}` +
-      (row.advance ? ` · advance दिया ₹${row.advance.toLocaleString("en-IN")}` : "") +
-      (row.salaryPaid ? ` · salary दी ₹${row.salaryPaid.toLocaleString("en-IN")}` : "") + "<br>" : "") +
-    `रकम ₹${base.toLocaleString("en-IN")}` +
-    (bonus ? ` + bonus ₹${bonus.toLocaleString("en-IN")}` : "") +
-    (deduction ? ` − कटौती ₹${deduction.toLocaleString("en-IN")}` : "") +
-    `<div class="total">Net देना है ₹${Math.max(base + bonus - deduction, 0).toLocaleString("en-IN")}</div>`;
+      (row.salaryPaid ? ` · salary दी ₹${row.salaryPaid.toLocaleString("en-IN")}` : "") +
+      (row.balance > 0 ? ` · बाकी ₹${row.balance.toLocaleString("en-IN")}` : "") +
+      (row.advBalance ? ` · advance बाकी ₹${row.advBalance.toLocaleString("en-IN")}` : "") + "<br>" : "") +
+    (isAdvance ? `Advance ₹${base.toLocaleString("en-IN")}` :
+      `रकम ₹${base.toLocaleString("en-IN")}` +
+      (bonus ? ` + bonus ₹${bonus.toLocaleString("en-IN")}` : "") +
+      (deduction ? ` − कटौती ₹${deduction.toLocaleString("en-IN")}` : "") +
+      (absentDed ? ` − ग़ैरहाज़िरी कटौती ₹${absentDed.toLocaleString("en-IN")}` : "") +
+      (recovery ? ` − advance कटौती ₹${recovery.toLocaleString("en-IN")}` : "")) +
+    `<div class="total">Net देना है ₹${Math.max(base + bonus - deduction - absentDed - recovery, 0).toLocaleString("en-IN")}</div>`;
 }
-["staffPayAmt","staffPayBonus","staffPayDeduction"].forEach(id =>
-  $(id).oninput = () => renderStaffNet(
-    staffMonthRows($("staffPayMonth").value || thisMonth())
-      .find(r => r.x.id === $("staffPayStaff").value)));
-
+["staffPayAmt","staffPayBonus","staffPayDeduction","staffPayAbsentDed","staffPayRecovery"]
+  .forEach(id => $(id).oninput = () => renderStaffNet(payPerson()));
 $("staffPayMonth").onchange = staffPayChanged;
+$("staffPayType").onchange = staffPayChanged;
 $("staffPaySave").onclick = async () => {
-  const sid = $("staffPayStaff").value;
-  if (!sid) return $("staffPayErr").textContent = "Staff चुनो।";
-  const bonus = Number($("staffPayBonus").value || 0);
-  const deduction = Number($("staffPayDeduction").value || 0);
-  const amt = Number($("staffPayAmt").value || 0) + bonus - deduction;
-  if (amt <= 0) return $("staffPayErr").textContent = "रकम लिखो।";
-  const rec = { staff_id: sid, month: $("staffPayMonth").value || thisMonth(),
-    type: $("staffPayType").value, amount: amt, bonus, deduction,
-    paid_on: $("staffPayDate").value || today(), method: $("staffPayMethod").value,
-    note: $("staffPayNote").value.trim() || null, paid_by: me.id };
+  const row = payPerson();
+  if (!row) return $("staffPayErr").textContent = "Teacher / Staff चुनो।";
+  $("staffPayErr").textContent = "";
+  const isAdvance = $("staffPayType").value === "advance";
+  const base = Number($("staffPayAmt").value || 0);
+  const bonus = isAdvance ? 0 : Number($("staffPayBonus").value || 0);
+  const deduction = isAdvance ? 0 : Number($("staffPayDeduction").value || 0);
+  const absentDed = isAdvance ? 0 : Number($("staffPayAbsentDed").value || 0);
+  const recovery = isAdvance ? 0 : Number($("staffPayRecovery").value || 0);
+  const amt = base + bonus - deduction - absentDed - recovery;
+  if (base <= 0) return $("staffPayErr").textContent = "रकम लिखो।";
+  if (amt <= 0) return $("staffPayErr").textContent = "कटौती के बाद Net 0 या कम हो रहा है — रकम जाँचो।";
+  if (recovery > row.advBalance)
+    return $("staffPayErr").textContent =
+      `Advance बाकी सिर्फ़ ₹${row.advBalance.toLocaleString("en-IN")} है — कटौती उससे ज़्यादा नहीं हो सकती।`;
+  const heads = [...document.querySelectorAll(".phTick:checked")].map(c => ({
+    name: c.dataset.name || "", type: c.dataset.type, amount: Number(c.dataset.amt) }));
+  const month = $("staffPayMonth").value || thisMonth();
+  const paidOn = $("staffPayDate").value || today();
+  const method = $("staffPayMethod").value;
+  const note = $("staffPayNote").value.trim() || null;
+  // Advance hai to pehle ledger entry, phir payment entry usse judi hui
+  let ledger = null;
+  if (isAdvance && staffPlusReady) {
+    const lrec = { [row.kind === "teacher" ? "teacher_id" : "staff_id"]: row.x.id,
+      amount: base, given_on: paidOn,
+      monthly_recovery: Number($("staffPayMonthlyRecovery").value || 0),
+      method, note };
+    const { data, error } = await sb.from("employee_advances").insert(lrec).select().single();
+    if (error) return $("staffPayErr").textContent = "Advance ledger नहीं बना: " + error.message;
+    ledger = data;
+    await logAction("insert", "employee_advances", ledger.id,
+      `Advance ledger: ${row.x.name} ₹${base.toLocaleString("en-IN")}` +
+      (lrec.monthly_recovery ? `, हर महीने ₹${lrec.monthly_recovery.toLocaleString("en-IN")} कटेगा` : ""),
+      null, ledger);
+  }
+  const oldestAdv = recovery > 0 ? advanceRows(row.kind, row.x.id)[0] : null;
+  const rec = { [row.kind === "teacher" ? "teacher_id" : "staff_id"]: row.x.id,
+    month, type: isAdvance ? "advance" : "salary", amount: amt,
+    base_amount: base, bonus, deduction, absent_deduction: absentDed,
+    advance_recovery: recovery, heads: heads.length ? heads : null,
+    advance_id: oldestAdv ? oldestAdv.id : null,
+    advance_ledger_id: ledger ? ledger.id : null,
+    paid_on: paidOn, method, note, paid_by: me.id };
   let { data: after, error } = await sb.from("staff_payments").insert(rec).select().single();
-  if (error && /(bonus|deduction)/.test(error.message || "")) {
-    const { bonus: _b, deduction: _d, ...oldRec } = rec;
+  if (error && /(teacher_id|base_amount|absent_deduction|advance_recovery|heads|advance_id|advance_ledger_id|bonus|deduction)/.test(error.message || "")) {
+    // migration baki: purane column se save (teacher ki salary tab tak nahi hogi)
+    if (row.kind === "teacher")
+      return $("staffPayErr").textContent =
+        "Teacher ki salary ke liye pehle Supabase SQL Editor me schema_staff_plus.sql Run karo।";
+    const oldRec = { staff_id: row.x.id, month, type: rec.type, amount: amt,
+      paid_on: paidOn, method, note, paid_by: me.id };
     ({ data: after, error } = await sb.from("staff_payments").insert(oldRec).select().single());
-    if (!error) after = { ...after, bonus, deduction };
+    if (!error) after = { ...after, ...rec };
   }
   if (error) return $("staffPayErr").textContent = error.message;
   await logAction("insert", "staff_payments", after.id,
-    `${rec.type === "advance" ? "Advance" : "Salary"} दी: ${staffName(sid)} ₹${amt.toLocaleString("en-IN")} (${after.receipt_no})`, null, after);
+    `${isAdvance ? "Advance" : "Salary"} दी: ${row.x.name} (${row.label}) ₹${amt.toLocaleString("en-IN")} (${after.receipt_no})`,
+    null, after);
   $("staffPayNote").value = ""; $("staffPayBonus").value = ""; $("staffPayDeduction").value = "";
+  $("staffPayAbsentDed").value = ""; $("staffPayRecovery").value = "";
+  $("staffPayMonthlyRecovery").value = "";
+  document.querySelectorAll(".phTick:checked").forEach(c => c.checked = false);
   await refreshAll(); toast(`Payment save हो गया · Receipt ${after.receipt_no}`, true);
   staffPayments = [after, ...staffPayments.filter(p => p.id !== after.id)];
+  if (ledger) employeeAdvances = [...employeeAdvances.filter(a => a.id !== ledger.id), ledger];
   showSalarySlip(after.id);
 };
 
@@ -4154,11 +4778,12 @@ function renderLibrary() {
     }).join("");
   }
   renderLibMembers(); renderLibFees(); renderBooks(); renderIssues();
+  renderLibAttendance();
 }
 window.seatTap = n => {
   const m = libMembers.find(x => x.active && !x.deleted_at && x.seat_no === n);
   if (m) return toast(`Seat ${n}: ${m.name}${m.mobile ? " · " + m.mobile : ""}`);
-  if (!isAdmin()) return toast(`Seat ${n} खाली है`);
+  if (!canLibraryManage()) return toast(`Seat ${n} खाली है`);
   openLibForm(); $("libSeat").value = n;
 };
 $("libSettingsSave").onclick = async () => {
@@ -4187,7 +4812,7 @@ function renderLibMembers() {
       <div class="name">${esc(m.name)} <span class="badge ${m.active && !m.deleted_at ? "" : "off"}">${m.deleted_at ? "Trash" : m.active ? "Active" : "Inactive"}</span>
       ${m.seat_no ? `<span class="badge">Seat ${m.seat_no}</span>` : ""}</div>
       <div class="sub">${m.mobile ? esc(m.mobile) + " · " : ""}₹${Number(m.fee_amount).toLocaleString("en-IN")}/महीना · शुरू ${esc(m.start_date || "")}${m.student_id ? " · academy student" : " · बाहर से"}</div>
-    </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+    </div>${canLibraryManage() ? `<div class="row" style="flex:0 0 auto">
       ${m.deleted_at
         ? (isSuperAdmin() ? `<button class="btn small" onclick="restoreLibMember('${m.id}')">Restore</button>` : "")
         : `<button class="btn small ghost" onclick="editLibMember('${m.id}')">बदलो</button>
@@ -4195,7 +4820,7 @@ function renderLibMembers() {
            ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteLibMember('${m.id}')">हटाओ</button>` : ""}` }
     </div>` : ""}</div>`).join("")
     : '<p class="muted">कोई member नहीं मिला।</p>';
-  $("libAddBtn").style.display = isAdmin() ? "" : "none";
+  $("libAddBtn").style.display = canLibraryManage() ? "" : "none";
   refreshPicker("libStudent"); refreshPicker("libPayMember"); refreshPicker("issueMember");
   if ($("libPayMember").value) libPayMemberChanged();
 }
@@ -4222,6 +4847,7 @@ window.editLibMember = id => {
   $("libForm").classList.remove("hidden"); focusSection("library", "libMemberCard", "Members");
 };
 $("libSave").onclick = async () => {
+  if (!canLibraryManage()) return $("libErr").textContent = "Library manage का right नहीं है — Admin से User / Rights में tick करवाओ।";
   const name = $("libName").value.trim();
   if (!name) return $("libErr").textContent = "नाम ज़रूरी है।";
   const seat = $("libSeat").value ? Number($("libSeat").value) : null;
@@ -4280,6 +4906,7 @@ function libPayMemberChanged() {
 }
 
 $("libPaySave").onclick = async () => {
+  if (!canLibraryManage()) return $("libPayErr").textContent = "Library fees collect करने का right नहीं है — Admin से User / Rights में Library manage tick करवाओ।";
   const mid = $("libPayMember").value;
   if (!mid) return $("libPayErr").textContent = "Member चुनो।";
   const rec = { member_id: mid, month: $("libPayMonth").value || thisMonth(),
@@ -4326,12 +4953,12 @@ function renderBooks() {
     return `<div class="item"><div>
       <div class="name">${esc(b.title)} <span class="badge ${av ? "" : "off"}">${av ? av + " उपलब्ध" : "सब बाहर"}</span></div>
       <div class="sub">${esc(b.author || "")}${b.category ? " · " + esc(b.category) : ""} · कुल ${b.copies} copy</div></div>
-      ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+      ${canLibraryManage() ? `<div class="row" style="flex:0 0 auto">
         <button class="btn small ghost" onclick="editBook('${b.id}')">बदलो</button>
         ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteBook('${b.id}')">हटाओ</button>` : ""}</div>` : ""}
     </div>`;
   }).join("") : '<p class="muted">कोई किताब नहीं है — पहली किताब जोड़ो।</p>';
-  $("bookAddBtn").style.display = isAdmin() ? "" : "none";
+  $("bookAddBtn").style.display = canLibraryManage() ? "" : "none";
   refreshPicker("issueBook");
 }
 $("bookSearch").oninput = renderBooks;
@@ -4350,6 +4977,7 @@ window.editBook = id => {
   $("bookForm").classList.remove("hidden");
 };
 $("bookSave").onclick = async () => {
+  if (!canLibraryManage()) return $("bookErr").textContent = "Library manage का right नहीं है।";
   const title = $("bookTitle").value.trim();
   if (!title) return $("bookErr").textContent = "किताब का नाम ज़रूरी है।";
   const id = $("bookId").value;
@@ -4381,6 +5009,7 @@ window.deleteBook = async id => {
 };
 
 $("issueSave").onclick = async () => {
+  if (!canLibraryManage()) return $("issueErr").textContent = "Library manage का right नहीं है।";
   const bookId = $("issueBook").value, memberId = $("issueMember").value;
   if (!bookId || !memberId) return $("issueErr").textContent = "किताब और member चुनो।";
   const b = books.find(x => x.id === bookId);
@@ -4411,7 +5040,7 @@ function renderIssues() {
     <div class="item"><div>
       <div class="name">${esc(bookTitle(i.book_id))}</div>
       <div class="sub">${esc(libMemberName(i.member_id))} · दी ${esc(i.issue_date)} · वापस ${esc(i.due_date)}${i.due_date < today() ? ' <span class="badge off">देर हो गई</span>' : ""}</div>
-    </div><button class="btn small" onclick="returnBook('${i.id}')">वापस लो</button></div>`;
+    </div>${canLibraryManage() ? `<button class="btn small" onclick="returnBook('${i.id}')">वापस लो</button>` : ""}</div>`;
   $("overdueList").innerHTML = overdue.length ? overdue.map(row).join("")
     : '<p class="muted">कोई किताब देर से नहीं है।</p>';
   $("issuedList").innerHTML = open.length ? open.map(row).join("")
@@ -4419,11 +5048,78 @@ function renderIssues() {
 }
 
 
+
+// ---------- Library Attendance (tick wala teacher) ----------
+async function renderLibAttendance() {
+  if (!me || !$("libAttCard")) return;
+  if (!canLibraryAtt()) { $("libAttList").innerHTML = ""; return; }
+  const date = $("libAttDate").value || today();
+  const members = libMembers.filter(m => m.active && !m.deleted_at)
+    .sort((a,b) => (a.seat_no || 999) - (b.seat_no || 999) || a.name.localeCompare(b.name));
+  const { data, error } = await sb.from("library_attendance").select("*")
+    .eq("date", date).is("deleted_at", null);
+  libAttReady = !error;
+  $("libAttNotice").innerHTML = libAttReady ? "" :
+    '<div class="notice">Library attendance चालू नहीं हुई है — Supabase SQL Editor में schema_staff_plus.sql Run करना बाकी है।</div>';
+  libAttState = {};
+  (data || []).forEach(a => libAttState[a.member_id] = a.status);
+  libAttMarked = (data || []).length > 0;
+  members.forEach(m => { if (!libAttState[m.id]) libAttState[m.id] = "present"; });
+  $("libAttList").innerHTML = members.length ? members.map(m => `
+    <div class="item att-item"><div><div class="name">${esc(m.name)}</div>
+    <div class="sub">${m.seat_no ? "Seat " + m.seat_no : "Seat नहीं"}${m.mobile ? " · " + esc(m.mobile) : ""}</div></div>
+    <div class="row att-row">
+      ${[["present","p","P"],["absent","a","A"],["leave","l","L"]].map(([st, cls, label]) =>
+        `<button class="att-btn ${cls} ${libAttState[m.id]===st?"on":""}" onclick="setLibAtt('${m.id}','${st}',this)">${label}</button>`).join("")}
+    </div></div>`).join("")
+    : '<p class="muted">कोई Active library member नहीं है।</p>';
+  $("libAttSave").style.display = members.length && libAttReady ? "" : "none";
+  renderLibAttSummary();
+}
+function renderLibAttSummary() {
+  const total = Object.keys(libAttState).length;
+  const present = Object.values(libAttState).filter(v => v === "present").length;
+  $("libAttSummary").textContent = total
+    ? `${libAttMarked ? "इस तारीख़ की attendance लग चुकी ✓ · " : "अभी नहीं लगी · "}${present}/${total} member हाज़िर चुने हैं`
+    : "";
+}
+window.setLibAtt = (mid, status, btn) => {
+  libAttState[mid] = status;
+  btn.parentElement.querySelectorAll(".att-btn").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on");
+  renderLibAttSummary();
+};
+$("libAttDate").onchange = renderLibAttendance;
+$("libAttSave").onclick = async () => {
+  if (!canLibraryAtt())
+    return $("libAttErr").textContent = "Library attendance का right नहीं है — Admin से User / Rights में tick करवाओ।";
+  const date = $("libAttDate").value;
+  $("libAttErr").textContent = "";
+  if (!date) return $("libAttErr").textContent = "तारीख़ चुनो।";
+  const rows = Object.entries(libAttState).map(([member_id, status]) =>
+    ({ member_id, date, status, marked_by: me.id, deleted_at: null,
+       updated_at: new Date().toISOString() }));
+  if (!rows.length) return $("libAttErr").textContent = "कोई Active library member नहीं है।";
+  const { data: before } = await sb.from("library_attendance").select("*").eq("date", date);
+  const { data: after, error } = await sb.from("library_attendance")
+    .upsert(rows, { onConflict: "member_id,date" }).select();
+  if (error) return $("libAttErr").textContent = error.message;
+  const beforeIds = new Set((before || []).map(r => r.id));
+  const beforeForUndo = (after || []).map(r =>
+    beforeIds.has(r.id) ? before.find(b => b.id === r.id) : { id: r.id, _deleted: true });
+  await logAction("update", "library_attendance", null,
+    `Library attendance save: ${date} · ${rows.length} member`, beforeForUndo, after);
+  toast("Library attendance save हो गई", true);
+  renderLibAttendance();
+};
+
 // ---------- User / Rights (sirf Admin — sabse upar) ----------
 function renderUsers() {
   if (!me || !isSuperAdmin()) return;
-  $("userBatchNotice").innerHTML = rightsReady ? "" :
-    '<div class="notice">Batch rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक batch tick save नहीं होंगे।</div>';
+  $("userBatchNotice").innerHTML = (rightsReady ? "" :
+    '<div class="notice">Batch rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक batch tick save नहीं होंगे।</div>')
+    + (staffPlusReady ? "" :
+    '<div class="notice">Library rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_staff_plus.sql Run करना बाकी है। तब तक Library tick save नहीं होंगे।</div>');
   const order = {admin:0, principal:1, teacher:2, staff:3};
   const list = profiles.filter(u => !u.rejected).sort((a,b) =>
     ((a.approved === false && !a.active) ? 0 : 1) - ((b.approved === false && !b.active) ? 0 : 1)
@@ -4441,10 +5137,24 @@ function renderUsers() {
            `<label><input type="checkbox" class="userBatchChk-${u.id}" value="${b.id}"
              ${mine.has(b.id) ? "checked" : ""} ${rightsReady ? "" : "disabled"}> ${esc(b.name)}</label>`).join("")
            || '<span class="muted">कोई batch नहीं</span>'}</div>`;
+    const myRights = new Set(profileRights.filter(r => r.profile_id === u.id).map(r => r.right_name));
+    const libraryBox = (u.role === "admin" || u.role === "principal")
+      ? `<div class="sub" style="margin-top:6px">Library: <span class="badge">सब अपने आप</span></div>`
+      : `<div class="sub" style="margin-top:8px">Library rights (tick वाला ही देखेगा):</div>
+         <div class="user-batches">
+           <label><input type="checkbox" class="userRightChk-${u.id}" value="library_manage"
+             ${myRights.has("library_manage") ? "checked" : ""} ${staffPlusReady ? "" : "disabled"}>
+             📚 Library manage (member / seat / किताबें / issue / library fees collect)</label>
+           <label><input type="checkbox" class="userRightChk-${u.id}" value="library_attendance"
+             ${myRights.has("library_attendance") ? "checked" : ""} ${staffPlusReady ? "" : "disabled"}>
+             ✅ Library attendance</label>
+         </div>
+         <div class="sub">Student attendance ऊपर batch tick से मिलेगी। बाकी (fees, हिसाब, salary) उसे नहीं दिखेगा।</div>`;
     return `<div class="item" style="align-items:flex-start"><div style="flex:1">
       <div class="name">${esc(u.name)} <span class="badge ${u.active ? "" : "off"}">${roleLabel(u.role)}${u.active ? "" : " · Inactive"}</span>${u.approved === false && !u.active ? ' <span class="badge pending">Pending — Admin ने add नहीं किया</span>' : ""}${self ? ' <span class="badge">तुम खुद</span>' : ""}</div>
       <div class="sub">${u.email ? esc(u.email) + " · " : ""}${self ? "अपना role/active यहाँ से नहीं बदलेगा" : "role चुनो, batch tick करो, Active करो, फिर Save"}</div>
       ${batchBox}
+      ${libraryBox}
     </div><div class="row">
       <select id="userRole-${u.id}" style="width:auto;padding:7px" ${self ? "disabled" : ""}>${opts}</select>
       <label class="row" style="flex:0 0 auto;gap:4px;margin:0"><input type="checkbox" id="userActive-${u.id}" style="width:auto" ${u.active ? "checked" : ""} ${self ? "disabled" : ""}> Active</label>
@@ -4500,7 +5210,16 @@ window.saveUser = async id => {
   const batchesChanged = chosen !== null && rightsReady &&
     (chosen.length !== beforeBatches.length ||
      chosen.some(b => !beforeBatches.some(r => r.batch_id === b)));
-  if (!roleChanged && !batchesChanged) return toast("कुछ बदला ही नहीं।");
+  // Library rights ticks (library_manage / library_attendance)
+  const rightEls = document.querySelectorAll(".userRightChk-" + id);
+  const chosenRights = (role === "teacher" || role === "staff") && rightEls.length
+    ? [...document.querySelectorAll(".userRightChk-" + id + ":checked")].map(c => c.value)
+    : null;
+  const beforeRights = profileRights.filter(r => r.profile_id === id);
+  const rightsChanged = chosenRights !== null && staffPlusReady &&
+    (chosenRights.length !== beforeRights.length ||
+     chosenRights.some(r => !beforeRights.some(x => x.right_name === r)));
+  if (!roleChanged && !batchesChanged && !rightsChanged) return toast("कुछ बदला ही नहीं।");
   if (role === "admin" && u.role !== "admin" &&
       !confirm(`"${u.name}" को Admin बनाना है? Admin सबसे ऊपर होता है — salary, settings, delete और सबके rights उसके हाथ में चले जाएँगे।`)) return;
   $("userErr").textContent = "";
@@ -4531,6 +5250,21 @@ window.saveUser = async id => {
     await logAction("update", "profile_batches", id,
       `Batch rights बदले: ${u.name} — ${chosen.map(batchName).join(", ") || "कोई batch नहीं"}`,
       beforeBatches, afterBatches);
+  }
+  if (rightsChanged) {
+    const { error: delErr } = await sb.from("profile_rights").delete().eq("profile_id", id);
+    if (delErr) return $("userErr").textContent = delErr.message;
+    let afterRights = [];
+    if (chosenRights.length) {
+      const { data, error } = await sb.from("profile_rights")
+        .insert(chosenRights.map(right_name => ({ profile_id: id, right_name }))).select();
+      if (error) return $("userErr").textContent = error.message;
+      afterRights = data || [];
+    }
+    const rightLabel = r => r === "library_manage" ? "Library manage" : "Library attendance";
+    await logAction("update", "profile_rights", id,
+      `Library rights बदले: ${u.name} — ${chosenRights.map(rightLabel).join(", ") || "कोई library right नहीं"}`,
+      beforeRights, afterRights);
   }
   await refreshAll(); toast("Rights save हो गए", true);
 };
@@ -5131,7 +5865,7 @@ function renderPayrollTick() {
   const active = payrollHeads.filter(h => h.active);
   box.innerHTML = active.length ? '<label>Payroll heads — tick करो, Bonus/कटौती अपने आप भरेगी</label>' +
     active.map(h => `<label class="row" style="justify-content:flex-start;gap:8px;color:var(--text)">
-      <input type="checkbox" class="phTick" data-type="${h.type}" data-amt="${Number(h.amount)}" style="width:auto">
+      <input type="checkbox" class="phTick" data-name="${esc(h.name)}" data-type="${h.type}" data-amt="${Number(h.amount)}" style="width:auto">
       ${esc(h.name)} (${h.type === "allowance" ? "Allowance" : "Deduction"} ₹${Number(h.amount).toLocaleString("en-IN")})</label>`).join("") : "";
   box.querySelectorAll(".phTick").forEach(c => c.onchange = () => {
     let bonus = 0, ded = 0;
@@ -5139,7 +5873,7 @@ function renderPayrollTick() {
       x.dataset.type === "allowance" ? bonus += Number(x.dataset.amt) : ded += Number(x.dataset.amt));
     $("staffPayBonus").value = bonus || "";
     $("staffPayDeduction").value = ded || "";
-    if (typeof staffPayChanged === "function") staffPayChanged();
+    if (typeof renderStaffNet === "function") renderStaffNet(payPerson());
   });
 }
 
