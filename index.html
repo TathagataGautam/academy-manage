@@ -17,7 +17,7 @@ header button{background:var(--accent-soft);color:var(--accent-dark);border:1px 
 header button:hover{background:#d7efdf}
 #langBtn{background:var(--accent);color:#fff;border-color:var(--accent);min-width:64px}
 main{max-width:1020px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card{scroll-margin-top:76px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
 h2{font-size:16px;margin-bottom:10px;color:var(--accent-dark);font-weight:750}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px;font-weight:600}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:#fff;color:var(--text);outline:none}
@@ -125,6 +125,24 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .receipt h3{color:var(--accent-dark);margin-bottom:2px}
 .receipt .rrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted var(--border);font-size:14px}
 .receipt .rrow:last-of-type{border-bottom:0}
+/* eSkooly-jaisa expandable menu (More tab + desktop sidebar) */
+.menu-card{padding:8px}
+.menu-group{border-bottom:1px solid var(--border)}
+.menu-group:last-child{border-bottom:0}
+.menu-head{width:100%;display:flex;align-items:center;gap:11px;background:none;border:0;padding:14px 10px;font-size:15.5px;font-weight:750;color:var(--text);cursor:pointer;text-align:left;border-radius:11px}
+.menu-head:hover{background:#f2f7f3}
+.menu-head .ic{font-size:19px;width:30px;text-align:center;flex:0 0 auto}
+.menu-head .chev{margin-left:auto;color:var(--muted);transition:transform .25s;font-size:13px}
+.menu-group.open .menu-head{color:var(--accent-dark)}
+.menu-group.open .chev{transform:rotate(180deg)}
+.menu-subs{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.menu-sub{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;padding:10px 12px 10px 51px;font-size:14px;color:var(--muted);cursor:pointer;text-align:left;font-weight:600;border-radius:9px}
+.menu-sub:hover{background:#f2f7f3;color:var(--text)}
+.menu-sub.on{background:var(--accent-soft);color:var(--accent-dark)}
+.menu-sub:disabled{opacity:.45;cursor:default}
+#sideMenu{display:none}
+.flash{animation:flashBg 1.6s ease}
+@keyframes flashBg{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
 @media print{body>*{display:none!important}#printArea{display:block!important;position:static}}
 #printArea{display:none}
 /* desktop: saaf sidebar (eSkooly-jaisi professional feel, copy nahi) */
@@ -134,7 +152,11 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
   .two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
   body.logged-in header{margin-left:236px}
   body.logged-in main{margin-left:236px;max-width:1120px;padding:22px}
-  body.logged-in nav{top:0;bottom:0;right:auto;width:236px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--border);padding:18px 12px;box-shadow:none;background:#fff}
+  body.logged-in nav{top:0;bottom:0;right:auto;width:236px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--border);padding:18px 12px;box-shadow:none;background:#fff;overflow-y:auto}
+  #sideMenu{display:block;margin-top:10px;border-top:1px solid var(--border);padding-top:6px}
+  #sideMenu .menu-head{padding:10px 8px;font-size:14px}
+  #sideMenu .menu-head .ic{width:26px;font-size:16px}
+  #sideMenu .menu-sub{padding:8px 10px 8px 44px;font-size:13px}
   body.logged-in nav::before{content:"तथागत PSC Academy";display:block;font-weight:800;color:var(--accent-dark);font-size:16px;padding:4px 12px 16px}
   body.logged-in nav button{flex:0 0 auto;display:flex;align-items:center;gap:11px;text-align:left;font-size:14.5px;padding:11px 12px;border-radius:11px;margin-bottom:3px}
   body.logged-in nav button span{display:inline-block;width:30px;margin:0;padding:0;background:none;font-size:18px;text-align:center}
@@ -195,7 +217,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="card"><h2>आज ग़ैरहाज़िर student</h2><div id="dashAbsent"></div></div>
       <div class="card"><h2>आज हाज़िर teacher / staff</h2><div id="dashStaffPresent"></div></div>
       <div class="card"><h2>इस महीने fees — अंदाज़ा / जमा / बाकी</h2><div id="dashFeeEst"></div></div>
-      <div class="card"><h2>Batch-wise student (लड़के / लड़कियाँ)</h2><div id="dashBatchStrength"></div></div>
+      <div class="card" id="batchCard"><h2>Batch-wise student (लड़के / लड़कियाँ)</h2><div id="dashBatchStrength"></div></div>
       <div class="card"><h2>जन्मदिन — आज / कल</h2><div id="dashBirthdays"></div></div>
     </div>
     <div class="card" style="margin-top:14px"><h2>इस महीने fees बाकी</h2><div id="dashDue"></div></div>
@@ -204,7 +226,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- STUDENTS -->
   <section id="view-students" class="hidden">
-    <div class="card">
+    <div class="card" id="stuListCard">
       <h2>Student</h2>
       <input id="stuSearch" placeholder="नाम या Admission No. से खोजो…">
       <label>Batch से छाँटो</label><select id="stuBatchFilter"><option value="">सब batch</option></select>
@@ -260,7 +282,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- FEES -->
   <section id="view-fees" class="hidden">
-    <div class="card">
+    <div class="card" id="feeCollectCard">
       <h2>Fees जमा करो</h2>
       <label>Student — नाम के 3 अक्षर लिखो</label>
       <div class="pick"><input id="feeStudentSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="feeStudent"><div class="pick-list hidden" id="feeStudentList"></div><div class="pick-chosen hidden" id="feeStudentChosen"></div></div>
@@ -288,7 +310,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="err" id="feeErr"></div>
       <div id="feeReceiptBox"></div>
     </div>
-    <div class="card"><h2>Fees बाकी वाले (Defaulters)</h2>
+    <div class="card" id="feeDueCard"><h2>Fees बाकी वाले (Defaulters)</h2>
       <label>महीना</label><input id="defMonth" type="month">
       <div id="feeDueList" style="margin-top:10px"></div></div>
     <div class="card" id="feeHeadsCard"><h2>Fee Heads (Particulars) तय करो</h2>
@@ -298,12 +320,12 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div id="headInputs"></div>
       <button class="btn" id="headSave">Fee Heads Save करो</button>
       <div class="err" id="headErr"></div></div>
-    <div class="card"><h2>हाल की जमा fees</h2><div id="feeRecent"></div></div>
+    <div class="card" id="feeRecentCard"><h2>हाल की जमा fees</h2><div id="feeRecent"></div></div>
   </section>
 
   <!-- LIBRARY -->
   <section id="view-library" class="hidden">
-    <div class="card">
+    <div class="card" id="libMainCard">
       <h2>📚 तथागत Library</h2>
       <div id="libNotice"></div>
       <div class="stats" id="libStats"></div>
@@ -320,7 +342,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="seats" id="seatMap"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="libMemberCard">
       <h2>Library Member</h2>
       <input id="libSearch" placeholder="नाम या Admission No. से खोजो…">
       <div class="chips" id="libFilter">
@@ -347,7 +369,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="libFeesCard">
       <h2>Library fees जमा करो</h2>
       <label>Member — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="libPayMemberSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="libPayMember"><div class="pick-list hidden" id="libPayMemberList"></div><div class="pick-chosen hidden" id="libPayMemberChosen"></div></div>
       <div class="row">
@@ -364,7 +386,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <h2 style="margin-top:16px">हाल की जमा</h2><div id="libPayRecent"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="bookCard">
       <h2>किताबें</h2>
       <input id="bookSearch" placeholder="किताब / लेखक / exam से खोजो…">
       <div id="bookList"></div>
@@ -383,7 +405,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="issueCard">
       <h2>किताब दो / वापस लो</h2>
       <label>किताब (जो उपलब्ध है) — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="issueBookSearch" placeholder="किताब के नाम के अक्षर लिखो…" autocomplete="off"><input type="hidden" id="issueBook"><div class="pick-list hidden" id="issueBookList"></div><div class="pick-chosen hidden" id="issueBookChosen"></div></div>
       <label>Member — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="issueMemberSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="issueMember"><div class="pick-list hidden" id="issueMemberList"></div><div class="pick-chosen hidden" id="issueMemberChosen"></div></div>
@@ -400,6 +422,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- MORE -->
   <section id="view-more" class="hidden">
+    <div class="card menu-card" id="moreMenuCard"><div id="moreMenu"></div></div>
     <div class="card hidden" id="activeCard">
       <h2>🔘 Active / Inactive</h2>
       <p class="muted">Student, Teacher और Staff को Inactive करना, वापस Active करना और Delete (Trash) — सिर्फ़ यहीं से होगा, ताकि list में गलती से न दब जाए। हर काम पर पहले पूछा जाएगा।</p>
@@ -422,7 +445,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div id="hisabBreakdown" class="muted" style="margin-top:6px"></div>
       <p class="muted">Fees और Library fees की income अपने आप जुड़ती है। नीचे सिर्फ़ वो income जोड़ो जो fees/library से अलग आई हो (admission, पुरानी fees वगैरह) — वरना दोहरी गिनती होगी।</p>
 
-      <h2 style="margin-top:16px">Income जोड़ो</h2>
+      <h2 style="margin-top:16px" id="incHead">Income जोड़ो</h2>
       <input type="hidden" id="incId">
       <div class="row">
         <div><label>तारीख़</label><input id="incDate" type="date"></div>
@@ -442,7 +465,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="err" id="incErr"></div>
       <div id="incList" style="margin-top:8px"></div>
 
-      <h2 style="margin-top:16px">Expense जोड़ो</h2>
+      <h2 style="margin-top:16px" id="expHead">Expense जोड़ो</h2>
       <input type="hidden" id="expId">
       <div class="row">
         <div><label>तारीख़</label><input id="expDate" type="date"></div>
@@ -471,7 +494,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div id="expCatSummary" class="muted" style="margin-top:6px"></div>
       <div id="expList" style="margin-top:8px"></div>
 
-      <h2 style="margin-top:16px">Permanent ख़र्चा (हर महीने वाला)</h2>
+      <h2 style="margin-top:16px" id="recHead">Permanent ख़र्चा (हर महीने वाला)</h2>
       <p class="muted">Kiraya, bijli, internet जैसा हर महीने का ख़र्चा यहाँ एक बार लिख दो। फिर हर महीने एक tap से सबकी entry बन जाएगी — duplicate नहीं होगा।</p>
       <input type="hidden" id="recId">
       <div class="row">
@@ -489,7 +512,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div id="recList" style="margin-top:8px"></div>
       <button class="btn" id="recGenerate" style="width:100%">इस महीने के permanent ख़र्चे जोड़ो</button>
 
-      <h2 style="margin-top:16px">साल / Session का हिसाब</h2>
+      <h2 style="margin-top:16px" id="yearlyHead">साल / Session का हिसाब</h2>
       <div class="row">
         <div><label>साल</label><input id="hisabYear" inputmode="numeric" placeholder="2026"></div>
       </div>
@@ -521,7 +544,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <button class="btn" id="combAttSave" style="width:100%">दोनों की Attendance Save करो</button>
       <div class="err" id="combAttErr"></div>
     </div>
-    <div class="card">
+    <div class="card" id="teacherCard">
       <h2>Teacher</h2><div id="teaList"></div>
       <button class="btn" id="teaAddBtn">+ नया Teacher</button>
       <div class="hidden" id="teaForm">
@@ -535,7 +558,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <div class="err" id="teaErr"></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" id="staffCard">
       <h2>🧹 Non-Teaching Staff</h2>
       <div id="staffNotice"></div>
       <input id="staffSearch" placeholder="नाम / पद से खोजो…">
@@ -743,7 +766,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <button class="btn ghost small" data-csv="inventory_items">Stock CSV</button>
       </div>
     </div>
-    <div class="card"><h2>History (किसने, कब, क्या)</h2><div id="historyList"></div></div>
+    <div class="card" id="historyCard"><h2>History (किसने, कब, क्या)</h2><div id="historyList"></div></div>
   </section>
 </main>
 <nav id="bottomNav" class="hidden">
@@ -753,6 +776,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
   <button data-view="fees"><span>💰</span>Fees</button>
   <button data-view="library"><span>📚</span>Library</button>
   <button data-view="more"><span>☰</span>ज़्यादा</button>
+  <div id="sideMenu"></div>
 </nav>
 <div id="printArea"></div>
 <div id="toast"></div>
@@ -871,6 +895,21 @@ const I18N = [
 ["तथागत PSC Academy","Tathagata PSC Academy"],
 ["तथागत Library","Tathagata Library"],
 ["ज़्यादा","More"],
+["सब Student","All Students"],["Active / Inactive","Active / Inactive"],
+["Alumni (पुराने student)","Alumni (past students)"],
+["Advance Fees","Advance Fees"],["Teaching Staff","Teaching Staff"],
+["Non-Teaching Staff","Non-Teaching Staff"],["Staff Attendance","Staff Attendance"],
+["Salary","Salary"],["Leave (छुट्टी)","Leave"],["Payroll Heads","Payroll Heads"],
+["Members","Members"],["Seat Map","Seat Map"],["Library Fees","Library Fees"],
+
+["Income","Income"],
+["Reports (साल का हिसाब)","Reports (yearly accounts)"],
+["Academy","Academy"],["Admission Enquiry","Admission Enquiry"],
+["Notice / Event","Notice / Event"],["Visitor Register","Visitor Register"],
+["Inventory / Stock","Inventory / Stock"],["Batch","Batches"],
+["Timetable (जल्द आएगा)","Timetable (coming soon)"],
+["Settings","Settings"],["User / Rights","Users / Rights"],
+["Settings / Data (CSV)","Settings / Data (CSV)"],["History","History"],
 ["Login करो","Log in"],["Password भूल गए?","Forgot password?"],
 ["अपना Email डालो — password बदलने का link email पर जाएगा","Enter your email — a password reset link will be sent to it"],
 ["Reset link भेजो","Send reset link"],
@@ -1673,6 +1712,7 @@ async function afterLogin(user) {
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
   $("settingsCard").classList.toggle("hidden", !isSuperAdmin());
   $("userCard").classList.toggle("hidden", !isSuperAdmin());
+  buildMenu();
   showView("dashboard");
   await refreshAll();
 }
@@ -1683,12 +1723,109 @@ function showView(v) {
     b.classList.toggle("on", b.dataset.view === v));
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
-  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); }
+  if (v === "more") { buildMenu(); renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); }
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
 window.goCollectFees = () => { showView("fees"); setTimeout(() => $("feeStudentSearch").focus(), 60); };
 window.goAddStudent = () => { showView("students"); if (isAdmin()) $("stuAddBtn").click(); };
+
+// ---------- eSkooly-jaisa expandable menu (More tab + desktop sidebar) ----------
+// Bade item par click = sub-tab expand (ek samay ek group), sub-tab par click = screen.
+const MENU = [
+  { g: "Student", ic: "🎒", subs: [
+    ["सब Student", "students", "stuListCard"],
+    ["नया Student", "students", "stuFormCard", "addStudent"],
+    ["Active / Inactive", "more", "activeCard", null, "admin"],
+    ["Alumni (पुराने student)", "more", "alumniList", null, "admin"],
+    ["ID Card", "students", "stuListCard"] ] },
+  { g: "Fees", ic: "💰", subs: [
+    ["Fees जमा करो", "fees", "feeCollectCard"],
+    ["Advance Fees", "fees", "feeCollectCard", "advance"],
+    ["Fees बाकी वाले (Defaulters)", "fees", "feeDueCard"],
+    ["Fee Heads (Particulars) तय करो", "fees", "feeHeadsCard", null, "admin"],
+    ["हाल की जमा fees", "fees", "feeRecentCard"] ] },
+  { g: "Staff", ic: "👥", subs: [
+    ["Teaching Staff", "more", "teacherCard"],
+    ["Non-Teaching Staff", "more", "staffCard"],
+    ["Staff Attendance", "more", "combAttCard", null, "admin"],
+    ["Salary", "more", "staffPayBox", null, "super"],
+    ["Leave (छुट्टी)", "more", "leaveCard"],
+    ["Payroll Heads", "more", "payrollHeadsCard", null, "super"] ] },
+  { g: "Library", ic: "📚", subs: [
+    ["Members", "library", "libMemberCard"],
+    ["Seat Map", "library", "libMainCard"],
+    ["Library Fees", "library", "libFeesCard"],
+    ["किताबें", "library", "bookCard"],
+    ["किताब दो / वापस लो", "library", "issueCard"] ] },
+  { g: "हिसाब", ic: "🧾", need: "admin", subs: [
+    ["हिसाब", "more", "hisabCard"],
+    ["Income", "more", "incHead"],
+    ["Expense", "more", "expHead"],
+    ["Permanent ख़र्चा", "more", "recHead"],
+    ["Reports (साल का हिसाब)", "more", "yearlyHead"] ] },
+  { g: "Academy", ic: "🏫", subs: [
+    ["Admission Enquiry", "more", "enquiryCard", null, "admin"],
+    ["Notice / Event", "more", "noticeCard"],
+    ["Visitor Register", "more", "visitorCard", null, "admin"],
+    ["Inventory / Stock", "more", "inventoryCard", null, "admin"],
+    ["Batch", "more", "batchCard"],
+    ["Timetable (जल्द आएगा)", null, null, "soon"] ] },
+  { g: "Settings", ic: "⚙️", subs: [
+    ["User / Rights", "more", "userCard", null, "super"],
+    ["Settings / Data (CSV)", "more", "settingsCard", null, "super"],
+    ["History", "more", "historyCard"] ] },
+];
+let menuOpen = -1, menuActive = "";
+const menuAllowed = need => !need || (need === "admin" ? isAdmin() : isSuperAdmin());
+function menuHTML() {
+  return MENU.map((grp, gi) => {
+    if (!menuAllowed(grp.need)) return "";
+    const subs = grp.subs.filter(su => menuAllowed(su[4]));
+    if (!subs.length) return "";
+    return `<div class="menu-group${menuOpen === gi ? " open" : ""}">
+      <button class="menu-head" data-group="${gi}"><span class="ic">${grp.ic}</span>${esc(grp.g)}<span class="chev">▾</span></button>
+      <div class="menu-subs">${subs.map(su => {
+        const key = gi + ":" + su[0];
+        return `<button class="menu-sub${menuActive === key ? " on" : ""}" data-menu="${key}"${su[3] === "soon" ? " disabled" : ""}>${esc(su[0])}</button>`;
+      }).join("")}</div></div>`;
+  }).join("");
+}
+function buildMenu() {
+  if (!me) return;
+  const html = menuHTML();
+  $("moreMenu").innerHTML = html;
+  $("sideMenu").innerHTML = html;
+  document.querySelectorAll(".menu-group").forEach(el => {
+    const subs = el.querySelector(".menu-subs");
+    subs.style.maxHeight = el.classList.contains("open") ? subs.scrollHeight + "px" : "0px";
+  });
+  document.querySelectorAll("[data-group]").forEach(b => b.onclick = () => {
+    const gi = +b.dataset.group;
+    menuOpen = menuOpen === gi ? -1 : gi;   // ek samay ek hi group khula
+    buildMenu();
+  });
+  document.querySelectorAll("[data-menu]").forEach(b => b.onclick = () => {
+    const [gi, label] = b.dataset.menu.split(/:(.+)/).filter(Boolean);
+    const su = MENU[+gi].subs.find(x => x[0] === label);
+    if (su) goMenu(b.dataset.menu, su);
+  });
+}
+function goMenu(key, su) {
+  menuActive = key;
+  const [, view, target, action] = su;
+  if (action === "addStudent") { buildMenu(); goAddStudent(); return; }
+  showView(view);
+  if (action === "advance") { $("feeType").value = "advance"; $("feeType").onchange(); }
+  buildMenu();
+  setTimeout(() => {
+    const el = target && $(target);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const card = el.classList.contains("card") ? el : el.closest(".card");
+    if (card) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
+  }, 80);
+}
 // Search-select picker चालू करो (student/member/book/staff — सब जगह)
 setupPicker("feeStudent", studentPickItems, () => feeStudentChanged());
 setupPicker("libStudent", studentPickItems, null);
