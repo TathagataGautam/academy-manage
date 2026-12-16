@@ -134,3 +134,12 @@ Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent dele
 7. **सार:** चुने महीने की income, ख़र्चा, **बचत** ऊपर दिखती है; नीचे **साल का हिसाब** महीने-wise table + पूरे साल का total।
 8. **New Session (सिर्फ़ Admin):** हिसाब card के नीचे नाम + शुरू/ख़त्म तारीख़ देकर नया session शुरू करो — पुराना बंद हो जाएगा, उसका हिसाब वैसा ही रहेगा, नई entry नए session में जाएगी। ऊपर Session चुनकर किसी भी session का हिसाब देख सकते हो। Student promote/batch बदलना session शुरू करते समय का अगला हिस्सा है (plan 12.8 में लिखा है)।
 9. ग़लती हो तो हर entry पर Undo/History; हटाना सिर्फ़ Admin। Income/Expense CSV Settings से download होता है।
+
+### 12. Professional UI + Hindi/English + Attendance rights (16 Dec 2026)
+1. Supabase → SQL Editor → `schema_attendance_rights.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)।
+2. **दिखावट:** Desktop पर बाईं ओर साफ़ sidebar menu, mobile पर नीचे buttons। Dashboard पर बड़े number card (student, teacher, इस महीने fees आई, fees बाकी), fees collection (6 महीने) और student attendance (7 दिन) के chart, और हाल की activity।
+3. **भाषा:** ऊपर **हिंदी / English** button — पूरी screen तुरंत बदलती है, page reload नहीं होता। **Default English** है; जो भाषा चुनोगे वह phone/browser में याद रहेगी।
+4. **Student attendance एक page से:** Attendance tab में सारे batch section-wise एक साथ — तारीख़ चुनो, हर batch में "सब हाज़िर" tap करके ग़ैरहाज़िर/छुट्टी बदलो, **एक ही Save**। जिस batch की हाज़िरी लग चुकी वह हरा और "लग चुकी ✓" दिखेगा।
+5. **Batch-wise right:** **ज़्यादा → 👑 User / Rights** (सिर्फ़ Admin) में Teacher/Staff के नीचे batch tick करो, Save। जिस batch का tick है सिर्फ़ वही उसे दिखेगा और वही की attendance वह लगा सकेगा — screen पर भी और database (RLS) में भी। एक teacher को कई batch दे सकते हो। Admin और Principal को सब batch अपने आप मिलते हैं। पुराने teacher-batch link से right अपने आप बन जाएँगे (migration seed करता है)।
+6. **Staff attendance सिर्फ़ Admin/Principal:** Teacher/non-teaching staff की हाज़िरी अब सिर्फ़ Admin और Principal लगाएँगे — कोई अपनी खुद की हाज़िरी नहीं बदल सकता। Teacher/Staff login को वह card दिखेगा ही नहीं।
+7. Migration न चला हो तो app टूटेगा नहीं: Admin/Principal को सब batch दिखेंगे, Teacher/Staff को attendance page पर साफ़ notice आएगा कि migration बाकी है, और User/Rights में batch tick बंद (disabled) रहेंगे।

@@ -1,75 +1,124 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>तथागत PSC Academy — Management</title>
+<title>Tathagata PSC Academy — Management</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#14532d;--green2:#166534;--light:#dcfce7;--bg:#f4f7f4;--card:#fff;--text:#1a2b1a;--muted:#5b6b5b;--red:#b91c1c;--amber:#b45309;--border:#d7e3d7}
+:root{--accent:#166534;--accent-dark:#14532d;--accent-soft:#e8f5ec;--bg:#f5f7f5;--card:#fff;--text:#1c2b1e;--muted:#66766a;--red:#b91c1c;--amber:#b45309;--border:#e2eae3;--shadow:0 1px 3px rgba(20,60,35,.06),0 4px 14px rgba(20,60,35,.05);--radius:16px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;padding-bottom:70px}
-header{background:var(--green);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-header h1{font-size:17px}
-header .who{font-size:12px;opacity:.9;text-align:right}
-header button{background:#fff;color:var(--green);border:0;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer}
-main{max-width:760px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
-h2{font-size:17px;margin-bottom:10px;color:var(--green)}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:#fff}
-.btn{display:inline-block;background:var(--green2);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;margin-top:12px}
-.btn.small{padding:6px 10px;font-size:13px;margin-top:0}
-.btn.ghost{background:#fff;color:var(--green2);border:1px solid var(--green2)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;padding-bottom:76px}
+header{background:#fff;color:var(--text);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
+header h1{font-size:17px;color:var(--accent-dark);letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .who{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+header button{background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:13px}
+header button:hover{background:#d7efdf}
+#langBtn{background:var(--accent);color:#fff;border-color:var(--accent);min-width:64px}
+main{max-width:1020px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+h2{font-size:16px;margin-bottom:10px;color:var(--accent-dark);font-weight:750}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:#fff;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:650;cursor:pointer;margin-top:12px;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.small{padding:6px 12px;font-size:13px;margin-top:0;border-radius:8px}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 .btn.danger{background:var(--red)}
 .btn.amber{background:var(--amber)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1}
 .row .btn{flex:0 0 auto}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--light);border-radius:12px;padding:12px;text-align:center}
-.stat b{font-size:22px;display:block;color:var(--green)}
-.stat span{font-size:12px;color:var(--muted)}
-.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 12px;text-align:center;box-shadow:var(--shadow)}
+.stat b{font-size:26px;display:block;color:var(--accent-dark);line-height:1.15}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.stat.big{padding:20px 12px;background:linear-gradient(180deg,#fff,#f2f9f4)}
+.stat.big b{font-size:34px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid var(--border)}
 .item:last-child{border-bottom:0}
-.item .name{font-weight:600}
+.item .name{font-weight:650}
 .item .sub{font-size:12px;color:var(--muted)}
-.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--light);color:var(--green);font-weight:700}
+.badge{font-size:11px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;white-space:nowrap}
 .badge.off{background:#fee2e2;color:var(--red)}
 .badge.due{background:#fef3c7;color:var(--amber)}
 .chips{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
-.chip{padding:6px 14px;border-radius:99px;border:1px solid var(--green2);background:#fff;color:var(--green2);cursor:pointer;font-size:13px;font-weight:600}
-.chip.on{background:var(--green2);color:#fff}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:10}
-nav button{flex:1;background:none;border:0;padding:10px 2px;font-size:12px;color:var(--muted);cursor:pointer}
-nav button.on{color:var(--green);font-weight:700}
-nav button span{display:block;font-size:19px}
-#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#1a2b1a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:50;max-width:92vw;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.chip{padding:6px 15px;border-radius:99px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;font-size:13px;font-weight:650}
+.chip.on{background:var(--accent);color:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:20;box-shadow:0 -2px 12px rgba(20,60,35,.06)}
+nav button{flex:1;background:none;border:0;padding:9px 2px 8px;font-size:11.5px;color:var(--muted);cursor:pointer;font-weight:600}
+nav button.on{color:var(--accent-dark)}
+nav button.on span{background:var(--accent-soft)}
+nav button span{display:block;font-size:19px;border-radius:99px;width:44px;margin:0 auto 1px;padding:1px 0}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1c2b1e;color:#fff;padding:11px 18px;border-radius:12px;display:none;z-index:50;max-width:92vw;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.28)}
 #toast button{background:#ffd98a;border:0;border-radius:8px;padding:4px 12px;font-weight:700;margin-left:10px;cursor:pointer}
-.att-btn{flex:0 0 auto;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:600}
-.att-btn.p.on{background:var(--green2);color:#fff}
-.att-btn.a.on{background:var(--red);color:#fff}
-.att-btn.l.on{background:var(--amber);color:#fff}
-.att-btn.h.on{background:#7c3aed;color:#fff}
+.att-btn{flex:0 0 auto;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:650}
+.att-btn.p.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.att-btn.a.on{background:var(--red);color:#fff;border-color:var(--red)}
+.att-btn.l.on{background:var(--amber);color:#fff;border-color:var(--amber)}
+.att-btn.h.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.att-btn:disabled{opacity:.5;cursor:not-allowed}
 .att-row{flex:0 0 auto;flex-wrap:nowrap}
 .att-row .att-btn{padding:7px 8px;font-size:13px}
-@media(max-width:560px){.att-row .att-btn{padding:7px 6px;font-size:12px}}
+@media(max-width:560px){.att-row .att-btn{padding:7px 6px;font-size:12px}main{padding:12px}.card{padding:15px}}
 .hidden{display:none!important}
 .err{color:var(--red);font-size:13px;margin-top:8px}
 .muted{color:var(--muted);font-size:13px}
-a{color:var(--green2)}
+a{color:var(--accent)}
 .seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:10px}
 .seat{border:1px solid var(--border);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer;background:#fff;font-size:13px;font-weight:700}
 .seat small{display:block;font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seat.free{background:var(--light);color:var(--green)}
+.seat.free{background:var(--accent-soft);color:var(--accent-dark)}
 .seat.full{background:#fee2e2;color:var(--red)}
+/* empty + loading states */
+div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:13.5px}
+.skel{border-radius:12px;min-height:74px;background:linear-gradient(100deg,#eef3ee 40%,#f8fbf8 50%,#eef3ee 60%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+#loadBar{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:60;transition:width .3s,opacity .3s;opacity:0}
+/* charts (pure CSS bars) */
+.chart{display:flex;align-items:flex-end;gap:8px;height:128px;padding-top:18px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart .bar{width:min(38px,80%);background:var(--accent);border-radius:7px 7px 0 0;min-height:3px}
+.chart .bar.alt{background:#9fc7ab}
+.chart .val{font-size:11px;font-weight:700;color:var(--accent-dark);white-space:nowrap}
+.chart .lab{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap}
+.two-col{display:grid;grid-template-columns:1fr;gap:14px}
+.two-col>.card{margin-bottom:0}
+/* attendance sections */
+.att-sec{border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin-top:12px;background:#fff}
+.att-sec.done{border-color:#bfe3cc;background:#f4fbf6}
+.att-sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.att-sec-head .t{font-weight:750;color:var(--accent-dark);font-size:15.5px}
+.notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:10px}
+.user-batches{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.user-batches label{display:flex;align-items:center;gap:5px;margin:0;padding:5px 11px;border:1px solid var(--border);border-radius:99px;font-size:12.5px;color:var(--text);cursor:pointer;background:#fff}
+.user-batches input{width:auto}
+.user-batches label:has(input:checked){background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+/* desktop: saaf sidebar (eSkooly-jaisi professional feel, copy nahi) */
+@media(min-width:900px){
+  body{padding-bottom:24px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .two-col{grid-template-columns:1fr 1fr}
+  body.logged-in header{margin-left:236px}
+  body.logged-in main{margin-left:236px;max-width:1120px;padding:22px}
+  body.logged-in nav{top:0;bottom:0;right:auto;width:236px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--border);padding:18px 12px;box-shadow:none;background:#fff}
+  body.logged-in nav::before{content:"तथागत PSC Academy";display:block;font-weight:800;color:var(--accent-dark);font-size:16px;padding:4px 12px 16px}
+  body.logged-in nav button{flex:0 0 auto;display:flex;align-items:center;gap:11px;text-align:left;font-size:14.5px;padding:11px 12px;border-radius:11px;margin-bottom:3px}
+  body.logged-in nav button span{display:inline-block;width:30px;margin:0;padding:0;background:none;font-size:18px;text-align:center}
+  body.logged-in nav button:hover{background:#f2f7f3}
+  body.logged-in nav button.on{background:var(--accent-soft);color:var(--accent-dark)}
+  body.logged-in #toast{left:calc(50% + 118px)}
+}
 </style>
 </head>
 <body>
+<div id="loadBar"></div>
 <header>
   <h1>तथागत PSC Academy</h1>
-  <div class="who"><div id="whoName"></div><button id="logoutBtn" class="hidden">Logout</button></div>
+  <div class="who"><div id="whoName"></div><button id="langBtn" title="Hindi / English">हिंदी</button><button id="logoutBtn" class="hidden">Logout</button></div>
 </header>
 <main>
   <!-- LOGIN -->
@@ -101,8 +150,13 @@ a{color:var(--green2)}
 
   <!-- DASHBOARD -->
   <section id="view-dashboard" class="hidden">
-    <div class="card"><h2>Dashboard</h2><div class="stats" id="dashStats"></div></div>
-    <div class="card"><h2>इस महीने fees बाकी</h2><div id="dashDue"></div></div>
+    <div class="card"><h2>Dashboard</h2><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+    <div class="two-col">
+      <div class="card"><h2>Fees collection — पिछले 6 महीने</h2><div id="dashFeesChart"><div class="skel"></div></div></div>
+      <div class="card"><h2>Student attendance — पिछले 7 दिन</h2><div id="dashAttChart"><div class="skel"></div></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>इस महीने fees बाकी</h2><div id="dashDue"></div></div>
+    <div class="card"><h2>हाल की activity</h2><div id="dashRecent"></div></div>
   </section>
 
   <!-- STUDENTS -->
@@ -153,11 +207,13 @@ a{color:var(--green2)}
   <!-- ATTENDANCE -->
   <section id="view-attendance" class="hidden">
     <div class="card">
-      <h2>Attendance</h2>
-      <label>Batch</label><select id="attBatch"></select>
+      <h2>Student Attendance</h2>
+      <p class="muted">सारे batch एक ही page पर हैं — तारीख़ चुनो, हर batch में हाज़िरी लगाओ, एक ही Save से सब save होगा।</p>
       <label>तारीख़</label><input id="attDate" type="date">
-      <div id="attList" style="margin-top:10px"></div>
-      <button class="btn" id="attSave" style="width:100%">Attendance Save करो</button>
+      <div id="attNotice"></div>
+      <div id="attSummary" class="muted" style="margin-top:10px"></div>
+      <div id="attSections"></div>
+      <button class="btn" id="attSave" style="width:100%">सबकी Attendance Save करो</button>
       <div class="err" id="attErr"></div>
     </div>
   </section>
@@ -381,10 +437,10 @@ a{color:var(--green2)}
         <div id="sesList" style="margin-top:8px"></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" id="combAttCard">
       <h2>👥 Staff Attendance — Teaching + Non-Teaching</h2>
       <div id="combAttNotice"></div>
-      <p class="muted">Teacher और non-teaching staff की attendance एक साथ लगाओ, एक ही Save से दोनों save होंगी। कोई भी login वाला — Admin, Principal, Teacher या Staff — attendance लगा सकता है।</p>
+      <p class="muted">Teacher और non-teaching staff की attendance एक साथ लगाओ, एक ही Save से दोनों save होंगी। यह attendance सिर्फ़ Admin और Principal लगा सकते हैं — कोई अपनी खुद की हाज़िरी नहीं बदल सकता।</p>
       <label>तारीख़</label><input id="combAttDate" type="date">
       <h2 style="margin-top:16px">🎓 Teaching Staff (Teacher)</h2>
       <div id="teacherAttList" style="margin-top:6px"></div>
@@ -492,8 +548,8 @@ a{color:var(--green2)}
     </div>
     <div class="card hidden" id="userCard">
       <h2>👑 User / Rights — सिर्फ़ Admin</h2>
-      <p class="muted">Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दो, और login Active/Inactive करो। नया login (email/password) Supabase Authentication में बनता है; वहाँ user बनाकर profile बनने के बाद यहाँ उसका role चुनो। अपना role/active यहाँ से नहीं बदलेगा, ताकि तुम खुद lock न हो जाओ।</p>
-      <div id="userList"></div>
+      <p class="muted">Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दो, और login Active/Inactive करो। नया login (email/password) Supabase Authentication में बनता है; वहाँ user बनाकर profile बनने के बाद यहाँ उसका role चुनो। अपना role/active यहाँ से नहीं बदलेगा, ताकि तुम खुद lock न हो जाओ। Teacher/Staff के नीचे batch tick करो — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हो। Admin और Principal को सब batch अपने आप मिलते हैं।</p>
+      <div id="userBatchNotice"></div><div id="userList"></div>
       <div class="err" id="userErr"></div>
     </div>
     <div class="card hidden" id="settingsCard">
@@ -547,7 +603,398 @@ let combAttMonth = { teacher: {}, staff: {} }; // id -> इस महीने �
 let libFilterVal = "active";
 let stuFilterVal = "active";
 let attState = {};         // student_id -> status
+let profileBatches = [];   // profile_batches rows (batch-wise attendance rights)
+let rightsReady = false;   // schema_attendance_rights.sql chala hai ya nahi
+let attMarked = new Set(); // is date par jin batch ki attendance lag chuki
 let lastAction = null;     // undo के लिए activity_log row
+
+
+// ---------- Language: Hindi / English switch (default English) ----------
+// Dictionary approach: [Hindi, English] jode. Poori UI — label, button,
+// message, placeholder — isi se badalti hai. Naya feature bane to uske
+// shabd yahan dono bhasha me jod do.
+const I18N = [
+["तथागत PSC Academy — Management","Tathagata PSC Academy — Management"],
+["तथागत PSC Academy","Tathagata PSC Academy"],
+["तथागत Library","Tathagata Library"],
+["ज़्यादा","More"],
+["Login करो","Log in"],["Password भूल गए?","Forgot password?"],
+["अपना Email डालो — password बदलने का link email पर जाएगा","Enter your email — a password reset link will be sent to it"],
+["Reset link भेजो","Send reset link"],
+["नया Password बनाओ","Create a new password"],
+["नया Password (कम से कम 6 अक्षर)","New password (at least 6 characters)"],
+["फिर से वही Password","Repeat the same password"],
+["Password बदलो","Change password"],
+["सही email डालो।","Enter a valid email."],
+["Link नहीं गया: ","The link could not be sent: "],
+[" — थोड़ी देर बाद फिर कोशिश करो, या Admin से कहो।"," — try again after a while, or ask the Admin."],
+["अगर यह email system में है तो password बदलने का link भेज दिया गया है। अपना email check करो — spam/junk folder भी देख लेना। Link खोलकर नया password बना लो।","If this email is in the system, a password reset link has been sent. Check your email — including the spam/junk folder. Open the link to create a new password."],
+["Password कम से कम 6 अक्षर का रखो।","Keep the password at least 6 characters long."],
+["दोनों password एक जैसे नहीं हैं — फिर से डालो।","The two passwords do not match — enter them again."],
+["Password नहीं बदला: ","The password was not changed: "],
+[" — link पुराना हो गया हो तो login page से नया link मँगाओ।"," — if the link has expired, request a new one from the login page."],
+["Password बदल गया। अब नए password से login करो।","Password changed. Now log in with the new password."],
+["Password बदल गया — नए password से login करो।","Password changed — log in with the new password."],
+["Login नहीं हुआ: ","Login failed: "],
+["तुम्हारा profile नहीं बना है — Admin से कहो।","Your profile has not been created — ask the Admin."],
+["तुम्हारा login बंद है — Admin से कहो।","Your login is disabled — ask the Admin."],
+// Dashboard
+["Fees collection — पिछले 6 महीने","Fees collection — last 6 months"],
+["Student attendance — पिछले 7 दिन","Student attendance — last 7 days"],
+["इस महीने fees बाकी","Fees due this month"],
+["हाल की activity","Recent activity"],
+["आज student हाज़िर","Students present today"],
+["आज teacher+staff हाज़िर","Teachers + staff present today"],
+["इस महीने fees आई","Fees collected this month"],
+["चल रहे batch","Running batches"],
+["Library खाली seat","Library seats free"],
+["बाकी ₹","Due ₹"],["तय ₹","Fixed ₹"],["जमा ₹","Paid ₹"],
+["सबकी fees आ गई है 🎉","All fees have been received 🎉"],
+["अभी कोई activity नहीं है।","No activity yet."],
+["हाज़िर","Present"],
+// Students
+["नाम या Admission No. से खोजो…","Search by name or Admission No.…"],
+["सब","All"],["+ नया Student","+ New Student"],["नया Student","New Student"],
+["नाम *","Name *"],["पिता/माता का नाम","Parent's name"],
+["Mobile (parent का)","Mobile (parent's)"],
+["Fees (₹) — खाली छोड़ो तो batch की fees","Fees (₹) — leave empty for batch fees"],
+["और जानकारी (Admission No., माता-पिता, DOB…)","More details (Admission No., parents, DOB…)"],
+["पिता का नाम","Father's name"],["माता का नाम","Mother's name"],
+["पिता Mobile","Father's mobile"],["माता Mobile","Mother's mobile"],
+["पिता का काम","Father's occupation"],["माता का काम","Mother's occupation"],
+["जन्म तारीख़","Date of birth"],["लिंग","Gender"],
+["लड़का","Boy"],["लड़की","Girl"],["धर्म","Religion"],
+["वर्ग (ST/SC/OBC/General)","Category (ST/SC/OBC/General)"],
+["Admission तारीख़","Admission date"],["Fees में छूट (₹)","Fee discount (₹)"],
+["पता","Address"],["रद्द","Cancel"],["बदलो","Edit"],["हटाओ","Delete"],
+["पूरी जानकारी","Full details"],["पिता: ","Father: "],["माता: ","Mother: "],
+["जन्म: ","Born: "],["छूट ₹","Discount ₹"],
+["कोई student नहीं मिला।","No student found."],
+["Student बदलो","Edit student"],["नाम ज़रूरी है।","Name is required."],
+["Student save हो गया","Student saved"],["Student जोड़ा: ","Student added: "],
+["Student बदला: ","Student updated: "],
+["Active हो गया","Activated"],["Inactive हो गया","Deactivated"],
+["Active हुआ","activated"],["Inactive हुआ","deactivated"],
+["को हटाना है तो नाम लिखकर पक्का करो।"," — type the name to confirm deletion."],
+["Record Trash में जाएगा, वहाँ से Restore हो सकेगा।","The record will go to Trash and can be restored from there."],
+["Fees/attendance का हिसाब हो तो Inactive करना सही रहेगा।","If there is a fees/attendance record, marking Inactive is better."],
+["नाम मेल नहीं खाया — नहीं हटाया।","The name did not match — not deleted."],
+["Student हटाया: ","Student deleted: "],["Trash में चला गया","Moved to Trash"],
+["Student वापस आया: ","Student restored: "],["वापस आ गया","Restored"],
+["— batch चुनो —","— select batch —"],["कोई batch नहीं","No batch"],
+// Attendance
+["सारे batch एक ही page पर हैं — तारीख़ चुनो, हर batch में हाज़िरी लगाओ, एक ही Save से सब save होगा।","All batches are on one page — pick the date, mark attendance in each batch, and save everything with one Save."],
+["तारीख़","Date"],["सबकी Attendance Save करो","Save attendance for all"],
+["ग़ैरहाज़िर","Absent"],["छुट्टी","Leave"],["आधा दिन","Half day"],
+["सब हाज़िर","All present"],["लग चुकी ✓","Marked ✓"],["बाकी है","Pending"],
+["इस batch में कोई Active student नहीं है।","No active student in this batch."],
+["तुम्हें किसी batch की attendance का right नहीं मिला है — Admin से कहो कि User / Rights में तुम्हारे batch tick करे।","You have not been given attendance rights for any batch — ask the Admin to tick your batches in User / Rights."],
+["Batch-wise attendance rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक सिर्फ़ Admin/Principal attendance लगा सकते हैं।","Batch-wise attendance rights are not active yet — schema_attendance_rights.sql still needs to be run in the Supabase SQL Editor. Until then only the Admin/Principal can mark attendance."],
+["कोई batch नहीं है — पहले batch बनाओ।","There is no batch — create a batch first."],
+["batch की attendance लग चुकी","batches marked"],["student हाज़िर चुने हैं","students marked present"],
+["Attendance save हो गई","Attendance saved"],
+["Attendance save: ","Attendance saved: "],
+["तारीख़ चुनो।","Select the date."],
+// Fees
+["Fees जमा करो","Collect fees"],["महीना","Month"],["तय रकम (₹)","Fixed amount (₹)"],
+["जमा रकम (₹)","Amount paid (₹)"],["तरीका","Method"],["और","Other"],
+["Late fee माफ़ करो","Waive late fee"],["Fees Save करो","Save fees"],
+["इस महीने की बाकी fees","Fees due this month"],["हाल की जमा fees","Recent fee payments"],
+["⚠️ 7 तारीख़ के बाद जमा हो रही है — ₹100 late fee लगेगा","⚠️ Paid after the 7th — a ₹100 late fee will apply"],
+[" (माफ़ किया गया)"," (waived)"],
+["7 तारीख़ तक है — late fee नहीं लगेगा।","Paid by the 7th — no late fee."],
+["Student चुनो।","Select a student."],
+["Fees जमा: ","Fees received: "],["Fees जमा हो गई · Receipt ","Fees received · Receipt "],
+["अभी कोई fees जमा नहीं हुई।","No fees received yet."],
+["कोई student नहीं","No student"],
+// Library
+["कुल seat कितनी हैं?","How many seats in total?"],["जैसे 30","e.g. 30"],
+["महीने की fees (₹)","Monthly fees (₹)"],["समय","Timings"],
+["Library setting save करो","Save library settings"],["Seat map","Seat map"],
+["हरी seat खाली है — tap करके member जोड़ो। लाल seat भरी है।","Green seats are free — tap one to add a member. Red seats are occupied."],
+["Library Member","Library members"],["+ नया Member","+ New Member"],
+["Academy का student है तो चुनो (बाहर का हो तो खाली छोड़ो)","Select if an academy student (leave empty for outsiders)"],
+["Seat नंबर","Seat number"],["शुरू तारीख़","Start date"],
+["Fees (₹/महीना)","Fees (₹/month)"],
+["Library fees जमा करो","Collect library fees"],["रकम (₹)","Amount (₹)"],
+["Library fees Save करो","Save library fees"],
+["इस महीने library fees बाकी","Library fees due this month"],["हाल की जमा","Recent payments"],
+["किताबें","Books"],["किताब / लेखक / exam से खोजो…","Search by book / author / exam…"],
+["+ नई किताब","+ New Book"],["किताब का नाम *","Book title *"],
+["लेखक","Author"],["कुल copy","Total copies"],
+["किताब दो / वापस लो","Issue / return a book"],
+["किताब (जो उपलब्ध है)","Book (available)"],["देने की तारीख़","Issue date"],
+["वापस की तारीख़","Return date"],["किताब दे दो","Issue the book"],
+["⚠️ देर से वापस (overdue)","⚠️ Overdue books"],["बाहर गई किताबें","Books issued out"],
+["Library की तालिकाएँ अभी database में नहीं बनी हैं — Supabase SQL Editor में schema_library.sql चलाना होगा। बाकी system चलता रहेगा।","The library tables are not in the database yet — run schema_library.sql in the Supabase SQL Editor. The rest of the system will keep working."],
+["कुल seat","Total seats"],["भरी seat","Occupied seats"],["खाली seat","Free seats"],
+["Active member","Active members"],["महीने की fees","Monthly fees"],
+["Library समय","Library timings"],["सुबह 6 – रात 1","6 AM – 1 AM"],
+["सुबह 6 बजे – रात 1 बजे","6 AM – 1 AM"],
+["पहले ऊपर कुल seat कितनी हैं, वह भरकर save करो — फिर seat map दिखेगा।","First fill in the total number of seats above and save — then the seat map will appear."],
+["खाली","Free"],["खाली है","is free"],
+["Library setting बदली: कुल seat ","Library settings updated: total seats "],
+["Library setting save हो गई","Library settings saved"],
+["/महीना","/month"],["शुरू ","Started "],["academy student","Academy student"],
+["बाहर से","Outsider"],["कोई member नहीं मिला।","No member found."],
+["— बाहर का student —","— Outside student —"],["कोई member नहीं","No member"],
+["पर पहले से "," is already taken by "],
+[" है। दूसरी seat चुनो।",". Choose another seat."],
+["कुल seat ","There are only "],
+[" ही हैं — seat नंबर उससे बड़ा नहीं हो सकता।"," seats in total — the seat number cannot be larger than that."],
+["Library member बदला: ","Library member updated: "],
+["Library member जोड़ा: ","Library member added: "],
+["Member save हो गया","Member saved"],
+["उसकी seat किसी और को मिल गई है — पहले seat बदलो, फिर Active करो।","Their seat has been given to someone else — change the seat first, then activate."],
+["Inactive (seat खाली)","deactivated (seat freed)"],
+["Inactive — seat खाली","Deactivated — seat freed"],
+["हटाना है तो नाम लिखो। Record Trash में जाएगा।"," — type the name to delete. The record will go to Trash."],
+["Library member हटाया: ","Library member deleted: "],
+["Library member वापस आया (Inactive): ","Library member restored (Inactive): "],
+["वापस आ गया — Active करना हो तो button दबाओ","Restored — press the button to activate"],
+["Member चुनो।","Select a member."],
+["Library fees जमा: ","Library fees received: "],
+["Library fees जमा · Receipt ","Library fees received · Receipt "],
+["सबकी library fees आ गई है 🎉","All library fees have been received 🎉"],
+["अभी कोई library fees जमा नहीं हुई।","No library fees received yet."],
+["उपलब्ध","available"],["सब बाहर","All issued"],["कुल ","Total "],
+["कोई किताब नहीं है — पहली किताब जोड़ो।","No books yet — add the first book."],
+["कोई किताब उपलब्ध नहीं","No book available"],
+["किताब का नाम ज़रूरी है।","Book title is required."],
+[" copy बाहर गई हैं — कुल copy उससे कम नहीं हो सकती।"," copies are issued out — total copies cannot be less than that."],
+["किताब बदली: ","Book updated: "],["किताब जोड़ी: ","Book added: "],
+["किताब save हो गई","Book saved"],
+["यह किताब बाहर गई है — पहले वापस लो, फिर हटाओ।","This book is issued out — take it back first, then delete."],
+["हटाना है तो नाम लिखो:"," — type the name to delete:"],
+["किताब हटाई: ","Book deleted: "],["किताब हट गई","Book deleted"],
+["किताब और member चुनो।","Select a book and a member."],
+["यह किताब उपलब्ध नहीं है।","This book is not available."],
+["वापस की तारीख़ चुनो।","Select the return date."],
+["किताब दी: ","Book issued: "],[" (वापस "," (return by "],
+["किताब दे दी","Book issued"],["किताब वापस: ","Book returned: "],
+["किताब वापस आ गई","Book returned"],["वापस लो","Take back"],
+["दी ","Issued "],["वापस ","Return by "],["देर हो गई","Overdue"],
+["कोई किताब देर से नहीं है।","No book is overdue."],
+["कोई किताब बाहर नहीं गई है।","No book is issued out."],
+// Hisab
+["🧾 हिसाब — Income / Expense","🧾 Accounts — Income / Expense"],["हिसाब","Accounts"],
+["Fees और Library fees की income अपने आप जुड़ती है। नीचे सिर्फ़ वो income जोड़ो जो fees/library से अलग आई हो (admission, पुरानी fees वगैरह) — वरना दोहरी गिनती होगी।","Fees and library fee income are added automatically. Below, add only income that came separately from fees/library (admission, old fees, etc.) — otherwise it will be counted twice."],
+["Income जोड़ो","Add income"],["और आमदनी","Other income"],
+["जैसे admission fees, किताब बिक्री…","e.g. admission fees, book sale…"],
+["Income Save करो","Save income"],
+["Expense जोड़ो","Add expense"],["जैसे rent, bijli…","e.g. rent, electricity…"],
+["किराया","Rent"],["बिजली","Electricity"],
+["किसे दिया","Paid to"],["Expense Save करो","Save expense"],
+["Expense देखो","View expenses"],["Category से छाँटो","Filter by category"],
+["सब category","All categories"],["खोजो","Search"],
+["नाम / note / category…","Name / note / category…"],
+["Permanent ख़र्चा (हर महीने वाला)","Fixed expense (every month)"],
+["Kiraya, bijli, internet जैसा हर महीने का ख़र्चा यहाँ एक बार लिख दो। फिर हर महीने एक tap से सबकी entry बन जाएगी — duplicate नहीं होगा।","Write monthly expenses like rent, electricity and internet here once. Then every month, one tap creates all the entries — no duplicates."],
+["जैसे Academy का kiraya","e.g. Academy rent"],
+["महीने की तारीख़ (1–28)","Day of month (1–28)"],
+["Permanent ख़र्चा Save करो","Save fixed expense"],
+["इस महीने के permanent ख़र्चे जोड़ो","Add this month's fixed expenses"],
+["साल / Session का हिसाब","Year / session accounts"],["साल","Year"],
+["New Session (सिर्फ़ Admin)","New session (Admin only)"],
+["नया session शुरू करने पर पुराना session बंद हो जाएगा, उसका हिसाब वैसा ही रहेगा। नई entry नए session में जाएगी।","Starting a new session will close the old one; its accounts will stay as they are. New entries will go into the new session."],
+["Session का नाम","Session name"],["जैसे 2027-28","e.g. 2027-28"],
+["ख़त्म तारीख़","End date"],["नया Session शुरू करो","Start new session"],
+["⚠️ Hisab चालू नहीं हुआ है — Supabase SQL Editor में ","⚠️ Accounts are not active yet — in the Supabase SQL Editor, "],
+[" Run करना बाकी है।"," still needs to be run."],
+["चल रहा है","Running"],["कोई session नहीं","No session"],
+["इस महीने income","Income this month"],["इस महीने ख़र्चा","Expenses this month"],
+["बचत","Savings"],["ख़र्चा: ","Expenses: "],
+[" (salary का ख़र्चा सिर्फ़ Admin को दिखता है)"," (salary expenses are visible only to the Admin)"],
+[" से"," from "],[" तक"," to "],
+["इस महीने कोई manual income नहीं है। Fees/Library की income ऊपर अपने आप जुड़ी है।","No manual income this month. Fees/library income is added automatically above."],
+["Category-wise ख़र्चा: ","Expenses by category: "],
+["इस महीने कोई expense नहीं मिला।","No expense found this month."],
+["चालू","On"],["बंद","Closed"],["इस महीने जुड़ गया","Added this month"],
+["हर महीने की ","Every month on the "],[" तारीख़","th"],
+["बंद करो","Stop"],["चालू करो","Start"],
+["अभी कोई permanent ख़र्चा नहीं लिखा है।","No fixed expense written yet."],
+["साल लिखो, जैसे 2026।","Enter a year, e.g. 2026."],
+["पूरे साल का total (","Full-year total ("],
+["कोई session नहीं है।","There is no session."],
+["Save हो गया","Saved"],
+["हटाना सिर्फ़ Admin कर सकता है।","Only the Admin can delete."],
+["यह entry हटाऊँ? Trash में जाएगी, Undo से वापस आएगी।","Delete this entry? It will go to Trash and can be brought back with Undo."],
+["Hisab entry हटाई: ","Accounts entry deleted: "],["हट गया","Deleted"],
+["रकम लिखो।","Enter the amount."],
+["Income जोड़ी: ","Income added: "],
+["Salary का ख़र्चा सिर्फ़ Admin जोड़ सकता है।","Only the Admin can add a salary expense."],
+["Expense जोड़ा: ","Expense added: "],
+["Permanent ख़र्चे का नाम लिखो।","Enter the name of the fixed expense."],
+["Salary का permanent ख़र्चा सिर्फ़ Admin लिख सकता है।","Only the Admin can write a fixed salary expense."],
+["Permanent ख़र्चा: ","Fixed expense: "],
+["Permanent ख़र्चा चालू: ","Fixed expense started: "],
+["Permanent ख़र्चा बंद: ","Fixed expense stopped: "],
+["चालू हो गया","Started"],["बंद हो गया","Stopped"],
+["कोई चालू permanent ख़र्चा नहीं है।","There is no active fixed expense."],
+["इस महीने के permanent ख़र्चे पहले से जुड़े हैं।","This month's fixed expenses are already added."],
+[" के permanent ख़र्चे जोड़े ("," fixed expenses added ("],
+["नहीं जुड़ा: ","Could not add: "],
+[" permanent ख़र्चे जुड़ गए"," fixed expenses added"],
+["Session का नाम और शुरू तारीख़ लिखो।","Enter the session name and start date."],
+["नया session ","Start the new session "],
+[" शुरू करूँ? पुराना session बंद हो जाएगा, उसका हिसाब वैसा ही रहेगा।","? The old session will close; its accounts will stay as they are."],
+["नया session शुरू: ","New session started: "],
+["नया session शुरू हो गया: ","New session started: "],
+["जनवरी","January"],["फ़रवरी","February"],["मार्च","March"],["अप्रैल","April"],
+["मई","May"],["जून","June"],["जुलाई","July"],["अगस्त","August"],
+["सितंबर","September"],["अक्टूबर","October"],["नवंबर","November"],["दिसंबर","December"],
+// Staff attendance
+["👥 Staff Attendance — Teaching + Non-Teaching","👥 Staff Attendance — Teaching + Non-Teaching"],
+["Teacher और non-teaching staff की attendance एक साथ लगाओ, एक ही Save से दोनों save होंगी। यह attendance सिर्फ़ Admin और Principal लगा सकते हैं — कोई अपनी खुद की हाज़िरी नहीं बदल सकता।","Mark teacher and non-teaching staff attendance together; one Save saves both. Only the Admin and Principal can mark this attendance — nobody can change their own attendance."],
+["🎓 Teaching Staff (Teacher)","🎓 Teaching Staff (Teachers)"],
+["🧹 Non-Teaching Staff","🧹 Non-Teaching Staff"],
+["दोनों की Attendance Save करो","Save attendance for both"],
+["Teacher attendance की तालिका अभी database में नहीं बनी है — Supabase SQL Editor में schema_teacher_attendance.sql चलाना होगा। तब तक सिर्फ़ non-teaching staff की attendance save होगी।","The teacher attendance table is not in the database yet — run schema_teacher_attendance.sql in the Supabase SQL Editor. Until then only non-teaching staff attendance will save."],
+["इस महीने हाज़िर ","Present this month: "],[" दिन"," days"],
+["कोई Active teacher नहीं है।","No active teacher."],
+["कोई Active non-teaching staff नहीं है।","No active non-teaching staff."],
+["चुना हुआ: Teacher ","Selected: Teachers "],
+[" हाज़िर · Non-teaching staff "," present · Non-teaching staff "],
+[" हाज़िर (आधा दिन भी हाज़िर में गिना है; महीने के दिन में आधा दिन = 0.5)"," present (half day counts as present; in monthly days, half day = 0.5)"],
+["कोई Active teacher/staff नहीं है, या तालिकाएँ अभी नहीं बनी हैं।","There is no active teacher/staff, or the tables are not created yet."],
+["Teacher attendance नहीं हुई: ","Teacher attendance failed: "],
+["Teacher attendance save हो गई, staff की नहीं हुई: ","Teacher attendance saved, but staff attendance failed: "],
+["Staff attendance save: ","Staff attendance saved: "],
+["दोनों की attendance save हो गई","Attendance saved for both"],
+// Teachers / staff / batches
+["+ नया Teacher","+ New Teacher"],["Login email (Supabase Auth में बनाया हुआ)","Login email (created in Supabase Auth)"],
+["कौन-से batch पढ़ाता है","Which batches they teach"],
+["कोई batch नहीं","No batch"],["कोई teacher नहीं है।","No teacher yet."],
+["Teacher बदला: ","Teacher updated: "],["Teacher जोड़ा: ","Teacher added: "],
+["Teacher save हो गया","Teacher saved"],
+["Inactive (login बंद)","deactivated (login disabled)"],
+["Inactive — login बंद","Deactivated — login disabled"],
+["हटाना है तो नाम लिखो:"," — type the name to delete:"],
+["नहीं हटाया।","Not deleted."],
+["Teacher हटाया: ","Teacher deleted: "],["Teacher हट गया","Teacher deleted"],
+["नाम / पद से खोजो…","Search by name / post…"],
+["+ नया Staff","+ New Staff"],["पद (Post)","Post"],
+["चपरासी (Peon)","Peon"],["सफ़ाई कर्मचारी","Cleaning staff"],["अन्य","Other"],
+["जैसे चपरासी, सफ़ाई, Clerk…","e.g. Peon, Cleaning, Clerk…"],
+["जुड़ने की तारीख़","Joining date"],
+["Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए, Supabase Auth में बनाया हुआ)","Login email (only for staff like Clerk/Librarian, created in Supabase Auth)"],
+["महीने की salary (₹) — यह सिर्फ़ Admin को दिखेगी","Monthly salary (₹) — visible only to the Admin"],
+["Salary / Advance दो","Pay salary / advance"],
+["यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं।","This section is visible only to the Admin, not even the Principal."],
+["किस महीने की","For which month"],["प्रकार","Type"],
+["जैसे advance घर के काम के लिए","e.g. advance for work at home"],
+["Payment Save करो","Save payment"],
+["इस महीने salary का हिसाब","Salary account this month"],
+["हाल की salary / advance","Recent salary / advance"],
+["Staff की तालिकाएँ अभी database में नहीं बनी हैं — Supabase SQL Editor में schema_staff.sql चलाना होगा। बाकी system चलता रहेगा।","The staff tables are not in the database yet — run schema_staff.sql in the Supabase SQL Editor. The rest of the system will keep working."],
+["जुड़ा ","Joined "],["कोई staff नहीं मिला।","No staff found."],
+["Staff बदला: ","Staff updated: "],["Staff जोड़ा: ","Staff added: "],
+["Staff save हो गया, salary नहीं: ","Staff saved, but salary was not: "],
+["Salary तय: ","Salary fixed: "],["Staff save हो गया","Staff saved"],
+["हटाना है तो नाम लिखो। Record Trash में जाएगा, salary/attendance का हिसाब सुरक्षित रहेगा।"," — type the name to delete. The record will go to Trash; salary/attendance records will stay safe."],
+["Staff हटाया: ","Staff deleted: "],
+["Staff वापस आया (Inactive): ","Staff restored (Inactive): "],
+["salary ₹","Salary ₹"],["दी ₹","Paid ₹"],["पूरा हो गया","Fully paid"],
+["कोई Active staff नहीं है।","No active staff."],
+["अभी कोई salary/advance नहीं दिया।","No salary/advance paid yet."],
+["Staff चुनो।","Select a staff member."],
+[" दी: "," paid: "],["Payment save हो गया · Receipt ","Payment saved · Receipt "],
+["+ नया Batch","+ New Batch"],["Batch का नाम *","Batch name *"],
+["दिन","Days"],["सोम–शनि","Mon–Sat"],["Fees का समय","Fee cycle"],
+["हर महीने","Monthly"],["साल की","Yearly"],
+["चल रहा है","Running"],["बंद","Closed"],["/साल","/year"],["/महीना","/month"],
+["चालू करो","Start"],["कोई batch नहीं है — पहला batch बनाओ।","No batch yet — create the first batch."],
+["Batch का नाम ज़रूरी है।","Batch name is required."],
+["Batch बदला: ","Batch updated: "],["Batch बनाया: ","Batch created: "],
+["Batch save हो गया","Batch saved"],[" चालू"," started"],[" बंद"," closed"],
+["Batch चालू","Batch started"],["Batch बंद","Batch closed"],
+// Users / rights
+["👑 User / Rights — सिर्फ़ Admin","👑 User / Rights — Admin only"],
+["Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दो, और login Active/Inactive करो। नया login (email/password) Supabase Authentication में बनता है; वहाँ user बनाकर profile बनने के बाद यहाँ उसका role चुनो। अपना role/active यहाँ से नहीं बदलेगा, ताकि तुम खुद lock न हो जाओ। Teacher/Staff के नीचे batch tick करो — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हो। Admin और Principal को सब batch अपने आप मिलते हैं।","The Admin is at the top — from here, give anyone the rights of Principal, Admin, Teacher or Staff, and activate/deactivate logins. A new login (email/password) is created in Supabase Authentication; after creating the user and profile there, choose their role here. Your own role/active status will not change from here, so you cannot lock yourself out. Tick batches under a Teacher/Staff member — they can see and mark student attendance only for ticked batches. One teacher can be given several batches. The Admin and Principal get all batches automatically."],
+["Batch rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक batch tick save नहीं होंगे।","Batch rights are not active yet — schema_attendance_rights.sql still needs to be run in the Supabase SQL Editor. Until then batch ticks will not save."],
+["तुम खुद","You"],["अपना role/active यहाँ से नहीं बदलेगा","Your own role/active status will not change from here"],
+["role चुनो, Active/Inactive करो, फिर Save","Choose the role, set Active/Inactive, then Save"],
+["सब batch (अपने आप)","All batches (automatic)"],
+["Attendance के batch:","Attendance batches:"],
+["कोई user profile नहीं मिला।","No user profile found."],
+["कुछ बदला ही नहीं।","Nothing has changed."],
+[" को Admin बनाना है? Admin सबसे ऊपर होता है — salary, settings, delete और सबके rights उसके हाथ में चले जाएँगे।"," — make them Admin? The Admin is at the top — salary, settings, delete and everyone's rights will go into their hands."],
+["User rights बदले: ","User rights changed: "],
+["Rights save हो गए","Rights saved"],
+["Batch rights बदले: ","Batch rights changed: "],
+// Settings / history / misc
+["Settings / Data","Settings / Data"],
+["यह हिस्सा सिर्फ़ Admin को दिखता है। Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।","This section is visible only to the Admin. Fee rule: by the 7th of the month, after that a ₹100 late fee."],
+["किताब CSV","Books CSV"],
+["History (किसने, कब, क्या)","History (who, when, what)"],
+["वापस किया गया","Undone"],["अभी कोई history नहीं है।","No history yet."],
+["Data download सिर्फ़ Admin कर सकता है।","Only the Admin can download data."],
+["Data खाली है।","The data is empty."],
+["वापस हो गया","Undone"],["Redo हो गया","Redone"],
+["Undo नहीं हुआ: ","Undo failed: "],
+["30 दिन से पुराना काम वापस नहीं होगा","Work older than 30 days cannot be undone"],
+["ख़र्चा","Expense"],["कोई staff नहीं","No staff"],
+["कोई Active student नहीं है।","No active student."],
+["Permanent ख़र्चा","Fixed expense"],
+["(आधा दिन भी हाज़िर में गिना है; महीने के दिन में आधा दिन = 0.5)","(half day counts as present; in monthly days, half day = 0.5)"],
+];
+let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
+const I18N_EN = [...I18N].sort((a,b) => b[0].length - a[0].length); // Hindi -> English
+const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// English -> Hindi: shabd ki seema ke saath, taaki "Editor" jaisa shabd na bigde
+const I18N_HI = [...I18N].sort((a,b) => b[1].length - a[1].length)
+  .map(([hi,en]) => [hi, new RegExp(
+    (/^[A-Za-z0-9]/.test(en) ? "(?<![A-Za-z0-9])" : "") + escRe(en) +
+    (/[A-Za-z0-9]$/.test(en) ? "(?![A-Za-z0-9])" : ""), "g")]);
+function trText(txt) {
+  if (!txt) return txt;
+  let out = txt;
+  if (LANG === "en") { for (const [hi,en] of I18N_EN) if (out.includes(hi)) out = out.split(hi).join(en); }
+  else { for (const [hi,re] of I18N_HI) out = out.replace(re, hi); }
+  return out;
+}
+let _applyingLang = false;
+function applyLang() {
+  if (_applyingLang) return;
+  _applyingLang = true;
+  try {
+    document.documentElement.lang = LANG;
+    document.title = trText(document.title);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const n of nodes) {
+      if (n.parentElement && ["SCRIPT","STYLE"].includes(n.parentElement.tagName)) continue;
+      const v = trText(n.nodeValue);
+      if (v !== n.nodeValue) n.nodeValue = v;
+    }
+    document.querySelectorAll("[placeholder]").forEach(el => {
+      const v = trText(el.getAttribute("placeholder"));
+      if (v !== el.getAttribute("placeholder")) el.setAttribute("placeholder", v);
+    });
+    const lb = $("langBtn");
+    if (lb) lb.textContent = LANG === "en" ? "हिंदी" : "English";
+  } finally { _applyingLang = false; }
+}
+function setLang(l) {
+  LANG = l;
+  localStorage.setItem("tathagata-manage-lang", l);
+  applyLang();
+  if (me) refreshAll();   // dynamic hisse nayi bhasha me dobara banein
+}
+$("langBtn").onclick = () => setLang(LANG === "en" ? "hi" : "en");
+// Dynamic content (list, toast, error) bhi apne aap translate ho
+let _langTimer = null;
+new MutationObserver(() => {
+  if (_applyingLang) return;
+  clearTimeout(_langTimer);
+  _langTimer = setTimeout(applyLang, 40);
+}).observe(document.body, {childList:true, subtree:true, characterData:true});
+// prompt/confirm ke message bhi chuni bhasha me
+const _prompt = window.prompt.bind(window), _confirm = window.confirm.bind(window);
+window.prompt = (m, d) => _prompt(trText(String(m ?? "")), d);
+window.confirm = (m) => _confirm(trText(String(m ?? "")));
+applyLang();
 
 // ---------- Toast + Undo/Redo ----------
 function toast(msg, undoable) {
@@ -571,6 +1018,12 @@ async function applyReverse(row, redo) {
   const from = redo ? row.before_data : row.after_data;
   const to   = redo ? row.after_data  : row.before_data;
   const tbl = row.table_name;
+  if (tbl === "profile_batches") {  // batch rights: purane hatao, chune hue lagao
+    await sb.from(tbl).delete().eq("profile_id", row.record_id);
+    const rows = (to || []).map(r => ({ profile_id: r.profile_id, batch_id: r.batch_id }));
+    if (rows.length) await sb.from(tbl).insert(rows);
+    return;
+  }
   if (tbl === "combined_staff_attendance") {  // teacher + staff एक साथ save हुआ था
     for (const t of ["teacher_attendance", "staff_attendance"]) {
       for (const rec of (to?.[t] || [])) {
@@ -694,6 +1147,7 @@ async function afterLogin(user) {
   if (!prof) { $("loginErr").textContent = "तुम्हारा profile नहीं बना है — Admin से कहो।"; await sb.auth.signOut(); return; }
   if (!prof.active) { $("loginErr").textContent = "तुम्हारा login बंद है — Admin से कहो।"; await sb.auth.signOut(); return; }
   me = prof;
+  document.body.classList.add("logged-in");
   $("whoName").textContent = me.name + " (" + roleLabel(me.role) + ")";
   $("logoutBtn").classList.remove("hidden");
   $("view-login").classList.add("hidden");
@@ -723,6 +1177,12 @@ document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
 
 async function refreshAll() {
+  const bar = $("loadBar");
+  if (bar) { bar.style.opacity = "1"; bar.style.width = "70%"; }
+  try { await refreshAllInner(); }
+  finally { if (bar) { bar.style.width = "100%"; setTimeout(() => { bar.style.opacity = "0"; bar.style.width = "0"; }, 250); } }
+}
+async function refreshAllInner() {
   const [b, s, t] = await Promise.all([
     sb.from("batches").select("*").is("deleted_at", null).order("name"),
     sb.from("students").select("*").order("name"),
@@ -756,6 +1216,11 @@ async function refreshAll() {
     const pr = await sb.from("profiles").select("*").order("name");
     profiles = pr.data || [];
   } else profiles = [];
+  { // batch-wise attendance rights (migration na chala ho to rightsReady=false)
+    const pb = await sb.from("profile_batches").select("*");
+    rightsReady = !pb.error;
+    profileBatches = pb.data || [];
+  }
   if (isAdmin()) {   // hisab sirf Admin + Principal; salary expense RLS se sirf Admin ko
     const [ses, inc, exp, rec, hf] = await Promise.all([
       sb.from("sessions").select("*").is("deleted_at", null).order("start_date", {ascending:false}),
@@ -782,7 +1247,10 @@ const roleLabel = r => ({admin:"Admin", principal:"Principal", teacher:"Teacher"
 async function renderDashboard() {
   if (!me) return;
   const activeStu = students.filter(s => s.active && !s.deleted_at).length;
-  const [{ count: attCount }, feesRes, teaAttRes, staffAttRes] = await Promise.all([
+  const sixMonthsAgo = new Date(); sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
+  const feesFrom = sixMonthsAgo.toLocaleDateString("en-CA").slice(0,7) + "-01";
+  const weekAgo = new Date(Date.now() - 6*24*3600*1000).toLocaleDateString("en-CA");
+  const [{ count: attCount }, feesRes, teaAttRes, staffAttRes, fees6Res, att7Res, actRes] = await Promise.all([
     sb.from("attendance").select("id", {count:"exact", head:true})
       .eq("date", today()).eq("status","present").is("deleted_at", null),
     sb.from("fees_payments").select("*").eq("month", thisMonth()).is("deleted_at", null),
@@ -790,23 +1258,66 @@ async function renderDashboard() {
       .eq("date", today()).is("deleted_at", null),
     sb.from("staff_attendance").select("status")
       .eq("date", today()).is("deleted_at", null),
+    sb.from("fees_payments").select("amount_paid,paid_on")
+      .gte("paid_on", feesFrom).is("deleted_at", null).limit(3000),
+    sb.from("attendance").select("date,status")
+      .gte("date", weekAgo).eq("status","present").is("deleted_at", null).limit(3000),
+    sb.from("activity_log").select("*").order("created_at", {ascending:false}).limit(8),
   ]);
-  // teacher + non-teaching staff: हाज़िर + आधा दिन वाले (आए तो हैं)
   const staffPresentToday = [...(teaAttRes.data || []), ...(staffAttRes.data || [])]
     .filter(a => a.status === "present" || a.status === "half_day").length;
   const fees = feesRes.data || [];
   const collected = fees.reduce((a,f) => a + Number(f.amount_paid), 0);
+  const dueTotal = dueRows(fees).reduce((a,r) => a + r.balance, 0);
+  const activeTeachers = teachers.filter(x => x.active && !x.deleted_at).length;
   $("dashStats").innerHTML = `
-    <div class="stat"><b>${activeStu}</b><span>Active student</span></div>
+    <div class="stat big"><b>${activeStu}</b><span>Active student</span></div>
+    <div class="stat big"><b>${activeTeachers}</b><span>Teacher</span></div>
+    <div class="stat big"><b>₹${collected.toLocaleString("en-IN")}</b><span>इस महीने fees आई</span></div>
+    <div class="stat big"><b>₹${dueTotal.toLocaleString("en-IN")}</b><span>इस महीने fees बाकी</span></div>
     <div class="stat"><b>${attCount ?? 0}</b><span>आज student हाज़िर</span></div>
     <div class="stat"><b>${staffPresentToday}</b><span>आज teacher+staff हाज़िर</span></div>
-    <div class="stat"><b>₹${collected.toLocaleString("en-IN")}</b><span>इस महीने fees आई</span></div>
     <div class="stat"><b>${batches.filter(b=>b.active).length}</b><span>चल रहे batch</span></div>
     <div class="stat"><b>${libMembers.filter(m=>m.active&&!m.deleted_at).length}</b><span>Library member</span></div>
     <div class="stat"><b>${libSettings?.total_seats ? Math.max(libSettings.total_seats - libMembers.filter(m=>m.active&&!m.deleted_at&&m.seat_no).length,0) : "—"}</b><span>Library खाली seat</span></div>
-    <div class="stat"><b>${staff.filter(x=>x.active&&!x.deleted_at).length}</b><span>Non-teaching staff</span></div>
-    <div class="stat"><b>${teachers.filter(x=>x.active&&!x.deleted_at).length}</b><span>Teacher</span></div>`;
+    <div class="stat"><b>${staff.filter(x=>x.active&&!x.deleted_at).length}</b><span>Non-teaching staff</span></div>`;
   renderDueList($("dashDue"), fees);
+  // Fees chart — pichhle 6 mahine
+  const monthNames = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+  const feeCols = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+    const key = d.toLocaleDateString("en-CA").slice(0,7);
+    const val = (fees6Res.data || []).filter(f => (f.paid_on || "").slice(0,7) === key)
+      .reduce((a,f) => a + Number(f.amount_paid), 0);
+    feeCols.push({ label: monthNames[d.getMonth()].slice(0,4), val });
+  }
+  const feeMax = Math.max(...feeCols.map(c => c.val), 1);
+  $("dashFeesChart").innerHTML = '<div class="chart">' + feeCols.map(c => `
+    <div class="col"><div class="val">₹${Math.round(c.val).toLocaleString("en-IN")}</div>
+    <div class="bar" style="height:${Math.max(Math.round(c.val / feeMax * 78), 3)}%"></div>
+    <div class="lab">${esc(c.label)}</div></div>`).join("") + "</div>";
+  // Attendance chart — pichhle 7 din (hazir student)
+  const attCols = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i*24*3600*1000);
+    const key = d.toLocaleDateString("en-CA");
+    const val = (att7Res.data || []).filter(a => a.date === key).length;
+    attCols.push({ label: key.slice(8) + "/" + key.slice(5,7), val });
+  }
+  const attMax = Math.max(...attCols.map(c => c.val), 1);
+  $("dashAttChart").innerHTML = '<div class="chart">' + attCols.map(c => `
+    <div class="col"><div class="val">${c.val}</div>
+    <div class="bar alt" style="height:${Math.max(Math.round(c.val / attMax * 78), 3)}%"></div>
+    <div class="lab">${esc(c.label)}</div></div>`).join("") + "</div>";
+  // Recent activity
+  const acts = actRes.data || [];
+  $("dashRecent").innerHTML = acts.length ? acts.map(r => `
+    <div class="item"><div>
+      <div class="name" style="font-size:14px">${esc(r.description || r.action)}</div>
+      <div class="sub">${esc(r.actor_name || "")} · ${new Date(r.created_at).toLocaleString(LANG === "hi" ? "hi-IN" : "en-IN")}</div>
+    </div></div>`).join("")
+    : '<p class="muted">अभी कोई activity नहीं है।</p>';
 }
 function dueRows(fees) {
   const paidBy = {};
@@ -833,7 +1344,6 @@ function fillBatchSelects() {
   const opts = batches.filter(b => b.active)
     .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
   $("stuBatch").innerHTML = '<option value="">— batch चुनो —</option>' + opts;
-  $("attBatch").innerHTML = opts || '<option value="">कोई batch नहीं</option>';
 }
 function renderStudents() {
   const q = $("stuSearch").value.trim().toLowerCase();
@@ -949,51 +1459,117 @@ window.restoreStudent = async id => {
   await refreshAll(); toast("वापस आ गया", true);
 };
 
-// ---------- Attendance ----------
+// ---------- Attendance (ek page, saare batch) ----------
+// Admin/Principal ko sab batch; Teacher/Staff ko sirf profile_batches
+// me tick kiye hue batch dikhte hain (RLS bhi yahi rokta hai).
+function myBatchIdSet() {
+  return new Set(profileBatches.filter(r => r.profile_id === me?.id).map(r => r.batch_id));
+}
+function visibleAttBatches() {
+  const active = batches.filter(b => b.active && !b.deleted_at);
+  if (isAdmin()) return active;               // Admin + Principal: sab batch
+  if (!rightsReady) return [];                // migration baki: teacher ko notice
+  const mine = myBatchIdSet();
+  return active.filter(b => mine.has(b.id));
+}
 async function renderAttendance() {
-  const batchId = $("attBatch").value, date = $("attDate").value || today();
-  const list = students.filter(s => s.active && !s.deleted_at && s.batch_id === batchId);
-  attState = {};
-  if (batchId) {
+  if (!me) return;
+  const date = $("attDate").value || today();
+  const vis = visibleAttBatches();
+  // Notice: migration baki / koi batch right nahi
+  if (!isAdmin() && !rightsReady) {
+    $("attNotice").innerHTML = '<div class="notice">Batch-wise attendance rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक सिर्फ़ Admin/Principal attendance लगा सकते हैं।</div>';
+  } else if (!isAdmin() && !vis.length) {
+    $("attNotice").innerHTML = '<div class="notice">तुम्हें किसी batch की attendance का right नहीं मिला है — Admin से कहो कि User / Rights में तुम्हारे batch tick करे।</div>';
+  } else $("attNotice").innerHTML = "";
+  attState = {}; attMarked = new Set();
+  let saved = [];
+  if (vis.length) {
     const { data } = await sb.from("attendance").select("*")
-      .eq("batch_id", batchId).eq("date", date).is("deleted_at", null);
-    (data || []).forEach(a => attState[a.student_id] = a.status);
+      .eq("date", date).in("batch_id", vis.map(b => b.id)).is("deleted_at", null);
+    saved = data || [];
   }
-  list.forEach(s => { if (!attState[s.id]) attState[s.id] = "present"; });
-  $("attList").innerHTML = list.length ? list.map(s => `
-    <div class="item"><div class="name">${esc(s.name)}</div>
-    <div class="row" style="flex:0 0 auto">
-      <button class="att-btn p ${attState[s.id]==="present"?"on":""}" onclick="setAtt('${s.id}','present',this)">हाज़िर</button>
-      <button class="att-btn a ${attState[s.id]==="absent"?"on":""}" onclick="setAtt('${s.id}','absent',this)">ग़ैरहाज़िर</button>
-      <button class="att-btn l ${attState[s.id]==="leave"?"on":""}" onclick="setAtt('${s.id}','leave',this)">छुट्टी</button>
-    </div></div>`).join("")
-    : '<p class="muted">इस batch में कोई Active student नहीं है।</p>';
+  saved.forEach(a => { attState[a.student_id] = a.status; attMarked.add(a.batch_id); });
+  const stuOf = b => students.filter(x => x.active && !x.deleted_at && x.batch_id === b.id);
+  vis.forEach(b => stuOf(b).forEach(x => { if (!attState[x.id]) attState[x.id] = "present"; }));
+  if (!vis.length) {
+    $("attSections").innerHTML = isAdmin()
+      ? '<p class="muted">कोई batch नहीं है — पहले batch बनाओ।</p>' : "";
+    $("attSummary").textContent = "";
+    $("attSave").style.display = "none";
+    return;
+  }
+  $("attSave").style.display = "";
+  $("attSections").innerHTML = vis.map(b => {
+    const list = stuOf(b);
+    const done = attMarked.has(b.id);
+    const present = list.filter(x => attState[x.id] === "present").length;
+    return `<div class="att-sec ${done ? "done" : ""}" id="attSec-${b.id}">
+      <div class="att-sec-head">
+        <div class="t">${esc(b.name)} <span class="badge ${done ? "" : "due"}">${done ? "लग चुकी ✓" : "बाकी है"}</span>
+        <span class="sub muted">${present}/${list.length} हाज़िर</span></div>
+        ${list.length ? `<button class="btn small ghost" onclick="markAllPresent('${b.id}')">सब हाज़िर</button>` : ""}
+      </div>
+      ${list.length ? list.map(x => `
+      <div class="item"><div class="name">${esc(x.name)}</div>
+      <div class="row" style="flex:0 0 auto">
+        <button class="att-btn p ${attState[x.id]==="present"?"on":""}" onclick="setAtt('${x.id}','present',this)">हाज़िर</button>
+        <button class="att-btn a ${attState[x.id]==="absent"?"on":""}" onclick="setAtt('${x.id}','absent',this)">ग़ैरहाज़िर</button>
+        <button class="att-btn l ${attState[x.id]==="leave"?"on":""}" onclick="setAtt('${x.id}','leave',this)">छुट्टी</button>
+      </div></div>`).join("")
+      : '<p class="muted">इस batch में कोई Active student नहीं है।</p>'}
+    </div>`;
+  }).join("");
+  renderAttSummary();
+}
+function renderAttSummary() {
+  const vis = visibleAttBatches();
+  if (!vis.length) { $("attSummary").textContent = ""; return; }
+  const done = vis.filter(b => attMarked.has(b.id)).length;
+  const present = Object.values(attState).filter(v => v === "present").length;
+  $("attSummary").textContent =
+    `${done}/${vis.length} batch की attendance लग चुकी · ${present} student हाज़िर चुने हैं`;
 }
 window.setAtt = (sid, status, btn) => {
   attState[sid] = status;
   btn.parentElement.querySelectorAll(".att-btn").forEach(b => b.classList.remove("on"));
   btn.classList.add("on");
+  renderAttSummary();
 };
-$("attBatch").onchange = renderAttendance;
+window.markAllPresent = batchId => {
+  students.filter(x => x.active && !x.deleted_at && x.batch_id === batchId)
+    .forEach(x => attState[x.id] = "present");
+  const sec = $("attSec-" + batchId);
+  if (sec) sec.querySelectorAll(".item").forEach(row => {
+    row.querySelectorAll(".att-btn").forEach(b => b.classList.toggle("on", b.classList.contains("p")));
+  });
+  renderAttSummary();
+};
 $("attDate").onchange = renderAttendance;
 $("attSave").onclick = async () => {
-  const batchId = $("attBatch").value, date = $("attDate").value;
-  if (!batchId || !date) return $("attErr").textContent = "Batch और तारीख़ चुनो।";
+  const date = $("attDate").value;
+  $("attErr").textContent = "";
+  if (!date) return $("attErr").textContent = "तारीख़ चुनो।";
+  const vis = visibleAttBatches();
+  const rows = [];
+  vis.forEach(b => students
+    .filter(x => x.active && !x.deleted_at && x.batch_id === b.id)
+    .forEach(x => rows.push({ student_id: x.id, batch_id: b.id, date,
+      status: attState[x.id] || "present", marked_by: me.id, deleted_at: null })));
+  if (!rows.length) return $("attErr").textContent = "कोई Active student नहीं है।";
   const { data: before } = await sb.from("attendance").select("*")
-    .eq("batch_id", batchId).eq("date", date);
-  const rows = Object.entries(attState).map(([student_id, status]) =>
-    ({ student_id, batch_id: batchId, date, status, marked_by: me.id, deleted_at: null }));
+    .eq("date", date).in("batch_id", vis.map(b => b.id));
   const { data: after, error } = await sb.from("attendance")
     .upsert(rows, { onConflict: "student_id,date" }).select();
   if (error) return $("attErr").textContent = error.message;
-  // undo के लिए: पहले जो नहीं था वह _deleted निशान के साथ
   const beforeIds = new Set((before || []).map(r => r.id));
   const beforeForUndo = (after || []).map(r =>
     beforeIds.has(r.id) ? (before.find(b => b.id === r.id)) : { id: r.id, _deleted: true });
   await logAction("update", "attendance", null,
-    `Attendance save: ${batchName(batchId)} · ${date} · ${rows.length} student`,
+    `Attendance save: ${vis.map(b => b.name).join(", ")} · ${date} · ${rows.length} student`,
     beforeForUndo, after);
   toast("Attendance save हो गई", true);
+  await renderAttendance();
   renderDashboard();
 };
 
@@ -1137,7 +1713,7 @@ window.deleteTeacher = async id => {
 // ---------- Non-Teaching Staff ----------
 const staffName = id => (staff.find(x => x.id === id) || {}).name || "—";
 const staffSalary = id => Number(staffPrivate[id]?.monthly_salary ?? 0);
-const canMarkStaffAtt = () => !!me; // attendance koi bhi login wala le sakta hai
+const canMarkStaffAtt = () => isAdmin(); // staff attendance sirf Admin + Principal
 
 function renderStaff() {
   if (!me) return;
@@ -1270,6 +1846,8 @@ const fmtDays = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 
 async function renderCombinedAttendance() {
   if (!me) return;
+  $("combAttCard").classList.toggle("hidden", !canMarkStaffAtt());
+  if (!canMarkStaffAtt()) return;   // Teacher/Staff ko staff attendance dikhegi hi nahi
   const date = $("combAttDate").value || today();
   const monthStart = date.slice(0, 7) + "-01";
   const nextMonth = new Date(date.slice(0, 7) + "-01T00:00:00");
@@ -1792,16 +2370,28 @@ function renderIssues() {
 // ---------- User / Rights (sirf Admin — sabse upar) ----------
 function renderUsers() {
   if (!me || !isSuperAdmin()) return;
+  $("userBatchNotice").innerHTML = rightsReady ? "" :
+    '<div class="notice">Batch rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक batch tick save नहीं होंगे।</div>';
   const order = {admin:0, principal:1, teacher:2, staff:3};
   const list = [...profiles].sort((a,b) =>
     (order[a.role] ?? 9) - (order[b.role] ?? 9) || a.name.localeCompare(b.name));
+  const activeBatches = batches.filter(b => b.active && !b.deleted_at);
   $("userList").innerHTML = list.length ? list.map(u => {
     const self = u.id === me.id;
     const opts = ["admin","principal","teacher","staff"].map(r =>
       `<option value="${r}" ${u.role === r ? "selected" : ""}>${roleLabel(r)}</option>`).join("");
-    return `<div class="item"><div>
+    const mine = new Set(profileBatches.filter(r => r.profile_id === u.id).map(r => r.batch_id));
+    const batchBox = (u.role === "admin" || u.role === "principal")
+      ? `<div class="sub" style="margin-top:6px">Attendance के batch: <span class="badge">सब batch (अपने आप)</span></div>`
+      : `<div class="sub" style="margin-top:8px">Attendance के batch:</div>
+         <div class="user-batches">${activeBatches.map(b =>
+           `<label><input type="checkbox" class="userBatchChk-${u.id}" value="${b.id}"
+             ${mine.has(b.id) ? "checked" : ""} ${rightsReady ? "" : "disabled"}> ${esc(b.name)}</label>`).join("")
+           || '<span class="muted">कोई batch नहीं</span>'}</div>`;
+    return `<div class="item" style="align-items:flex-start"><div style="flex:1">
       <div class="name">${esc(u.name)} <span class="badge ${u.active ? "" : "off"}">${roleLabel(u.role)}${u.active ? "" : " · Inactive"}</span>${self ? ' <span class="badge">तुम खुद</span>' : ""}</div>
       <div class="sub">${self ? "अपना role/active यहाँ से नहीं बदलेगा" : "role चुनो, Active/Inactive करो, फिर Save"}</div>
+      ${batchBox}
     </div><div class="row" style="flex:0 0 auto;flex-wrap:nowrap">
       <select id="userRole-${u.id}" style="width:auto;padding:7px" ${self ? "disabled" : ""}>${opts}</select>
       <label class="row" style="flex:0 0 auto;gap:4px;margin:0"><input type="checkbox" id="userActive-${u.id}" style="width:auto" ${u.active ? "checked" : ""} ${self ? "disabled" : ""}> Active</label>
@@ -1814,22 +2404,48 @@ window.saveUser = async id => {
   if (!u || id === me.id) return;
   const role = $("userRole-" + id).value;
   const active = $("userActive-" + id).checked;
-  if (role === u.role && active === u.active) return toast("कुछ बदला ही नहीं।");
+  const roleChanged = role !== u.role || active !== u.active;
+  // Batch ticks (sirf Teacher/Staff ke liye; Admin/Principal ko sab apne aap)
+  const chkEls = document.querySelectorAll(".userBatchChk-" + id);
+  const chosen = (role === "teacher" || role === "staff") && chkEls.length
+    ? [...document.querySelectorAll(".userBatchChk-" + id + ":checked")].map(c => c.value)
+    : null;
+  const beforeBatches = profileBatches.filter(r => r.profile_id === id);
+  const batchesChanged = chosen !== null && rightsReady &&
+    (chosen.length !== beforeBatches.length ||
+     chosen.some(b => !beforeBatches.some(r => r.batch_id === b)));
+  if (!roleChanged && !batchesChanged) return toast("कुछ बदला ही नहीं।");
   if (role === "admin" && u.role !== "admin" &&
       !confirm(`"${u.name}" को Admin बनाना है? Admin सबसे ऊपर होता है — salary, settings, delete और सबके rights उसके हाथ में चले जाएँगे।`)) return;
-  const { data: after, error } = await sb.from("profiles")
-    .update({role, active}).eq("id", id).select().single();
-  if (error) return $("userErr").textContent = error.message;
   $("userErr").textContent = "";
-  await logAction("update", "profiles", id,
-    `User rights बदले: ${u.name} — ${roleLabel(u.role)}${u.active ? "" : " (Inactive)"} → ${roleLabel(after.role)}${after.active ? "" : " (Inactive)"}`,
-    u, after);
+  if (roleChanged) {
+    const { data: after, error } = await sb.from("profiles")
+      .update({role, active}).eq("id", id).select().single();
+    if (error) return $("userErr").textContent = error.message;
+    await logAction("update", "profiles", id,
+      `User rights बदले: ${u.name} — ${roleLabel(u.role)}${u.active ? "" : " (Inactive)"} → ${roleLabel(after.role)}${after.active ? "" : " (Inactive)"}`,
+      u, after);
+  }
+  if (batchesChanged) {
+    const { error: delErr } = await sb.from("profile_batches").delete().eq("profile_id", id);
+    if (delErr) return $("userErr").textContent = delErr.message;
+    let afterBatches = [];
+    if (chosen.length) {
+      const { data, error } = await sb.from("profile_batches")
+        .insert(chosen.map(batch_id => ({ profile_id: id, batch_id }))).select();
+      if (error) return $("userErr").textContent = error.message;
+      afterBatches = data || [];
+    }
+    await logAction("update", "profile_batches", id,
+      `Batch rights बदले: ${u.name} — ${chosen.map(batchName).join(", ") || "कोई batch नहीं"}`,
+      beforeBatches, afterBatches);
+  }
   await refreshAll(); toast("Rights save हो गए", true);
 };
 
 // ---------- Hisab: Session + Income + Expense ----------
 const inr = n => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
-const expCatLabel = c => ({rent:"Kiraya", salary:"Salary", electricity:"Bijli",
+const expCatLabel = c => ({rent:"किराया", salary:"Salary", electricity:"बिजली",
   internet:"Internet", printing:"Printing", other:"और"}[c] || c);
 const incCatLabel = c => ({fees:"Fees (manual)", library:"Library (manual)",
   admission:"Admission", other:"और आमदनी"}[c] || c);
@@ -2144,7 +2760,7 @@ async function renderHistory() {
   $("historyList").innerHTML = (data || []).length ? data.map(r => `
     <div class="item"><div>
       <div class="name" style="font-size:14px">${esc(r.description || r.action)}</div>
-      <div class="sub">${esc(r.actor_name || "")} · ${new Date(r.created_at).toLocaleString("hi-IN")}${r.undone ? " · वापस किया गया" : ""}</div>
+      <div class="sub">${esc(r.actor_name || "")} · ${new Date(r.created_at).toLocaleString(LANG === "hi" ? "hi-IN" : "en-IN")}${r.undone ? " · वापस किया गया" : ""}</div>
     </div>${(isSuperAdmin() || r.actor === me.id) ? `<button class="btn small ghost" onclick="undoFromHistory('${r.id}')">${r.undone ? "Redo" : "Undo"}</button>` : ""}</div>`).join("")
     : '<p class="muted">अभी कोई history नहीं है।</p>';
 }
