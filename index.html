@@ -55,6 +55,11 @@ nav button span{display:block;font-size:19px}
 .err{color:var(--red);font-size:13px;margin-top:8px}
 .muted{color:var(--muted);font-size:13px}
 a{color:var(--green2)}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:10px}
+.seat{border:1px solid var(--border);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer;background:#fff;font-size:13px;font-weight:700}
+.seat small{display:block;font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat.free{background:var(--light);color:var(--green)}
+.seat.full{background:#fee2e2;color:var(--red)}
 </style>
 </head>
 <body>
@@ -144,6 +149,102 @@ a{color:var(--green2)}
     <div class="card"><h2>हाल की जमा fees</h2><div id="feeRecent"></div></div>
   </section>
 
+  <!-- LIBRARY -->
+  <section id="view-library" class="hidden">
+    <div class="card">
+      <h2>📚 तथागत Library</h2>
+      <div id="libNotice"></div>
+      <div class="stats" id="libStats"></div>
+      <div id="libSettingsBox" class="hidden">
+        <div class="row">
+          <div><label>कुल seat कितनी हैं?</label><input id="libTotalSeats" inputmode="numeric" placeholder="जैसे 30"></div>
+          <div><label>महीने की fees (₹)</label><input id="libFeeAmt" inputmode="numeric"></div>
+        </div>
+        <label>समय</label><input id="libTiming">
+        <button class="btn small" id="libSettingsSave">Library setting save करो</button>
+      </div>
+      <h2 style="margin-top:16px">Seat map</h2>
+      <div class="muted">हरी seat खाली है — tap करके member जोड़ो। लाल seat भरी है।</div>
+      <div class="seats" id="seatMap"></div>
+    </div>
+
+    <div class="card">
+      <h2>Library Member</h2>
+      <input id="libSearch" placeholder="नाम से खोजो…">
+      <div class="chips" id="libFilter">
+        <button class="chip on" data-f="active">Active</button>
+        <button class="chip" data-f="inactive">Inactive</button>
+        <button class="chip" data-f="all">सब</button>
+        <button class="chip" data-f="trash">Trash</button>
+      </div>
+      <div id="libMemberList"></div>
+      <button class="btn" id="libAddBtn">+ नया Member</button>
+      <div class="hidden" id="libForm">
+        <input type="hidden" id="libId">
+        <label>नाम *</label><input id="libName">
+        <label>Mobile</label><input id="libMobile" inputmode="tel">
+        <label>Academy का student है तो चुनो (बाहर का हो तो खाली छोड़ो)</label><select id="libStudent"></select>
+        <div class="row">
+          <div><label>Seat नंबर</label><input id="libSeat" inputmode="numeric"></div>
+          <div><label>शुरू तारीख़</label><input id="libStart" type="date"></div>
+          <div><label>Fees (₹/महीना)</label><input id="libFee" inputmode="numeric"></div>
+        </div>
+        <div class="row"><button class="btn" id="libSave">Save</button>
+        <button class="btn ghost" id="libCancel">रद्द</button></div>
+        <div class="err" id="libErr"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Library fees जमा करो</h2>
+      <label>Member</label><select id="libPayMember"></select>
+      <div class="row">
+        <div><label>महीना</label><input id="libPayMonth" type="month"></div>
+        <div><label>रकम (₹)</label><input id="libPayAmt" inputmode="numeric"></div>
+        <div><label>तारीख़</label><input id="libPayDate" type="date"></div>
+      </div>
+      <label>तरीका</label>
+      <select id="libPayMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select>
+      <button class="btn" id="libPaySave" style="width:100%">Library fees Save करो</button>
+      <div class="err" id="libPayErr"></div>
+      <h2 style="margin-top:16px">इस महीने library fees बाकी</h2><div id="libDueList"></div>
+      <h2 style="margin-top:16px">हाल की जमा</h2><div id="libPayRecent"></div>
+    </div>
+
+    <div class="card">
+      <h2>किताबें</h2>
+      <input id="bookSearch" placeholder="किताब / लेखक / exam से खोजो…">
+      <div id="bookList"></div>
+      <button class="btn" id="bookAddBtn">+ नई किताब</button>
+      <div class="hidden" id="bookForm">
+        <input type="hidden" id="bookId">
+        <label>किताब का नाम *</label><input id="bookTitle">
+        <div class="row">
+          <div><label>लेखक</label><input id="bookAuthor"></div>
+          <div><label>Exam / Category</label><input id="bookCategory" placeholder="CGPSC, Navodaya…"></div>
+          <div><label>कुल copy</label><input id="bookCopies" inputmode="numeric"></div>
+        </div>
+        <div class="row"><button class="btn" id="bookSave">Save</button>
+        <button class="btn ghost" id="bookCancel">रद्द</button></div>
+        <div class="err" id="bookErr"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>किताब दो / वापस लो</h2>
+      <label>किताब (जो उपलब्ध है)</label><select id="issueBook"></select>
+      <label>Member</label><select id="issueMember"></select>
+      <div class="row">
+        <div><label>देने की तारीख़</label><input id="issueDate" type="date"></div>
+        <div><label>वापस की तारीख़</label><input id="issueDue" type="date"></div>
+      </div>
+      <button class="btn" id="issueSave" style="width:100%">किताब दे दो</button>
+      <div class="err" id="issueErr"></div>
+      <h2 style="margin-top:16px">⚠️ देर से वापस (overdue)</h2><div id="overdueList"></div>
+      <h2 style="margin-top:16px">बाहर गई किताबें</h2><div id="issuedList"></div>
+    </div>
+  </section>
+
   <!-- MORE -->
   <section id="view-more" class="hidden">
     <div class="card">
@@ -186,6 +287,8 @@ a{color:var(--green2)}
         <button class="btn ghost small" data-csv="students">Student CSV</button>
         <button class="btn ghost small" data-csv="fees_payments">Fees CSV</button>
         <button class="btn ghost small" data-csv="attendance">Attendance CSV</button>
+        <button class="btn ghost small" data-csv="library_members">Library Member CSV</button>
+        <button class="btn ghost small" data-csv="books">किताब CSV</button>
       </div>
     </div>
     <div class="card"><h2>History (किसने, कब, क्या)</h2><div id="historyList"></div></div>
@@ -196,6 +299,7 @@ a{color:var(--green2)}
   <button data-view="students"><span>🎒</span>Student</button>
   <button data-view="attendance"><span>✅</span>Attendance</button>
   <button data-view="fees"><span>💰</span>Fees</button>
+  <button data-view="library"><span>📚</span>Library</button>
   <button data-view="more"><span>☰</span>ज़्यादा</button>
 </nav>
 <div id="toast"></div>
@@ -209,6 +313,8 @@ const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD local
 const thisMonth = () => today().slice(0,7);
 let me = null;             // profile {id,name,role,active}
 let batches = [], students = [], teachers = [];
+let libMembers = [], libPayments = [], books = [], bookIssues = [], libSettings = null, libReady = false;
+let libFilterVal = "active";
 let stuFilterVal = "active";
 let attState = {};         // student_id -> status
 let lastAction = null;     // undo के लिए activity_log row
@@ -296,15 +402,19 @@ async function afterLogin(user) {
   $("view-login").classList.add("hidden");
   $("bottomNav").classList.remove("hidden");
   $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth();
+  $("libPayDate").value = today(); $("libPayMonth").value = thisMonth();
+  $("issueDate").value = today();
+  $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
   showView("dashboard");
   await refreshAll();
 }
 function showView(v) {
-  ["dashboard","students","attendance","fees","more"].forEach(x =>
+  ["dashboard","students","attendance","fees","library","more"].forEach(x =>
     $("view-" + x).classList.toggle("hidden", x !== v));
   document.querySelectorAll("#bottomNav button").forEach(b =>
     b.classList.toggle("on", b.dataset.view === v));
   if (v === "dashboard") renderDashboard();
+  if (v === "library") renderLibrary();
   if (v === "more") renderHistory();
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
@@ -317,8 +427,18 @@ async function refreshAll() {
     sb.from("teachers").select("*").is("deleted_at", null).order("name"),
   ]);
   batches = b.data || []; students = s.data || []; teachers = t.data || [];
+  const [lm, lp, bk, bi, ls] = await Promise.all([
+    sb.from("library_members").select("*").order("seat_no", {nullsFirst:false}).order("name"),
+    sb.from("library_payments").select("*").is("deleted_at", null).order("created_at", {ascending:false}).limit(200),
+    sb.from("books").select("*").is("deleted_at", null).order("title"),
+    sb.from("book_issues").select("*").is("deleted_at", null).order("due_date"),
+    sb.from("library_settings").select("*").eq("id", 1).maybeSingle(),
+  ]);
+  libReady = !lm.error && !ls.error;
+  libMembers = lm.data || []; libPayments = lp.data || [];
+  books = bk.data || []; bookIssues = bi.data || []; libSettings = ls.data || null;
   fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches();
-  renderAttendance(); renderFeeForm(); renderDashboard();
+  renderAttendance(); renderFeeForm(); renderLibrary(); renderDashboard();
 }
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
 const isAdmin = () => me && me.role === "admin";
@@ -338,7 +458,9 @@ async function renderDashboard() {
     <div class="stat"><b>${activeStu}</b><span>Active student</span></div>
     <div class="stat"><b>${attCount ?? 0}</b><span>आज हाज़िर</span></div>
     <div class="stat"><b>₹${collected.toLocaleString("en-IN")}</b><span>इस महीने fees आई</span></div>
-    <div class="stat"><b>${batches.filter(b=>b.active).length}</b><span>चल रहे batch</span></div>`;
+    <div class="stat"><b>${batches.filter(b=>b.active).length}</b><span>चल रहे batch</span></div>
+    <div class="stat"><b>${libMembers.filter(m=>m.active&&!m.deleted_at).length}</b><span>Library member</span></div>
+    <div class="stat"><b>${libSettings?.total_seats ? Math.max(libSettings.total_seats - libMembers.filter(m=>m.active&&!m.deleted_at&&m.seat_no).length,0) : "—"}</b><span>Library खाली seat</span></div>`;
   renderDueList($("dashDue"), fees);
 }
 function dueRows(fees) {
@@ -697,6 +819,308 @@ window.toggleBatch = async id => {
   await logAction("update", "batches", id, b.name + (after.active ? " चालू" : " बंद"), b, after);
   await refreshAll(); toast(after.active ? "Batch चालू" : "Batch बंद", true);
 };
+
+// ---------- Library ----------
+const libMemberName = id => (libMembers.find(m => m.id === id) || {}).name || "—";
+const bookTitle = id => (books.find(b => b.id === id) || {}).title || "—";
+const issuedCount = bookId => bookIssues.filter(i => i.book_id === bookId && i.status === "issued").length;
+const bookAvailable = b => Math.max(b.copies - issuedCount(b.id), 0);
+
+function renderLibrary() {
+  if (!me) return;
+  $("libNotice").innerHTML = libReady ? "" :
+    '<p class="err">Library की तालिकाएँ अभी database में नहीं बनी हैं — Supabase SQL Editor में schema_library.sql चलाना होगा। बाकी system चलता रहेगा।</p>';
+  const active = libMembers.filter(m => m.active && !m.deleted_at);
+  const occupied = active.filter(m => m.seat_no).length;
+  const total = libSettings?.total_seats || null;
+  $("libStats").innerHTML = `
+    <div class="stat"><b>${total ?? "?"}</b><span>कुल seat</span></div>
+    <div class="stat"><b>${occupied}</b><span>भरी seat</span></div>
+    <div class="stat"><b>${total ? Math.max(total - occupied, 0) : "—"}</b><span>खाली seat</span></div>
+    <div class="stat"><b>${active.length}</b><span>Active member</span></div>
+    <div class="stat"><b>₹${Number(libSettings?.fee_amount ?? 500).toLocaleString("en-IN")}</b><span>महीने की fees</span></div>
+    <div class="stat"><b style="font-size:15px;padding-top:6px">${esc(libSettings?.timing || "सुबह 6 – रात 1")}</b><span>Library समय</span></div>`;
+  if (isAdmin()) {
+    $("libSettingsBox").classList.remove("hidden");
+    if (document.activeElement !== $("libTotalSeats")) $("libTotalSeats").value = total ?? "";
+    $("libFeeAmt").value = libSettings?.fee_amount ?? 500;
+    $("libTiming").value = libSettings?.timing || "सुबह 6 बजे – रात 1 बजे";
+  }
+  // Seat map
+  if (!total) {
+    $("seatMap").innerHTML = '<p class="muted">पहले ऊपर कुल seat कितनी हैं, वह भरकर save करो — फिर seat map दिखेगा।</p>';
+  } else {
+    const bySeat = {};
+    active.forEach(m => { if (m.seat_no) bySeat[m.seat_no] = m; });
+    $("seatMap").innerHTML = Array.from({length: total}, (_, i) => i + 1).map(n => {
+      const m = bySeat[n];
+      return `<div class="seat ${m ? "full" : "free"}" onclick="seatTap(${n})">${n}<small>${m ? esc(m.name) : "खाली"}</small></div>`;
+    }).join("");
+  }
+  renderLibMembers(); renderLibFees(); renderBooks(); renderIssues();
+}
+window.seatTap = n => {
+  const m = libMembers.find(x => x.active && !x.deleted_at && x.seat_no === n);
+  if (m) return toast(`Seat ${n}: ${m.name}${m.mobile ? " · " + m.mobile : ""}`);
+  if (!isAdmin()) return toast(`Seat ${n} खाली है`);
+  openLibForm(); $("libSeat").value = n;
+};
+$("libSettingsSave").onclick = async () => {
+  const rec = { id: 1,
+    total_seats: $("libTotalSeats").value ? Number($("libTotalSeats").value) : null,
+    fee_amount: Number($("libFeeAmt").value || 500),
+    timing: $("libTiming").value.trim() || "सुबह 6 बजे – रात 1 बजे",
+    updated_at: new Date().toISOString() };
+  const { data: after, error } = await sb.from("library_settings").upsert(rec).select().single();
+  if (error) return toast(error.message);
+  await logAction("update", "library_settings", null, "Library setting बदली: कुल seat " + (rec.total_seats ?? "—"), libSettings, after);
+  await refreshAll(); toast("Library setting save हो गई", true);
+};
+
+function renderLibMembers() {
+  const q = $("libSearch").value.trim().toLowerCase();
+  const list = libMembers.filter(m => {
+    if (libFilterVal === "trash") return !!m.deleted_at;
+    if (m.deleted_at) return false;
+    if (libFilterVal === "active") return m.active;
+    if (libFilterVal === "inactive") return !m.active;
+    return true;
+  }).filter(m => !q || m.name.toLowerCase().includes(q));
+  $("libMemberList").innerHTML = list.length ? list.map(m => `
+    <div class="item"><div>
+      <div class="name">${esc(m.name)} <span class="badge ${m.active && !m.deleted_at ? "" : "off"}">${m.deleted_at ? "Trash" : m.active ? "Active" : "Inactive"}</span>
+      ${m.seat_no ? `<span class="badge">Seat ${m.seat_no}</span>` : ""}</div>
+      <div class="sub">${m.mobile ? esc(m.mobile) + " · " : ""}₹${Number(m.fee_amount).toLocaleString("en-IN")}/महीना · शुरू ${esc(m.start_date || "")}${m.student_id ? " · academy student" : " · बाहर से"}</div>
+    </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+      ${m.deleted_at
+        ? `<button class="btn small" onclick="restoreLibMember('${m.id}')">Restore</button>`
+        : `<button class="btn small ghost" onclick="editLibMember('${m.id}')">बदलो</button>
+           <button class="btn small ${m.active ? "amber" : ""}" onclick="toggleLibMember('${m.id}')">${m.active ? "Inactive" : "Active"}</button>
+           <button class="btn small danger" onclick="deleteLibMember('${m.id}')">हटाओ</button>`}
+    </div>` : ""}</div>`).join("")
+    : '<p class="muted">कोई member नहीं मिला।</p>';
+  $("libAddBtn").style.display = isAdmin() ? "" : "none";
+  $("libStudent").innerHTML = '<option value="">— बाहर का student —</option>' +
+    students.filter(s => s.active && !s.deleted_at)
+      .map(s => `<option value="${s.id}">${esc(s.name)} (${esc(batchName(s.batch_id))})</option>`).join("");
+  const activeOpts = libMembers.filter(m => m.active && !m.deleted_at)
+    .map(m => `<option value="${m.id}">${esc(m.name)}${m.seat_no ? " (Seat " + m.seat_no + ")" : ""}</option>`).join("");
+  $("libPayMember").innerHTML = activeOpts || '<option value="">कोई member नहीं</option>';
+  $("issueMember").innerHTML = activeOpts || '<option value="">कोई member नहीं</option>';
+  libPayMemberChanged();
+}
+$("libSearch").oninput = renderLibMembers;
+document.querySelectorAll("#libFilter .chip").forEach(c => c.onclick = () => {
+  document.querySelectorAll("#libFilter .chip").forEach(x => x.classList.remove("on"));
+  c.classList.add("on"); libFilterVal = c.dataset.f; renderLibMembers();
+});
+function openLibForm() {
+  $("libId").value = "";
+  ["libName","libMobile","libSeat"].forEach(i => $(i).value = "");
+  $("libStudent").value = ""; $("libStart").value = today();
+  $("libFee").value = libSettings?.fee_amount ?? 500;
+  $("libForm").classList.remove("hidden"); $("libName").focus();
+}
+$("libAddBtn").onclick = openLibForm;
+$("libCancel").onclick = () => $("libForm").classList.add("hidden");
+window.editLibMember = id => {
+  const m = libMembers.find(x => x.id === id); if (!m) return;
+  $("libId").value = m.id; $("libName").value = m.name;
+  $("libMobile").value = m.mobile || ""; $("libStudent").value = m.student_id || "";
+  $("libSeat").value = m.seat_no ?? ""; $("libStart").value = m.start_date || today();
+  $("libFee").value = m.fee_amount;
+  $("libForm").classList.remove("hidden");
+};
+$("libSave").onclick = async () => {
+  const name = $("libName").value.trim();
+  if (!name) return $("libErr").textContent = "नाम ज़रूरी है।";
+  const seat = $("libSeat").value ? Number($("libSeat").value) : null;
+  const id = $("libId").value;
+  if (seat) {
+    const clash = libMembers.find(m => m.active && !m.deleted_at && m.seat_no === seat && m.id !== id);
+    if (clash) return $("libErr").textContent = `Seat ${seat} पर पहले से ${clash.name} है। दूसरी seat चुनो।`;
+    if (libSettings?.total_seats && seat > libSettings.total_seats)
+      return $("libErr").textContent = `कुल seat ${libSettings.total_seats} ही हैं — seat नंबर उससे बड़ा नहीं हो सकता।`;
+  }
+  const rec = { name, mobile: $("libMobile").value.trim() || null,
+    student_id: $("libStudent").value || null, seat_no: seat,
+    start_date: $("libStart").value || today(),
+    fee_amount: Number($("libFee").value || libSettings?.fee_amount || 500),
+    updated_at: new Date().toISOString() };
+  let before = null, after, error;
+  if (id) { before = libMembers.find(m => m.id === id);
+    ({ data: after, error } = await sb.from("library_members").update(rec).eq("id", id).select().single());
+  } else ({ data: after, error } = await sb.from("library_members").insert(rec).select().single());
+  if (error) return $("libErr").textContent = error.message;
+  await logAction(id ? "update" : "insert", "library_members", after.id,
+    (id ? "Library member बदला: " : "Library member जोड़ा: ") + name + (seat ? " (Seat " + seat + ")" : ""), before, after);
+  $("libForm").classList.add("hidden");
+  await refreshAll(); toast("Member save हो गया", true);
+};
+window.toggleLibMember = async id => {
+  const m = libMembers.find(x => x.id === id);
+  const { data: after, error } = await sb.from("library_members")
+    .update({active: !m.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
+  if (error) return toast(error.message.includes("idx_library_seat_unique")
+    ? "उसकी seat किसी और को मिल गई है — पहले seat बदलो, फिर Active करो।" : error.message);
+  await logAction("update", "library_members", id, m.name + (after.active ? " Active" : " Inactive (seat खाली)"), m, after);
+  await refreshAll(); toast(after.active ? "Active हो गया" : "Inactive — seat खाली", true);
+};
+window.deleteLibMember = async id => {
+  const m = libMembers.find(x => x.id === id);
+  if (prompt(`"${m.name}" हटाना है तो नाम लिखो। Record Trash में जाएगा।`) !== m.name) return toast("नहीं हटाया।");
+  const { data: after, error } = await sb.from("library_members")
+    .update({deleted_at: new Date().toISOString(), active: false}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", "library_members", id, "Library member हटाया: " + m.name, m, after);
+  await refreshAll(); toast("Trash में चला गया", true);
+};
+window.restoreLibMember = async id => {
+  const m = libMembers.find(x => x.id === id);
+  const { data: after, error } = await sb.from("library_members")
+    .update({deleted_at: null, active: false}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("restore", "library_members", id, "Library member वापस आया (Inactive): " + m.name, m, after);
+  await refreshAll(); toast("वापस आ गया — Active करना हो तो button दबाओ", true);
+};
+
+function libPayMemberChanged() {
+  const m = libMembers.find(x => x.id === $("libPayMember").value);
+  if (m) $("libPayAmt").value = m.fee_amount;
+}
+$("libPayMember").onchange = libPayMemberChanged;
+$("libPaySave").onclick = async () => {
+  const mid = $("libPayMember").value;
+  if (!mid) return $("libPayErr").textContent = "Member चुनो।";
+  const rec = { member_id: mid, month: $("libPayMonth").value || thisMonth(),
+    amount: Number($("libPayAmt").value || 0), paid_on: $("libPayDate").value || today(),
+    method: $("libPayMethod").value, collected_by: me.id };
+  const { data: after, error } = await sb.from("library_payments").insert(rec).select().single();
+  if (error) return $("libPayErr").textContent = error.message;
+  await logAction("insert", "library_payments", after.id,
+    `Library fees जमा: ${libMemberName(mid)} ₹${rec.amount} (${after.receipt_no})`, null, after);
+  await refreshAll(); toast(`Library fees जमा · Receipt ${after.receipt_no}`, true);
+};
+function renderLibFees() {
+  const paidBy = {};
+  libPayments.filter(p => p.month === thisMonth())
+    .forEach(p => paidBy[p.member_id] = (paidBy[p.member_id] || 0) + Number(p.amount));
+  const due = libMembers.filter(m => m.active && !m.deleted_at)
+    .map(m => ({ m, balance: Number(m.fee_amount) - (paidBy[m.id] || 0) }))
+    .filter(r => r.balance > 0);
+  $("libDueList").innerHTML = due.length ? due.map(r => `
+    <div class="item"><div><div class="name">${esc(r.m.name)}</div>
+    <div class="sub">${r.m.seat_no ? "Seat " + r.m.seat_no + " · " : ""}${r.m.mobile ? esc(r.m.mobile) : ""}</div></div>
+    <span class="badge due">बाकी ₹${r.balance}</span></div>`).join("")
+    : '<p class="muted">सबकी library fees आ गई है 🎉</p>';
+  $("libPayRecent").innerHTML = libPayments.length ? libPayments.slice(0, 15).map(p => `
+    <div class="item"><div><div class="name">${esc(libMemberName(p.member_id))} · ₹${Number(p.amount).toLocaleString("en-IN")}</div>
+    <div class="sub">${esc(p.month)} · ${esc(p.paid_on)} · ${esc(p.method)} · Receipt ${esc(p.receipt_no || "")}</div></div></div>`).join("")
+    : '<p class="muted">अभी कोई library fees जमा नहीं हुई।</p>';
+}
+
+function renderBooks() {
+  const q = $("bookSearch").value.trim().toLowerCase();
+  const list = books.filter(b => !q ||
+    (b.title + " " + (b.author || "") + " " + (b.category || "")).toLowerCase().includes(q));
+  $("bookList").innerHTML = list.length ? list.map(b => {
+    const av = bookAvailable(b);
+    return `<div class="item"><div>
+      <div class="name">${esc(b.title)} <span class="badge ${av ? "" : "off"}">${av ? av + " उपलब्ध" : "सब बाहर"}</span></div>
+      <div class="sub">${esc(b.author || "")}${b.category ? " · " + esc(b.category) : ""} · कुल ${b.copies} copy</div></div>
+      ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+        <button class="btn small ghost" onclick="editBook('${b.id}')">बदलो</button>
+        <button class="btn small danger" onclick="deleteBook('${b.id}')">हटाओ</button></div>` : ""}
+    </div>`;
+  }).join("") : '<p class="muted">कोई किताब नहीं है — पहली किताब जोड़ो।</p>';
+  $("bookAddBtn").style.display = isAdmin() ? "" : "none";
+  $("issueBook").innerHTML = books.filter(b => bookAvailable(b) > 0)
+    .map(b => `<option value="${b.id}">${esc(b.title)} (${bookAvailable(b)} उपलब्ध)</option>`).join("")
+    || '<option value="">कोई किताब उपलब्ध नहीं</option>';
+}
+$("bookSearch").oninput = renderBooks;
+$("bookAddBtn").onclick = () => {
+  $("bookId").value = "";
+  ["bookTitle","bookAuthor","bookCategory"].forEach(i => $(i).value = "");
+  $("bookCopies").value = 1;
+  $("bookForm").classList.remove("hidden"); $("bookTitle").focus();
+};
+$("bookCancel").onclick = () => $("bookForm").classList.add("hidden");
+window.editBook = id => {
+  const b = books.find(x => x.id === id); if (!b) return;
+  $("bookId").value = b.id; $("bookTitle").value = b.title;
+  $("bookAuthor").value = b.author || ""; $("bookCategory").value = b.category || "";
+  $("bookCopies").value = b.copies;
+  $("bookForm").classList.remove("hidden");
+};
+$("bookSave").onclick = async () => {
+  const title = $("bookTitle").value.trim();
+  if (!title) return $("bookErr").textContent = "किताब का नाम ज़रूरी है।";
+  const id = $("bookId").value;
+  const copies = Math.max(Number($("bookCopies").value || 1), 0);
+  const out = id ? issuedCount(id) : 0;
+  if (copies < out) return $("bookErr").textContent = `${out} copy बाहर गई हैं — कुल copy उससे कम नहीं हो सकती।`;
+  const rec = { title, author: $("bookAuthor").value.trim() || null,
+    category: $("bookCategory").value.trim() || null, copies,
+    available: copies - out, updated_at: new Date().toISOString() };
+  let before = null, after, error;
+  if (id) { before = books.find(b => b.id === id);
+    ({ data: after, error } = await sb.from("books").update(rec).eq("id", id).select().single());
+  } else ({ data: after, error } = await sb.from("books").insert(rec).select().single());
+  if (error) return $("bookErr").textContent = error.message;
+  await logAction(id ? "update" : "insert", "books", after.id,
+    (id ? "किताब बदली: " : "किताब जोड़ी: ") + title, before, after);
+  $("bookForm").classList.add("hidden");
+  await refreshAll(); toast("किताब save हो गई", true);
+};
+window.deleteBook = async id => {
+  const b = books.find(x => x.id === id);
+  if (issuedCount(id)) return toast("यह किताब बाहर गई है — पहले वापस लो, फिर हटाओ।");
+  if (prompt(`"${b.title}" हटाना है तो नाम लिखो:`) !== b.title) return toast("नहीं हटाया।");
+  const { data: after, error } = await sb.from("books")
+    .update({deleted_at: new Date().toISOString(), active: false}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", "books", id, "किताब हटाई: " + b.title, b, after);
+  await refreshAll(); toast("किताब हट गई", true);
+};
+
+$("issueSave").onclick = async () => {
+  const bookId = $("issueBook").value, memberId = $("issueMember").value;
+  if (!bookId || !memberId) return $("issueErr").textContent = "किताब और member चुनो।";
+  const b = books.find(x => x.id === bookId);
+  if (!b || bookAvailable(b) < 1) return $("issueErr").textContent = "यह किताब उपलब्ध नहीं है।";
+  const rec = { book_id: bookId, member_id: memberId,
+    issue_date: $("issueDate").value || today(),
+    due_date: $("issueDue").value, status: "issued", issued_by: me.id };
+  if (!rec.due_date) return $("issueErr").textContent = "वापस की तारीख़ चुनो।";
+  const { data: after, error } = await sb.from("book_issues").insert(rec).select().single();
+  if (error) return $("issueErr").textContent = error.message;
+  await logAction("insert", "book_issues", after.id,
+    `किताब दी: ${b.title} → ${libMemberName(memberId)} (वापस ${rec.due_date})`, null, after);
+  await refreshAll(); toast("किताब दे दी", true);
+};
+window.returnBook = async id => {
+  const i = bookIssues.find(x => x.id === id); if (!i) return;
+  const { data: after, error } = await sb.from("book_issues")
+    .update({status: "returned", return_date: today()}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("update", "book_issues", id,
+    `किताब वापस: ${bookTitle(i.book_id)} ← ${libMemberName(i.member_id)}`, i, after);
+  await refreshAll(); toast("किताब वापस आ गई", true);
+};
+function renderIssues() {
+  const open = bookIssues.filter(i => i.status === "issued");
+  const overdue = open.filter(i => i.due_date < today());
+  const row = i => `
+    <div class="item"><div>
+      <div class="name">${esc(bookTitle(i.book_id))}</div>
+      <div class="sub">${esc(libMemberName(i.member_id))} · दी ${esc(i.issue_date)} · वापस ${esc(i.due_date)}${i.due_date < today() ? ' <span class="badge off">देर हो गई</span>' : ""}</div>
+    </div><button class="btn small" onclick="returnBook('${i.id}')">वापस लो</button></div>`;
+  $("overdueList").innerHTML = overdue.length ? overdue.map(row).join("")
+    : '<p class="muted">कोई किताब देर से नहीं है।</p>';
+  $("issuedList").innerHTML = open.length ? open.map(row).join("")
+    : '<p class="muted">कोई किताब बाहर नहीं गई है।</p>';
+}
 
 // ---------- History + CSV ----------
 async function renderHistory() {

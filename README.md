@@ -2,6 +2,7 @@
 
 manage.tathagatapsc.in पर चलेगा। Page GitHub से, data Supabase (project: tathagata-academy, Mumbai) में।
 Phase 1: Login, Student, Teacher, Batch, Attendance, Fees (7 तारीख़ + ₹100 late fee), Active/Inactive, Trash/Restore, Undo/Redo, History, CSV download.
+Phase 1.5: Library — seat map, member (बाहर के student भी), ₹500/महीना fees, किताबें, issue/return, overdue list।
 
 ## Setup — क्रम से (एक बार)
 
@@ -39,6 +40,13 @@ Phase 1: Login, Student, Teacher, Batch, Attendance, Fees (7 तारीख़ 
 3. Pages में Custom domain: `manage.tathagatapsc.in` लिखो
 4. Hostinger DNS में नया record: Type **CNAME**, Name **manage**, Target **tathagatagautam.github.io**
 5. कुछ मिनट बाद https://manage.tathagatapsc.in खुलेगा। Pages में "Enforce HTTPS" चालू कर दो।
+
+### 5. Library चालू करो (Phase 1.5)
+1. Supabase → SQL Editor → `schema_library.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
+2. App में नीचे **Library** tab खोलो → सबसे ऊपर **कुल seat कितनी हैं** भरो → setting save करो (fees ₹500 और समय सुबह 6 – रात 1 पहले से भरा है, बदल सकते हो)
+3. Seat map में खाली (हरी) seat tap करके member जोड़ो, या "+ नया Member" से। Academy का student हो तो चुन लो, बाहर का हो तो खाली छोड़ दो।
+4. किताबें जोड़ो, फिर "किताब दो / वापस लो" से issue करो — वापस की तारीख़ 14 दिन बाद अपने आप आती है, बदल सकते हो। देर वाली किताबें overdue list में लाल दिखेंगी।
+5. Teacher library member/किताब देख सकता है, fees जमा और किताब issue/return कर सकता है; member/किताब जोड़ना-हटाना और setting सिर्फ़ Admin।
 
 ## रोज़ का काम
 - **Attendance:** नीचे Attendance → batch → तारीख़ → हाज़िर/ग़ैरहाज़िर/छुट्टी → Save
