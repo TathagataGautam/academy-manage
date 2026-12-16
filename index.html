@@ -1796,6 +1796,12 @@ const I18N = [
 ["Terms खाली नहीं हो सकते — एक line में एक term लिखो।", "Terms cannot be empty — one term per line."],
 ["Terms save हो गए — अब हर joining letter इन्हीं terms से बनेगा", "Terms saved — every joining letter will use these terms"],
 ["प्रकार", "Type"],["पद: ", "Post: "],["नाम: ", "Name: "],
+["🖼️ Image भेजो — share sheet से WhatsApp चुनो", "🖼️ Send image — pick WhatsApp from the share sheet"],
+["⬇️ Image download करो", "⬇️ Download image"],
+["Image सीधे number पर नहीं जाती — share sheet खुलेगी, वहाँ WhatsApp चुनकर number चुनो। Text के लिए WhatsApp/SMS button भी हैं।", "The image does not go straight to a number — the share sheet opens; pick WhatsApp there, then the number. WhatsApp/SMS buttons are also there for text."],
+["Image download हो गई — WhatsApp में attach करके भेज दो।", "Image downloaded — attach it in WhatsApp and send."],
+["इस phone पर image share नहीं हो पाया — image download करके WhatsApp में attach कर दो।", "Image sharing did not work on this phone — download the image and attach it in WhatsApp."],
+["Image नहीं बन पाई — फिर कोशिश करो।", "Could not make the image — try again."],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2345,6 +2351,8 @@ function openDoc(title, html, returnTo) {
     scrollY: window.scrollY };
   // document ke andar document (Letter <-> ID Card) par return wahi purana
   $("docTitle").textContent = title || "";
+  window._lastDocTitle = title || "";
+  window._lastDocPhoto = ""; window._lastDocName = "";
   $("docBox").innerHTML = html;
   ["dashboard","students","attendance","fees","library","more"].forEach(x =>
     $("view-" + x).classList.add("hidden"));
@@ -2384,6 +2392,478 @@ function docSendNotice(mobile) {
   return docNumber(mobile) ? ""
     : '<div class="notice">Mobile number नहीं है — WhatsApp/SMS भेजने के लिए जानकारी में number जोड़ो।</div>';
 }
+
+// ---------- Document image (PNG): branded, share sheet se WhatsApp ----------
+// Joining/admission letter, fees receipt, salary slip, ID card — sundar
+// image bankar jaye, professional lage. wa.me se image seedha number par
+// nahi jaati, isliye Web Share API ki share sheet khulti hai — wahan
+// WhatsApp chuno, phir number. Text WhatsApp/SMS option bhi rehta hai.
+// Academy logo (224px, chhota base64 — file zyada badi na ho)
+const DOC_LOGO = "data:image/jpeg;base64,"
+  + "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";
+let _docLogoPromise = null;
+function loadDocLogo() {
+  if (!_docLogoPromise) _docLogoPromise = new Promise(res => {
+    const i = new Image();
+    i.onload = () => res(i); i.onerror = () => res(null);
+    i.src = DOC_LOGO;
+  });
+  return _docLogoPromise;
+}
+function docImageButtons() {
+  return `<button class="btn small" onclick="shareDocImage(this)">🖼️ Image भेजो — share sheet से WhatsApp चुनो</button>
+       <button class="btn small ghost" onclick="downloadDocImage(this)">⬇️ Image download करो</button>`;
+}
+function docImageNote() {
+  return '<div class="muted" style="margin-top:8px">Image सीधे number पर नहीं जाती — share sheet खुलेगी, वहाँ WhatsApp चुनकर number चुनो। Text के लिए WhatsApp/SMS button भी हैं।</div>';
+}
+function docImageFilename() {
+  const t = String(window._lastDocTitle || "Document").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return "Tathagata-PSC-Academy-" + (t || "Document") + "-" + today() + ".png";
+}
+async function loadDocPhoto(url) {
+  if (!url) return null;
+  return new Promise(res => {
+    const i = new Image(); i.crossOrigin = "anonymous";
+    const t = setTimeout(() => res(null), 4000);
+    i.onload = () => { clearTimeout(t); res(i); };
+    i.onerror = () => { clearTimeout(t); res(null); };
+    i.src = url;
+  });
+}
+// Canvas par branded document: green header (logo jaisa gola + academy
+// naam), saaf table, footer me phone/website. Hindi text system ke
+// Devanagari font se sahi render hota hai.
+async function makeDocImageBlob() {
+  const raw = String(window._lastReceiptText || "").split("\n");
+  const subtitle = (raw[1] || window._lastDocTitle || "Document").trim();
+  const body = raw.slice(2);
+  const isId = /ID Card/i.test(subtitle);
+  const photo = isId ? await loadDocPhoto(window._lastDocPhoto) : null;
+  const logo = await loadDocLogo();
+  try { await document.fonts.ready; } catch (e) { /* font phir bhi chalega */ }
+
+  const W = 1080, M = 36, PAD = 64, CW = W - M * 2, IW = CW - PAD * 2;
+  const F = (w, s) => w + " " + s + 'px "Noto Sans Devanagari", system-ui, "Segoe UI", Roboto, sans-serif';
+  const meas = document.createElement("canvas").getContext("2d");
+  const wrap = (text, font, maxW) => {
+    meas.font = font;
+    const words = String(text).split(/\s+/).filter(Boolean), lines = [];
+    let line = "";
+    for (const word of words) {
+      const test = line ? line + " " + word : word;
+      if (meas.measureText(test).width <= maxW || !line) { line = test; continue; }
+      lines.push(line); line = word;
+      while (meas.measureText(line).width > maxW && line.length > 1) {
+        let cut = line.length - 1;
+        while (cut > 1 && meas.measureText(line.slice(0, cut)).width > maxW) cut--;
+        lines.push(line.slice(0, cut)); line = line.slice(cut);
+      }
+    }
+    if (line) lines.push(line);
+    return lines.length ? lines : [""];
+  };
+
+  // Blocks: row (label:value table) / para / term (numbered) / heading / gap
+  const blocks = [];
+  for (const line0 of body) {
+    const line = line0.trim();
+    if (!line) { blocks.push({ type: "gap", h: 22 }); continue; }
+    if (/^Terms & Conditions:?$/i.test(line)) { blocks.push({ type: "heading", text: line.replace(/:$/, "") }); continue; }
+    const term = line.match(/^(\d+)\.\s+(.*)$/);
+    if (term) { blocks.push({ type: "term", n: term[1], text: term[2] }); continue; }
+    const ci = line.indexOf(": ");
+    if (ci > 0 && ci <= 42) {
+      const label = line.slice(0, ci), value = line.slice(ci + 2);
+      blocks.push({ type: "row", label, value,
+        hi: /दी गई रकम|जमा रकम|Net/i.test(label) });
+      continue;
+    }
+    blocks.push({ type: "para", text: line });
+  }
+  // Footer me phone/website apne aap aata hai — letter ke aakhir ki
+  // dohraai hui line (academy naam / संपर्क) image me dobara na aaye.
+  while (blocks.length) {
+    const b = blocks[blocks.length - 1];
+    const t = b.type === "row" ? b.label : (b.text || "");
+    if (b.type === "gap" || /^तथागत PSC Academy/.test(t) || t === "संपर्क" || t === "धन्यवाद!") blocks.pop();
+    else break;
+  }
+
+  const labelW = 330, valW = IW - labelW - 28;
+  let contentH = 0;
+  for (const b of blocks) {
+    if (b.type === "gap") { b.h = 22; }
+    else if (b.type === "heading") { b.h = 78; }
+    else if (b.type === "term") {
+      b.lines = wrap(b.text, F(500, 33), IW - 76);
+      b.h = b.lines.length * 48 + 20;
+    } else if (b.type === "row") {
+      b.ll = wrap(b.label, F(600, 32), labelW);
+      b.vl = wrap(b.value, F(b.hi ? 800 : 700, b.hi ? 42 : 34), valW);
+      b.h = Math.max(b.ll.length * 44, b.vl.length * (b.hi ? 56 : 46)) + 30;
+    } else {
+      b.lines = wrap(b.text, F(500, 34), IW);
+      b.h = b.lines.length * 50 + 14;
+    }
+    contentH += b.h;
+  }
+  const headH = 196, titleH = 104, footH = 96, photoH = isId ? 356 : 0;
+  const H = M * 2 + headH + titleH + photoH + contentH + 36 + footH;
+
+  const render = img => {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    x.fillStyle = "#eef4ef"; x.fillRect(0, 0, W, H);
+    const rr = (a, b, w, h, r) => {
+      x.beginPath();
+      x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r);
+      x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r);
+      x.arcTo(a, b, a + w, b, r); x.closePath();
+    };
+    // Card + halki parchaai
+    x.save(); x.shadowColor = "rgba(20,60,35,.18)"; x.shadowBlur = 28; x.shadowOffsetY = 8;
+    rr(M, M, CW, H - M * 2, 36); x.fillStyle = "#fff"; x.fill(); x.restore();
+    x.save(); rr(M, M, CW, H - M * 2, 36); x.clip();
+    // Green header
+    const g = x.createLinearGradient(M, M, M + CW, M + headH);
+    g.addColorStop(0, "#14532d"); g.addColorStop(1, "#1d7a44");
+    x.fillStyle = g; x.fillRect(M, M, CW, headH);
+    x.fillStyle = "#ffd98a"; x.fillRect(M, M + headH, CW, 7);
+    // Academy logo gola me (base64 embed, upar DOC_LOGO)
+    const lx = M + PAD + 56, ly = M + headH / 2;
+    x.beginPath(); x.arc(lx, ly, 62, 0, Math.PI * 2);
+    x.fillStyle = "#fff"; x.fill();
+    if (logo) {
+      x.save(); x.beginPath(); x.arc(lx, ly, 62, 0, Math.PI * 2); x.clip();
+      x.drawImage(logo, lx - 62, ly - 62, 124, 124);
+      x.restore();
+    } else {
+      x.fillStyle = "#14532d"; x.font = F(800, 62);
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText("त", lx, ly + 4);
+    }
+    x.beginPath(); x.arc(lx, ly, 62, 0, Math.PI * 2);
+    x.lineWidth = 5; x.strokeStyle = "#ffd98a"; x.stroke();
+    x.textAlign = "left";
+    const fitFont = (text, weight, size, maxW) => {
+      let fs = size;
+      x.font = F(weight, fs);
+      while (fs > 20 && x.measureText(text).width > maxW) { fs -= 2; x.font = F(weight, fs); }
+    };
+    x.fillStyle = "#fff";
+    fitFont("तथागत PSC Academy", 800, 54, CW - PAD - 170);
+    x.fillText("तथागत PSC Academy", lx + 92, ly - 30);
+    x.fillStyle = "rgba(255,255,255,.88)";
+    fitFont("Ward No 04, Durga Mandap, Jail Road, Ramanujganj", 500, 31, CW - PAD - 172);
+    x.fillText("Ward No 04, Durga Mandap, Jail Road, Ramanujganj", lx + 94, ly + 34);
+    // Title pill
+    let y = M + headH + 7;
+    x.font = F(800, 40);
+    const tw = Math.min(IW, x.measureText(subtitle).width + 84);
+    rr((W - tw) / 2, y + 26, tw, 64, 32);
+    x.fillStyle = "#e8f5ec"; x.fill();
+    x.fillStyle = "#14532d"; x.textAlign = "center";
+    x.fillText(subtitle, W / 2, y + 60);
+    x.textAlign = "left"; x.textBaseline = "alphabetic";
+    y += titleH;
+    // ID card photo / initials
+    if (isId) {
+      const pw = 248, ph = 308, px = (W - pw) / 2, py = y + 8;
+      rr(px, py, pw, ph, 24);
+      if (img) {
+        x.save(); rr(px, py, pw, ph, 24); x.clip();
+        const s = Math.max(pw / img.width, ph / img.height);
+        x.drawImage(img, px + (pw - img.width * s) / 2, py + (ph - img.height * s) / 2,
+          img.width * s, img.height * s);
+        x.restore();
+      } else {
+        x.fillStyle = "#166534"; x.fill();
+        const ini = String(window._lastDocName || "?").trim().split(/\s+/).slice(0, 2)
+          .map(w => w[0]).join("").toUpperCase() || "?";
+        x.fillStyle = "#fff"; x.font = F(800, 96);
+        x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillText(ini, W / 2, py + ph / 2 + 4);
+        x.textAlign = "left"; x.textBaseline = "alphabetic";
+      }
+      rr(px, py, pw, ph, 24);
+      x.lineWidth = 4; x.strokeStyle = "#166534"; x.stroke();
+      y += photoH;
+    }
+    // Body blocks
+    const left = M + PAD;
+    for (const b of blocks) {
+      if (b.type === "gap") { y += b.h; continue; }
+      if (b.type === "heading") {
+        x.fillStyle = "#14532d"; x.font = F(800, 38);
+        x.fillText(b.text, left, y + 46);
+        x.fillStyle = "#ffd98a"; x.fillRect(left, y + 58, 120, 6);
+        y += b.h; continue;
+      }
+      if (b.type === "term") {
+        x.beginPath(); x.arc(left + 24, y + 30, 24, 0, Math.PI * 2);
+        x.fillStyle = "#166534"; x.fill();
+        x.fillStyle = "#fff"; x.font = F(800, 28);
+        x.textAlign = "center"; x.fillText(b.n, left + 24, y + 40);
+        x.textAlign = "left"; x.fillStyle = "#1c2b1e"; x.font = F(500, 33);
+        b.lines.forEach((l, i) => x.fillText(l, left + 76, y + 40 + i * 48));
+        y += b.h; continue;
+      }
+      if (b.type === "row") {
+        if (b.hi) { rr(left - 18, y + 4, IW + 36, b.h - 6, 18); x.fillStyle = "#e8f5ec"; x.fill(); }
+        x.fillStyle = "#66766a"; x.font = F(600, 32);
+        b.ll.forEach((l, i) => x.fillText(l, left, y + 44 + i * 44));
+        x.fillStyle = b.hi ? "#14532d" : "#1c2b1e";
+        x.font = F(b.hi ? 800 : 700, b.hi ? 42 : 34);
+        b.vl.forEach((l, i) => x.fillText(l, left + labelW + 28, y + (b.hi ? 52 : 46) + i * (b.hi ? 56 : 46)));
+        y += b.h;
+        x.strokeStyle = "#e2eae3"; x.lineWidth = 2; x.setLineDash([2, 7]);
+        x.beginPath(); x.moveTo(left, y - 4); x.lineTo(left + IW, y - 4); x.stroke();
+        x.setLineDash([]);
+        continue;
+      }
+      x.fillStyle = "#1c2b1e"; x.font = F(500, 34);
+      b.lines.forEach((l, i) => x.fillText(l, left, y + 42 + i * 50));
+      y += b.h;
+    }
+    // Footer: phone + website
+    const fy = H - M - footH;
+    x.fillStyle = "#14532d"; x.fillRect(M, fy, CW, footH);
+    x.fillStyle = "#fff"; x.font = F(700, 34); x.textAlign = "center";
+    x.fillText("संपर्क: 89594 83233   |   academy.tathagatapsc.in", W / 2, fy + 60);
+    x.restore();
+    return c;
+  };
+  const toBlob = c => new Promise((res, rej) => {
+    try { c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/png"); }
+    catch (e) { rej(e); }
+  });
+  try { return await toBlob(render(photo)); }
+  catch (e) { return toBlob(render(null)); }  // photo se canvas band ho to bina photo
+}
+window.shareDocImage = async btn => {
+  if (btn) btn.disabled = true;
+  try {
+    const blob = await makeDocImageBlob();
+    const file = new File([blob], docImageFilename(), { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: window._lastDocTitle || "Tathagata PSC Academy" });
+    } else {
+      downloadBlob(blob);
+      toast("इस phone पर image share नहीं हो पाया — image download करके WhatsApp में attach कर दो।");
+    }
+  } catch (e) {
+    if (e && e.name !== "AbortError") toast("Image नहीं बन पाई — फिर कोशिश करो।");
+  } finally { if (btn) btn.disabled = false; }
+};
+function downloadBlob(blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = docImageFilename();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+window.downloadDocImage = async btn => {
+  if (btn) btn.disabled = true;
+  try {
+    downloadBlob(await makeDocImageBlob());
+    toast("Image download हो गई — WhatsApp में attach करके भेज दो।", true);
+  } catch (e) { toast("Image नहीं बन पाई — फिर कोशिश करो।"); }
+  finally { if (btn) btn.disabled = false; }
+};
 
 // ---------- Profile screen (student / teacher / staff) ----------
 // List me naam par click = sirf profile (one thing one time), ← Back
@@ -3354,9 +3834,11 @@ window.showIdCard = id => {
     `<div class="row" style="margin-top:12px;justify-content:center">
        <button class="btn small" onclick="printIdCard()">ID Card print करो</button>
        <button class="btn small ghost" onclick="shareReceipt()">ID Card share करो</button>
+       ${docImageButtons()}
        <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
        ${docSendButtons(parentMobile, txt)}
-     </div>${docSendNotice(parentMobile)}`);
+     </div>${docImageNote()}${docSendNotice(parentMobile)}`);
+  window._lastDocPhoto = photoSrc(s); window._lastDocName = s.name;
 };
 window.printIdCard = () => {
   $("printArea").innerHTML = `<div style="padding:24px">${window._lastIdCardHtml || ""}</div>`;
@@ -3377,9 +3859,10 @@ window.showAdmissionLetter = (id, fromNewAdmission) => {
     <div class="row" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">Letter print करो</button>
       <button class="btn small ghost" onclick="shareReceipt()">Letter share करो</button>
+      ${docImageButtons()}
       <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
       ${docSendButtons(parentMobile, txt)}
-    </div>${docSendNotice(parentMobile)}</div>`, returnTo);
+    </div>${docImageNote()}${docSendNotice(parentMobile)}</div>`, returnTo);
 };
 // ---------- Attendance (ek page, saare batch) ----------
 // Admin/Principal ko sab batch; Teacher/Staff ko sirf profile_batches
@@ -3773,8 +4256,9 @@ function showReceipt(kind, r, person) {
     <div class="row" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">Receipt print करो</button>
       <button class="btn small ghost" onclick="shareReceipt()">Receipt share करो</button>
+      ${docImageButtons()}
       ${docSendButtons(sendMobile, txt)}
-    </div>${docSendNotice(sendMobile)}</div>`);
+    </div>${docImageNote()}${docSendNotice(sendMobile)}</div>`);
 }
 window.printReceipt = () => {
   $("printArea").innerHTML = `<pre style="font-family:inherit;font-size:15px;white-space:pre-wrap;padding:24px">${esc(window._lastReceiptText || "")}</pre>`;
@@ -4417,8 +4901,9 @@ window.showSalarySlip = id => {
     <div class="row" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">Slip print करो</button>
       <button class="btn small ghost" onclick="shareReceipt()">Slip share करो</button>
+      ${docImageButtons()}
       ${docSendButtons(sendMobile, txt)}
-    </div>${docSendNotice(sendMobile)}</div>`);
+    </div>${docImageNote()}${docSendNotice(sendMobile)}</div>`);
 };
 
 // ---------- Joining / Appointment Letter (terms ke saath) ----------
@@ -4464,12 +4949,13 @@ window.showJoiningLetter = async (kind, id, showSalary) => {
     <div class="row" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">Letter print करो</button>
       <button class="btn small ghost" onclick="shareReceipt()">Letter share करो</button>
+      ${docImageButtons()}
       ${docSendButtons(x.mobile, txt)}
       ${isSuperAdmin() && salary > 0
         ? `<button class="btn small ghost" onclick="showJoiningLetter('${kind}','${id}',${withSalary ? "false" : "true"})">${withSalary ? "Salary छिपाओ" : "Salary दिखाओ"}</button>` : ""}
       ${isSuperAdmin()
         ? `<button class="btn small ghost" onclick="goEditTerms()">Terms बदलो</button>` : ""}
-    </div>${docSendNotice(x.mobile)}</div>`);
+    </div>${docImageNote()}${docSendNotice(x.mobile)}</div>`);
 };
 window.goEditTerms = () => {
   docReturn = null;
