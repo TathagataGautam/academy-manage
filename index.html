@@ -112,6 +112,16 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .user-batches label{display:flex;align-items:center;gap:5px;margin:0;padding:5px 11px;border:1px solid var(--border);border-radius:99px;font-size:12.5px;color:var(--text);cursor:pointer;background:#fff}
 .user-batches input{width:auto}
 .user-batches label:has(input:checked){background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+.marks-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 2px;border-bottom:1px solid var(--border)}
+.marks-row .mname{flex:1 1 140px;min-width:120px;font-weight:650}
+.marks-row .msub{flex:0 0 auto;width:104px}
+.marks-row .msub label{margin:0 0 3px;font-size:11.5px}
+.marks-row .msub input{padding:8px}
+.marks-row .mtotal{flex:0 0 auto;font-weight:800;color:var(--accent-dark);min-width:86px;text-align:right}
+.marks-row label.abs{display:flex;align-items:center;gap:5px;margin:0;font-size:13px}
+.marks-row label.abs input{width:auto}
+.subj-row{display:flex;gap:8px;align-items:end;margin-top:6px}
+.subj-row .sname{flex:1}.subj-row .smax{flex:0 0 110px}
 .head-row{display:flex;align-items:center;gap:8px;margin-top:6px}.head-row label{flex:1;margin:0}.head-row input{flex:0 0 120px}
 .idcard{border:2px solid var(--accent);border-radius:16px;padding:18px;max-width:420px;background:linear-gradient(180deg,#fff,#f2f9f4)}
 .idcard h3{color:var(--accent-dark);text-align:center}.idcard .photo{width:84px;height:100px;border:1.5px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;margin:10px auto;text-align:center}
@@ -314,6 +324,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="card" id="dashStaffCard"><h2>आज हाज़िर teacher / staff</h2><div id="dashStaffPresent"></div></div>
       <div class="card" id="dashFeeEstCard"><h2>इस महीने fees — अंदाज़ा / जमा / बाकी</h2><div id="dashFeeEst"></div></div>
       <div class="card" id="batchCard"><h2>Batch-wise student (लड़के / लड़कियाँ)</h2><div id="dashBatchStrength"></div></div>
+      <div class="card" id="dashTodayCard"><h2>आज की class</h2><div id="dashTodayClasses"></div></div>
       <div class="card" id="dashBirthCard"><h2>जन्मदिन — आज / कल</h2><div id="dashBirthdays"></div></div>
     </div>
     <div class="card" id="dashDueCard" style="margin-top:14px"><h2>इस महीने fees बाकी</h2><div id="dashDue"></div></div>
@@ -427,6 +438,19 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <button class="btn" id="headSave">Fee Heads Save करो</button>
       <div class="err" id="headErr"></div></div>
     <div class="card" id="feeRecentCard"><h2>हाल की जमा fees</h2><div id="feeRecent"></div></div>
+    <div class="card" id="feeReportCard"><h2>📊 Fees Report</h2>
+      <div class="row">
+        <div><label>Report किसकी</label><select id="feeRepType"><option value="month">महीने की</option><option value="year">पूरे साल की</option></select></div>
+        <div id="feeRepMonthBox"><label>महीना</label><input id="feeRepMonth" type="month"></div>
+        <div id="feeRepYearBox" class="hidden"><label>साल</label><input id="feeRepYear" inputmode="numeric" placeholder="जैसे 2026"></div>
+        <div><label>Batch</label><select id="feeRepBatch"><option value="">सब batch</option></select></div>
+      </div>
+      <div id="feeReportBody" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small" id="feeRepDoc">Report print / share करो</button>
+      </div>
+      <p class="muted">कुल आना चाहिए था = अभी Active student की तय fees (छूट और gap घटाकर) + उससे पहले का बाकी। जमा में Fee Heads और late fee भी जुड़े होते हैं, इसलिए वे नीचे अलग से दिखाए हैं।</p>
+    </div>
   </section>
 
   <!-- LIBRARY -->
@@ -856,6 +880,83 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <div class="err" id="batchErr"></div>
       </div>
     </div>
+    <div class="card" id="testCard">
+      <div class="inner-part" id="part-testList">
+        <h2>📝 Test / Exam — Result</h2>
+        <div id="testNotice"></div>
+        <label>Batch से छाँटो</label><select id="testBatchFilter"><option value="">सब batch</option></select>
+        <div id="testList" style="margin-top:8px"></div>
+        <button class="btn" id="testAddBtn">+ नया Test बनाओ</button>
+      </div>
+      <div class="inner-part sec-hidden" id="part-testForm">
+        <h2 id="testFormTitle">नया Test बनाओ</h2>
+        <div id="testFormNotice"></div>
+        <input type="hidden" id="testId">
+        <label>Test का नाम *</label><input id="testTitle" placeholder="जैसे रविवार Test, Monthly Test — दिसंबर">
+        <div class="row">
+          <div><label>Batch *</label><select id="testBatch"></select></div>
+          <div><label>तारीख़</label><input id="testDate" type="date"></div>
+        </div>
+        <label>Subject और उनके पूरे नंबर (MM) — एक या ज़्यादा</label>
+        <div id="testSubjects"></div>
+        <button class="btn small ghost" id="testSubjAdd" type="button">+ Subject जोड़ो</button>
+        <label>Note (चाहो तो)</label><input id="testNote" placeholder="जैसे Chapter 5 तक">
+        <div class="row"><button class="btn" id="testSave">Test Save करो</button>
+        <button class="btn ghost" id="testCancel">रद्द</button></div>
+        <div class="err" id="testErr"></div>
+      </div>
+      <div class="inner-part sec-hidden" id="part-testMarks">
+        <h2 id="marksTitle">Marks भरो</h2>
+        <p class="muted">हर student के subject-wise नंबर भरो। जो नहीं आया, उसके आगे <b>Absent</b> tick कर दो। कुल नंबर और प्रतिशत अपने आप बनेंगे। खाली छोड़ोगे तो उस student का result नहीं बनेगा।</p>
+        <div id="marksList"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="marksSave" style="flex:1">सबके Marks Save करो</button>
+          <button class="btn ghost" id="marksBack">← Test list</button>
+        </div>
+        <div class="err" id="marksErr"></div>
+      </div>
+      <div class="inner-part sec-hidden" id="part-testResult">
+        <h2 id="resultTitle">Result</h2>
+        <div id="resultList"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn ghost" id="resultMarksBtn">Marks भरो / बदलो</button>
+          <button class="btn ghost" id="resultBack">← Test list</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="timetableCard">
+      <div class="inner-part" id="part-ttList">
+        <h2>🕐 Batch Timetable</h2>
+        <div id="ttNotice"></div>
+        <div id="ttToday"></div>
+        <div id="ttList" style="margin-top:8px"></div>
+        <button class="btn" id="ttAddBtn">+ Class जोड़ो</button>
+      </div>
+      <div class="inner-part sec-hidden" id="part-ttForm">
+        <h2 id="ttFormTitle">Class जोड़ो</h2>
+        <input type="hidden" id="ttId">
+        <div class="row">
+          <div><label>Batch *</label><select id="ttBatch"></select></div>
+          <div><label>दिन *</label><select id="ttDay">
+            <option value="1">सोमवार</option><option value="2">मंगलवार</option>
+            <option value="3">बुधवार</option><option value="4">गुरुवार</option>
+            <option value="5">शुक्रवार</option><option value="6">शनिवार</option>
+            <option value="0">रविवार</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>शुरू समय</label><input id="ttStart" type="time"></div>
+          <div><label>ख़त्म समय</label><input id="ttEnd" type="time"></div>
+        </div>
+        <div class="row">
+          <div><label>Subject</label><input id="ttSubject" placeholder="जैसे Maths, English"></div>
+          <div><label>Teacher</label><select id="ttTeacher"><option value="">— teacher चुनो —</option></select></div>
+        </div>
+        <label>Room / Note (चाहो तो)</label><input id="ttNote" placeholder="जैसे Room 2">
+        <div class="row"><button class="btn" id="ttSave">Save करो</button>
+        <button class="btn ghost" id="ttCancel">रद्द</button></div>
+        <div class="err" id="ttErr"></div>
+      </div>
+    </div>
     <div class="card hidden" id="userCard">
       <h2>👑 User / Rights — सिर्फ़ Admin</h2>
       <p class="muted">Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दो, और login Active/Inactive करो। Teacher/Staff को पहले तुम email के साथ add करते हो — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को तुमने add नहीं किया, वह यहाँ Pending दिखेगा — चाहो तो add करके जोड़ दो, या हटा दो। अपना role/active यहाँ से नहीं बदलेगा, ताकि तुम खुद lock न हो जाओ। Teacher/Staff के नीचे batch tick करो — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हो। Admin और Principal को सब batch अपने आप मिलते हैं।</p>
@@ -1127,6 +1228,9 @@ let attRemark = {};        // student_id -> leave reason (optional)
 let enquiries = [], leaveRequests = [], payrollHeads = [], notices = [], visitors = [];
 let studentGaps = [], gapsReady = false; // beech me band (gap) record; migration na chala ho to false
 let batchChanges = [], batchChangeReady = false; // batch badalne ki history; migration na chala ho to false
+let tests = [], testMarks = [], testsReady = false;   // test/exam + marks
+let timetable = [], timetableReady = false;           // batch timetable
+let currentTestId = null;                             // marks/result screen wala test
 let feeDueDirty = false;    // fees ki tay rakam user ne haath se badli hai kya
 let inventoryItems = [], inventoryMoves = [];
 let proReady = {};         // table -> migration chala hai ya nahi
@@ -2003,6 +2107,72 @@ const I18N = [
 ["पुराने batch की fees ₹", "old batch fees ₹"],
 ["थी", "was"],
 ["पुरानी attendance और जमा fees पुराने batch में ही रहेंगी। नई attendance नए batch में लगेगी।", "Old attendance and paid fees stay in the old batch. New attendance will be marked in the new batch."],
+// Test / Exam marks
+["Test / Exam","Test / Exam"],["Test / Result","Tests / Results"],
+["नया Test बनाओ","Create a new test"],["आज की class","Today's classes"],
+["Timetable","Timetable"],["Batch Timetable","Batch Timetable"],["Fees Report","Fees Report"],
+["📝 Test / Exam — Result","📝 Test / Exam — Results"],
+["Test का नाम *","Test name *"],
+["Subject और उनके पूरे नंबर (MM) — एक या ज़्यादा","Subjects and their full marks (MM) — one or more"],
+["+ Subject जोड़ो","Add subject"],["Note (चाहो तो)","Note (optional)"],
+["Test Save करो","Save test"],["Marks भरो","Enter marks"],
+["हर student के subject-wise नंबर भरो। जो नहीं आया, उसके आगे ","Enter subject-wise marks for every student. Tick "],
+[" tick कर दो। कुल नंबर और प्रतिशत अपने आप बनेंगे। खाली छोड़ोगे तो उस student का result नहीं बनेगा।"," for whoever was absent. Total and percentage are calculated automatically. Leave blank and that student gets no result."],
+["सबके Marks Save करो","Save all marks"],["← Test list","Back to test list"],
+["Result","Result"],["Marks भरो / बदलो","Enter / change marks"],
+["अभी कोई test नहीं बना है — पहला test बनाओ।","No test yet — create the first one."],
+["Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।","Tests are not switched on yet — schema_marks_report_timetable.sql still needs to be run in the Supabase SQL Editor. Tests/marks will not save until then."],
+["इस batch का test बनाने का right नहीं है — Admin से User / Rights में इस batch का tick करवाओ।","You do not have the right to create a test for this batch — ask the Admin to tick this batch for you in Users / Rights."],
+["Test का नाम लिखो।","Enter the test name."],["Batch चुनो।","Choose a batch."],
+["कम से कम एक subject का नाम और उसके पूरे नंबर (MM) लिखो।","Enter at least one subject name with its full marks (MM)."],
+["एक ही subject दो बार लिखा है — नाम अलग रखो।","The same subject is written twice — keep the names different."],
+["Test save हो गया","Test saved"],["Test बदल गया","Test updated"],
+["Test हट गया","Test deleted"],["Marks save हो गए","Marks saved"],
+["Marks save नहीं हुए: ","Marks could not be saved: "],
+["के नंबर पूरे नंबर (MM) से ज़्यादा हैं — जाँचो।","marks are more than the full marks (MM) — please check."],
+["के नंबर ग़लत हैं — 0 या उससे ज़्यादा लिखो।","marks are wrong — enter 0 or more."],
+["Marks भरे","Marks filled"],["Result देखो","View result"],
+
+["ग़ैरहाज़िर था","Was absent"],["कुल नंबर","Total marks"],
+["प्रतिशत","Percentage"],["Rank","Rank"],["Result Card","Result card"],
+["Result print करो","Print result"],["Result share करो","Share result"],
+["Test history","Test history"],
+["अभी कोई test result नहीं है।","No test result yet."],
+["student का result","students' results"],
+// Fees report
+["📊 Fees Report","📊 Fees Report"],["Report किसकी","Report for"],
+["महीने की","A month"],["पूरे साल की","A full year"],
+["Report print / share करो","Print / share report"],
+["कुल आना चाहिए था = अभी Active student की तय fees (छूट और gap घटाकर) + उससे पहले का बाकी। जमा में Fee Heads और late fee भी जुड़े होते हैं, इसलिए वे नीचे अलग से दिखाए हैं।","Total expected = current Active students' fixed fees (after discount and gap) + the balance from before. Collections also include Fee Heads and late fee, so those are shown separately below."],
+["कुल आना चाहिए था","Total expected"],["जमा हुई","Collected"],
+["बाकी रकम","Remaining amount"],["छूट (discount)","Discount"],
+["Late fee (जमा entry में)","Late fee (in collection entries)"],
+["Fee Heads जमा","Fee Heads collected"],
+["Advance / साल भर की छूट","Advance / yearly discount"],
+["Library fees — कुल आना चाहिए था","Library fees — total expected"],
+["Library fees जमा","Library fees collected"],
+["Library fees बाकी","Library fees remaining"],
+["Batch-wise हिसाब","Batch-wise account"],
+["महीना-wise जमा","Month-wise collection"],
+["जमा","Collected"],["बाकी","Remaining"],["आना चाहिए था","Expected"],
+["Report आ रही है…","Loading report…"],
+// Timetable
+["🕐 Batch Timetable","🕐 Batch Timetable"],["+ Class जोड़ो","Add a class"],
+["Class जोड़ो","Add class"],["Class बदलो","Edit class"],
+["दिन *","Day *"],["शुरू समय","Start time"],["ख़त्म समय","End time"],
+["Subject","Subject"],["Teacher","Teacher"],
+["Room / Note (चाहो तो)","Room / note (optional)"],
+["सोमवार","Monday"],["मंगलवार","Tuesday"],["बुधवार","Wednesday"],
+["गुरुवार","Thursday"],["शुक्रवार","Friday"],["शनिवार","Saturday"],["रविवार","Sunday"],
+["Timetable चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।","Timetable is not switched on yet — schema_marks_report_timetable.sql still needs to be run in the Supabase SQL Editor."],
+["अभी timetable में कोई class नहीं है — पहली class जोड़ो।","No class in the timetable yet — add the first one."],
+["आज कोई class नहीं है।","No class today."],
+["आज की class — ","Today's classes — "],
+["Timetable सिर्फ़ Admin/Principal set कर सकते हैं।","Only Admin/Principal can set the timetable."],
+["ख़त्म समय शुरू समय से बाद का रखो।","Keep the end time after the start time."],
+["Class save हो गई","Class saved"],["Class बदल गई","Class updated"],
+["Class हट गई","Class deleted"],
+["तुम्हारी class","Your class"],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2487,6 +2657,7 @@ async function afterLogin(user) {
   $("issueDate").value = today();
   $("hisabMonth").value = thisMonth(); $("hisabYear").value = today().slice(0,4);
   $("incDate").value = today(); $("expDate").value = today();
+  $("feeRepMonth").value = thisMonth(); $("feeRepYear").value = today().slice(0,4); $("testDate").value = today();
   $("enqFollow").value = today(); $("leaveFrom").value = today(); $("leaveTo").value = today();
   $("visDate").value = today();
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
@@ -2502,14 +2673,14 @@ async function afterLogin(user) {
 // Heading click = subheading expand (ek samay ek group), subheading click =
 // sirf woh ek screen, menu band, upar "← Menu" se wapas. Neeche clean.
 const SECTIONS = {
-  dashboard: ["dashOverviewCard","dashCharts","dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashBirthCard","dashDueCard","dashRecentCard"],
+  dashboard: ["dashOverviewCard","dashCharts","dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard","dashDueCard","dashRecentCard"],
   students: ["stuListCard","stuFormCard"],
   attendance: ["attCard"],
-  fees: ["feeCollectCard","feeDueCard","feeHeadsCard","feeRecentCard"],
+  fees: ["feeCollectCard","feeDueCard","feeHeadsCard","feeRecentCard","feeReportCard"],
   library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
-  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","settingsCard","historyCard"],
+  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","settingsCard","historyCard"],
 };
-const DASH_WIDGETS = ["dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashBirthCard"];
+const DASH_WIDGETS = ["dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard"];
 let focusSel = { dashboard: null, students: null, attendance: null, fees: null, library: null, more: null };
 let focusLabel = {};
 let currentView = "dashboard";  // abhi kaunsa tab khula hai
@@ -2586,7 +2757,7 @@ function openDoc(title, html, returnTo) {
   // document ke andar document (Letter <-> ID Card) par return wahi purana
   $("docTitle").textContent = title || "";
   window._lastDocTitle = title || "";
-  window._lastDocPhoto = ""; window._lastDocName = "";
+  window._lastDocPhoto = ""; window._lastDocName = ""; window._lastDocChart = null;
   $("docBox").innerHTML = html;
   ["dashboard","students","attendance","fees","library","more"].forEach(x =>
     $("view-" + x).classList.add("hidden"));
@@ -3049,8 +3220,8 @@ async function makeDocImageBlob() {
     if (ci > 0 && ci <= 42) {
       const label = line.slice(0, ci), value = line.slice(ci + 2);
       blocks.push({ type: "row", label, value,
-        hi: /दी गई रकम|जमा रकम|Net|कुल fees|कुल देना है|बाकी Due/i.test(label),
-        dueWarn: /^बाकी Due/.test(label) && /^₹[1-9]/.test(value) });
+        hi: /दी गई रकम|जमा रकम|Net|कुल fees|कुल देना है|बाकी Due|कुल आना चाहिए था|जमा हुई|बाकी रकम|कुल नंबर|प्रतिशत/i.test(label),
+        dueWarn: /^(बाकी Due|बाकी रकम)/.test(label) && /^₹[1-9]/.test(value) });
       continue;
     }
     blocks.push({ type: "para", text: line });
@@ -3082,8 +3253,10 @@ async function makeDocImageBlob() {
     }
     contentH += b.h;
   }
+  const chartData = Array.isArray(window._lastDocChart) ? window._lastDocChart : [];
+  const chartH = chartData.length ? 380 : 0;
   const headH = 196, titleH = 104, footH = 96, photoH = isId ? 356 : 0;
-  const H = M * 2 + headH + titleH + photoH + contentH + 36 + footH;
+  const H = M * 2 + headH + titleH + photoH + contentH + chartH + 36 + footH;
 
   const render = img => {
     const c = document.createElement("canvas");
@@ -3203,6 +3376,29 @@ async function makeDocImageBlob() {
       x.fillStyle = "#1c2b1e"; x.font = F(500, 34);
       b.lines.forEach((l, i) => x.fillText(l, left, y + 42 + i * 50));
       y += b.h;
+    }
+    // Chart (fees report): mahina-wise / batch-wise jama ke bar
+    if (chartData.length) {
+      y += 18;
+      x.fillStyle = "#14532d"; x.font = F(800, 36);
+      x.fillText(window._lastDocChartTitle || "Chart", left, y + 40);
+      x.fillStyle = "#ffd98a"; x.fillRect(left, y + 52, 120, 6);
+      const baseY = y + 330, maxV = Math.max(...chartData.map(c => c.value), 1);
+      const slot = IW / chartData.length, bw = Math.min(64, slot * 0.62);
+      chartData.forEach((c, i) => {
+        const bh = Math.max(Math.round(c.value / maxV * 190), 4);
+        const bx = left + slot * i + (slot - bw) / 2;
+        rr(bx, baseY - bh, bw, bh, 8);
+        x.fillStyle = "#1d7a44"; x.fill();
+        x.fillStyle = "#14532d"; x.font = F(700, 25); x.textAlign = "center";
+        x.fillText("₹" + Math.round(c.value).toLocaleString("en-IN"), bx + bw / 2, baseY - bh - 12);
+        x.fillStyle = "#66766a"; x.font = F(600, 25);
+        x.fillText(String(c.label).slice(0, 10), bx + bw / 2, baseY + 36);
+        x.textAlign = "left";
+      });
+      x.strokeStyle = "#d7e4da"; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(left, baseY); x.lineTo(left + IW, baseY); x.stroke();
+      y += chartH - 18;
     }
     // Footer: phone + website
     const fy = H - M - footH;
@@ -3407,7 +3603,8 @@ window.showStudentProfile = async id => {
       <b>₹${Number(f.amount_paid).toLocaleString("en-IN")}${f.receipt_no ? " · " + esc(f.receipt_no) : ""}</b></div>`).join("")
       : '<p class="muted">अभी कोई fees जमा नहीं हुई है।</p>'}
     <h3 style="margin-top:12px">इस महीने की attendance</h3>
-    ${profRow("हाज़िर", cnt("present"))}${profRow("ग़ैरहाज़िर", cnt("absent"))}${profRow("छुट्टी", cnt("leave"))}`;
+    ${profRow("हाज़िर", cnt("present"))}${profRow("ग़ैरहाज़िर", cnt("absent"))}${profRow("छुट्टी", cnt("leave"))}
+    ${studentTestHistoryHtml(id)}`;
 };
 window.editStudentFromProfile = id => {
   profileReturn = null; currentProfile = null;
@@ -3522,7 +3719,8 @@ function showView(v, keepFocus) {
   buildMenus();
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
-  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); }
+  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); renderTests(); renderTimetable(); }
+  if (v === "fees") renderFeeReport();
   applyFocus(v);   // render ke baad bhi sirf chuni screen / menu khula rahe
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
@@ -3543,12 +3741,16 @@ const MENU = [
     ["Active / Inactive", "more", "activeCard", null, "admin"],
     ["Alumni (पुराने student)", "more", "alumniList", null, "admin"],
     ["ID Card", "students", "stuListCard"] ] },
+  { g: "Test / Exam", ic: "📝", subs: [
+    ["Test / Result", "more", "testCard", "testList"],
+    ["नया Test बनाओ", "more", "testCard", "newTest"] ] },
   { g: "Fees", ic: "💰", need: "admin", subs: [
     ["Fees जमा करो", "fees", "feeCollectCard"],
     ["Advance Fees", "fees", "feeCollectCard", "advance"],
     ["Fees बाकी वाले (Defaulters)", "fees", "feeDueCard"],
     ["Fee Heads (Particulars) तय करो", "fees", "feeHeadsCard", null, "admin"],
-    ["हाल की जमा fees", "fees", "feeRecentCard"] ] },
+    ["हाल की जमा fees", "fees", "feeRecentCard"],
+    ["Fees Report", "fees", "feeReportCard"] ] },
   { g: "Staff", ic: "👥", subs: [
     ["Teaching Staff", "more", "teacherCard", null, "admin"],
     ["Non-Teaching Staff", "more", "staffCard", null, "admin"],
@@ -3575,7 +3777,7 @@ const MENU = [
     ["Visitor Register", "more", "visitorCard", null, "admin"],
     ["Inventory / Stock", "more", "inventoryCard", null, "admin"],
     ["Batch", "more", "batchManageCard", null, "admin"],
-    ["Timetable (जल्द आएगा)", null, null, "soon"] ] },
+    ["Timetable", "more", "timetableCard", "ttList"] ] },
   { g: "Settings", ic: "⚙️", subs: [
     ["User / Rights", "more", "userCard", null, "super"],
     ["Settings / Data (CSV)", "more", "settingsCard", null, "super"],
@@ -3588,6 +3790,7 @@ const TABMENUS = {
       ["Overview", "dashboard", "dashOverviewCard"],
       ["Charts", "dashboard", "dashCharts"] ] },
     { g: "आज", ic: "📅", subs: [
+      ["आज की class", "dashboard", "dashTodayCard"],
       ["आज ग़ैरहाज़िर student", "dashboard", "dashAbsentCard"],
       ["आज हाज़िर teacher / staff", "dashboard", "dashStaffCard"],
       ["जन्मदिन — आज / कल", "dashboard", "dashBirthCard"] ] },
@@ -3598,7 +3801,7 @@ const TABMENUS = {
       ["Batch-wise student (लड़के / लड़कियाँ)", "dashboard", "batchCard"],
       ["हाल की activity", "dashboard", "dashRecentCard"] ] },
   ],
-  students: [MENU[0]],
+  students: [MENU[0], MENU[1]],
   attendance: [
     { g: "Attendance", ic: "✅", subs: [
       ["Student Attendance", "attendance", "attCard"],
@@ -3606,8 +3809,8 @@ const TABMENUS = {
       ["Staff Attendance", "more", "combAttCard", null, "admin"],
       ["Report", "dashboard", "dashCharts"] ] },
   ],
-  fees: [MENU[1]],
-  library: [MENU[3]],
+  fees: [MENU[2]],
+  library: [MENU[4]],
 };
 const MENU_CONTEXTS = { dashboard: TABMENUS.dashboard, students: TABMENUS.students,
   attendance: TABMENUS.attendance, fees: TABMENUS.fees, library: TABMENUS.library,
@@ -3702,6 +3905,9 @@ function goMenu(key, su, ctx) {
   showView(view, true);
   focusSection(view, target, su[0]);
   if (action === "advance") { $("feeType").value = "advance"; $("feeType").onchange(); }
+  if (action === "newTest") openTestForm();
+  if (action === "testList") showTestPart("part-testList");
+  if (action === "ttList") showTtPart("part-ttList");
   buildMenus();
   window.scrollTo(0, 0);
   setTimeout(() => {
@@ -3717,7 +3923,7 @@ const PAGE_LISTS = ["stuList","feeDueList","dashDue","feeRecent","libMemberList"
   "issuedList","overdueList","libDueList","libPayRecent","activeStudents","activeTeachers",
   "activeStaff","alumniList","historyList","dashRecent","dashAbsent","dashStaffPresent",
   "teaList","staffList","batchList","enqList","leaveList","noticeList","visList","invList",
-  "invMoveList","incList","expList","userList","staffDueList","staffPayRecent"];
+  "invMoveList","incList","expList","userList","staffDueList","staffPayRecent","testList","resultList","ttList"];
 const PAGE_SIZE = 20;
 let pageShown = {};
 function applyPaging(id) {
@@ -3869,11 +4075,24 @@ async function refreshAllInner() {
     payrollHeads = isSuperAdmin() ? await load("payroll_heads","name",true) : [];
     if (!isSuperAdmin()) proReady.payroll_heads = true;
   }
+  { // Test/marks + timetable (migration na chala ho to notice, app tootta nahi)
+    const [ts, tm, tt] = await Promise.all([
+      sb.from("tests").select("*").is("deleted_at", null)
+        .order("test_date", { ascending: false }).limit(500),
+      sb.from("test_marks").select("*").is("deleted_at", null).limit(5000),
+      sb.from("timetable").select("*").is("deleted_at", null)
+        .order("start_time", { ascending: true, nullsFirst: false }).limit(1000),
+    ]);
+    testsReady = !ts.error && !tm.error;
+    tests = ts.data || []; testMarks = tm.data || [];
+    timetableReady = !tt.error; timetable = tt.data || [];
+  }
   await resolvePhotoUrls();
   fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches(); renderStaff(); renderUsers();
   renderActiveScreen(); renderPro();
   renderCombinedAttendance();
   renderAttendance(); renderFeeForm(); renderLibrary(); renderHisab(); renderDashboard();
+  renderTests(); renderTimetable(); renderFeeReport();
 }
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
 const isSuperAdmin = () => me && me.role === "admin"; // Admin sabse upar: salary, settings, delete, user/role rights
@@ -4002,6 +4221,7 @@ async function renderDashboard() {
   $("dashBirthdays").innerHTML =
     (bday("आज", new Date()) + bday("कल", tom)) ||
     '<p class="muted">आज/कल किसी का जन्मदिन नहीं है।</p>';
+  renderTodayClasses();
   // Recent activity
   const acts = actRes.data || [];
   $("dashRecentCount").textContent = acts.length;
@@ -4231,6 +4451,13 @@ function fillBatchSelects() {
   const curE = $("enqBatch").value;
   $("enqBatch").innerHTML = '<option value="">— batch चुनो —</option>' + opts;
   if ([...$("enqBatch").options].some(o => o.value === curE)) $("enqBatch").value = curE;
+  [["testBatchFilter", "सब batch"], ["testBatch", "— batch चुनो —"],
+   ["ttBatch", "— batch चुनो —"], ["feeRepBatch", "सब batch"]].forEach(([id, first]) => {
+    const el = $(id); if (!el) return;
+    const cur = el.value;
+    el.innerHTML = `<option value="">${first}</option>` + opts;
+    if ([...el.options].some(o => o.value === cur)) el.value = cur;
+  });
   renderHeadInputs();
 }
 function renderStudents() {
@@ -5212,6 +5439,634 @@ async function renderFeesLists() {
   }).join("") : '<p class="muted">अभी कोई fees जमा नहीं हुई।</p>';
   if ($("feeStudent").value) feeBreakdown();
 }
+
+
+// ---------- Test / Exam marks + Result ----------
+// Test: batch + date + subject (1 ya zyada, har subject ke MM).
+// Marks ek screen par student-wise, absent tick, total/percentage/rank
+// apne aap. Teacher sirf apne batch (profile_batches tick) ka test
+// bana/marks bhar sakta hai — RLS bhi yahi rokta hai.
+const TEST_NOTICE = '<div class="notice">Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।</div>';
+const testSubjectsOf = t => Array.isArray(t?.subjects) ? t.subjects : [];
+const testMaxTotal = t => testSubjectsOf(t).reduce((a, x) => a + Number(x.max || 0), 0);
+const marksOfTest = testId => testMarks.filter(m => m.test_id === testId && !m.deleted_at);
+const canManageBatch = bid => isAdmin() || (!!bid && myBatchIdSet().has(bid));
+function showTestPart(id) {
+  ["part-testList","part-testForm","part-testMarks","part-testResult"].forEach(x => {
+    const el = $(x); if (el) el.classList.toggle("sec-hidden", x !== id);
+  });
+  window.scrollTo(0, 0);
+}
+window.showTestPart = showTestPart;
+function testStudents(t) {
+  // Test wale din jo student is batch me tha; jiske marks pehle se hain
+  // woh bhi (batch badal gaya ho / inactive ho gaya ho to bhi record rahe)
+  const marked = new Set(marksOfTest(t.id).map(m => m.student_id));
+  return students.filter(s => !s.deleted_at &&
+    (marked.has(s.id) || (s.active && batchOnDate(s, t.test_date) === t.batch_id)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+function testResultRows(t) {
+  const max = testMaxTotal(t);
+  const rows = marksOfTest(t.id).map(m => {
+    const s = students.find(x => x.id === m.student_id);
+    return { m, s, name: s?.name || "—", absent: !!m.absent,
+      total: Number(m.total || 0),
+      pct: max ? Math.round(Number(m.total || 0) / max * 1000) / 10 : 0 };
+  });
+  const present = rows.filter(r => !r.absent).sort((a, b) => b.total - a.total);
+  present.forEach((r, i) => {
+    r.rank = i && present[i - 1].total === r.total ? present[i - 1].rank : i + 1;
+  });
+  return present.concat(rows.filter(r => r.absent)
+    .sort((a, b) => a.name.localeCompare(b.name)));
+}
+function renderTests() {
+  const box = $("testList"); if (!box) return;
+  $("testNotice").innerHTML = testsReady ? "" : TEST_NOTICE;
+  const bf = $("testBatchFilter")?.value || "";
+  const list = tests.filter(t => !t.deleted_at && (!bf || t.batch_id === bf));
+  box.innerHTML = list.length ? list.map(t => {
+    const filled = marksOfTest(t.id).length;
+    const totalStu = testStudents(t).length;
+    return `<div class="item"><div>
+      <div class="name">${esc(t.title)}</div>
+      <div class="sub">${esc(batchName(t.batch_id))} · ${esc(t.test_date)} · ${testSubjectsOf(t).map(x => esc(x.name) + " " + x.max).join(", ")} · कुल ${testMaxTotal(t)} नंबर${t.note ? " · " + esc(t.note) : ""}</div>
+      <div class="sub">Marks भरे: ${filled} / ${totalStu} student</div></div>
+      <div class="row">
+        ${canManageBatch(t.batch_id) ? `<button class="btn small" onclick="openMarks('${t.id}')">Marks भरो</button>` : ""}
+        <button class="btn small ghost" onclick="openResult('${t.id}')">Result देखो</button>
+        ${canManageBatch(t.batch_id) ? `<button class="btn small ghost" onclick="editTest('${t.id}')">बदलो</button>
+        <button class="btn small danger" onclick="deleteTest('${t.id}')">हटाओ</button>` : ""}
+      </div></div>`;
+  }).join("") : '<p class="muted">अभी कोई test नहीं बना है — पहला test बनाओ।</p>';
+}
+if ($("testBatchFilter")) $("testBatchFilter").onchange = renderTests;
+function subjRowHtml(name, max) {
+  return `<div class="subj-row">
+    <div class="sname"><label>Subject</label><input class="subj-name" value="${esc(name || "")}" placeholder="जैसे Maths"></div>
+    <div class="smax"><label>पूरे नंबर (MM)</label><input class="subj-max" inputmode="numeric" value="${max ?? ""}" placeholder="50"></div>
+    <button type="button" class="btn small ghost" onclick="this.closest('.subj-row').remove()">✕</button>
+  </div>`;
+}
+window.openTestForm = () => {
+  $("testId").value = ""; $("testFormTitle").textContent = "नया Test बनाओ";
+  $("testTitle").value = ""; $("testNote").value = ""; $("testErr").textContent = "";
+  $("testDate").value = today();
+  const mine = [...myBatchIdSet()];
+  if (!isAdmin() && mine.length === 1) $("testBatch").value = mine[0];
+  $("testSubjects").innerHTML = subjRowHtml("", 50);
+  $("testFormNotice").innerHTML = testsReady ? "" : TEST_NOTICE;
+  showTestPart("part-testForm");
+  $("testTitle").focus();
+};
+window.editTest = id => {
+  const t = tests.find(x => x.id === id); if (!t) return;
+  $("testId").value = t.id; $("testFormTitle").textContent = "Test बदलो";
+  $("testTitle").value = t.title; $("testBatch").value = t.batch_id;
+  $("testDate").value = t.test_date; $("testNote").value = t.note || "";
+  $("testErr").textContent = "";
+  $("testSubjects").innerHTML = testSubjectsOf(t)
+    .map(x => subjRowHtml(x.name, x.max)).join("") || subjRowHtml("", 50);
+  $("testFormNotice").innerHTML = testsReady ? "" : TEST_NOTICE;
+  showTestPart("part-testForm");
+};
+if ($("testAddBtn")) $("testAddBtn").onclick = () => window.openTestForm();
+if ($("testSubjAdd")) $("testSubjAdd").onclick = () =>
+  $("testSubjects").insertAdjacentHTML("beforeend", subjRowHtml("", 50));
+if ($("testCancel")) $("testCancel").onclick = () => showTestPart("part-testList");
+if ($("testSave")) $("testSave").onclick = async () => {
+  const err = m => $("testErr").textContent = m;
+  if (!testsReady) return err("Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।");
+  const title = $("testTitle").value.trim();
+  if (!title) return err("Test का नाम लिखो।");
+  const batchId = $("testBatch").value;
+  if (!batchId) return err("Batch चुनो।");
+  if (!canManageBatch(batchId))
+    return err("इस batch का test बनाने का right नहीं है — Admin से User / Rights में इस batch का tick करवाओ।");
+  const subjects = [...$("testSubjects").querySelectorAll(".subj-row")].map(r => ({
+    name: r.querySelector(".subj-name").value.trim(),
+    max: Number(r.querySelector(".subj-max").value || 0),
+  })).filter(x => x.name || x.max);
+  if (!subjects.length || subjects.some(x => !x.name || !(x.max > 0)))
+    return err("कम से कम एक subject का नाम और उसके पूरे नंबर (MM) लिखो।");
+  if (new Set(subjects.map(x => x.name.toLowerCase())).size !== subjects.length)
+    return err("एक ही subject दो बार लिखा है — नाम अलग रखो।");
+  const id = $("testId").value;
+  const rec = { batch_id: batchId, title, test_date: $("testDate").value || today(),
+    subjects, note: $("testNote").value.trim() || null,
+    updated_at: new Date().toISOString() };
+  let before = null, after, error;
+  if (id) { before = tests.find(x => x.id === id);
+    ({ data: after, error } = await sb.from("tests").update(rec).eq("id", id).select().single());
+  } else ({ data: after, error } = await sb.from("tests")
+    .insert({ ...rec, created_by: me.id }).select().single());
+  if (error) return err(error.message);
+  await logAction(id ? "update" : "insert", "tests", after.id,
+    (id ? "Test बदला: " : "Test बनाया: ") + title + " (" + batchName(batchId) + ")", before, after);
+  await refreshAll();
+  toast(id ? "Test बदल गया" : "Test save हो गया", true);
+  if (!id) window.openMarks(after.id); else showTestPart("part-testList");
+};
+window.deleteTest = async id => {
+  const t = tests.find(x => x.id === id); if (!t) return;
+  if (!confirm(`"${t.title}" test हटाऊँ? उसके marks भी result में नहीं दिखेंगे।`)) return;
+  const { data: after, error } = await sb.from("tests")
+    .update({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", "tests", id, "Test हटाया: " + t.title, t, after);
+  await refreshAll(); toast("Test हट गया", true);
+};
+window.openMarks = id => {
+  const t = tests.find(x => x.id === id); if (!t) return;
+  currentTestId = id;
+  $("marksTitle").textContent = "Marks भरो — " + t.title;
+  $("marksErr").textContent = "";
+  const subs = testSubjectsOf(t), max = testMaxTotal(t);
+  const byStudent = {};
+  marksOfTest(id).forEach(m => byStudent[m.student_id] = m);
+  const list = testStudents(t);
+  $("marksList").innerHTML = list.length ? list.map(s => {
+    const m = byStudent[s.id];
+    const abs = !!m?.absent;
+    return `<div class="marks-row" data-student="${s.id}">
+      <div class="mname">${esc(s.name)}<div class="sub">${s.admission_no ? "ID " + esc(s.admission_no) + " · " : ""}${esc(batchName(s.batch_id))}</div></div>
+      ${subs.map(x => `<div class="msub"><label>${esc(x.name)} / ${x.max}</label>
+        <input inputmode="numeric" data-subject="${esc(x.name)}" data-max="${x.max}"
+          value="${m && !abs && m.marks && m.marks[x.name] != null ? esc(m.marks[x.name]) : ""}"
+          ${abs ? "disabled" : ""} oninput="marksRowTotal(this)"></div>`).join("")}
+      <label class="abs"><input type="checkbox" class="m-absent" ${abs ? "checked" : ""}
+        onchange="marksAbsentToggle(this)"> Absent</label>
+      <div class="mtotal">${abs ? "Absent" : (m ? Number(m.total || 0) + " / " + max : "— / " + max)}</div>
+    </div>`;
+  }).join("") : '<p class="muted">इस batch में कोई Active student नहीं है।</p>';
+  showTestPart("part-testMarks");
+};
+window.marksRowTotal = inp => {
+  const row = inp.closest(".marks-row");
+  const t = tests.find(x => x.id === currentTestId);
+  let sum = 0, any = false;
+  row.querySelectorAll("input[data-subject]").forEach(i => {
+    if (i.value !== "") { any = true; sum += Number(i.value || 0); }
+  });
+  row.querySelector(".mtotal").textContent =
+    (any ? sum : "—") + " / " + (t ? testMaxTotal(t) : 0);
+};
+window.marksAbsentToggle = chk => {
+  const row = chk.closest(".marks-row");
+  row.querySelectorAll("input[data-subject]").forEach(i => i.disabled = chk.checked);
+  if (chk.checked) row.querySelector(".mtotal").textContent = "Absent";
+  else marksRowTotal(row.querySelector("input[data-subject]"));
+};
+if ($("marksBack")) $("marksBack").onclick = () => showTestPart("part-testList");
+if ($("resultBack")) $("resultBack").onclick = () => showTestPart("part-testList");
+if ($("resultMarksBtn")) $("resultMarksBtn").onclick = () => {
+  if (currentTestId) window.openMarks(currentTestId);
+};
+if ($("marksSave")) $("marksSave").onclick = async () => {
+  const t = tests.find(x => x.id === currentTestId); if (!t) return;
+  const err = m => $("marksErr").textContent = m;
+  if (!testsReady) return err("Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।");
+  if (!canManageBatch(t.batch_id))
+    return err("इस batch का test बनाने का right नहीं है — Admin से User / Rights में इस batch का tick करवाओ।");
+  const subs = testSubjectsOf(t), max = testMaxTotal(t);
+  const before = marksOfTest(t.id).map(m => ({ ...m }));
+  const rows = [], removeIds = [];
+  for (const row of $("marksList").querySelectorAll(".marks-row")) {
+    const sid = row.dataset.student;
+    const s = students.find(x => x.id === sid);
+    const absent = row.querySelector(".m-absent").checked;
+    const marks = {}; let total = 0, any = false;
+    if (!absent) {
+      for (const inp of row.querySelectorAll("input[data-subject]")) {
+        if (inp.value === "") continue;
+        const v = Number(inp.value);
+        if (!(v >= 0)) return err((s?.name || "") + " के नंबर ग़लत हैं — 0 या उससे ज़्यादा लिखो।");
+        if (v > Number(inp.dataset.max))
+          return err((s?.name || "") + " के " + inp.dataset.subject +
+            " के नंबर पूरे नंबर (MM) से ज़्यादा हैं — जाँचो।");
+        marks[inp.dataset.subject] = v; total += v; any = true;
+      }
+    }
+    const existing = before.find(m => m.student_id === sid);
+    if (!absent && !any) { if (existing) removeIds.push(existing.id); continue; }
+    rows.push({ test_id: t.id, student_id: sid, marks: absent ? {} : marks,
+      absent, total: absent ? 0 : total,
+      percentage: absent || !max ? 0 : Math.round(total / max * 10000) / 100,
+      created_by: me.id, deleted_at: null, updated_at: new Date().toISOString() });
+  }
+  let after = [];
+  if (rows.length) {
+    const r = await sb.from("test_marks")
+      .upsert(rows, { onConflict: "test_id,student_id" }).select();
+    if (r.error) return err("Marks save नहीं हुए: " + r.error.message);
+    after = r.data || [];
+  }
+  if (removeIds.length) {
+    const r = await sb.from("test_marks")
+      .update({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .in("id", removeIds).select();
+    if (r.error) return err("Marks save नहीं हुए: " + r.error.message);
+    after = after.concat(r.data || []);
+  }
+  await logAction("update", "test_marks", t.id,
+    "Marks भरे: " + t.title + " (" + rows.length + " student)",
+    before.length ? before : null, after.length ? after : null);
+  await refreshAll();
+  toast("Marks save हो गए", true);
+  window.openResult(t.id);
+};
+window.openResult = id => {
+  const t = tests.find(x => x.id === id); if (!t) return;
+  currentTestId = id;
+  $("resultTitle").textContent = "Result — " + t.title;
+  const rows = testResultRows(t), max = testMaxTotal(t);
+  $("resultList").innerHTML = rows.length ? rows.map(r => `
+    <div class="item"><div>
+      <div class="name">${r.absent ? "" : "Rank " + r.rank + " · "}${esc(r.name)}
+        ${r.absent ? '<span class="badge due">Absent</span>' : ""}</div>
+      <div class="sub">${esc(batchName(t.batch_id))} · ${esc(t.test_date)}${r.absent ? " · ग़ैरहाज़िर था" :
+        " · " + testSubjectsOf(t).map(x =>
+          esc(x.name) + " " + (r.m.marks?.[x.name] ?? "—") + "/" + x.max).join(", ") +
+        " · कुल " + r.total + "/" + max + " · " + r.pct + "%"}</div></div>
+      <div class="row"><button class="btn small ghost"
+        onclick="showResultCard('${t.id}','${r.m.student_id}')">Result Card</button></div>
+    </div>`).join("")
+    : '<p class="muted">अभी marks नहीं भरे हैं — Marks भरो दबाओ।</p>';
+  $("resultMarksBtn").style.display = canManageBatch(t.batch_id) ? "" : "none";
+  showTestPart("part-testResult");
+};
+function resultCardText(t, r) {
+  const max = testMaxTotal(t);
+  const lines = ["तथागत PSC Academy, Ramanujganj", "Result Card",
+    "Student का नाम: " + r.name,
+    "Batch: " + batchName(t.batch_id),
+    "Test: " + t.title,
+    "तारीख़: " + t.test_date];
+  if (r.absent) lines.push("स्थिति: Absent (ग़ैरहाज़िर था)");
+  else {
+    testSubjectsOf(t).forEach(x =>
+      lines.push(x.name + ": " + (r.m.marks?.[x.name] ?? "—") + " / " + x.max));
+    lines.push("कुल नंबर: " + r.total + " / " + max,
+      "प्रतिशत: " + r.pct + "%",
+      "Rank: " + r.rank);
+  }
+  lines.push("", "धन्यवाद!", "संपर्क: 89594 83233");
+  return lines.join("\n");
+}
+window.showResultCard = (testId, studentId) => {
+  const t = tests.find(x => x.id === testId); if (!t) return;
+  const r = testResultRows(t).find(x => x.m.student_id === studentId);
+  if (!r) return;
+  const s = r.s;
+  const txt = resultCardText(t, r);
+  window._lastReceiptText = txt;
+  const parentMobile = s?.mobile || s?.father_mobile || s?.mother_mobile || "";
+  openDoc("Result Card", `<div class="receipt">${docHeadHtml()}
+    <div class="muted">Result Card</div>
+    ${txt.split("\n").slice(2).map(l => {
+      const i = l.indexOf(": ");
+      return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
+        : `<div class="rrow"><span>${esc(l)}</span></div>`;
+    }).join("")}
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">Result print करो</button>
+      <button class="btn small ghost" onclick="shareReceipt()">Result share करो</button>
+      ${docImageButtons()}
+      ${docSendButtons(parentMobile, txt)}
+    </div>${docImageNote()}${docSendNotice(parentMobile)}</div>`);
+};
+function studentTestHistoryHtml(studentId) {
+  const rows = testMarks.filter(m => m.student_id === studentId && !m.deleted_at)
+    .map(m => ({ m, t: tests.find(x => x.id === m.test_id && !x.deleted_at) }))
+    .filter(x => x.t)
+    .sort((a, b) => b.t.test_date.localeCompare(a.t.test_date));
+  if (!testsReady)
+    return `<h3 style="margin-top:12px">Test history</h3><div class="notice">Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।</div>`;
+  return `<h3 style="margin-top:12px">Test history</h3>` + (rows.length
+    ? rows.map(({ m, t }) => {
+        const r = testResultRows(t).find(x => x.m.student_id === studentId);
+        return `<div class="prof-row"><span>${esc(t.test_date)} · ${esc(t.title)}<br>${esc(batchName(t.batch_id))}</span>
+          <b>${m.absent ? "Absent" : Number(m.total || 0) + "/" + testMaxTotal(t) +
+            " · " + (r ? r.pct : 0) + "% · Rank " + (r ? r.rank : "—")}
+          <button class="btn small ghost" onclick="showResultCard('${t.id}','${studentId}')">Result Card</button></b></div>`;
+      }).join("")
+    : '<p class="muted">अभी कोई test result नहीं है।</p>');
+}
+
+// ---------- Fees Report (महीना / साल) ----------
+// Kul aana chahiye tha = Active student ki tay fees (chhoot+gap
+// ghatakar) + period se pehle ka baki. Jama = fees_payments entry.
+// Baki = student-wise (aana chahiye tha - jama), sirf positive.
+// Discount/late fee/heads alag; library fees alag.
+let feeReportCache = null;   // {fees, libFees} — report ke liye taaza data
+const MONTH_NAMES_HI = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+const monthLabel = m => MONTH_NAMES_HI[Number(m.slice(5, 7)) - 1] + " " + m.slice(0, 4);
+function feeReportPeriod() {
+  const type = $("feeRepType")?.value || "month";
+  if (type === "year") {
+    const y = ($("feeRepYear")?.value || today().slice(0, 4)).trim();
+    const months = Array.from({ length: 12 }, (_, i) =>
+      y + "-" + String(i + 1).padStart(2, "0"));
+    return { type, months, label: "साल " + y };
+  }
+  const m = $("feeRepMonth")?.value || thisMonth();
+  return { type, months: [m], label: monthLabel(m) };
+}
+function computeFeeReport(fees, libFees) {
+  const { type, months, label } = feeReportPeriod();
+  const batchFilter = $("feeRepBatch")?.value || "";
+  const inPeriod = m => months.includes(m);
+  const active = students.filter(s => s.active && !s.deleted_at &&
+    (!batchFilter || months.some(m => batchForFeeMonth(s, m) === batchFilter)));
+  let expected = 0, discount = 0, baki = 0;
+  const byBatch = {};
+  const batchRow = bid => byBatch[bid] = byBatch[bid] ||
+    { bid, expected: 0, collected: 0, baki: 0 };
+  for (const s of active) {
+    const prevBal = (!batchFilter || batchForFeeMonth(s, months[0]) === batchFilter)
+      ? previousBalance(s.id, months[0], fees) : 0;
+    let stuExpected = prevBal;
+    if (prevBal) batchRow(batchForFeeMonth(s, months[0])).expected += prevBal;
+    for (const m of months) {
+      const bid = batchForFeeMonth(s, m);
+      if (batchFilter && bid !== batchFilter) continue;
+      const calc = studentFeeCalc(s, m);
+      const gap = feeDueForMonth(s, m);
+      stuExpected += gap.due;
+      expected += gap.due;
+      discount += Math.round(calc.discount * gap.factor);
+      batchRow(bid).expected += gap.due;
+    }
+    expected += prevBal;
+    const paid = fees.filter(f => f.student_id === s.id && inPeriod(f.month) &&
+      (!batchFilter || batchForFeeMonth(s, f.month) === batchFilter))
+      .reduce((a, f) => a + Number(f.amount_paid || 0), 0);
+    const stuBaki = Math.max(stuExpected - paid, 0);
+    baki += stuBaki;
+    batchRow(batchForFeeMonth(s, months[months.length - 1])).baki += stuBaki;
+  }
+  const periodFees = fees.filter(f => inPeriod(f.month) &&
+    (!batchFilter || (() => {
+      const s = students.find(x => x.id === f.student_id);
+      return s && batchForFeeMonth(s, f.month) === batchFilter;
+    })()));
+  const collected = periodFees.reduce((a, f) => a + Number(f.amount_paid || 0), 0);
+  const lateFee = periodFees.reduce((a, f) => a + Number(f.late_fee || 0), 0);
+  const headsTotal = periodFees.reduce((a, f) => a +
+    (Array.isArray(f.heads) ? f.heads.reduce((x, h) => x + Number(h.amount || 0), 0) : 0), 0);
+  const advDiscount = periodFees.reduce((a, f) => a + Number(f.advance_discount || 0), 0);
+  for (const f of periodFees) {
+    const s = students.find(x => x.id === f.student_id);
+    if (s) batchRow(batchForFeeMonth(s, f.month)).collected += Number(f.amount_paid || 0);
+  }
+  // Library fees alag: Active member ki fees x mahine, jama entry se
+  const libActive = libMembers.filter(m => m.active && !m.deleted_at);
+  let libExpected = 0, libBaki = 0;
+  for (const m of libActive) {
+    const exp = Number(m.fee_amount || 0) * months.length;
+    const paid = libFees.filter(p => p.member_id === m.id && inPeriod(p.month))
+      .reduce((a, p) => a + Number(p.amount || 0), 0);
+    libExpected += exp;
+    libBaki += Math.max(exp - paid, 0);
+  }
+  const libCollected = libFees.filter(p => inPeriod(p.month))
+    .reduce((a, p) => a + Number(p.amount || 0), 0);
+  const chart = type === "year"
+    ? months.map(m => ({ label: MONTH_NAMES_HI[Number(m.slice(5, 7)) - 1].slice(0, 4),
+        value: periodFees.filter(f => f.month === m)
+          .reduce((a, f) => a + Number(f.amount_paid || 0), 0) }))
+    : Object.values(byBatch).filter(r => r.collected || r.expected)
+        .sort((a, b) => b.collected - a.collected)
+        .map(r => ({ label: batchName(r.bid), value: r.collected }));
+  return { type, months, label, batchFilter, expected, collected, baki,
+    discount, lateFee, headsTotal, advDiscount,
+    libExpected, libCollected, libBaki,
+    byBatch: Object.values(byBatch).filter(r => r.expected || r.collected || r.baki)
+      .sort((a, b) => b.expected - a.expected),
+    chart, chartTitle: type === "year" ? "महीना-wise जमा" : "Batch-wise जमा" };
+}
+async function renderFeeReport() {
+  const box = $("feeReportBody"); if (!box || !me) return;
+  if (!isAdmin()) { box.innerHTML = ""; return; }
+  box.innerHTML = '<p class="muted">Report आ रही है…</p>';
+  const [fr, lr] = await Promise.all([
+    sb.from("fees_payments").select("*").is("deleted_at", null).limit(5000),
+    sb.from("library_payments").select("*").is("deleted_at", null).limit(5000),
+  ]);
+  feeReportCache = { fees: fr.data || [], libFees: lr.data || [] };
+  const r = computeFeeReport(feeReportCache.fees, feeReportCache.libFees);
+  const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+  const pct = r.expected ? Math.min(Math.round(r.collected / r.expected * 100), 100) : 0;
+  const chartMax = Math.max(...r.chart.map(c => c.value), 1);
+  box.innerHTML = `
+    <div class="stats">
+      <div class="stat big"><b>${inr(r.expected)}</b><span>कुल आना चाहिए था</span></div>
+      <div class="stat big"><b>${inr(r.collected)}</b><span>जमा हुई (${pct}%)</span></div>
+      <div class="stat big"><b>${inr(r.baki)}</b><span>बाकी रकम</span></div>
+      <div class="stat"><b>${inr(r.discount)}</b><span>छूट (discount)</span></div>
+      <div class="stat"><b>${inr(r.lateFee)}</b><span>Late fee (जमा entry में)</span></div>
+      <div class="stat"><b>${inr(r.headsTotal)}</b><span>Fee Heads जमा</span></div>
+    </div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    ${r.advDiscount ? `<p class="muted">Advance / साल भर की छूट: ${inr(r.advDiscount)}</p>` : ""}
+    <h2 style="margin-top:16px">${esc(r.chartTitle)}</h2>
+    <div class="chart">${r.chart.map(c => `
+      <div class="col"><div class="val">${inr(c.value)}</div>
+      <div class="bar" style="height:${Math.max(Math.round(c.value / chartMax * 78), 3)}%"></div>
+      <div class="lab">${esc(c.label)}</div></div>`).join("")}</div>
+    <h2 style="margin-top:16px">Batch-wise हिसाब</h2>
+    ${r.byBatch.length ? r.byBatch.map(x => `
+      <div class="item"><div><div class="name">${esc(batchName(x.bid))}</div>
+      <div class="sub">आना चाहिए था ${inr(x.expected)} · जमा ${inr(x.collected)} · बाकी ${inr(x.baki)}</div></div></div>`).join("")
+      : '<p class="muted">कोई batch नहीं है।</p>'}
+    <h2 style="margin-top:16px">Library fees</h2>
+    <div class="item"><div><div class="name">Library fees — कुल आना चाहिए था ${inr(r.libExpected)}</div>
+    <div class="sub">जमा ${inr(r.libCollected)} · बाकी ${inr(r.libBaki)}</div></div></div>`;
+}
+["feeRepType","feeRepMonth","feeRepYear","feeRepBatch"].forEach(id => {
+  const el = $(id); if (!el) return;
+  el.onchange = () => {
+    $("feeRepMonthBox").classList.toggle("hidden", $("feeRepType").value !== "month");
+    $("feeRepYearBox").classList.toggle("hidden", $("feeRepType").value !== "year");
+    renderFeeReport();
+  };
+});
+if ($("feeRepDoc")) $("feeRepDoc").onclick = async () => {
+  if (!feeReportCache) await renderFeeReport();
+  const r = computeFeeReport(feeReportCache.fees, feeReportCache.libFees);
+  const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+  const pct = r.expected ? Math.min(Math.round(r.collected / r.expected * 100), 100) : 0;
+  const lines = ["तथागत PSC Academy, Ramanujganj", "Fees Report",
+    "समय: " + r.label + (r.batchFilter ? " · " + batchName(r.batchFilter) : " · सब batch"),
+    "कुल आना चाहिए था: " + inr(r.expected),
+    "जमा हुई: " + inr(r.collected) + " (" + pct + "%)",
+    "बाकी रकम: " + inr(r.baki),
+    "छूट (discount): " + inr(r.discount),
+    "Late fee (जमा entry में): " + inr(r.lateFee),
+    "Fee Heads जमा: " + inr(r.headsTotal)];
+  if (r.advDiscount) lines.push("Advance / साल भर की छूट: " + inr(r.advDiscount));
+  lines.push("", "Batch-wise हिसाब");
+  r.byBatch.forEach(x => lines.push(batchName(x.bid) + ": आना चाहिए था " +
+    inr(x.expected) + ", जमा " + inr(x.collected) + ", बाकी " + inr(x.baki)));
+  lines.push("", "Library fees — कुल आना चाहिए था: " + inr(r.libExpected),
+    "Library fees जमा: " + inr(r.libCollected),
+    "Library fees बाकी: " + inr(r.libBaki),
+    "", "धन्यवाद!", "संपर्क: 89594 83233");
+  const txt = lines.join("\n");
+  window._lastReceiptText = txt;
+  const chartMax = Math.max(...r.chart.map(c => c.value), 1);
+  openDoc("Fees Report", `<div class="receipt">${docHeadHtml()}
+    <div class="muted">Fees Report</div>
+    ${txt.split("\n").slice(2).map(l => {
+      const i = l.indexOf(": ");
+      return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
+        : `<div class="rrow"><span>${esc(l)}</span></div>`;
+    }).join("")}
+    <h3 style="margin-top:14px">${esc(r.chartTitle)}</h3>
+    <div class="chart">${r.chart.map(c => `
+      <div class="col"><div class="val">${inr(c.value)}</div>
+      <div class="bar" style="height:${Math.max(Math.round(c.value / chartMax * 78), 3)}%"></div>
+      <div class="lab">${esc(c.label)}</div></div>`).join("")}</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">Report print करो</button>
+      <button class="btn small ghost" onclick="shareReceipt()">Report share करो</button>
+      ${docImageButtons()}
+    </div>${docImageNote()}</div>`);
+  window._lastDocChart = r.chart;
+  window._lastDocChartTitle = r.chartTitle;
+};
+
+// ---------- Batch Timetable ----------
+const DAY_NAMES = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];   // Somvaar pehle, Ravivaar aakhir
+const TT_NOTICE = '<div class="notice">Timetable चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।</div>';
+const ttTime = t => t ? String(t).slice(0, 5) : "";
+const teacherName = id => (teachers.find(x => x.id === id) || {}).name || "";
+function showTtPart(id) {
+  ["part-ttList","part-ttForm"].forEach(x => {
+    const el = $(x); if (el) el.classList.toggle("sec-hidden", x !== id);
+  });
+  window.scrollTo(0, 0);
+}
+window.showTtPart = showTtPart;
+function myTeacherRecord() {
+  return teachers.find(x => x.profile_id === me?.id && !x.deleted_at) || null;
+}
+function todayClasses() {
+  const dow = new Date().getDay();
+  let list = timetable.filter(x => x.active && !x.deleted_at && x.day_of_week === dow);
+  if (me && me.role === "teacher") {   // teacher ko sirf apni class
+    const mine = myTeacherRecord();
+    const myBatches = myBatchIdSet();
+    list = list.filter(x => (mine && x.teacher_id === mine.id) ||
+      (!x.teacher_id && myBatches.has(x.batch_id)));
+  }
+  return list.sort((a, b) => String(a.start_time || "").localeCompare(String(b.start_time || "")));
+}
+function ttItemHtml(x, showDay) {
+  const mine = myTeacherRecord();
+  return `<div class="item"><div>
+    <div class="name">${esc(batchName(x.batch_id))}${x.subject ? " · " + esc(x.subject) : ""}
+      ${mine && x.teacher_id === mine.id ? '<span class="badge">तुम्हारी class</span>' : ""}</div>
+    <div class="sub">${showDay ? DAY_NAMES[x.day_of_week] + " · " : ""}${ttTime(x.start_time)}${x.end_time ? "–" + ttTime(x.end_time) : ""}${x.teacher_id ? " · " + esc(teacherName(x.teacher_id)) : ""}${x.note ? " · " + esc(x.note) : ""}</div></div>
+    ${isAdmin() ? `<div class="row">
+      <button class="btn small ghost" onclick="editTimetable('${x.id}')">बदलो</button>
+      <button class="btn small danger" onclick="deleteTimetable('${x.id}')">हटाओ</button></div>` : ""}
+  </div>`;
+}
+function renderTodayClasses() {
+  const box = $("dashTodayClasses"); if (!box) return;
+  if (!timetableReady) { box.innerHTML = TT_NOTICE; return; }
+  const list = todayClasses();
+  box.innerHTML = list.length ? list.map(x => ttItemHtml(x, false)).join("")
+    : '<p class="muted">आज कोई class नहीं है।</p>';
+}
+function renderTimetable() {
+  renderTodayClasses();
+  const box = $("ttList"); if (!box) return;
+  $("ttNotice").innerHTML = timetableReady ? "" : TT_NOTICE;
+  const todayList = todayClasses();
+  $("ttToday").innerHTML = `<h2>आज की class — ${DAY_NAMES[new Date().getDay()]}</h2>` +
+    (todayList.length ? todayList.map(x => ttItemHtml(x, false)).join("")
+      : '<p class="muted">आज कोई class नहीं है।</p>');
+  const list = timetable.filter(x => x.active && !x.deleted_at);
+  box.innerHTML = list.length ? DAY_ORDER.map(dow => {
+    const dayList = list.filter(x => x.day_of_week === dow)
+      .sort((a, b) => String(a.start_time || "").localeCompare(String(b.start_time || "")));
+    if (!dayList.length) return "";
+    return `<h2 style="margin-top:14px">${DAY_NAMES[dow]}</h2>` +
+      dayList.map(x => ttItemHtml(x, false)).join("");
+  }).join("") : '<p class="muted">अभी timetable में कोई class नहीं है — पहली class जोड़ो।</p>';
+  if ($("ttAddBtn")) $("ttAddBtn").style.display = isAdmin() ? "" : "none";
+  const tSel = $("ttTeacher");
+  if (tSel) {
+    const cur = tSel.value;
+    tSel.innerHTML = '<option value="">— teacher चुनो —</option>' +
+      teachers.filter(x => x.active && !x.deleted_at)
+        .map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+    if ([...tSel.options].some(o => o.value === cur)) tSel.value = cur;
+  }
+}
+window.openTtForm = () => {
+  if (!isAdmin()) return toast("Timetable सिर्फ़ Admin/Principal set कर सकते हैं।");
+  $("ttId").value = ""; $("ttFormTitle").textContent = "Class जोड़ो";
+  $("ttDay").value = String(new Date().getDay());
+  ["ttStart","ttEnd","ttSubject","ttNote"].forEach(i => $(i).value = "");
+  $("ttTeacher").value = ""; $("ttErr").textContent = "";
+  showTtPart("part-ttForm");
+};
+window.editTimetable = id => {
+  const x = timetable.find(v => v.id === id); if (!x) return;
+  $("ttId").value = x.id; $("ttFormTitle").textContent = "Class बदलो";
+  $("ttBatch").value = x.batch_id; $("ttDay").value = String(x.day_of_week);
+  $("ttStart").value = ttTime(x.start_time); $("ttEnd").value = ttTime(x.end_time);
+  $("ttSubject").value = x.subject || ""; $("ttTeacher").value = x.teacher_id || "";
+  $("ttNote").value = x.note || ""; $("ttErr").textContent = "";
+  showTtPart("part-ttForm");
+};
+if ($("ttAddBtn")) $("ttAddBtn").onclick = () => window.openTtForm();
+if ($("ttCancel")) $("ttCancel").onclick = () => showTtPart("part-ttList");
+if ($("ttSave")) $("ttSave").onclick = async () => {
+  const err = m => $("ttErr").textContent = m;
+  if (!timetableReady) return err("Timetable चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।");
+  if (!isAdmin()) return err("Timetable सिर्फ़ Admin/Principal set कर सकते हैं।");
+  const batchId = $("ttBatch").value;
+  if (!batchId) return err("Batch चुनो।");
+  const start = $("ttStart").value || null, end = $("ttEnd").value || null;
+  if (start && end && end <= start) return err("ख़त्म समय शुरू समय से बाद का रखो।");
+  const id = $("ttId").value;
+  const rec = { batch_id: batchId, day_of_week: Number($("ttDay").value),
+    start_time: start, end_time: end,
+    subject: $("ttSubject").value.trim() || null,
+    teacher_id: $("ttTeacher").value || null,
+    note: $("ttNote").value.trim() || null, active: true,
+    updated_at: new Date().toISOString() };
+  let before = null, after, error;
+  if (id) { before = timetable.find(x => x.id === id);
+    ({ data: after, error } = await sb.from("timetable").update(rec).eq("id", id).select().single());
+  } else ({ data: after, error } = await sb.from("timetable").insert(rec).select().single());
+  if (error) return err(error.message);
+  await logAction(id ? "update" : "insert", "timetable", after.id,
+    (id ? "Timetable class बदली: " : "Timetable class जोड़ी: ") +
+    batchName(batchId) + " · " + DAY_NAMES[rec.day_of_week] +
+    (rec.subject ? " · " + rec.subject : ""), before, after);
+  await refreshAll();
+  toast(id ? "Class बदल गई" : "Class save हो गई", true);
+  showTtPart("part-ttList");
+};
+window.deleteTimetable = async id => {
+  const x = timetable.find(v => v.id === id); if (!x) return;
+  if (!confirm(`"${batchName(x.batch_id)}${x.subject ? " · " + x.subject : ""}" (${DAY_NAMES[x.day_of_week]}) class timetable से हटाऊँ?`)) return;
+  const { data: after, error } = await sb.from("timetable")
+    .update({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", "timetable", id,
+    "Timetable class हटाई: " + batchName(x.batch_id) + " · " + DAY_NAMES[x.day_of_week], x, after);
+  await refreshAll(); toast("Class हट गई", true);
+};
 
 // ---------- Teacher / Staff poori jaankari (Staff Plus) ----------
 // Qualification/experience/DOB/gender/address/joining/full-part time
