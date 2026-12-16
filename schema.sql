@@ -1427,3 +1427,50 @@ set monthly_fee = case
 where monthly_fee = 0 and fee_amount > 0;
 comment on column public.batches.monthly_fee is
   'Batch ki mahine ki fees — fees jama karte samay pre-fill hoti hai';
+
+
+-- ---------- eSkooly se aage: fee heads / previous balance / remark / bonus ----------
+-- (schema_eskooly_gaps.sql — purane database par wahi file alag se chalao)
+create table if not exists public.fee_heads (
+  id uuid primary key default gen_random_uuid(),
+  batch_id uuid references public.batches(id) on delete cascade,
+  head text not null check (head in
+    ('Admission','Registration','Books','Notes','Test Series','Fine','Other')),
+  amount numeric(10,2) not null default 0 check (amount >= 0),
+  active boolean not null default true,
+  deleted_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists idx_fee_heads_batch_head
+  on public.fee_heads(coalesce(batch_id, '00000000-0000-0000-0000-000000000000'::uuid), head)
+  where deleted_at is null;
+insert into public.fee_heads (batch_id, head, amount)
+select null, h, 0
+from unnest(array['Admission','Registration','Books','Notes','Test Series','Fine','Other']) as h
+where not exists (
+  select 1 from public.fee_heads f
+  where f.batch_id is null and f.head = h and f.deleted_at is null);
+alter table public.fee_heads enable row level security;
+drop policy if exists fee_heads_select on public.fee_heads;
+drop policy if exists fee_heads_admin_insert on public.fee_heads;
+drop policy if exists fee_heads_admin_update on public.fee_heads;
+drop policy if exists fee_heads_super_delete on public.fee_heads;
+create policy fee_heads_select on public.fee_heads for select to authenticated
+  using (public.is_active_user());
+create policy fee_heads_admin_insert on public.fee_heads for insert to authenticated
+  with check (public.is_admin());
+create policy fee_heads_admin_update on public.fee_heads for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+create policy fee_heads_super_delete on public.fee_heads for delete to authenticated
+  using (public.is_super_admin());
+alter table public.fees_payments
+  add column if not exists heads jsonb not null default '[]'::jsonb;
+alter table public.fees_payments
+  add column if not exists previous_balance numeric(10,2) not null default 0;
+alter table public.attendance
+  add column if not exists remark text;
+alter table public.staff_payments
+  add column if not exists bonus numeric(10,2) not null default 0;
+alter table public.staff_payments
+  add column if not exists deduction numeric(10,2) not null default 0;
