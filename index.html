@@ -208,12 +208,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <h2>Student</h2>
       <input id="stuSearch" placeholder="नाम या Admission No. से खोजो…">
       <label>Batch से छाँटो</label><select id="stuBatchFilter"><option value="">सब batch</option></select>
-      <div class="chips" id="stuFilter">
-        <button class="chip on" data-f="active">Active</button>
-        <button class="chip" data-f="inactive">Inactive</button>
-        <button class="chip" data-f="all">सब</button>
-        <button class="chip" data-f="trash">Trash</button>
-      </div>
+      <p class="muted">यहाँ सिर्फ़ Active student दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाओ — गलती से नहीं होगा।</p>
       <div id="stuList"></div>
       <button class="btn" id="stuAddBtn">+ नया Student</button>
     </div>
@@ -271,8 +266,15 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="pick"><input id="feeStudentSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="feeStudent"><div class="pick-list hidden" id="feeStudentList"></div><div class="pick-chosen hidden" id="feeStudentChosen"></div></div>
       <div class="row">
         <div><label>महीना</label><input id="feeMonth" type="month"></div>
-        <div><label>तय रकम (₹)</label><input id="feeDue" inputmode="numeric"></div>
+        <div><label>तय रकम (₹) — एक महीने की</label><input id="feeDue" inputmode="numeric"></div>
       </div>
+      <label>Fees का प्रकार</label>
+      <select id="feeType"><option value="normal">सामान्य (एक महीना)</option><option value="advance">Advance (आगे के महीने)</option></select>
+      <div class="row hidden" id="feeAdvanceBox">
+        <div><label>कितने महीने की advance (1–12)</label><input id="feeAdvanceMonths" inputmode="numeric" value="3"></div>
+        <div><label>Advance / साल भर की छूट (₹)</label><input id="feeAdvanceDiscount" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <p class="muted hidden" id="feeAdvanceNote">Advance fees हर महीने की अलग entry बनेगी — defaulter और हिसाब सही रहेगा। साल भर की fees एक साथ देने पर छूट यहाँ लिखो, रकम अपने आप घट जाएगी।</p>
       <div class="row">
         <div><label>जमा रकम (₹)</label><input id="feePaid" inputmode="numeric"></div>
         <div><label>तारीख़</label><input id="feeDate" type="date"></div>
@@ -398,6 +400,17 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- MORE -->
   <section id="view-more" class="hidden">
+    <div class="card hidden" id="activeCard">
+      <h2>🔘 Active / Inactive</h2>
+      <p class="muted">Student, Teacher और Staff को Inactive करना, वापस Active करना और Delete (Trash) — सिर्फ़ यहीं से होगा, ताकि list में गलती से न दब जाए। हर काम पर पहले पूछा जाएगा।</p>
+      <input id="activeSearch" placeholder="नाम से खोजो…">
+      <h2 style="margin-top:16px">Student</h2><div id="activeStudents"></div>
+      <h2 style="margin-top:16px">Teacher</h2><div id="activeTeachers"></div>
+      <h2 style="margin-top:16px">Non-Teaching Staff</h2><div id="activeStaff"></div>
+      <h2 style="margin-top:16px">🎓 Alumni (पुराने / Pass-out student)</h2>
+      <p class="muted">जो student पढ़ाई पूरी करके चले गए, उन्हें यहाँ Alumni बनाओ — record सुरक्षित रहेगा, fees/attendance की list में नहीं आएँगे।</p>
+      <div id="alumniList"></div>
+    </div>
     <div class="card hidden" id="hisabCard">
       <h2>🧾 हिसाब — Income / Expense</h2>
       <div id="hisabNotice"></div>
@@ -526,12 +539,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <h2>🧹 Non-Teaching Staff</h2>
       <div id="staffNotice"></div>
       <input id="staffSearch" placeholder="नाम / पद से खोजो…">
-      <div class="chips" id="staffFilter">
-        <button class="chip on" data-f="active">Active</button>
-        <button class="chip" data-f="inactive">Inactive</button>
-        <button class="chip" data-f="all">सब</button>
-        <button class="chip" data-f="trash">Trash</button>
-      </div>
+      <p class="muted">यहाँ सिर्फ़ Active staff दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाओ।</p>
       <div id="staffList"></div>
       <button class="btn" id="staffAddBtn">+ नया Staff</button>
       <div class="hidden" id="staffForm">
@@ -582,6 +590,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
           <div><label>Bonus (₹)</label><input id="staffPayBonus" inputmode="numeric" placeholder="0"></div>
           <div><label>कटौती / Deduction (₹)</label><input id="staffPayDeduction" inputmode="numeric" placeholder="0"></div>
         </div>
+        <div id="payrollHeadsTick"></div>
         <div id="staffNetInfo" class="fee-break hidden"></div>
         <label>Note</label><input id="staffPayNote" placeholder="जैसे advance घर के काम के लिए">
         <button class="btn" id="staffPaySave" style="width:100%">Payment Save करो</button>
@@ -619,6 +628,101 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div id="userBatchNotice"></div><div id="userList"></div>
       <div class="err" id="userErr"></div>
     </div>
+
+    <div class="card hidden" id="enquiryCard">
+      <h2>📞 Admission Enquiry</h2>
+      <div id="enquiryNotice"></div>
+      <input type="hidden" id="enqId">
+      <div class="row"><div><label>नाम *</label><input id="enqName"></div>
+      <div><label>Mobile</label><input id="enqMobile" inputmode="tel"></div></div>
+      <div class="row"><div><label>Batch / Course</label><select id="enqBatch"><option value="">— batch चुनो —</option></select></div>
+      <div><label>Follow-up तारीख़</label><input id="enqFollow" type="date"></div></div>
+      <div class="row"><div><label>स्थिति</label><select id="enqStatus">
+        <option value="new">नई enquiry</option><option value="contacted">बात हो गई</option>
+        <option value="visit">Academy आए</option><option value="admitted">Admission हो गया</option>
+        <option value="not_interested">मन नहीं है</option></select></div>
+      <div><label>Note</label><input id="enqNote" placeholder="जैसे fees पूछी, demo माँगा…"></div></div>
+      <div class="row"><button class="btn" id="enqSave">Enquiry Save करो</button>
+      <button class="btn ghost hidden" id="enqCancel">रद्द</button></div>
+      <div class="err" id="enqErr"></div>
+      <label style="margin-top:10px">स्थिति से छाँटो</label><select id="enqFilter">
+        <option value="">सब enquiry</option><option value="new">नई enquiry</option>
+        <option value="contacted">बात हो गई</option><option value="visit">Academy आए</option>
+        <option value="admitted">Admission हो गया</option><option value="not_interested">मन नहीं है</option></select>
+      <div id="enqList" style="margin-top:8px"></div>
+    </div>
+    <div class="card hidden" id="leaveCard">
+      <h2>🌴 Leave (छुट्टी)</h2>
+      <div id="leaveNotice"></div>
+      <p class="muted">Teacher/Staff अपनी छुट्टी यहाँ माँगें, Admin/Principal मंज़ूर या नामंज़ूर करेंगे।</p>
+      <div class="row"><div><label>किसकी छुट्टी</label><select id="leavePerson"></select></div>
+      <div><label>कारण</label><input id="leaveReason" placeholder="जैसे घर का काम, तबीयत…"></div></div>
+      <div class="row"><div><label>कब से</label><input id="leaveFrom" type="date"></div>
+      <div><label>कब तक</label><input id="leaveTo" type="date"></div></div>
+      <button class="btn" id="leaveSave">छुट्टी माँगो</button>
+      <div class="err" id="leaveErr"></div>
+      <div id="leaveList" style="margin-top:8px"></div>
+    </div>
+    <div class="card hidden" id="payrollHeadsCard">
+      <h2>🧾 Payroll Heads — Allowance / Deduction</h2>
+      <p class="muted">HRA, यात्रा भत्ता, PF, देर से आने की कटौती जैसे head एक बार तय करो — salary देते समय tick करते ही Bonus/कटौती में अपने आप जुड़ जाएँगे। यह सिर्फ़ Admin को दिखता है।</p>
+      <div id="payrollHeadsNotice"></div>
+      <input type="hidden" id="phId">
+      <div class="row"><div><label>Head का नाम *</label><input id="phName" placeholder="जैसे HRA, PF, यात्रा भत्ता"></div>
+      <div><label>प्रकार</label><select id="phType"><option value="allowance">Allowance (जुड़ेगा)</option><option value="deduction">Deduction (कटेगा)</option></select></div>
+      <div><label>रकम (₹)</label><input id="phAmt" inputmode="numeric"></div></div>
+      <div class="row"><button class="btn" id="phSave">Head Save करो</button>
+      <button class="btn ghost hidden" id="phCancel">रद्द</button></div>
+      <div class="err" id="phErr"></div>
+      <div id="phList" style="margin-top:8px"></div>
+    </div>
+    <div class="card hidden" id="noticeCard">
+      <h2>📢 Notice / Event</h2>
+      <div id="noticeNotice"></div>
+      <input type="hidden" id="noticeId">
+      <label>शीर्षक *</label><input id="noticeTitle" placeholder="जैसे रविवार को test, छुट्टी की सूचना…">
+      <label>विवरण</label><input id="noticeBody">
+      <div class="row"><div><label>तारीख़ (event हो तो)</label><input id="noticeDate" type="date"></div>
+      <div><label>किसके लिए</label><select id="noticeAudience">
+        <option value="all">सबके लिए</option><option value="students">Student</option>
+        <option value="teachers">Teacher</option><option value="staff">Staff</option></select></div></div>
+      <div class="row" id="noticeFormBtns"><button class="btn" id="noticeSave">Notice लगाओ</button>
+      <button class="btn ghost hidden" id="noticeCancel">रद्द</button></div>
+      <div class="err" id="noticeErr"></div>
+      <div id="noticeList" style="margin-top:8px"></div>
+    </div>
+    <div class="card hidden" id="visitorCard">
+      <h2>🚪 Visitor Register</h2>
+      <div id="visitorNotice"></div>
+      <input type="hidden" id="visId">
+      <div class="row"><div><label>Visitor का नाम *</label><input id="visName"></div>
+      <div><label>Mobile</label><input id="visMobile" inputmode="tel"></div></div>
+      <div class="row"><div><label>काम / कारण</label><input id="visPurpose" placeholder="जैसे admission enquiry, fees"></div>
+      <div><label>किससे मिलना है</label><input id="visMeet"></div></div>
+      <div class="row"><div><label>तारीख़</label><input id="visDate" type="date"></div>
+      <div><label>आने का समय</label><input id="visIn" type="time"></div>
+      <div><label>जाने का समय</label><input id="visOut" type="time"></div></div>
+      <div class="row"><button class="btn" id="visSave">Visitor Save करो</button>
+      <button class="btn ghost hidden" id="visCancel">रद्द</button></div>
+      <div class="err" id="visErr"></div>
+      <div id="visList" style="margin-top:8px"></div>
+    </div>
+    <div class="card hidden" id="inventoryCard">
+      <h2>📦 Inventory / Stock</h2>
+      <div id="inventoryNotice"></div>
+      <p class="muted">किताबें, copy, register, marker जैसी चीज़ों का stock रखो — आया तो Stock In, गया तो Stock Out, बची संख्या अपने आप सही रहेगी।</p>
+      <input type="hidden" id="invId">
+      <div class="row"><div><label>चीज़ का नाम *</label><input id="invName" placeholder="जैसे Maths copy, Register"></div>
+      <div><label>Category</label><input id="invCategory" placeholder="Books, Stationery…"></div></div>
+      <div class="row"><div><label>इकाई</label><input id="invUnit" placeholder="piece, packet…"></div>
+      <div><label>शुरू का stock</label><input id="invStock" inputmode="numeric" placeholder="0"></div>
+      <div><label>कम stock की चेतावनी (इतने से कम हो तो)</label><input id="invLow" inputmode="numeric" placeholder="5"></div></div>
+      <div class="row"><button class="btn" id="invSave">चीज़ Save करो</button>
+      <button class="btn ghost hidden" id="invCancel">रद्द</button></div>
+      <div class="err" id="invErr"></div>
+      <div id="invList" style="margin-top:8px"></div>
+      <h2 style="margin-top:16px">हाल का stock आना-जाना</h2><div id="invMoveList"></div>
+    </div>
     <div class="card hidden" id="settingsCard">
       <h2>Settings / Data</h2>
       <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है। Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।</p>
@@ -634,6 +738,9 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <button class="btn ghost small" data-csv="staff_attendance">Staff Attendance CSV</button>
         <button class="btn ghost small" data-csv="income_entries">Income CSV</button>
         <button class="btn ghost small" data-csv="expenses">Expense CSV</button>
+        <button class="btn ghost small" data-csv="enquiries">Enquiry CSV</button>
+        <button class="btn ghost small" data-csv="visitors">Visitor CSV</button>
+        <button class="btn ghost small" data-csv="inventory_items">Stock CSV</button>
       </div>
     </div>
     <div class="card"><h2>History (किसने, कब, क्या)</h2><div id="historyList"></div></div>
@@ -679,6 +786,9 @@ let feePaidDirty = false;  // fees जमा रकम user ne haath se badli ha
 let feePaymentsCache = []; // हाल की fees (पहले से जमा जाँच के लिए)
 let feeHeads = [], feeHeadsReady = false; // fee_heads table (migration na chala ho to false)
 let attRemark = {};        // student_id -> leave reason (optional)
+let enquiries = [], leaveRequests = [], payrollHeads = [], notices = [], visitors = [];
+let inventoryItems = [], inventoryMoves = [];
+let proReady = {};         // table -> migration chala hai ya nahi
 const FEE_HEAD_NAMES = ["Admission","Registration","Books","Notes","Test Series","Fine","Other"];
 
 // ---------- Search-select: नाम के अक्षर लिखो, list आएगी ----------
@@ -1157,6 +1267,162 @@ const I18N = [
 ["Admission तारीख़: ","Admission date: "],
 ["Fees: हर महीने की 7 तारीख़ तक जमा करें, उसके बाद ₹100 late fee लगेगा।","Fees: please deposit by the 7th of every month; after that a ₹100 late fee applies."],
 ["संपर्क: 89594 83233","Contact: 89594 83233"],
+["तय रकम (₹) — एक महीने की", "Amount due (₹) — for one month"],
+["Fees का प्रकार", "Fees type"],
+["सामान्य (एक महीना)", "Normal (one month)"],
+["Advance (आगे के महीने)", "Advance (coming months)"],
+["कितने महीने की advance (1–12)", "Advance for how many months (1–12)"],
+["Advance / साल भर की छूट (₹)", "Advance / full-year discount (₹)"],
+["Advance fees हर महीने की अलग entry बनेगी — defaulter और हिसाब सही रहेगा। साल भर की fees एक साथ देने पर छूट यहाँ लिखो, रकम अपने आप घट जाएगी।", "Advance fees will be entered month by month, so defaulters and accounts stay correct. For full-year fees paid at once, write the discount here and the amount will reduce automatically."],
+["Advance ", "Advance "],
+[" महीने (", " months ("],
+[" तक) × ₹", " ) × ₹"],
+["− Advance / साल भर की छूट ₹", "− Advance / full-year discount ₹"],
+["Advance fees जमा हो गई — ", "Advance fees collected — "],
+["Advance fees जमा: ", "Advance fees collected: "],
+[" महीने, ", " months, "],
+[" से ", " to "],
+["Advance fees: ", "Advance fees: "],
+["Advance / साल भर की छूट: ₹", "Advance / full-year discount: ₹"],
+["यहाँ सिर्फ़ Active student दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाओ — गलती से नहीं होगा।", "Only active students are shown here. For inactive/delete, go to More → Active / Inactive — so it never happens by mistake."],
+["यहाँ सिर्फ़ Active staff दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाओ।", "Only active staff are shown here. For inactive/delete, go to More → Active / Inactive."],
+["Student, Teacher और Staff को Inactive करना, वापस Active करना और Delete (Trash) — सिर्फ़ यहीं से होगा, ताकि list में गलती से न दब जाए। हर काम पर पहले पूछा जाएगा।", "Making students, teachers and staff inactive, active again, and deleting (trash) happens only from here, so it is never tapped by mistake in a list. You will be asked before every action."],
+["नाम से खोजो…", "Search by name…"],
+["🎓 Alumni (पुराने / Pass-out student)", "🎓 Alumni (former / pass-out students)"],
+["जो student पढ़ाई पूरी करके चले गए, उन्हें यहाँ Alumni बनाओ — record सुरक्षित रहेगा, fees/attendance की list में नहीं आएँगे।", "Mark students who have finished and left as alumni here — their record stays safe and they will not appear in fees/attendance lists."],
+["Alumni बनाओ", "Make alumni"],
+["वापस Active", "Make active again"],
+["अभी कोई Alumni नहीं है। ऊपर student के सामने \"Alumni बनाओ\" दबाओ।", "No alumni yet. Tap \"Make alumni\" next to a student above."],
+["कोई teacher नहीं मिला।", "No teacher found."],
+["कोई staff नहीं मिला।", "No staff found."],
+[" को Inactive करूँ?", " — make inactive?"],
+[" को Active करूँ?", " — make active?"],
+[" को Inactive (login बंद हो जाएगा) करूँ?", " — make inactive (login will stop)?"],
+[" को Alumni (pass-out) बनाऊँ? Record सुरक्षित रहेगा, fees/attendance list में नहीं आएगा।", " — mark as alumni (pass-out)? The record stays safe and will not appear in fees/attendance lists."],
+["Alumni बना: ", "Marked alumni: "],
+["Alumni बन गया 🎓", "Marked as alumni 🎓"],
+["Alumni बन गया — left_reason के लिए schema_pro_features.sql Run करना बाकी है।", "Marked alumni — run schema_pro_features.sql for the left reason."],
+["Teacher वापस आया (Inactive): ", "Teacher restored (inactive): "],
+["यह हिस्सा चालू नहीं हुआ है — Supabase SQL Editor में schema_pro_features.sql Run करना बाकी है। बाकी system चलता रहेगा।", "This part is not switched on yet — run schema_pro_features.sql in the Supabase SQL Editor. The rest of the system keeps working."],
+["📞 Admission Enquiry", "📞 Admission Enquiry"],
+["Batch / Course", "Batch / Course"],
+["Follow-up तारीख़", "Follow-up date"],
+["स्थिति", "Status"],
+["नई enquiry", "New enquiry"],
+["बात हो गई", "Spoke to them"],
+["Academy आए", "Visited the academy"],
+["Admission हो गया", "Admitted"],
+["मन नहीं है", "Not interested"],
+["जैसे fees पूछी, demo माँगा…", "e.g. asked fees, wanted a demo…"],
+["Enquiry Save करो", "Save enquiry"],
+["स्थिति से छाँटो", "Filter by status"],
+["सब enquiry", "All enquiries"],
+["Follow-up बीत गया", "Follow-up overdue"],
+["Admission करो", "Admit"],
+["कोई enquiry नहीं है।", "No enquiries yet."],
+["Enquiry बदली: ", "Enquiry updated: "],
+["Enquiry आई: ", "New enquiry: "],
+["Enquiry save हो गई", "Enquiry saved"],
+[" का admission करूँ? Student बन जाएगा और enquiry \"Admission हो गया\" हो जाएगी।", " — admit them? A student will be created and the enquiry will be marked admitted."],
+["Enquiry से admission: ", "Admission from enquiry: "],
+["Enquiry से admission हुआ: ", "Admitted from enquiry: "],
+["Admission हो गया 🎉", "Admission done 🎉"],
+["🌴 Leave (छुट्टी)", "🌴 Leave"],
+["Teacher/Staff अपनी छुट्टी यहाँ माँगें, Admin/Principal मंज़ूर या नामंज़ूर करेंगे।", "Teachers/staff request leave here; Admin/Principal approves or rejects."],
+["किसकी छुट्टी", "Whose leave"],
+["कारण", "Reason"],
+["जैसे घर का काम, तबीयत…", "e.g. family work, health…"],
+["कब से", "From"],
+["कब तक", "To"],
+["छुट्टी माँगो", "Request leave"],
+["मंज़ूरी बाकी", "Awaiting approval"],
+["मंज़ूर", "Approved"],
+["नामंज़ूर", "Rejected"],
+["— तुम्हारा नाम teacher/staff list में नहीं है, Admin से कहो —", "— your name is not in the teacher/staff list, ask the Admin —"],
+["कोई छुट्टी नहीं माँगी गई।", "No leave requested yet."],
+["पहले किसकी छुट्टी है, वह चुनो।", "First choose whose leave it is."],
+["तारीख़ सही डालो — कब से, कब तक।", "Enter valid dates — from and to."],
+["छुट्टी माँगी: ", "Leave requested: "],
+["छुट्टी की अर्ज़ी चली गई", "Leave request sent"],
+["छुट्टी मंज़ूर", "Leave approved"],
+["छुट्टी नामंज़ूर", "Leave rejected"],
+["🧾 Payroll Heads — Allowance / Deduction", "🧾 Payroll Heads — Allowance / Deduction"],
+["HRA, यात्रा भत्ता, PF, देर से आने की कटौती जैसे head एक बार तय करो — salary देते समय tick करते ही Bonus/कटौती में अपने आप जुड़ जाएँगे। यह सिर्फ़ Admin को दिखता है।", "Set heads like HRA, travel allowance, PF or late deduction once — tick them while paying salary and bonus/deduction fills automatically. Only the Admin sees this."],
+["Head का नाम *", "Head name *"],
+["जैसे HRA, PF, यात्रा भत्ता", "e.g. HRA, PF, travel allowance"],
+["Allowance (जुड़ेगा)", "Allowance (added)"],
+["Deduction (कटेगा)", "Deduction (deducted)"],
+["Head Save करो", "Save head"],
+["कोई payroll head नहीं है — HRA, PF जैसा head जोड़ो।", "No payroll heads yet — add a head like HRA or PF."],
+["Head का नाम और रकम लिखो।", "Write the head name and amount."],
+["Payroll head: ", "Payroll head: "],
+["Head save हो गया", "Head saved"],
+["Payroll head बंद: ", "Payroll head off: "],
+["Payroll head चालू: ", "Payroll head on: "],
+["Payroll heads — tick करो, Bonus/कटौती अपने आप भरेगी", "Payroll heads — tick to fill bonus/deduction automatically"],
+["📢 Notice / Event", "📢 Notice / Event"],
+["शीर्षक *", "Title *"],
+["जैसे रविवार को test, छुट्टी की सूचना…", "e.g. Sunday test, holiday notice…"],
+["विवरण", "Details"],
+["तारीख़ (event हो तो)", "Date (if an event)"],
+["किसके लिए", "For whom"],
+["सबके लिए", "Everyone"],
+["Notice लगाओ", "Post notice"],
+["कोई notice नहीं है।", "No notices yet."],
+["शीर्षक ज़रूरी है।", "Title is required."],
+["Notice: ", "Notice: "],
+["Notice लग गया", "Notice posted"],
+["🚪 Visitor Register", "🚪 Visitor Register"],
+["Visitor का नाम *", "Visitor name *"],
+["काम / कारण", "Work / reason"],
+["जैसे admission enquiry, fees", "e.g. admission enquiry, fees"],
+["किससे मिलना है", "Whom to meet"],
+["आने का समय", "In time"],
+["जाने का समय", "Out time"],
+["Visitor Save करो", "Save visitor"],
+["कोई visitor नहीं आया।", "No visitors yet."],
+["गया (Out)", "Left (Out)"],
+["अभी अंदर है", "still inside"],
+["आया ", "in "],
+["गया ", "out "],
+["मिलना: ", "to meet: "],
+["Visitor का नाम ज़रूरी है।", "Visitor name is required."],
+["Visitor: ", "Visitor: "],
+["Visitor save हो गया", "Visitor saved"],
+["Visitor गया", "Visitor left"],
+["Out समय लग गया: ", "Out time marked: "],
+["📦 Inventory / Stock", "📦 Inventory / Stock"],
+["किताबें, copy, register, marker जैसी चीज़ों का stock रखो — आया तो Stock In, गया तो Stock Out, बची संख्या अपने आप सही रहेगी।", "Keep stock of books, copies, registers, markers — Stock In when it arrives, Stock Out when it goes, and the remaining count stays correct."],
+["चीज़ का नाम *", "Item name *"],
+["जैसे Maths copy, Register", "e.g. Maths copy, register"],
+["इकाई", "Unit"],
+["piece, packet…", "piece, packet…"],
+["शुरू का stock", "Opening stock"],
+["कम stock की चेतावनी (इतने से कम हो तो)", "Low-stock warning (below this)"],
+["चीज़ Save करो", "Save item"],
+["हाल का stock आना-जाना", "Recent stock in/out"],
+["Stock कम है", "Low stock"],
+["बचा stock ", "stock left "],
+["कोई चीज़ stock में नहीं है।", "Nothing in stock yet."],
+["अभी stock आना-जाना नहीं हुआ।", "No stock movement yet."],
+["चीज़ का नाम ज़रूरी है।", "Item name is required."],
+["Stock चीज़: ", "Stock item: "],
+[" कितना आया (Stock In)? संख्या लिखो। बचा stock: ", " — how much came in (Stock In)? Write the number. Stock left: "],
+[" कितना गया (Stock Out)? संख्या लिखो। बचा stock: ", " — how much went out (Stock Out)? Write the number. Stock left: "],
+["संख्या सही नहीं — कुछ नहीं हुआ।", "Invalid number — nothing happened."],
+["Stock सिर्फ़ ", "Stock is only "],
+[" है — इतना नहीं जा सकता।", " — that much cannot go out."],
+["Note (चाहो तो लिखो, खाली छोड़ सकते हो):", "Note (optional):"],
+["Stock आ गया", "Stock received"],
+["Stock चला गया", "Stock issued"],
+["⬇️ आया", "⬇️ In"],
+["⬆️ गया", "⬆️ Out"],
+["हटाया: ", "Deleted: "],
+[" हटाऊँ? Record Trash में जाएगा।", " — delete? The record will go to trash."],
+["Enquiry CSV", "Enquiry CSV"],
+["Visitor CSV", "Visitor CSV"],
+["Stock CSV", "Stock CSV"],
+[" महीने", " months"],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1402,6 +1668,8 @@ async function afterLogin(user) {
   $("issueDate").value = today();
   $("hisabMonth").value = thisMonth(); $("hisabYear").value = today().slice(0,4);
   $("incDate").value = today(); $("expDate").value = today();
+  $("enqFollow").value = today(); $("leaveFrom").value = today(); $("leaveTo").value = today();
+  $("visDate").value = today();
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
   $("settingsCard").classList.toggle("hidden", !isSuperAdmin());
   $("userCard").classList.toggle("hidden", !isSuperAdmin());
@@ -1415,7 +1683,7 @@ function showView(v) {
     b.classList.toggle("on", b.dataset.view === v));
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
-  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); }
+  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); }
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
@@ -1444,7 +1712,7 @@ async function refreshAllInner() {
   const [b, s, t] = await Promise.all([
     sb.from("batches").select("*").is("deleted_at", null).order("name"),
     sb.from("students").select("*").order("name"),
-    sb.from("teachers").select("*").is("deleted_at", null).order("name"),
+    sb.from("teachers").select("*").order("name"),
   ]);
   batches = b.data || []; students = s.data || []; teachers = t.data || [];
   const [lm, lp, bk, bi, ls] = await Promise.all([
@@ -1494,7 +1762,23 @@ async function refreshAllInner() {
   } else { hisabReady = false; sessions = []; incomeEntries = []; expenses = []; recurringExpenses = []; hisabFees = []; }
   { const fh = await sb.from("fee_heads").select("*").is("deleted_at", null);
     feeHeadsReady = !fh.error; feeHeads = fh.data || []; }
+  { // Pro features (migration na chala ho to notice, app tootta nahi)
+    const load = async (tbl, ord, asc) => {
+      let q = sb.from(tbl).select("*").is("deleted_at", null);
+      if (ord) q = q.order(ord, { ascending: !!asc });
+      const r = await q.limit(500);
+      proReady[tbl] = !r.error;
+      return r.data || [];
+    };
+    [enquiries, leaveRequests, notices, visitors, inventoryItems, inventoryMoves] =
+      await Promise.all([load("enquiries","follow_up_date",true), load("leave_requests","from_date",false),
+        load("notices","created_at",false), load("visitors","visit_date",false),
+        load("inventory_items","name",true), load("inventory_moves","created_at",false)]);
+    payrollHeads = isSuperAdmin() ? await load("payroll_heads","name",true) : [];
+    if (!isSuperAdmin()) proReady.payroll_heads = true;
+  }
   fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches(); renderStaff(); renderUsers();
+  renderActiveScreen(); renderPro();
   renderCombinedAttendance();
   renderAttendance(); renderFeeForm(); renderLibrary(); renderHisab(); renderDashboard();
 }
@@ -1716,17 +2000,14 @@ function fillBatchSelects() {
   const curH = $("headBatch").value;
   $("headBatch").innerHTML = '<option value="">सब batch के लिए</option>' + opts;
   if ([...$("headBatch").options].some(o => o.value === curH)) $("headBatch").value = curH;
+  const curE = $("enqBatch").value;
+  $("enqBatch").innerHTML = '<option value="">— batch चुनो —</option>' + opts;
+  if ([...$("enqBatch").options].some(o => o.value === curE)) $("enqBatch").value = curE;
   renderHeadInputs();
 }
 function renderStudents() {
   const q = $("stuSearch").value.trim().toLowerCase();
-  let list = students.filter(s => {
-    if (stuFilterVal === "trash") return !!s.deleted_at;
-    if (s.deleted_at) return false;
-    if (stuFilterVal === "active") return s.active;
-    if (stuFilterVal === "inactive") return !s.active;
-    return true;
-  }).filter(s => !$("stuBatchFilter").value || s.batch_id === $("stuBatchFilter").value)
+  let list = students.filter(s => s.active && !s.deleted_at).filter(s => !$("stuBatchFilter").value || s.batch_id === $("stuBatchFilter").value)
   .filter(s => !q || s.name.toLowerCase().includes(q) || (s.admission_no||"").toLowerCase().includes(q) || (s.mobile||"").includes(q));
   $("stuList").innerHTML = list.length ? list.map(s => `
     <div class="item"><div>
@@ -1739,13 +2020,9 @@ function renderStudents() {
       ${s.admission_date ? "<br>Admission: " + esc(s.admission_date) : ""}${s.address ? "<br>" + esc(s.address) : ""}
       </div></details>
     </div><div class="row" style="flex:0 0 auto">
-      ${s.deleted_at
-        ? (isSuperAdmin() ? `<button class="btn small" onclick="restoreStudent('${s.id}')">Restore</button>` : "")
-        : `<button class="btn small ghost" onclick="editStudent('${s.id}')">बदलो</button>
-           <button class="btn small ${s.active ? "amber" : ""}" onclick="toggleStudent('${s.id}')">${s.active ? "Inactive" : "Active"}</button>
-           <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
-           <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
-           ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteStudent('${s.id}')">हटाओ</button>` : ""}`}
+      <button class="btn small ghost" onclick="editStudent('${s.id}')">बदलो</button>
+      <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
+      <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
     </div></div>`).join("")
     : '<p class="muted">कोई student नहीं मिला।</p>';
   $("stuAddBtn").style.display = isAdmin() ? "" : "none";
@@ -1757,10 +2034,6 @@ $("stuBatch").onchange = () => {  // batch chunte hi uski fees hint me dikhe
   const f = batchMonthlyFee(b);
   $("stuFee").placeholder = f ? "Batch fees ₹" + f : "";
 };
-document.querySelectorAll("#stuFilter .chip").forEach(c => c.onclick = () => {
-  document.querySelectorAll("#stuFilter .chip").forEach(x => x.classList.remove("on"));
-  c.classList.add("on"); stuFilterVal = c.dataset.f; renderStudents();
-});
 $("stuAddBtn").onclick = () => {
   $("stuId").value = ""; $("stuFormTitle").textContent = "नया Student";
   ["stuName","stuParent","stuMobile","stuClass","stuFee","stuAddress","stuAdmNo","stuFather","stuMother","stuFatherMob","stuMotherMob","stuFatherOcc","stuMotherOcc","stuDob","stuGender","stuReligion","stuCategory","stuAdmDate","stuDiscount"].forEach(i => $(i).value = "");
@@ -1818,6 +2091,7 @@ $("stuSave").onclick = async () => {
 };
 window.toggleStudent = async id => {
   const s = students.find(x => x.id === id);
+  if (!confirm(`"${s.name}" को ${s.active ? "Inactive" : "Active"} करूँ?`)) return;
   const { data: after, error } = await sb.from("students")
     .update({active: !s.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
   if (error) return toast(error.message);
@@ -2119,6 +2393,12 @@ function feeStudentChanged() {
   feeBreakdown(c);
   feeLateChanged();
 }
+const feeAdvanceMonths = () => $("feeType").value === "advance"
+  ? Math.min(Math.max(parseInt($("feeAdvanceMonths").value || "1", 10) || 1, 1), 12) : 1;
+const addMonths = (month, n) => {
+  const d = new Date(month + "-01T00:00:00"); d.setMonth(d.getMonth() + n);
+  return d.toLocaleDateString("en-CA").slice(0, 7);
+};
 function feeBreakdown(c) {
   const s = students.find(x => x.id === $("feeStudent").value);
   if (!s) { $("feeBreak").classList.add("hidden"); return; }
@@ -2132,12 +2412,16 @@ function feeBreakdown(c) {
   const paidThisMonth = feePaymentsCache
     .filter(f => f.student_id === s.id && f.month === month)
     .reduce((a, f) => a + Number(f.amount_paid), 0);
-  const total = due + headsTotal + prev + late;
+  const months = feeAdvanceMonths();
+  const advDiscount = months > 1 ? Math.min(Number($("feeAdvanceDiscount").value || 0), due * months) : 0;
+  const total = due * months + headsTotal + prev + late - advDiscount;
   $("feeBreak").classList.remove("hidden");
   $("feeBreak").innerHTML =
     (c.base || due ? `${c.own ? "Student की तय fees" : "Batch की fees"} ₹${c.base.toLocaleString("en-IN")}` +
       (c.discount ? ` − छूट ₹${c.discount.toLocaleString("en-IN")}` : "") +
       ` = तय रकम ₹${due.toLocaleString("en-IN")}` +
+      (months > 1 ? `<br>Advance ${months} महीने (${month} से ${addMonths(month, months - 1)} तक) × ₹${due.toLocaleString("en-IN")} = ₹${(due * months).toLocaleString("en-IN")}` : "") +
+      (advDiscount ? `<br>− Advance / साल भर की छूट ₹${advDiscount.toLocaleString("en-IN")}` : "") +
       heads.map(h => `<br>+ ${esc(h.head)} ₹${h.amount.toLocaleString("en-IN")}`).join("") +
       (prev ? `<br>+ पिछला बाकी (Previous Balance) ₹${prev.toLocaleString("en-IN")}` : "") +
       (late ? `<br>+ late fee ₹100` : "") +
@@ -2163,38 +2447,74 @@ function feeLateChanged() {
 $("feeDate").onchange = feeLateChanged;
 $("feeWaive").onchange = feeLateChanged;
 $("feeMonth").onchange = () => { if ($("feeStudent").value) feeBreakdown(); };
+$("feeType").onchange = () => {
+  const adv = $("feeType").value === "advance";
+  $("feeAdvanceBox").classList.toggle("hidden", !adv);
+  $("feeAdvanceNote").classList.toggle("hidden", !adv);
+  feePaidDirty = false;
+  if ($("feeStudent").value) feeBreakdown();
+};
+$("feeAdvanceMonths").oninput = () => { feePaidDirty = false; feeBreakdown(); };
+$("feeAdvanceDiscount").oninput = () => { feePaidDirty = false; feeBreakdown(); };
 $("feeDue").oninput = () => feeBreakdown();
 $("feePaid").oninput = () => { feePaidDirty = true; };
 $("defMonth").onchange = renderFeesLists;
 $("feeSave").onclick = async () => {
   const sid = $("feeStudent").value;
   if (!sid) return $("feeErr").textContent = "पहले नाम के अक्षर लिखकर student चुनो।";
-  if (Number($("feePaid").value || 0) <= 0)
+  const paidTotal = Number($("feePaid").value || 0);
+  if (paidTotal <= 0)
     return $("feeErr").textContent = "रकम लिखो — 0 से ज़्यादा होनी चाहिए।";
   $("feeErr").textContent = "";
   const paidOn = $("feeDate").value || today();
   const heads = feeHeadsChosen();
-  const prev = previousBalance(sid, $("feeMonth").value || thisMonth());
-  const rec = { student_id: sid, month: $("feeMonth").value || thisMonth(),
-    amount_due: Number($("feeDue").value || 0) +
-      heads.reduce((a, h) => a + h.amount, 0) + prev,
-    amount_paid: Number($("feePaid").value || 0),
-    late_fee: feeLateAmount(), late_fee_waived: $("feeWaive").checked, paid_on: paidOn,
-    method: $("feeMethod").value, collected_by: me.id,
-    heads, previous_balance: prev };
-  let { data: after, error } = await sb.from("fees_payments").insert(rec).select().single();
-  if (error && /(heads|previous_balance)/.test(error.message || "")) {
-    const { heads: _h, previous_balance: _p, ...oldRec } = rec;
-    ({ data: after, error } = await sb.from("fees_payments").insert(oldRec).select().single());
+  const headsTotal = heads.reduce((a, h) => a + h.amount, 0);
+  const startMonth = $("feeMonth").value || thisMonth();
+  const prev = previousBalance(sid, startMonth);
+  const months = feeAdvanceMonths();
+  const due = Number($("feeDue").value || 0);
+  const advDiscount = months > 1 ? Math.min(Number($("feeAdvanceDiscount").value || 0), due * months) : 0;
+  const groupId = months > 1 ? crypto.randomUUID() : null;
+  // Har mahine ki alag entry: pehle mahine me heads + pichhla baki + late fee,
+  // aakhri mahine me advance chhoot ghategi. Jama rakam mahine-dar-mahine bharegi.
+  let remaining = paidTotal;
+  const recs = [];
+  for (let i = 0; i < months; i++) {
+    const monthDue = due + (i === 0 ? headsTotal + prev : 0)
+      - (i === months - 1 ? advDiscount : 0);
+    const late = i === 0 ? feeLateAmount() : 0;
+    const pay = Math.min(remaining, Math.max(monthDue + late, 0));
+    remaining -= pay;
+    recs.push({ student_id: sid, month: addMonths(startMonth, i),
+      amount_due: Math.max(monthDue, 0), amount_paid: i === months - 1 ? pay + remaining : pay,
+      late_fee: late, late_fee_waived: $("feeWaive").checked, paid_on: paidOn,
+      method: $("feeMethod").value, collected_by: me.id,
+      heads: i === 0 ? heads : [], previous_balance: i === 0 ? prev : 0,
+      advance_group: groupId, advance_months: months > 1 ? months : null,
+      advance_discount: i === months - 1 ? advDiscount : 0 });
+  }
+  let { data: after, error } = await sb.from("fees_payments").insert(recs).select();
+  if (error && /(heads|previous_balance|advance_)/.test(error.message || "")) {
+    const oldRecs = recs.map(({ heads: _h, previous_balance: _p, advance_group: _g,
+      advance_months: _m, advance_discount: _d, ...r }) => r);
+    ({ data: after, error } = await sb.from("fees_payments").insert(oldRecs).select());
   }
   if (error) return $("feeErr").textContent = error.message;
+  after = (after || []).sort((a, b) => a.month.localeCompare(b.month));
   const s = students.find(x => x.id === sid);
-  await logAction("insert", "fees_payments", after.id,
-    `Fees जमा: ${s?.name} ₹${rec.amount_paid} (${after.receipt_no})`, null, after);
-  toast(`Fees जमा हो गई · Receipt ${after.receipt_no}`, true);
-  showReceipt("fees", after, s);
+  await logAction("insert", "fees_payments", after[0]?.id || null,
+    months > 1
+      ? `Advance fees जमा: ${s?.name} ₹${paidTotal} (${months} महीने, ${startMonth} से ${addMonths(startMonth, months - 1)})`
+      : `Fees जमा: ${s?.name} ₹${paidTotal} (${after[0]?.receipt_no})`, null, after);
+  toast(months > 1 ? `Advance fees जमा हो गई — ${months} महीने` : `Fees जमा हो गई · Receipt ${after[0]?.receipt_no}`, true);
+  if (months > 1) {
+    showReceipt("fees", { ...after[0], month: startMonth + " से " + addMonths(startMonth, months - 1),
+      amount_paid: paidTotal, advance_months: months, advance_discount: advDiscount,
+      receipt_no: after.map(r => r.receipt_no).filter(Boolean).join(", ") }, s);
+  } else showReceipt("fees", after[0], s);
   setPickerValue("feeStudent", ""); $("feeStudentSearch").value = "";
   $("feeDue").value = ""; $("feePaid").value = ""; $("feeBreak").classList.add("hidden");
+  $("feeType").value = "normal"; $("feeType").onchange();
   renderFeeHeadsForm(null);
   renderFeesLists(); renderDashboard();
 };
@@ -2211,6 +2531,8 @@ function receiptText(kind, r, person) {
   (Array.isArray(r.heads) ? r.heads : []).forEach(h =>
     lines.push(h.head + ": ₹" + Number(h.amount).toLocaleString("en-IN")));
   if (Number(r.previous_balance)) lines.push("पिछला बाकी: ₹" + Number(r.previous_balance).toLocaleString("en-IN"));
+  if (Number(r.advance_months) > 1) lines.push("Advance fees: " + r.advance_months + " महीने");
+  if (Number(r.advance_discount)) lines.push("Advance / साल भर की छूट: ₹" + Number(r.advance_discount).toLocaleString("en-IN"));
   if (r.late_fee) lines.push("Late fee: ₹" + Number(r.late_fee).toLocaleString("en-IN"));
   lines.push("तारीख़: " + r.paid_on, "तरीका: " + r.method,
     "Receipt नंबर: " + (r.receipt_no || ""), "धन्यवाद!");
@@ -2276,15 +2598,14 @@ async function renderFeesLists() {
 // ---------- Teachers ----------
 async function renderTeachers() {
   const { data: links } = await sb.from("batch_teachers").select("*");
-  $("teaList").innerHTML = teachers.length ? teachers.map(t => {
+  const activeTeachers = teachers.filter(t => t.active && !t.deleted_at);
+  $("teaList").innerHTML = activeTeachers.length ? activeTeachers.map(t => {
     const myB = (links || []).filter(l => l.teacher_id === t.id).map(l => batchName(l.batch_id)).join(", ");
     return `<div class="item"><div>
       <div class="name">${esc(t.name)} <span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span></div>
       <div class="sub">${esc(myB || "कोई batch नहीं")}${t.mobile ? " · " + esc(t.mobile) : ""}</div></div>
       ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
-        <button class="btn small ghost" onclick="editTeacher('${t.id}')">बदलो</button>
-        <button class="btn small ${t.active ? "amber" : ""}" onclick="toggleTeacher('${t.id}')">${t.active ? "Inactive" : "Active"}</button>
-        ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteTeacher('${t.id}')">हटाओ</button>` : ""}</div>` : ""}
+        <button class="btn small ghost" onclick="editTeacher('${t.id}')">बदलो</button></div>` : ""}
     </div>`;
   }).join("") : '<p class="muted">कोई teacher नहीं है।</p>';
   $("teaAddBtn").style.display = isAdmin() ? "" : "none";
@@ -2337,6 +2658,7 @@ $("teaSave").onclick = async () => {
 };
 window.toggleTeacher = async id => {
   const t = teachers.find(x => x.id === id);
+  if (!confirm(`"${t.name}" को ${t.active ? "Inactive (login बंद हो जाएगा)" : "Active"} करूँ?`)) return;
   const { data: after, error } = await sb.from("teachers")
     .update({active: !t.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
   if (error) return toast(error.message);
@@ -2355,6 +2677,15 @@ window.deleteTeacher = async id => {
   await refreshAll(); toast("Teacher हट गया", true);
 };
 
+window.restoreTeacher = async id => {
+  const t = teachers.find(x => x.id === id);
+  const { data: after, error } = await sb.from("teachers")
+    .update({deleted_at: null, active: false, updated_at: new Date().toISOString()}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("restore", "teachers", id, "Teacher वापस आया (Inactive): " + t.name, t, after);
+  await refreshAll(); toast("वापस आ गया — Active करना हो तो button दबाओ", true);
+};
+
 // ---------- Non-Teaching Staff ----------
 const staffName = id => (staff.find(x => x.id === id) || {}).name || "—";
 const staffSalary = id => Number(staffPrivate[id]?.monthly_salary ?? 0);
@@ -2365,24 +2696,14 @@ function renderStaff() {
   $("staffNotice").innerHTML = staffReady ? "" :
     '<p class="err">Staff की तालिकाएँ अभी database में नहीं बनी हैं — Supabase SQL Editor में schema_staff.sql चलाना होगा। बाकी system चलता रहेगा।</p>';
   const q = $("staffSearch").value.trim().toLowerCase();
-  const list = staff.filter(x => {
-    if (staffFilterVal === "trash") return !!x.deleted_at;
-    if (x.deleted_at) return false;
-    if (staffFilterVal === "active") return x.active;
-    if (staffFilterVal === "inactive") return !x.active;
-    return true;
-  }).filter(x => !q || (x.name + " " + (x.post || "")).toLowerCase().includes(q));
+  const list = staff.filter(x => x.active && !x.deleted_at).filter(x => !q || (x.name + " " + (x.post || "")).toLowerCase().includes(q));
   $("staffList").innerHTML = list.length ? list.map(x => `
     <div class="item"><div>
       <div class="name">${esc(x.name)} <span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>
       ${x.post ? `<span class="badge">${esc(x.post)}</span>` : ""}</div>
       <div class="sub">${x.mobile ? esc(x.mobile) + " · " : ""}${x.joining_date ? "जुड़ा " + esc(x.joining_date) : ""}${isSuperAdmin() && staffSalary(x.id) ? " · salary ₹" + staffSalary(x.id).toLocaleString("en-IN") + "/महीना" : ""}</div>
     </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
-      ${x.deleted_at
-        ? (isSuperAdmin() ? `<button class="btn small" onclick="restoreStaff('${x.id}')">Restore</button>` : "")
-        : `<button class="btn small ghost" onclick="editStaff('${x.id}')">बदलो</button>
-           <button class="btn small ${x.active ? "amber" : ""}" onclick="toggleStaff('${x.id}')">${x.active ? "Inactive" : "Active"}</button>
-           ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteStaff('${x.id}')">हटाओ</button>` : ""}` }
+      <button class="btn small ghost" onclick="editStaff('${x.id}')">बदलो</button>
     </div>` : ""}</div>`).join("")
     : '<p class="muted">कोई staff नहीं मिला।</p>';
   $("staffAddBtn").style.display = isAdmin() ? "" : "none";
@@ -2391,10 +2712,6 @@ function renderStaff() {
   renderStaffPay();
 }
 $("staffSearch").oninput = renderStaff;
-document.querySelectorAll("#staffFilter .chip").forEach(c => c.onclick = () => {
-  document.querySelectorAll("#staffFilter .chip").forEach(x => x.classList.remove("on"));
-  c.classList.add("on"); staffFilterVal = c.dataset.f; renderStaff();
-});
 $("staffAddBtn").onclick = () => {
   $("staffId").value = "";
   ["staffName","staffPost","staffMobile","staffEmail","staffSalary"].forEach(i => $(i).value = "");
@@ -2448,6 +2765,7 @@ $("staffSave").onclick = async () => {
 };
 window.toggleStaff = async id => {
   const x = staff.find(s => s.id === id);
+  if (!confirm(`"${x.name}" को ${x.active ? "Inactive (login बंद हो जाएगा)" : "Active"} करूँ?`)) return;
   const { data: after, error } = await sb.from("staff")
     .update({active: !x.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
   if (error) return toast(error.message);
@@ -3491,6 +3809,426 @@ $("sesSave").onclick = async () => {
   toast("नया session शुरू हो गया: " + name, true);
 };
 
+
+
+// ---------- Active / Inactive alag screen + Alumni ----------
+// Inactive/Delete sirf yahin se — main list me button nahi, galti nahi hogi.
+function activeRow(name, sub, status, toggleFn, deleteFn, restoreFn, id, extra) {
+  const badge = status === "trash" ? '<span class="badge off">Trash</span>'
+    : status === "active" ? '<span class="badge">Active</span>' : '<span class="badge off">Inactive</span>';
+  const btns = status === "trash"
+    ? (isSuperAdmin() ? `<button class="btn small" onclick="${restoreFn}('${id}')">Restore</button>` : "")
+    : `<button class="btn small ${status === "active" ? "amber" : ""}" onclick="${toggleFn}('${id}')">${status === "active" ? "Inactive" : "Active"}</button>
+       ${extra || ""}
+       ${isSuperAdmin() ? `<button class="btn small danger" onclick="${deleteFn}('${id}')">हटाओ</button>` : ""}`;
+  return `<div class="item"><div><div class="name">${esc(name)} ${badge}</div>
+    <div class="sub">${esc(sub || "")}</div></div>
+    <div class="row" style="flex:0 0 auto">${btns}</div></div>`;
+}
+function renderActiveScreen() {
+  if (!me) return;
+  $("activeCard").classList.toggle("hidden", !isAdmin());
+  if (!isAdmin()) return;
+  const q = ($("activeSearch").value || "").trim().toLowerCase();
+  const match = n => !q || n.toLowerCase().includes(q);
+  const st = x => x.deleted_at ? "trash" : x.active ? "active" : "inactive";
+  const order = { active: 0, inactive: 1, trash: 2 };
+  const sortFn = (a, b) => order[st(a)] - order[st(b)] || a.name.localeCompare(b.name);
+  $("activeStudents").innerHTML = students.filter(x => match(x.name)).sort(sortFn).map(x =>
+    activeRow(x.name, [batchName(x.batch_id), x.admission_no ? "ID " + x.admission_no : "", x.left_reason || ""].filter(Boolean).join(" · "),
+      st(x), "toggleStudent", "deleteStudent", "restoreStudent", x.id,
+      x.active && !x.deleted_at ? `<button class="btn small ghost" onclick="markAlumni('${x.id}')">Alumni बनाओ</button>` : "")
+  ).join("") || '<p class="muted">कोई student नहीं मिला।</p>';
+  $("activeTeachers").innerHTML = teachers.filter(x => match(x.name)).sort(sortFn).map(x =>
+    activeRow(x.name, x.mobile || "", st(x), "toggleTeacher", "deleteTeacher", "restoreTeacher", x.id)
+  ).join("") || '<p class="muted">कोई teacher नहीं मिला।</p>';
+  $("activeStaff").innerHTML = staff.filter(x => match(x.name)).sort(sortFn).map(x =>
+    activeRow(x.name, [x.post || "", x.mobile || ""].filter(Boolean).join(" · "),
+      st(x), "toggleStaff", "deleteStaff", "restoreStaff", x.id)
+  ).join("") || '<p class="muted">कोई staff नहीं मिला।</p>';
+  const alumni = students.filter(x => !x.deleted_at && !x.active && (x.left_reason || "").toLowerCase().includes("alumni"));
+  $("alumniList").innerHTML = alumni.length ? alumni.map(x =>
+    `<div class="item"><div><div class="name">🎓 ${esc(x.name)}</div>
+     <div class="sub">${esc(batchName(x.batch_id))}${x.mobile ? " · " + esc(x.mobile) : ""}${x.left_date ? " · छोड़ा " + esc(x.left_date) : ""}</div></div>
+     <button class="btn small ghost" onclick="toggleStudent('${x.id}')">वापस Active</button></div>`).join("")
+    : '<p class="muted">अभी कोई Alumni नहीं है। ऊपर student के सामने "Alumni बनाओ" दबाओ।</p>';
+}
+$("activeSearch").oninput = renderActiveScreen;
+window.markAlumni = async id => {
+  const x = students.find(s => s.id === id); if (!x) return;
+  if (!confirm(`"${x.name}" को Alumni (pass-out) बनाऊँ? Record सुरक्षित रहेगा, fees/attendance list में नहीं आएगा।`)) return;
+  let { data: after, error } = await sb.from("students")
+    .update({ active: false, left_reason: "Alumni (pass-out)", left_date: today(),
+      updated_at: new Date().toISOString() }).eq("id", id).select().single();
+  if (error && /left_/.test(error.message || "")) {
+    ({ data: after, error } = await sb.from("students")
+      .update({ active: false, updated_at: new Date().toISOString() }).eq("id", id).select().single());
+    if (!error) toast("Alumni बन गया — left_reason के लिए schema_pro_features.sql Run करना बाकी है।");
+  }
+  if (error) return toast(error.message);
+  await logAction("update", "students", id, "Alumni बना: " + x.name, x, after);
+  await refreshAll(); toast("Alumni बन गया 🎓", true);
+};
+
+// ---------- Pro features: Enquiry / Leave / Payroll Heads / Notice / Visitor / Stock ----------
+const proNotice = tbl => proReady[tbl] ? "" :
+  '<div class="notice">यह हिस्सा चालू नहीं हुआ है — Supabase SQL Editor में schema_pro_features.sql Run करना बाकी है। बाकी system चलता रहेगा।</div>';
+async function proSave(table, id, rec, desc, errEl, after) {
+  let before = null, result, error;
+  const lists = { enquiries, leave_requests: leaveRequests, payroll_heads: payrollHeads,
+    notices, visitors, inventory_items: inventoryItems };
+  if (id) {
+    before = (lists[table] || []).find(x => x.id === id) || null;
+    ({ data: result, error } = await sb.from(table).update({ ...rec, updated_at: new Date().toISOString() })
+      .eq("id", id).select().single());
+  } else ({ data: result, error } = await sb.from(table).insert(rec).select().single());
+  if (error) { if (errEl) $(errEl).textContent = error.message; else toast(error.message); return null; }
+  await logAction(id ? "update" : "insert", table, result.id, desc, before, result);
+  await refreshAll();
+  if (after) after(result);
+  return result;
+}
+async function proDelete(table, id, name) {
+  if (!confirm(`"${name}" हटाऊँ? Record Trash में जाएगा।`)) return;
+  const lists = { enquiries, leave_requests: leaveRequests, payroll_heads: payrollHeads,
+    notices, visitors, inventory_items: inventoryItems };
+  const before = (lists[table] || []).find(x => x.id === id) || null;
+  const { data: after, error } = await sb.from(table)
+    .update({ deleted_at: new Date().toISOString() }).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", table, id, "हटाया: " + name, before, after);
+  await refreshAll(); toast("हट गया", true);
+}
+const ENQ_STATUS = { new: "नई enquiry", contacted: "बात हो गई", visit: "Academy आए",
+  admitted: "Admission हो गया", not_interested: "मन नहीं है" };
+const LEAVE_STATUS = { pending: "मंज़ूरी बाकी", approved: "मंज़ूर", rejected: "नामंज़ूर" };
+
+function renderPro() {
+  if (!me) return;
+  const admin = isAdmin(), sup = isSuperAdmin();
+  $("enquiryCard").classList.toggle("hidden", !admin);
+  $("leaveCard").classList.remove("hidden");
+  $("payrollHeadsCard").classList.toggle("hidden", !sup);
+  $("noticeCard").classList.remove("hidden");
+  $("visitorCard").classList.toggle("hidden", !admin);
+  $("inventoryCard").classList.toggle("hidden", !admin);
+  $("noticeFormBtns").style.display = admin ? "" : "none";
+  $("enquiryNotice").innerHTML = proNotice("enquiries");
+  $("leaveNotice").innerHTML = proNotice("leave_requests");
+  $("payrollHeadsNotice").innerHTML = proNotice("payroll_heads");
+  $("noticeNotice").innerHTML = proNotice("notices");
+  $("visitorNotice").innerHTML = proNotice("visitors");
+  $("inventoryNotice").innerHTML = proNotice("inventory_items");
+  renderEnquiries(); renderLeave(); renderPayrollHeads(); renderNotices(); renderVisitors(); renderInventory();
+  renderPayrollTick();
+}
+
+// Enquiry
+function renderEnquiries() {
+  const f = $("enqFilter").value;
+  const list = enquiries.filter(e => !f || e.status === f);
+  $("enqList").innerHTML = list.length ? list.map(e => {
+    const overdue = e.follow_up_date && e.follow_up_date < today() && e.status !== "admitted" && e.status !== "not_interested";
+    const mob = String(e.mobile || "").replace(/\D/g, "");
+    const num = mob.length === 10 ? "91" + mob : mob;
+    return `<div class="item"><div>
+      <div class="name">${esc(e.name)} <span class="badge ${e.status === "admitted" ? "" : "due"}">${esc(ENQ_STATUS[e.status] || e.status)}</span>
+      ${overdue ? '<span class="badge due">Follow-up बीत गया</span>' : ""}</div>
+      <div class="sub">${esc(batchName(e.batch_id))}${e.mobile ? " · " + esc(e.mobile) : ""}${e.follow_up_date ? " · Follow-up " + esc(e.follow_up_date) : ""}${e.note ? " · " + esc(e.note) : ""}</div></div>
+      <div class="row" style="flex:0 0 auto">
+        ${num ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}">WhatsApp</a>
+                 <a class="btn small ghost" href="tel:${num}">Call</a>` : ""}
+        ${e.status !== "admitted" ? `<button class="btn small" onclick="enquiryToAdmission('${e.id}')">Admission करो</button>` : ""}
+        <button class="btn small ghost" onclick="editEnquiry('${e.id}')">बदलो</button>
+        ${isSuperAdmin() ? `<button class="btn small danger" onclick="proDelete('enquiries','${e.id}','${esc(e.name)}')">हटाओ</button>` : ""}
+      </div></div>`;
+  }).join("") : '<p class="muted">कोई enquiry नहीं है।</p>';
+}
+$("enqFilter").onchange = renderEnquiries;
+window.editEnquiry = id => {
+  const e = enquiries.find(x => x.id === id); if (!e) return;
+  $("enqId").value = e.id; $("enqName").value = e.name; $("enqMobile").value = e.mobile || "";
+  $("enqBatch").value = e.batch_id || ""; $("enqFollow").value = e.follow_up_date || today();
+  $("enqStatus").value = e.status; $("enqNote").value = e.note || "";
+  $("enqCancel").classList.remove("hidden"); $("enqName").focus();
+};
+$("enqCancel").onclick = () => { $("enqId").value = "";
+  ["enqName","enqMobile","enqNote"].forEach(i => $(i).value = "");
+  $("enqCancel").classList.add("hidden"); };
+$("enqSave").onclick = async () => {
+  const name = $("enqName").value.trim();
+  if (!name) return $("enqErr").textContent = "नाम ज़रूरी है।";
+  $("enqErr").textContent = "";
+  const id = $("enqId").value;
+  const r = await proSave("enquiries", id, { name, mobile: $("enqMobile").value.trim() || null,
+    batch_id: $("enqBatch").value || null, follow_up_date: $("enqFollow").value || null,
+    status: $("enqStatus").value, note: $("enqNote").value.trim() || null },
+    (id ? "Enquiry बदली: " : "Enquiry आई: ") + name, "enqErr");
+  if (r) { $("enqCancel").onclick(); toast("Enquiry save हो गई", true); }
+};
+window.enquiryToAdmission = async id => {
+  const e = enquiries.find(x => x.id === id); if (!e) return;
+  if (!confirm(`"${e.name}" का admission करूँ? Student बन जाएगा और enquiry "Admission हो गया" हो जाएगी।`)) return;
+  const { data: stu, error } = await sb.from("students").insert({
+    name: e.name, mobile: e.mobile, batch_id: e.batch_id, admission_date: today(), active: true
+  }).select().single();
+  if (error) return toast(error.message);
+  await logAction("insert", "students", stu.id, "Enquiry से admission: " + e.name, null, stu);
+  await proSave("enquiries", id, { status: "admitted", student_id: stu.id },
+    "Enquiry से admission हुआ: " + e.name, "enqErr");
+  toast("Admission हो गया 🎉", true);
+  showView("students");
+};
+
+// Leave
+function leavePersonOptions() {
+  const opts = [];
+  teachers.filter(t => t.active && !t.deleted_at).forEach(t =>
+    opts.push({ v: "teacher:" + t.id, label: t.name + " (Teacher)" }));
+  staff.filter(x => x.active && !x.deleted_at).forEach(x =>
+    opts.push({ v: "staff:" + x.id, label: x.name + " (Staff" + (x.post ? " · " + x.post : "") + ")" }));
+  return opts;
+}
+function renderLeave() {
+  const cur = $("leavePerson").value;
+  const opts = leavePersonOptions();
+  // Teacher/Staff login sirf apni leave maange: apna naam profile se milao
+  const mine = isAdmin() ? opts : opts.filter(o => {
+    const [type, id] = o.v.split(":");
+    const person = type === "teacher" ? teachers.find(t => t.id === id) : staff.find(x => x.id === id);
+    return person && (person.profile_id === me.id || person.name === me.name);
+  });
+  $("leavePerson").innerHTML = mine.length
+    ? mine.map(o => `<option value="${o.v}">${esc(o.label)}</option>`).join("")
+    : '<option value="">— तुम्हारा नाम teacher/staff list में नहीं है, Admin से कहो —</option>';
+  if ([...$("leavePerson").options].some(o => o.value === cur)) $("leavePerson").value = cur;
+  const visible = isAdmin() ? leaveRequests
+    : leaveRequests.filter(l => l.profile_id === me.id ||
+        teachers.some(t => t.id === l.teacher_id && (t.profile_id === me.id || t.name === me.name)) ||
+        staff.some(x => x.id === l.staff_id && (x.profile_id === me.id || x.name === me.name)));
+  $("leaveList").innerHTML = visible.length ? visible.map(l => {
+    const person = l.teacher_id ? (teachers.find(t => t.id === l.teacher_id) || {}).name
+      : (staff.find(x => x.id === l.staff_id) || {}).name;
+    return `<div class="item"><div>
+      <div class="name">${esc(person || "—")} <span class="badge ${l.status === "approved" ? "" : "due"}">${esc(LEAVE_STATUS[l.status] || l.status)}</span></div>
+      <div class="sub">${esc(l.from_date)} से ${esc(l.to_date)}${l.reason ? " · " + esc(l.reason) : ""}</div></div>
+      <div class="row" style="flex:0 0 auto">
+      ${isAdmin() && l.status === "pending" ? `
+        <button class="btn small" onclick="decideLeave('${l.id}','approved')">मंज़ूर</button>
+        <button class="btn small danger" onclick="decideLeave('${l.id}','rejected')">नामंज़ूर</button>` : ""}
+      ${isSuperAdmin() ? `<button class="btn small danger" onclick="proDelete('leave_requests','${l.id}','छुट्टी')">हटाओ</button>` : ""}
+      </div></div>`;
+  }).join("") : '<p class="muted">कोई छुट्टी नहीं माँगी गई।</p>';
+}
+$("leaveSave").onclick = async () => {
+  const v = $("leavePerson").value;
+  if (!v) return $("leaveErr").textContent = "पहले किसकी छुट्टी है, वह चुनो।";
+  if (!$("leaveFrom").value || !$("leaveTo").value || $("leaveTo").value < $("leaveFrom").value)
+    return $("leaveErr").textContent = "तारीख़ सही डालो — कब से, कब तक।";
+  $("leaveErr").textContent = "";
+  const [type, pid] = v.split(":");
+  const r = await proSave("leave_requests", "", {
+    teacher_id: type === "teacher" ? pid : null, staff_id: type === "staff" ? pid : null,
+    profile_id: me.id, from_date: $("leaveFrom").value, to_date: $("leaveTo").value,
+    reason: $("leaveReason").value.trim() || null, status: "pending" },
+    "छुट्टी माँगी: " + $("leaveFrom").value + " से " + $("leaveTo").value, "leaveErr");
+  if (r) { $("leaveReason").value = ""; toast("छुट्टी की अर्ज़ी चली गई", true); }
+};
+window.decideLeave = async (id, status) => {
+  const r = await proSave("leave_requests", id,
+    { status, decided_by: me.id, decided_at: new Date().toISOString() },
+    "छुट्टी " + (status === "approved" ? "मंज़ूर" : "नामंज़ूर"), "leaveErr");
+  if (r) toast(status === "approved" ? "छुट्टी मंज़ूर" : "छुट्टी नामंज़ूर", true);
+};
+
+// Payroll heads
+function renderPayrollHeads() {
+  $("phList").innerHTML = payrollHeads.length ? payrollHeads.map(h => `
+    <div class="item"><div><div class="name">${esc(h.name)}
+      <span class="badge ${h.type === "allowance" ? "" : "due"}">${h.type === "allowance" ? "Allowance" : "Deduction"}</span>
+      ${h.active ? "" : '<span class="badge off">बंद</span>'}</div>
+      <div class="sub">₹${Number(h.amount).toLocaleString("en-IN")}</div></div>
+      <div class="row" style="flex:0 0 auto">
+        <button class="btn small ghost" onclick="editPayrollHead('${h.id}')">बदलो</button>
+        <button class="btn small ${h.active ? "amber" : ""}" onclick="togglePayrollHead('${h.id}')">${h.active ? "बंद करो" : "चालू करो"}</button>
+        <button class="btn small danger" onclick="proDelete('payroll_heads','${h.id}','${esc(h.name)}')">हटाओ</button>
+      </div></div>`).join("") : '<p class="muted">कोई payroll head नहीं है — HRA, PF जैसा head जोड़ो।</p>';
+}
+window.editPayrollHead = id => {
+  const h = payrollHeads.find(x => x.id === id); if (!h) return;
+  $("phId").value = h.id; $("phName").value = h.name; $("phType").value = h.type;
+  $("phAmt").value = h.amount; $("phCancel").classList.remove("hidden");
+};
+$("phCancel").onclick = () => { $("phId").value = ""; ["phName","phAmt"].forEach(i => $(i).value = "");
+  $("phCancel").classList.add("hidden"); };
+$("phSave").onclick = async () => {
+  const name = $("phName").value.trim();
+  if (!name || Number($("phAmt").value || 0) <= 0)
+    return $("phErr").textContent = "Head का नाम और रकम लिखो।";
+  $("phErr").textContent = "";
+  const id = $("phId").value;
+  const r = await proSave("payroll_heads", id, { name, type: $("phType").value,
+    amount: Number($("phAmt").value), active: true },
+    "Payroll head: " + name, "phErr");
+  if (r) { $("phCancel").onclick(); toast("Head save हो गया", true); }
+};
+window.togglePayrollHead = async id => {
+  const h = payrollHeads.find(x => x.id === id);
+  await proSave("payroll_heads", id, { active: !h.active },
+    "Payroll head " + (h.active ? "बंद" : "चालू") + ": " + h.name, "phErr");
+};
+// Salary form me heads tick -> bonus/deduction apne aap
+function renderPayrollTick() {
+  const box = $("payrollHeadsTick"); if (!box) return;
+  const active = payrollHeads.filter(h => h.active);
+  box.innerHTML = active.length ? '<label>Payroll heads — tick करो, Bonus/कटौती अपने आप भरेगी</label>' +
+    active.map(h => `<label class="row" style="justify-content:flex-start;gap:8px;color:var(--text)">
+      <input type="checkbox" class="phTick" data-type="${h.type}" data-amt="${Number(h.amount)}" style="width:auto">
+      ${esc(h.name)} (${h.type === "allowance" ? "Allowance" : "Deduction"} ₹${Number(h.amount).toLocaleString("en-IN")})</label>`).join("") : "";
+  box.querySelectorAll(".phTick").forEach(c => c.onchange = () => {
+    let bonus = 0, ded = 0;
+    box.querySelectorAll(".phTick:checked").forEach(x =>
+      x.dataset.type === "allowance" ? bonus += Number(x.dataset.amt) : ded += Number(x.dataset.amt));
+    $("staffPayBonus").value = bonus || "";
+    $("staffPayDeduction").value = ded || "";
+    if (typeof staffPayChanged === "function") staffPayChanged();
+  });
+}
+
+// Notices
+function renderNotices() {
+  $("noticeList").innerHTML = notices.length ? notices.map(n => `
+    <div class="item"><div><div class="name">📢 ${esc(n.title)}</div>
+      <div class="sub">${n.event_date ? esc(n.event_date) + " · " : ""}${esc(n.body || "")}</div></div>
+      ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+        <button class="btn small ghost" onclick="editNotice('${n.id}')">बदलो</button>
+        ${isSuperAdmin() ? `<button class="btn small danger" onclick="proDelete('notices','${n.id}','${esc(n.title)}')">हटाओ</button>` : ""}
+      </div>` : ""}</div>`).join("") : '<p class="muted">कोई notice नहीं है।</p>';
+}
+window.editNotice = id => {
+  const n = notices.find(x => x.id === id); if (!n) return;
+  $("noticeId").value = n.id; $("noticeTitle").value = n.title; $("noticeBody").value = n.body || "";
+  $("noticeDate").value = n.event_date || ""; $("noticeAudience").value = n.audience || "all";
+  $("noticeCancel").classList.remove("hidden");
+};
+$("noticeCancel").onclick = () => { $("noticeId").value = "";
+  ["noticeTitle","noticeBody","noticeDate"].forEach(i => $(i).value = "");
+  $("noticeCancel").classList.add("hidden"); };
+$("noticeSave").onclick = async () => {
+  const title = $("noticeTitle").value.trim();
+  if (!title) return $("noticeErr").textContent = "शीर्षक ज़रूरी है।";
+  $("noticeErr").textContent = "";
+  const id = $("noticeId").value;
+  const r = await proSave("notices", id, { title, body: $("noticeBody").value.trim() || null,
+    event_date: $("noticeDate").value || null, audience: $("noticeAudience").value, active: true },
+    "Notice: " + title, "noticeErr");
+  if (r) { $("noticeCancel").onclick(); toast("Notice लग गया", true); }
+};
+
+// Visitors
+function renderVisitors() {
+  $("visList").innerHTML = visitors.length ? visitors.slice(0, 30).map(v => `
+    <div class="item"><div><div class="name">${esc(v.name)}</div>
+      <div class="sub">${esc(v.visit_date)}${v.in_time ? " · आया " + esc(String(v.in_time).slice(0,5)) : ""}${v.out_time ? " · गया " + esc(String(v.out_time).slice(0,5)) : " · अभी अंदर है"}${v.purpose ? " · " + esc(v.purpose) : ""}${v.person_to_meet ? " · मिलना: " + esc(v.person_to_meet) : ""}${v.mobile ? " · " + esc(v.mobile) : ""}</div></div>
+      <div class="row" style="flex:0 0 auto">
+        ${!v.out_time ? `<button class="btn small" onclick="visitorOut('${v.id}')">गया (Out)</button>` : ""}
+        <button class="btn small ghost" onclick="editVisitor('${v.id}')">बदलो</button>
+        ${isSuperAdmin() ? `<button class="btn small danger" onclick="proDelete('visitors','${v.id}','${esc(v.name)}')">हटाओ</button>` : ""}
+      </div></div>`).join("") : '<p class="muted">कोई visitor नहीं आया।</p>';
+}
+window.editVisitor = id => {
+  const v = visitors.find(x => x.id === id); if (!v) return;
+  $("visId").value = v.id; $("visName").value = v.name; $("visMobile").value = v.mobile || "";
+  $("visPurpose").value = v.purpose || ""; $("visMeet").value = v.person_to_meet || "";
+  $("visDate").value = v.visit_date; $("visIn").value = (v.in_time || "").slice(0,5);
+  $("visOut").value = (v.out_time || "").slice(0,5);
+  $("visCancel").classList.remove("hidden");
+};
+$("visCancel").onclick = () => { $("visId").value = "";
+  ["visName","visMobile","visPurpose","visMeet","visIn","visOut"].forEach(i => $(i).value = "");
+  $("visDate").value = today(); $("visCancel").classList.add("hidden"); };
+$("visSave").onclick = async () => {
+  const name = $("visName").value.trim();
+  if (!name) return $("visErr").textContent = "Visitor का नाम ज़रूरी है।";
+  $("visErr").textContent = "";
+  const id = $("visId").value;
+  const r = await proSave("visitors", id, { name, mobile: $("visMobile").value.trim() || null,
+    purpose: $("visPurpose").value.trim() || null, person_to_meet: $("visMeet").value.trim() || null,
+    visit_date: $("visDate").value || today(), in_time: $("visIn").value || null,
+    out_time: $("visOut").value || null },
+    "Visitor: " + name, "visErr");
+  if (r) { $("visCancel").onclick(); toast("Visitor save हो गया", true); }
+};
+window.visitorOut = async id => {
+  const now = new Date().toTimeString().slice(0, 5);
+  const r = await proSave("visitors", id, { out_time: now }, "Visitor गया", "visErr");
+  if (r) toast("Out समय लग गया: " + now, true);
+};
+
+// Inventory / Stock
+function renderInventory() {
+  $("invList").innerHTML = inventoryItems.length ? inventoryItems.map(i => {
+    const low = Number(i.stock_qty) <= Number(i.low_stock || 0);
+    return `<div class="item"><div>
+      <div class="name">${esc(i.name)} ${low ? '<span class="badge due">Stock कम है</span>' : ""}</div>
+      <div class="sub">${esc(i.category || "")} · बचा stock <b>${Number(i.stock_qty)}</b> ${esc(i.unit || "")}</div></div>
+      <div class="row" style="flex:0 0 auto">
+        <button class="btn small" onclick="stockMove('${i.id}','in')">Stock In</button>
+        <button class="btn small amber" onclick="stockMove('${i.id}','out')">Stock Out</button>
+        <button class="btn small ghost" onclick="editInventory('${i.id}')">बदलो</button>
+        ${isSuperAdmin() ? `<button class="btn small danger" onclick="proDelete('inventory_items','${i.id}','${esc(i.name)}')">हटाओ</button>` : ""}
+      </div></div>`;
+  }).join("") : '<p class="muted">कोई चीज़ stock में नहीं है।</p>';
+  const itemName = id => (inventoryItems.find(i => i.id === id) || {}).name || "—";
+  $("invMoveList").innerHTML = inventoryMoves.length ? inventoryMoves.slice(0, 15).map(m => `
+    <div class="item"><div><div class="name" style="font-size:14px">${m.type === "in" ? "⬇️ आया" : "⬆️ गया"} — ${esc(itemName(m.item_id))} × ${Number(m.qty)}</div>
+    <div class="sub">${esc(m.move_date || "")}${m.note ? " · " + esc(m.note) : ""}</div></div></div>`).join("")
+    : '<p class="muted">अभी stock आना-जाना नहीं हुआ।</p>';
+}
+window.editInventory = id => {
+  const i = inventoryItems.find(x => x.id === id); if (!i) return;
+  $("invId").value = i.id; $("invName").value = i.name; $("invCategory").value = i.category || "";
+  $("invUnit").value = i.unit || ""; $("invStock").value = i.stock_qty; $("invLow").value = i.low_stock;
+  $("invCancel").classList.remove("hidden");
+};
+$("invCancel").onclick = () => { $("invId").value = "";
+  ["invName","invCategory","invUnit","invStock","invLow"].forEach(i => $(i).value = "");
+  $("invCancel").classList.add("hidden"); };
+$("invSave").onclick = async () => {
+  const name = $("invName").value.trim();
+  if (!name) return $("invErr").textContent = "चीज़ का नाम ज़रूरी है।";
+  $("invErr").textContent = "";
+  const id = $("invId").value;
+  const r = await proSave("inventory_items", id, { name,
+    category: $("invCategory").value.trim() || null, unit: $("invUnit").value.trim() || null,
+    stock_qty: Number($("invStock").value || 0), low_stock: Number($("invLow").value || 0) },
+    "Stock चीज़: " + name, "invErr");
+  if (r) { $("invCancel").onclick(); toast("Save हो गया", true); }
+};
+window.stockMove = async (id, type) => {
+  const item = inventoryItems.find(i => i.id === id); if (!item) return;
+  const qtyStr = prompt(`"${item.name}" ${type === "in" ? "कितना आया (Stock In)" : "कितना गया (Stock Out)"}? संख्या लिखो। बचा stock: ${Number(item.stock_qty)}`);
+  const qty = Number(qtyStr);
+  if (!qtyStr || !(qty > 0)) return toast("संख्या सही नहीं — कुछ नहीं हुआ।");
+  if (type === "out" && qty > Number(item.stock_qty))
+    return toast(`Stock सिर्फ़ ${Number(item.stock_qty)} है — इतना नहीं जा सकता।`);
+  const note = prompt("Note (चाहो तो लिखो, खाली छोड़ सकते हो):") || null;
+  const { data: move, error } = await sb.from("inventory_moves").insert({
+    item_id: id, type, qty, note, move_date: today(), created_by: me.id }).select().single();
+  if (error) return toast(error.message);
+  // Trigger stock_qty apne aap badalta hai; na chala ho to app se sahi karo
+  await logAction("insert", "inventory_moves", move.id,
+    `Stock ${type === "in" ? "In" : "Out"}: ${item.name} × ${qty}`, null, move);
+  await refreshAll();
+  const after = inventoryItems.find(i => i.id === id);
+  if (after && Number(after.stock_qty) === Number(item.stock_qty)) {
+    await sb.from("inventory_items").update({
+      stock_qty: Number(item.stock_qty) + (type === "in" ? qty : -qty),
+      updated_at: new Date().toISOString() }).eq("id", id);
+    await refreshAll();
+  }
+  toast(type === "in" ? "Stock आ गया" : "Stock चला गया", true);
+};
 
 // ---------- History + CSV ----------
 async function renderHistory() {
