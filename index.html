@@ -160,6 +160,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .sec-hidden{display:none!important}
 .backbar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .backbar .back-title{font-weight:750;color:var(--accent-dark);font-size:15px;min-width:0}
+#docBox .receipt{margin-top:0}
+#docBox .idcard{margin:0 auto}
 /* accordion card/section: header par click = expand, phir click = collapse */
 .acc-head{width:100%;display:flex;align-items:center;gap:9px;background:none;border:0;padding:2px 0;font-size:16px;font-weight:750;color:var(--accent-dark);cursor:pointer;text-align:left;font-family:inherit}
 .acc-head .acc-title{flex:1;min-width:0;overflow-wrap:normal;word-break:normal}
@@ -295,7 +297,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <label>पता</label><input id="stuAddress">
       <div class="row"><button class="btn" id="stuSave">Save</button>
       <button class="btn ghost" id="stuCancel">रद्द</button></div>
-      <div class="err" id="stuErr"></div><div id="stuDocBox"></div>
+      <div class="err" id="stuErr"></div>
     </div>
   </section>
 
@@ -346,7 +348,6 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="feeWaive" style="width:auto"> Late fee माफ़ करो</label>
       <button class="btn" id="feeSave" style="width:100%">Fees Save करो</button>
       <div class="err" id="feeErr"></div>
-      <div id="feeReceiptBox"></div>
     </div>
     <div class="card" id="feeDueCard"><h2>Fees बाकी वाले (Defaulters)</h2>
       <label>महीना</label><input id="defMonth" type="month">
@@ -421,7 +422,6 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <select id="libPayMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select>
       <button class="btn" id="libPaySave" style="width:100%">Library fees Save करो</button>
       <div class="err" id="libPayErr"></div>
-      <div id="libReceiptBox"></div>
       <h2 style="margin-top:16px">इस महीने library fees बाकी</h2><div id="libDueList"></div>
       <h2 style="margin-top:16px">हाल की जमा</h2><div id="libPayRecent"></div>
     </div>
@@ -671,7 +671,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <div id="staffNetInfo" class="fee-break hidden"></div>
         <label>Note</label><input id="staffPayNote" placeholder="जैसे advance घर के काम के लिए">
         <button class="btn" id="staffPaySave" style="width:100%">Payment Save करो</button>
-        <div class="err" id="staffPayErr"></div><div id="salarySlipBox"></div>
+        <div class="err" id="staffPayErr"></div>
         <h2 style="margin-top:16px">इस महीने salary का हिसाब</h2><div id="staffDueList"></div>
         <h2 style="margin-top:16px">महीने की Salary Sheet — सब staff</h2>
         <div class="row"><div><label>महीना</label><input id="salarySheetMonth" type="month"></div>
@@ -821,6 +821,13 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       </div>
     </div>
     <div class="card acc" id="historyCard"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">History (किसने, कब, क्या)</span><span class="badge acc-count" id="historyCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="historyList" style="margin-top:8px"></div></div></div></div>
+  </section>
+
+  <!-- DOCUMENT: admission letter / ID card / receipt / salary slip.
+       Apni alag screen — sirf wahi dikhta hai, form/list ke neeche nahi. -->
+  <section id="view-doc" class="hidden">
+    <div class="backbar"><button class="btn small ghost" onclick="closeDoc()">← वापस</button><span class="back-title" id="docTitle"></span></div>
+    <div class="card" id="docCard"><div id="docBox"></div></div>
   </section>
 </main>
 <nav id="bottomNav" class="hidden">
@@ -1517,7 +1524,7 @@ const I18N = [
 ["Visitor CSV", "Visitor CSV"],
 ["Stock CSV", "Stock CSV"],
 [" महीने", " months"],
-["← Menu", "← Menu"],["और दिखाओ — ", "Show more — "],[" बाकी", " remaining"],
+["← Menu", "← Menu"],["← वापस", "← Back"],["ID Card share करो", "Share ID card"],["Mobile number नहीं है — WhatsApp/SMS भेजने के लिए जानकारी में number जोड़ो।", "No mobile number — add a number in the details to send on WhatsApp/SMS."],["और दिखाओ — ", "Show more — "],[" बाकी", " remaining"],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1788,6 +1795,10 @@ const SECTIONS = {
 const DASH_WIDGETS = ["dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashBirthCard"];
 let focusSel = { dashboard: null, students: null, attendance: null, fees: null, library: null, more: null };
 let focusLabel = {};
+let currentView = "dashboard";  // abhi kaunsa tab khula hai
+let focusOrigin = {};           // view -> jis tab ke menu se screen khuli (← Menu wahi le jayega)
+let pendingOrigin = null;       // menu/shortcut click ka origin, agla focusSection use karega
+let docReturn = null;           // document band karne par wapas kahan jana hai
 function applyFocus(view) {
   const sel = focusSel[view];
   (SECTIONS[view] || []).forEach(id => {
@@ -1806,13 +1817,19 @@ function applyFocus(view) {
   }
 }
 // Target (card ya uske andar ka hissa) wali ek screen hi kholo, baaki band.
-function focusSection(view, targetId, label) {
+function focusSection(view, targetId, label, origin) {
+  origin = origin || pendingOrigin || currentView || view;
+  pendingOrigin = null;   // ek hi screen ke liye tha, aage na ghise
   const el = targetId && $(targetId);
   if (!el) return;
   const secId = (SECTIONS[view] || []).find(id => id === targetId || ($(id) && $(id).contains(el)));
   if (!secId) return;
   focusSel[view] = secId;
   focusLabel[view] = label || "";
+  // Screen apna origin tab yaad rakhe: menu jis tab me tha, ← Menu wahi
+  // le jaye (Students menu se Active/Inactive khule to wapas Students,
+  // More nahi). Menu click pendingOrigin deta hai, baaki jagah current tab.
+  focusOrigin[view] = origin;
   // card ke andar bhi ek hi hissa (Hisab: Income/Expense/... Salary alag)
   const cardEl = $(secId);
   const parts = cardEl ? cardEl.querySelectorAll(":scope > .inner-part") : [];
@@ -1825,15 +1842,71 @@ function focusSection(view, targetId, label) {
   window.scrollTo(0, 0);
 }
 function resetFocus(view) {
+  const origin = focusOrigin[view];
   focusSel[view] = null;
   focusLabel[view] = "";
+  delete focusOrigin[view];
   ctxOpen[view] = -1;
   if (view === "more") ctxOpen.side = -1;
+  // Screen kisi aur tab ke menu se khuli thi to ← Menu usi tab ke
+  // clean menu par wapas le jaye, is tab (More) ke menu par nahi.
+  if (origin && origin !== view && SECTIONS[origin]) { showView(origin); return; }
   buildMenus();
   applyFocus(view);
   window.scrollTo(0, 0);
 }
+// ---------- Document screen (letter / ID card / receipt / slip) ----------
+// One thing one time: document apni screen par akela khulta hai, upar
+// ← Back, band karne par wapas wahi screen/list jahan se aaye the.
+function openDoc(title, html, returnTo) {
+  if (!docReturn) docReturn = returnTo || {
+    view: currentView, sel: focusSel[currentView],
+    label: focusLabel[currentView], origin: focusOrigin[currentView],
+    scrollY: window.scrollY };
+  // document ke andar document (Letter <-> ID Card) par return wahi purana
+  $("docTitle").textContent = title || "";
+  $("docBox").innerHTML = html;
+  ["dashboard","students","attendance","fees","library","more"].forEach(x =>
+    $("view-" + x).classList.add("hidden"));
+  $("view-doc").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+window.closeDoc = () => {
+  const r = docReturn; docReturn = null;
+  $("view-doc").classList.add("hidden");
+  $("docBox").innerHTML = "";
+  if (!r || !SECTIONS[r.view]) { showView(currentView || "dashboard"); return; }
+  focusSel[r.view] = r.sel;
+  focusLabel[r.view] = r.label;
+  if (r.origin) focusOrigin[r.view] = r.origin;
+  showView(r.view, true);       // wahi tab, wahi screen (list/form) wapas
+  applyFocus(r.view);
+  window.scrollTo(0, r.scrollY || 0);
+};
+// Document seedha parent/staff ko: WhatsApp (poora text) + SMS (sms: link).
+// Number na ho / adhoora ho to button ki jagah saaf notice.
+function docNumber(mobile) {
+  let mob = String(mobile || "").replace(/\D/g, "");
+  if (mob.length === 11 && mob.startsWith("0")) mob = mob.slice(1);
+  if (mob.length === 10) mob = "91" + mob;
+  return mob.length >= 12 ? mob : "";
+}
+function docSendButtons(mobile, txt) {
+  const num = docNumber(mobile);
+  if (!num) return "";
+  const msg = encodeURIComponent(txt);
+  return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">WhatsApp</a>
+       <a class="btn small ghost" href="sms:${num}?body=${msg}">SMS</a>`;
+}
+function docSendNotice(mobile) {
+  return docNumber(mobile) ? ""
+    : '<div class="notice">Mobile number नहीं है — WhatsApp/SMS भेजने के लिए जानकारी में number जोड़ो।</div>';
+}
 function showView(v, keepFocus) {
+  currentView = v;
+  const doc = $("view-doc");
+  if (doc) doc.classList.add("hidden");   // tab badla to document band
+  docReturn = null;
   if (!keepFocus) {   // neeche wale tab se aana = sirf us tab ka clean menu
     focusSel[v] = null; focusLabel[v] = "";
     ctxOpen[v] = -1;
@@ -1851,10 +1924,10 @@ function showView(v, keepFocus) {
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
-window.goCollectFees = () => { showView("fees", true); focusSection("fees", "feeCollectCard", "Fees जमा करो"); buildMenus(); setTimeout(() => $("feeStudentSearch").focus(), 60); };
-window.goAddStudent = () => { showView("students", true); if (isAdmin()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };
-window.goAttendance = () => { showView("attendance", true); focusSection("attendance", "attCard", "Student Attendance"); buildMenus(); };
-window.goLibrary = () => { showView("library", true); focusSection("library", "libMainCard", "Seat Map"); buildMenus(); };
+window.goCollectFees = () => { pendingOrigin = currentView; showView("fees", true); focusSection("fees", "feeCollectCard", "Fees जमा करो"); buildMenus(); setTimeout(() => $("feeStudentSearch").focus(), 60); };
+window.goAddStudent = () => { if (!pendingOrigin) pendingOrigin = currentView; showView("students", true); if (isAdmin()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };
+window.goAttendance = () => { pendingOrigin = currentView; showView("attendance", true); focusSection("attendance", "attCard", "Student Attendance"); buildMenus(); };
+window.goLibrary = () => { pendingOrigin = currentView; showView("library", true); focusSection("library", "libMainCard", "Seat Map"); buildMenus(); };
 
 // ---------- Heading / subheading menu (har tab + desktop sidebar) ----------
 const MENU = [
@@ -1984,12 +2057,15 @@ function buildMenus() {
     box.querySelectorAll("[data-menu]").forEach(b => b.onclick = () => {
       const [gi, label] = b.dataset.menu.split(/:(.+)/).filter(Boolean);
       const su = MENU_CONTEXTS[ctx][+gi].subs.find(x => x[0] === label);
-      if (su) goMenu(b.dataset.menu, su);
+      if (su) goMenu(b.dataset.menu, su, ctx);
     });
   });
 }
 const buildMenu = buildMenus;   // purane call ke liye
-function goMenu(key, su) {
+function goMenu(key, su, ctx) {
+  // Origin: menu jis tab me tha wahi (desktop sidebar par current tab) —
+  // taaki ← Menu usi tab par wapas le jaye, target tab (More) par nahi.
+  pendingOrigin = SECTIONS[ctx] ? ctx : currentView;
   // jahan-jahan wahi subheading hai, wahan highlight saath rakho
   Object.keys(MENU_CONTEXTS).forEach(ctx =>
     MENU_CONTEXTS[ctx].forEach((grp, gi) => {
@@ -2498,36 +2574,43 @@ function idCardHtml(s) {
 window.showIdCard = id => {
   const s = students.find(x => x.id === id); if (!s) return;
   window._lastIdCardHtml = idCardHtml(s);
-  $("stuDocBox").innerHTML = window._lastIdCardHtml +
-    `<div class="row" style="margin-top:10px">
+  const txt = ["तथागत PSC Academy, Ramanujganj", "Student ID Card",
+    "नाम: " + s.name, "Batch: " + batchName(s.batch_id),
+    "Admission No.: " + (s.admission_no || "—"),
+    "Mobile: " + (s.mobile || s.father_mobile || s.mother_mobile || "—")].join("\n");
+  window._lastReceiptText = txt;
+  const parentMobile = s.mobile || s.father_mobile || s.mother_mobile || "";
+  openDoc("ID Card", window._lastIdCardHtml +
+    `<div class="row" style="margin-top:12px;justify-content:center">
        <button class="btn small" onclick="printIdCard()">ID Card print करो</button>
+       <button class="btn small ghost" onclick="shareReceipt()">ID Card share करो</button>
        <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
-     </div>`;
-  $("stuFormCard").classList.remove("hidden"); focusSection("students", "stuFormCard", "Student");
-  $("stuDocBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+       ${docSendButtons(parentMobile, txt)}
+     </div>${docSendNotice(parentMobile)}`);
 };
 window.printIdCard = () => {
   $("printArea").innerHTML = `<div style="padding:24px">${window._lastIdCardHtml || ""}</div>`;
   window.print();
 };
-window.showAdmissionLetter = (id, keepForm) => {
+window.showAdmissionLetter = (id, fromNewAdmission) => {
   const s = students.find(x => x.id === id); if (!s) return;
   const txt = admissionLetterText(s);
   window._lastReceiptText = txt;
-  const mob = String(s.mobile || s.father_mobile || s.mother_mobile || "").replace(/\D/g, "");
-  const num = mob.length === 10 ? "91" + mob : mob;
-  $("stuDocBox").innerHTML = `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
+  const parentMobile = s.mobile || s.father_mobile || s.mother_mobile || "";
+  // Naya admission save karke aaye ho to Back student list par le jaye,
+  // bhare hue form par nahi; list se khola ho to wapas wahi list.
+  const returnTo = fromNewAdmission ? {
+    view: "students", sel: "stuListCard", label: "सब Student",
+    origin: focusOrigin.students || "students", scrollY: 0 } : null;
+  openDoc("Admission Letter", `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
     <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
     <div class="row" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">Letter print करो</button>
       <button class="btn small ghost" onclick="shareReceipt()">Letter share करो</button>
       <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
-      ${num ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}">WhatsApp</a>` : ""}
-    </div></div>`;
-  $("stuFormCard").classList.remove("hidden"); focusSection("students", "stuFormCard", "Student");
-  $("stuDocBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      ${docSendButtons(parentMobile, txt)}
+    </div>${docSendNotice(parentMobile)}</div>`, returnTo);
 };
-
 // ---------- Attendance (ek page, saare batch) ----------
 // Admin/Principal ko sab batch; Teacher/Staff ko sirf profile_batches
 // me tick kiye hue batch dikhte hain (RLS bhi yahi rokta hai).
@@ -2906,12 +2989,11 @@ function receiptText(kind, r, person) {
   return lines.join("\n");
 }
 function showReceipt(kind, r, person) {
-  const box = kind === "library" ? $("libReceiptBox") : $("feeReceiptBox");
-  if (!box) return;
   const txt = receiptText(kind, r, person);
-  const mob = String(person?.mobile || person?.father_mobile || person?.mother_mobile || "").replace(/\D/g, "");
-  const num = mob.length === 10 ? "91" + mob : mob;
-  box.innerHTML = `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
+  const sendMobile = person?.mobile || person?.father_mobile || person?.mother_mobile || "";
+  window._lastReceiptText = txt;
+  openDoc(kind === "library" ? "Library Fees Receipt" : "Fees Receipt",
+    `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
     <div class="muted">${kind === "library" ? "Library Fees Receipt" : "Fees Receipt"}</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
@@ -2921,10 +3003,8 @@ function showReceipt(kind, r, person) {
     <div class="row" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">Receipt print करो</button>
       <button class="btn small ghost" onclick="shareReceipt()">Receipt share करो</button>
-      ${num ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}">WhatsApp</a>` : ""}
-    </div></div>`;
-  window._lastReceiptText = txt;
-  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      ${docSendButtons(sendMobile, txt)}
+    </div>${docSendNotice(sendMobile)}</div>`);
 }
 window.printReceipt = () => {
   $("printArea").innerHTML = `<pre style="font-family:inherit;font-size:15px;white-space:pre-wrap;padding:24px">${esc(window._lastReceiptText || "")}</pre>`;
@@ -3359,7 +3439,9 @@ window.showSalarySlip = id => {
   const p = staffPayments.find(v => v.id === id); if (!p) return;
   const txt = salarySlipText(p);
   window._lastReceiptText = txt;
-  $("salarySlipBox").innerHTML = `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
+  const x = staff.find(v => v.id === p.staff_id);
+  const sendMobile = x?.mobile || "";
+  openDoc("Salary Slip", `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
     <div class="muted">Salary Slip</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
@@ -3369,8 +3451,8 @@ window.showSalarySlip = id => {
     <div class="row" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">Slip print करो</button>
       <button class="btn small ghost" onclick="shareReceipt()">Slip share करो</button>
-    </div></div>`;
-  $("salarySlipBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      ${docSendButtons(sendMobile, txt)}
+    </div>${docSendNotice(sendMobile)}</div>`);
 };
 function staffPayChanged() {
   const sid = $("staffPayStaff").value;
