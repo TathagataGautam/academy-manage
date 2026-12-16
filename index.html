@@ -101,6 +101,12 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .att-sec.done{border-color:#bfe3cc;background:#f4fbf6}
 .att-sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .att-sec-head .t{font-weight:750;color:var(--accent-dark);font-size:15.5px}
+.modal-bg{position:fixed;inset:0;background:rgba(20,40,25,.45);z-index:55;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.modal-box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:460px;max-height:92vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.modal-box .radio-row{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.modal-box .radio-row:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.modal-box .radio-row input{width:auto;margin-top:3px}
+.modal-box .radio-row b{display:block}
 .notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:10px}
 .user-batches{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .user-batches label{display:flex;align-items:center;gap:5px;margin:0;padding:5px 11px;border:1px solid var(--border);border-radius:99px;font-size:12.5px;color:var(--text);cursor:pointer;background:#fff}
@@ -1014,6 +1020,33 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
   <div id="sideMenu"></div>
 </nav>
 <div id="printArea"></div>
+<div id="gapModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h2 id="gapTitle">Student Inactive करो</h2>
+    <p class="muted" id="gapNote"></p>
+    <label id="gapDateLabel">किस date से band?</label>
+    <input id="gapDate" type="date">
+    <div id="gapReasonBox">
+      <label>वजह (चाहो तो लिखो)</label>
+      <input id="gapReason" placeholder="जैसे गाँव गया है, बीमार है…">
+    </div>
+    <div id="gapModeBox" class="hidden">
+      <label>आधे महीने की fees कैसे लगे?</label>
+      <label class="radio-row"><input type="radio" name="gapMode" value="days" checked>
+        <span><b>दिन के हिसाब से</b><span class="muted">जितने दिन आया, उतनी fees (सुझाव)</span></span></label>
+      <label class="radio-row"><input type="radio" name="gapMode" value="waived">
+        <span><b>आधा महीना भी पूरा माफ़</b><span class="muted">जिस महीने कुछ दिन band रहा, उस महीने fees 0</span></span></label>
+      <label class="radio-row"><input type="radio" name="gapMode" value="full">
+        <span><b>आधे महीने की भी पूरी fees</b><span class="muted">Band वाले दिन भी fees लगेगी</span></span></label>
+    </div>
+    <div id="gapPreview" class="notice hidden"></div>
+    <div class="err" id="gapErr"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="gapSave">Save करो</button>
+      <button class="btn ghost" id="gapCancel">रद्द</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 <script>
 const SUPABASE_URL = "https://mcwevosxaiwuziseiqmw.supabase.co";
@@ -1063,6 +1096,7 @@ let feePaymentsCache = []; // हाल की fees (पहले से जम�
 let feeHeads = [], feeHeadsReady = false; // fee_heads table (migration na chala ho to false)
 let attRemark = {};        // student_id -> leave reason (optional)
 let enquiries = [], leaveRequests = [], payrollHeads = [], notices = [], visitors = [];
+let studentGaps = [], gapsReady = false; // beech me band (gap) record; migration na chala ho to false
 let inventoryItems = [], inventoryMoves = [];
 let proReady = {};         // table -> migration chala hai ya nahi
 const FEE_HEAD_NAMES = ["Admission","Registration","Books","Notes","Test Series","Fine","Other"];
@@ -1848,6 +1882,51 @@ const I18N = [
 ["Image download हो गई — WhatsApp में attach करके भेज दो।", "Image downloaded — attach it in WhatsApp and send."],
 ["इस phone पर image share नहीं हो पाया — image download करके WhatsApp में attach कर दो।", "Image sharing did not work on this phone — download the image and attach it in WhatsApp."],
 ["Image नहीं बन पाई — फिर कोशिश करो।", "Could not make the image — try again."],
+// Student gap: beech me band, phir wapas (16 Dec 2026)
+["Student Inactive करो", "Make student inactive"],
+["किस date से band?", "Stopped from which date?"],
+["वजह (चाहो तो लिखो)", "Reason (optional)"],
+["जैसे गाँव गया है, बीमार है…", "e.g. gone to village, unwell…"],
+["आधे महीने की fees कैसे लगे?", "How should fees be charged for a part month?"],
+["दिन के हिसाब से", "By days"],
+["जितने दिन आया, उतनी fees (सुझाव)", "Fees only for the days attended (suggested)"],
+["आधा महीना भी पूरा माफ़", "Waive the part month fully"],
+["जिस महीने कुछ दिन band रहा, उस महीने fees 0", "Any month with stopped days has zero fees"],
+["आधे महीने की भी पूरी fees", "Full fees even for a part month"],
+["Band वाले दिन भी fees लगेगी", "Fees will be charged for stopped days too"],
+["Save करो", "Save"],
+["Admission date वही रहेगी — बदलेगी नहीं। Band रहने के दिन की fees नहीं लगेगी और attendance में absent नहीं गिना जाएगा। वापस आने पर Active करते समय फिर शुरू होने की date लिखनी होगी।", "The admission date stays the same — it will not change. No fees for the stopped days, and those days will not count as absent. When the student returns, enter the restart date while making them active."],
+["Admission date वही रहेगी। बीच के band दिन की fees नहीं लगेगी — पूरा band महीना fees 0, आधे महीने का हिसाब नीचे चुनो।", "The admission date stays the same. No fees for the stopped days — a fully stopped month is zero; choose below how a part month is charged."],
+["किस date से फिर शुरू?", "Restarting from which date?"],
+["Band होने की date लिखो।", "Enter the date from which the student stopped."],
+["फिर शुरू होने की date लिखो।", "Enter the restart date."],
+["Band होने की date आज से आगे नहीं हो सकती।", "The stopped-from date cannot be in the future."],
+["फिर शुरू होने की date band होने की date के बाद की होनी चाहिए।", "The restart date must be after the stopped-from date."],
+["इस समय का gap पहले से record है — date जाँचो।", "A gap is already recorded for this period — check the dates."],
+["Gap record चालू नहीं हुआ है — Supabase SQL Editor में schema_student_gap.sql Run करना बाकी है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।", "Gap records are not active yet — schema_student_gap.sql still needs to be run in the Supabase SQL Editor. Until then inactive/active works the old way and stopped-period fees must be checked by hand."],
+["Gap (बीच में band)", "Gap (stopped in between)"],
+["अभी band है", "Currently stopped"],
+["फिर शुरू हुआ", "Restarted"],
+["दिन band रहा", "days stopped"],
+["दिन हो गए", "days so far"],
+["वजह: ", "Reason: "],
+["आधे महीने की fees: दिन के हिसाब से", "Part-month fees: by days"],
+["आधे महीने की fees: पूरा माफ़", "Part-month fees: fully waived"],
+["आधे महीने की fees: पूरी fees", "Part-month fees: full fees"],
+["कोई gap नहीं है — student लगातार आ रहा है।", "No gap — the student has been coming continuously."],
+["यह gap record हटाऊँ? Fees का हिसाब फिर पूरे महीने का हो जाएगा।", "Delete this gap record? Fees will be calculated for the full month again."],
+["Gap record हट गया", "Gap record deleted"],
+["Gap की fees का तरीका बदल गया", "Gap fee method changed"],
+["इस महीने gap है — ", "Gap this month — "],
+["दिन band, fees दिन के हिसाब से", "days stopped, fees by days"],
+["दिन band, इस महीने की fees माफ़", "days stopped, this month's fees waived"],
+["पूरा महीना band — इस महीने fees नहीं लगेगी", "Stopped the whole month — no fees this month"],
+["gap में हैं — attendance नहीं लगेगी", "in gap — attendance will not be marked"],
+["band: ", "stopped: "],
+["से · ", "from · "],
+["Inactive हुआ (band: ", "made inactive (stopped: "],
+["वापस Active हुआ (फिर शुरू: ", "active again (restarted: "],
+["Alumni बना: ", "Marked alumni: "],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1957,6 +2036,18 @@ async function applyReverse(row, redo) {
     await sb.from(tbl).delete().eq("profile_id", row.record_id);
     const rows = (to || []).map(r => ({ profile_id: r.profile_id, batch_id: r.batch_id }));
     if (rows.length) await sb.from(tbl).insert(rows);
+    return;
+  }
+  if (tbl === "student_gap_toggle") {  // student Active/Inactive + gap record ek saath
+    const stu = to?.student, gap = to?.gap;
+    if (stu) { const clean = {...stu}; delete clean.created_at;
+      const { error } = await sb.from("students").upsert(clean);
+      if (error) throw error; }
+    if (gap) { const clean = {...gap}; delete clean.created_at;
+      const { error } = await sb.from("student_gaps").upsert(clean);
+      if (error) throw error; }
+    else if (from?.gap?.id)
+      await sb.from("student_gaps").update({deleted_at: new Date().toISOString()}).eq("id", from.gap.id);
     return;
   }
   if (tbl === "app_settings") {  // logo/terms: key se upsert ya delete
@@ -3123,6 +3214,28 @@ function profHead(name, subHtml, rec) {
   return `<div class="prof-head"><div class="prof-photo">${src ? `<img src="${esc(src)}" alt="">` : esc(initials(name))}</div>
     <div><div class="prof-name">${esc(name)}</div><div class="sub">${subHtml}</div></div></div>`;
 }
+function gapHistoryHtml(s) {
+  const gaps = studentGapsOf(s.id);
+  const lastRejoin = gaps.filter(g => g.to_date).pop();
+  const rows = gaps.map(g => {
+    const days = g.to_date ? gapDaysBetween(g.from_date, g.to_date)
+      : gapDaysBetween(g.from_date, today());
+    return `<div class="prof-row"><span>${esc(g.from_date)} से ${g.to_date ? esc(g.to_date) : "अभी band है"} · ${days} ${g.to_date ? "दिन band रहा" : "दिन हो गए"}${g.reason ? "<br>वजह: " + esc(g.reason) : ""}<br>${esc(GAP_MODE_LABEL[g.fee_mode] || "")}</span>
+      ${isAdmin() ? `<span class="row" style="justify-content:flex-end">
+        <select style="width:auto;padding:6px 8px" onchange="setGapFeeMode('${g.id}',this.value)">
+          <option value="days" ${g.fee_mode === "days" ? "selected" : ""}>दिन के हिसाब से</option>
+          <option value="waived" ${g.fee_mode === "waived" ? "selected" : ""}>आधा महीना भी पूरा माफ़</option>
+          <option value="full" ${g.fee_mode === "full" ? "selected" : ""}>आधे महीने की भी पूरी fees</option>
+        </select>
+        <button class="btn small danger" onclick="deleteGap('${g.id}')">हटाओ</button></span>` : ""}</div>`;
+  }).join("");
+  return `<div class="prof-sec"><h3>Gap (बीच में band)</h3>
+    ${s.admission_date ? profRow("Admission तारीख़", esc(s.admission_date)) : ""}
+    ${lastRejoin ? profRow("फिर शुरू हुआ", esc(lastRejoin.to_date)) : ""}
+    ${gaps.length ? rows : '<p class="muted">कोई gap नहीं है — student लगातार आ रहा है।</p>'}
+    ${gapsReady ? "" : '<div class="notice">Gap record चालू नहीं हुआ है — Supabase SQL Editor में schema_student_gap.sql Run करना बाकी है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।</div>'}
+  </div>`;
+}
 window.showStudentProfile = async id => {
   const s = students.find(x => x.id === id); if (!s) return;
   const badge = `<span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span>`;
@@ -3147,7 +3260,7 @@ window.showStudentProfile = async id => {
     ${parentRow("पिता", s.father_name || s.parent_name, s.father_mobile || s.mobile, s.father_occupation)}
     ${parentRow("माता", s.mother_name, s.mother_mobile, s.mother_occupation)}
     ${profRow("Library", lib ? "Library member है" + (lib.seat_no ? " · Seat " + lib.seat_no : "") : "Library member नहीं है")}
-  </div>`;
+  </div>` + gapHistoryHtml(s);
   const actions = `<div class="row" style="margin-top:14px">
     ${isAdmin() ? `<button class="btn small" onclick="editStudentFromProfile('${s.id}')">बदलो</button>` : ""}
     <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
@@ -3164,23 +3277,25 @@ window.showStudentProfile = async id => {
   const [feeRes, attRes] = await Promise.all([
     sb.from("fees_payments").select("*").eq("student_id", id)
       .is("deleted_at", null).order("month", { ascending: false }).limit(24),
-    sb.from("attendance").select("status").eq("student_id", id)
+    sb.from("attendance").select("status,date").eq("student_id", id)
       .gte("date", mStart).lt("date", mEnd).is("deleted_at", null),
   ]);
   if (!currentProfile || currentProfile.id !== id) return;  // beech me band ho gaya
   const fees = feeRes.data || [];
   const calc = studentFeeCalc(s);
+  const gapCalc = feeDueForMonth(s, month);
   const prev = previousBalance(id, month, fees);
   const paid = fees.filter(f => f.month === month)
     .reduce((a, f) => a + Number(f.amount_paid || 0), 0);
-  const late = (new Date().getDate() > 7 && paid < calc.due + prev && calc.due + prev > 0) ? 100 : 0;
-  const balance = Math.max(calc.due + prev + late - paid, 0);
-  const att = attRes.data || [];
+  const late = (new Date().getDate() > 7 && gapCalc.due > 0 && paid < gapCalc.due + prev) ? 100 : 0;
+  const balance = Math.max(gapCalc.due + prev + late - paid, 0);
+  const att = (attRes.data || []).filter(a => !isGapDate(id, a.date)); // gap din absent nahi
   const cnt = st => att.filter(a => a.status === st).length;
   const recent = fees.filter(f => Number(f.amount_paid) > 0).slice(0, 6);
   $("profFeesAtt").innerHTML = `
     <h3>Fees</h3>
-    ${calc.base ? profRow("तय fees", "₹" + calc.due.toLocaleString("en-IN") + (calc.discount ? " (छूट ₹" + calc.discount.toLocaleString("en-IN") + ")" : "")) : ""}
+    ${calc.base ? profRow("तय fees", "₹" + gapCalc.due.toLocaleString("en-IN") + (calc.discount ? " (छूट ₹" + calc.discount.toLocaleString("en-IN") + ")" : "")) : ""}
+    ${gapCalc.gapDays ? profRow("Gap", esc(gapFeeNote(gapCalc))) : ""}
     ${prev ? profRow("पिछला बाकी", "₹" + prev.toLocaleString("en-IN")) : ""}
     ${profRow("इस महीने जमा", "₹" + paid.toLocaleString("en-IN"))}
     ${late ? profRow("late fee", "₹100") : ""}
@@ -3633,6 +3748,9 @@ async function refreshAllInner() {
   } else { hisabReady = false; sessions = []; incomeEntries = []; expenses = []; recurringExpenses = []; hisabFees = []; }
   { const fh = await sb.from("fee_heads").select("*").is("deleted_at", null);
     feeHeadsReady = !fh.error; feeHeads = fh.data || []; }
+  { const gp = await sb.from("student_gaps").select("*").is("deleted_at", null)
+      .order("from_date", {ascending: true}).limit(2000);
+    gapsReady = !gp.error; studentGaps = gp.data || []; }
   { // Pro features (migration na chala ho to notice, app tootta nahi)
     const load = async (tbl, ord, asc) => {
       let q = sb.from(tbl).select("*").is("deleted_at", null);
@@ -3737,7 +3855,8 @@ async function renderDashboard() {
     <div class="lab">${esc(c.label)}</div></div>`).join("") + "</div>";
   // Widgets: absent aaj, present staff, fees estimation, batch strength, birthdays
   const attToday = attTodayRes.data || [];
-  const absent = attToday.filter(a => a.status === "absent" || a.status === "leave")
+  const absent = attToday.filter(a => (a.status === "absent" || a.status === "leave")
+      && !isGapDate(a.student_id, today()))
     .map(a => students.find(x => x.id === a.student_id)).filter(Boolean);
   $("dashAbsent").innerHTML = !attToday.length
     ? '<p class="muted">आज attendance अभी नहीं लगी है।</p>'
@@ -3754,7 +3873,7 @@ async function renderDashboard() {
     ? presentNames.map(n => `<div class="item"><div class="name">${esc(n)}</div><span class="badge">हाज़िर</span></div>`).join("")
     : '<p class="muted">आज staff attendance अभी नहीं लगी है।</p>';
   const expected = students.filter(x => x.active && !x.deleted_at)
-    .reduce((a, x) => a + studentFeeCalc(x).due + previousBalance(x.id, thisMonth(), fees), 0);
+    .reduce((a, x) => a + feeDueForMonth(x, thisMonth()).due + previousBalance(x.id, thisMonth(), fees), 0);
   const remaining = Math.max(expected - collected, 0);
   const pct = expected ? Math.min(Math.round(collected / expected * 100), 100) : 0;
   $("dashFeeEst").innerHTML = `
@@ -3798,6 +3917,70 @@ function batchMonthlyFee(b) {
   const amt = Number(b.fee_amount || 0);
   return b.fee_cycle === "yearly" ? Math.round(amt / 12) : amt;
 }
+// ---------- Student gap: beech me band, phir wapas ----------
+// Admission date kabhi nahi badalti. Gap record: from_date = kis date
+// se band (us din se fees/attendance nahi), to_date = kis date se phir
+// shuru (us din se fees/attendance), to_date khali = abhi band hai.
+const GAP_MODE_LABEL = { days: "आधे महीने की fees: दिन के हिसाब से",
+  waived: "आधे महीने की fees: पूरा माफ़", full: "आधे महीने की fees: पूरी fees" };
+function gapDaysBetween(from, to) {
+  return Math.round((new Date(to + "T00:00:00") - new Date(from + "T00:00:00")) / 86400000);
+}
+function studentGapsOf(id) {
+  return studentGaps.filter(g => g.student_id === id && !g.deleted_at)
+    .sort((a, b) => a.from_date.localeCompare(b.from_date));
+}
+function openGapOf(id) { return studentGapsOf(id).find(g => !g.to_date) || null; }
+function gapCoversDate(g, date) {
+  return g.from_date <= date && (!g.to_date || date < g.to_date);
+}
+function isGapDate(studentId, date) {
+  return studentGapsOf(studentId).some(g => gapCoversDate(g, date));
+}
+// Mahine me kitne din gap raha aur fees kitni lagegi.
+// Poora mahina band = fees 0 (mode kuch bhi ho). Aadha mahina band =
+// Admin ka chuna tareeka: waived 0, full poori, days din ke hisab se.
+function monthGapInfo(studentId, month) {
+  const [y, m] = month.split("-").map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const mStart = month + "-01";
+  const mEndD = new Date(y, m, 1);
+  const mEnd = mEndD.toLocaleDateString("en-CA");
+  let gapDays = 0, waived = false, allFull = true, anyGap = false;
+  for (const g of studentGapsOf(studentId)) {
+    const from = g.from_date > mStart ? g.from_date : mStart;
+    const to = (g.to_date && g.to_date < mEnd) ? g.to_date : mEnd;
+    if (from >= to) continue;
+    anyGap = true;
+    gapDays += gapDaysBetween(from, to);
+    if (g.fee_mode === "waived") waived = true;
+    if (g.fee_mode !== "full") allFull = false;
+  }
+  gapDays = Math.min(gapDays, daysInMonth);
+  const activeDays = daysInMonth - gapDays;
+  let factor = 1;
+  if (gapDays >= daysInMonth) factor = 0;          // poora mahina band
+  else if (gapDays > 0) factor = waived ? 0 : allFull ? 1 : activeDays / daysInMonth;
+  return { daysInMonth, gapDays, activeDays, anyGap,
+    fullGap: gapDays >= daysInMonth, partial: gapDays > 0 && gapDays < daysInMonth,
+    waived, factor };
+}
+// Us mahine ki asal fees (gap ghata kar). rawDue diya ho to usi par
+// gap lagega (fees form me haath se badli rakam par bhi).
+function feeDueForMonth(s, month, rawDue) {
+  const baseDue = rawDue != null ? Number(rawDue || 0) : studentFeeCalc(s).due;
+  const info = s ? monthGapInfo(s.id, month)
+    : { daysInMonth: 30, gapDays: 0, activeDays: 30, anyGap: false,
+        fullGap: false, partial: false, waived: false, factor: 1 };
+  return { ...info, baseDue, due: Math.round(baseDue * info.factor) };
+}
+function gapFeeNote(info) {
+  if (!info || !info.gapDays) return "";
+  if (info.fullGap) return "पूरा महीना band — इस महीने fees नहीं लगेगी";
+  if (info.waived) return `इस महीने gap है — ${info.gapDays} दिन band, इस महीने की fees माफ़`;
+  if (info.factor < 1) return `इस महीने gap है — ${info.gapDays} दिन band, fees दिन के हिसाब से (${info.activeDays}/${info.daysInMonth} दिन)`;
+  return `इस महीने gap है — ${info.gapDays} दिन band`;
+}
 function studentFeeCalc(s) {
   const batch = s && batches.find(b => b.id === s.batch_id);
   const own = s && s.fee_amount != null && Number(s.fee_amount) > 0;
@@ -3815,7 +3998,17 @@ function previousBalance(studentId, month, fees) {
   if (!prior.length) return 0;
   const lastMonth = prior.map(f => f.month).sort().pop();
   const rows = prior.filter(f => f.month === lastMonth);
-  const due = Math.max(...rows.map(f => Number(f.amount_due || 0) + Number(f.late_fee || 0)));
+  let due = Math.max(...rows.map(f => Number(f.amount_due || 0) + Number(f.late_fee || 0)));
+  // Us mahine gap raha ho to entry ki poori rakam baki me na aaye —
+  // gap ghata kar jo banta hai, baki usse zyada nahi hoga.
+  const stu = students.find(x => x.id === studentId);
+  if (stu && monthGapInfo(studentId, lastMonth).gapDays > 0) {
+    const headsSum = Math.max(...rows.map(f =>
+      (Array.isArray(f.heads) ? f.heads.reduce((a, h) => a + Number(h.amount || 0), 0) : 0)));
+    const prevIn = Math.max(...rows.map(f => Number(f.previous_balance || 0)));
+    const lateIn = Math.max(...rows.map(f => Number(f.late_fee || 0)));
+    due = Math.min(due, feeDueForMonth(stu, lastMonth).due + headsSum + prevIn + lateIn);
+  }
   const paid = rows.reduce((a, f) => a + Number(f.amount_paid || 0), 0);
   return Math.max(due - paid, 0);
 }
@@ -3826,11 +4019,12 @@ function dueRows(fees, month) {
     .forEach(f => paidBy[f.student_id] = (paidBy[f.student_id]||0) + Number(f.amount_paid));
   const isThisMonth = month === thisMonth();
   return students.filter(s => s.active && !s.deleted_at).map(s => {
-    const due = studentFeeCalc(s).due;
+    const g = feeDueForMonth(s, month);   // gap mahina fees 0 / aadha din-hisab
+    const due = g.due;
     const prev = previousBalance(s.id, month, fees);
     const paid = paidBy[s.id] || 0;
-    const late = (isThisMonth && new Date().getDate() > 7 && paid < due + prev) ? 100 : 0;
-    return { s, due, prev, paid, late, partial: paid > 0,
+    const late = (isThisMonth && new Date().getDate() > 7 && due > 0 && paid < due + prev) ? 100 : 0;
+    return { s, due, prev, paid, late, partial: paid > 0, gap: g,
       balance: due + prev + late - paid };
   }).filter(r => (r.due > 0 || r.prev > 0) && r.balance > 0)
     .sort((a, b) => b.balance - a.balance);
@@ -3847,7 +4041,7 @@ function renderDueList(el, fees, month) {
   const rows = dueRows(fees, month);
   el.innerHTML = rows.length ? rows.map(r => `
     <div class="item"><div><div class="name">${esc(r.s.name)}${r.partial ? ' <span class="badge due">आंशिक जमा</span>' : ""}</div>
-    <div class="sub">${esc(batchName(r.s.batch_id))} · तय ₹${r.due}${r.prev ? " · पिछला बाकी ₹" + r.prev : ""} · जमा ₹${r.paid}${r.late ? " · late fee ₹100" : ""}</div></div>
+    <div class="sub">${esc(batchName(r.s.batch_id))} · तय ₹${r.due}${r.gap && r.gap.gapDays ? " · " + esc(gapFeeNote(r.gap)) : ""}${r.prev ? " · पिछला बाकी ₹" + r.prev : ""} · जमा ₹${r.paid}${r.late ? " · late fee ₹100" : ""}</div></div>
     <div class="row" style="flex:0 0 auto"><span class="badge due">बाकी ₹${r.balance}</span>
     <button class="btn small" onclick="collectFromDefaulter('${r.s.id}','${month || thisMonth()}')">जमा करो</button>
     <button class="btn small ghost" onclick="carryForward('${r.s.id}','${month || thisMonth()}')">बाकी आगे ले जाओ</button>
@@ -3977,15 +4171,168 @@ $("stuSave").onclick = async () => {
     showAdmissionLetter(after.id, true);
   } else { $("stuFormCard").classList.add("hidden"); resetFocus("students"); }
 };
+// Inactive = gap shuru (kis date se band + wajah), wapas Active =
+// gap band (kis date se phir shuru + aadhe mahine ki fees ka tareeka).
+// Admission date kabhi nahi badalti.
+let gapModalState = null;   // {id, mode: "inactive"|"rejoin"}
 window.toggleStudent = async id => {
-  const s = students.find(x => x.id === id);
-  if (!confirm(`"${s.name}" को ${s.active ? "Inactive" : "Active"} करूँ?`)) return;
+  const s = students.find(x => x.id === id); if (!s) return;
+  if (!gapsReady) {   // migration baki: purana tareeka, app toote nahi
+    if (!confirm(`"${s.name}" को ${s.active ? "Inactive" : "Active"} करूँ?`)) return;
+    const { data: after, error } = await sb.from("students")
+      .update({active: !s.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
+    if (error) return toast(error.message);
+    await logAction("update", "students", id,
+      s.name + (after.active ? " Active हुआ" : " Inactive हुआ"), s, after);
+    await refreshAll();
+    toast("Gap record चालू नहीं हुआ है — Supabase SQL Editor में schema_student_gap.sql Run करना बाकी है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।");
+    return;
+  }
+  openGapModal(id, s.active ? "inactive" : "rejoin");
+};
+function openGapModal(id, mode) {
+  const s = students.find(x => x.id === id); if (!s) return;
+  gapModalState = { id, mode };
+  const open = openGapOf(id);
+  $("gapTitle").textContent = mode === "inactive"
+    ? `"${s.name}" — Student Inactive करो` : `"${s.name}" — वापस Active करो`;
+  $("gapNote").textContent = mode === "inactive"
+    ? "Admission date वही रहेगी — बदलेगी नहीं। Band रहने के दिन की fees नहीं लगेगी और attendance में absent नहीं गिना जाएगा। वापस आने पर Active करते समय फिर शुरू होने की date लिखनी होगी।"
+    : "Admission date वही रहेगी। बीच के band दिन की fees नहीं लगेगी — पूरा band महीना fees 0, आधे महीने का हिसाब नीचे चुनो।";
+  $("gapDateLabel").textContent = mode === "inactive" ? "किस date से band?" : "किस date से फिर शुरू?";
+  $("gapDate").value = today();
+  $("gapReason").value = "";
+  $("gapReasonBox").classList.toggle("hidden", mode !== "inactive");
+  $("gapModeBox").classList.toggle("hidden", mode !== "rejoin");
+  const radio = document.querySelector(`input[name="gapMode"][value="${open?.fee_mode || "days"}"]`);
+  if (radio) radio.checked = true;
+  $("gapErr").textContent = "";
+  $("gapModal").classList.remove("hidden");
+  gapPreview();
+}
+function closeGapModal() {
+  gapModalState = null;
+  $("gapModal").classList.add("hidden");
+}
+$("gapCancel").onclick = closeGapModal;
+$("gapModal").addEventListener("click", e => { if (e.target === $("gapModal")) closeGapModal(); });
+$("gapDate").onchange = () => gapPreview();
+document.querySelectorAll('input[name="gapMode"]').forEach(r => r.onchange = () => gapPreview());
+// Wapas aane par pehle hi dikha do: kitne din band, kaun sa mahina
+// poora band (fees 0), aadhe mahine me kitni fees lagegi.
+function gapPreview() {
+  const box = $("gapPreview");
+  if (!gapModalState || gapModalState.mode !== "rejoin") { box.classList.add("hidden"); return; }
+  const s = students.find(x => x.id === gapModalState.id); if (!s) return;
+  const open = openGapOf(s.id);
+  const from = open?.from_date || s.left_date || null;
+  const to = $("gapDate").value;
+  if (!from || !to || to <= from) { box.classList.add("hidden"); return; }
+  const mode = document.querySelector('input[name="gapMode"]:checked')?.value || "days";
+  const days = gapDaysBetween(from, to);
+  // Preview ke liye asthayi gap jodkar mahine-dar-mahine fees gin lo
+  const saved = studentGaps;
+  studentGaps = saved.filter(g => g.id !== open?.id)
+    .concat([{ student_id: s.id, from_date: from, to_date: to, fee_mode: mode }]);
+  const lines = [];
+  let month = from.slice(0, 7);
+  const lastMonth = to.slice(0, 7);
+  for (let i = 0; i < 24 && month <= lastMonth; i++) {
+    const g = feeDueForMonth(s, month);
+    if (g.gapDays) lines.push(`${month}: ${gapFeeNote(g)} — fees ₹${g.due.toLocaleString("en-IN")}`);
+    month = addMonths(month, 1);
+  }
+  studentGaps = saved;
+  box.innerHTML = `<b>${from} से ${to} तक · ${days} दिन band रहा</b>` +
+    (lines.length ? "<br>" + lines.map(esc).join("<br>") : "");
+  box.classList.remove("hidden");
+}
+$("gapSave").onclick = async () => {
+  if (!gapModalState) return;
+  const { id, mode } = gapModalState;
+  const s = students.find(x => x.id === id); if (!s) return closeGapModal();
+  const date = $("gapDate").value;
+  const err = m => { $("gapErr").textContent = m; };
+  if (mode === "inactive") {
+    if (!date) return err("Band होने की date लिखो।");
+    if (date > today()) return err("Band होने की date आज से आगे नहीं हो सकती।");
+    if (studentGapsOf(id).some(g => !g.to_date || date < g.to_date))
+      return err("इस समय का gap पहले से record है — date जाँचो।");
+    const { data: gap, error: gErr } = await sb.from("student_gaps").insert({
+      student_id: id, from_date: date, to_date: null,
+      reason: $("gapReason").value.trim() || null, fee_mode: "days",
+      created_by: me.id }).select().single();
+    if (gErr) return err(gErr.message);
+    const { data: after, error } = await sb.from("students")
+      .update({ active: false, left_reason: $("gapReason").value.trim() || null,
+        left_date: date, updated_at: new Date().toISOString() })
+      .eq("id", id).select().single();
+    if (error) {   // student band na ho to gap record bhi wapas lo
+      await sb.from("student_gaps").update({ deleted_at: new Date().toISOString() }).eq("id", gap.id);
+      return err(error.message);
+    }
+    await logAction("update", "student_gap_toggle", id,
+      `${s.name} Inactive हुआ (band: ${date})`,
+      { student: s, gap: null }, { student: after, gap });
+    closeGapModal();
+    await refreshAll(); toast("Inactive हो गया", true);
+    return;
+  }
+  // rejoin: gap band karo, student Active, admission date waisi hi
+  const open = openGapOf(id);
+  const from = open?.from_date || s.left_date || null;
+  if (!date) return err("फिर शुरू होने की date लिखो।");
+  if (from && date <= from)
+    return err("फिर शुरू होने की date band होने की date के बाद की होनी चाहिए।");
+  const feeMode = document.querySelector('input[name="gapMode"]:checked')?.value || "days";
+  let gapAfter = null;
+  if (open) {
+    const { data, error } = await sb.from("student_gaps")
+      .update({ to_date: date, fee_mode: feeMode, updated_at: new Date().toISOString() })
+      .eq("id", open.id).select().single();
+    if (error) return err(error.message);
+    gapAfter = data;
+  } else if (from) {   // alumni / purana inactive: band samay ab record karo
+    const { data, error } = await sb.from("student_gaps").insert({
+      student_id: id, from_date: from, to_date: date,
+      reason: s.left_reason || null, fee_mode: feeMode,
+      created_by: me.id }).select().single();
+    if (error) return err(error.message);
+    gapAfter = data;
+  }
   const { data: after, error } = await sb.from("students")
-    .update({active: !s.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
+    .update({ active: true, left_reason: null, left_date: null,
+      updated_at: new Date().toISOString() })
+    .eq("id", id).select().single();
+  if (error) return err(error.message);
+  await logAction("update", "student_gap_toggle", id,
+    `${s.name} वापस Active हुआ (फिर शुरू: ${date})`,
+    { student: s, gap: open || null }, { student: after, gap: gapAfter });
+  closeGapModal();
+  await refreshAll(); toast("Active हो गया", true);
+};
+// Profile se gap ka fees-tareeka badalna / galti wala gap hatana (Admin)
+window.setGapFeeMode = async (gapId, feeMode) => {
+  const g = studentGaps.find(x => x.id === gapId); if (!g) return;
+  const { data: after, error } = await sb.from("student_gaps")
+    .update({ fee_mode: feeMode, updated_at: new Date().toISOString() })
+    .eq("id", gapId).select().single();
   if (error) return toast(error.message);
-  await logAction("update", "students", id,
-    s.name + (after.active ? " Active हुआ" : " Inactive हुआ"), s, after);
-  await refreshAll(); toast(after.active ? "Active हो गया" : "Inactive हो गया", true);
+  await logAction("update", "student_gaps", gapId,
+    "Gap की fees का तरीका बदल गया", g, after);
+  await refreshAll(); toast("Gap की fees का तरीका बदल गया", true);
+  if (currentProfile?.kind === "student") showStudentProfile(currentProfile.id);
+};
+window.deleteGap = async gapId => {
+  const g = studentGaps.find(x => x.id === gapId); if (!g) return;
+  if (!confirm("यह gap record हटाऊँ? Fees का हिसाब फिर पूरे महीने का हो जाएगा।")) return;
+  const { data: after, error } = await sb.from("student_gaps")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", gapId).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", "student_gaps", gapId, "Gap record हट गया", g, after);
+  await refreshAll(); toast("Gap record हट गया", true);
+  if (currentProfile?.kind === "student") showStudentProfile(currentProfile.id);
 };
 window.deleteStudent = async id => {
   const s = students.find(x => x.id === id);
@@ -4102,7 +4449,10 @@ async function renderAttendance() {
     saved = data || [];
   }
   saved.forEach(a => { attState[a.student_id] = a.status; if (a.remark) attRemark[a.student_id] = a.remark; attMarked.add(a.batch_id); });
-  const stuOf = b => students.filter(x => x.active && !x.deleted_at && x.batch_id === b.id);
+  const stuOf = b => students.filter(x => x.active && !x.deleted_at && x.batch_id === b.id
+    && !isGapDate(x.id, date));   // gap ke din attendance nahi, absent bhi nahi
+  const gapOf = b => students.filter(x => x.active && !x.deleted_at && x.batch_id === b.id
+    && isGapDate(x.id, date)).length;
   vis.forEach(b => stuOf(b).forEach(x => { if (!attState[x.id]) attState[x.id] = "present"; }));
   if (!vis.length) {
     $("attSections").innerHTML = isAdmin()
@@ -4119,7 +4469,7 @@ async function renderAttendance() {
     return `<div class="att-sec ${done ? "done" : ""}" id="attSec-${b.id}">
       <div class="att-sec-head" onclick="toggleAttSec(this,event)">
         <div class="t">${esc(b.name)} <span class="badge ${done ? "" : "due"}">${done ? "लग चुकी ✓" : "अभी नहीं लगी"}</span>
-        <span class="sub muted">${present}/${list.length} हाज़िर</span></div>
+        <span class="sub muted">${present}/${list.length} हाज़िर${gapOf(b) ? ` · ${gapOf(b)} gap में हैं — attendance नहीं लगेगी` : ""}</span></div>
         ${list.length ? `<button class="btn small ghost" onclick="markAllPresent('${b.id}')">सब हाज़िर</button>` : ""}
         <span class="chev">▾</span>
       </div>
@@ -4166,7 +4516,8 @@ window.toggleAttSec = (head, ev) => {
   if (!was) sec.classList.add("open");   // ek samay ek hi batch khula
 };
 window.markAllPresent = batchId => {
-  students.filter(x => x.active && !x.deleted_at && x.batch_id === batchId)
+  students.filter(x => x.active && !x.deleted_at && x.batch_id === batchId
+    && !isGapDate(x.id, $("attDate").value || today()))
     .forEach(x => attState[x.id] = "present");
   const sec = $("attSec-" + batchId);
   if (sec) sec.querySelectorAll(".att-stu").forEach(row => {
@@ -4196,7 +4547,7 @@ $("attSave").onclick = async () => {
   const vis = visibleAttBatches();
   const rows = [];
   vis.forEach(b => students
-    .filter(x => x.active && !x.deleted_at && x.batch_id === b.id)
+    .filter(x => x.active && !x.deleted_at && x.batch_id === b.id && !isGapDate(x.id, date))
     .forEach(x => rows.push({ student_id: x.id, batch_id: b.id, date,
       status: attState[x.id] || "present", marked_by: me.id, deleted_at: null,
       remark: attState[x.id] === "leave" ? (attRemark[x.id] || null) : null })));
@@ -4322,14 +4673,22 @@ function feeBreakdown(c) {
     .filter(f => f.student_id === s.id && f.month === month)
     .reduce((a, f) => a + Number(f.amount_paid), 0);
   const months = feeAdvanceMonths();
-  const advDiscount = months > 1 ? Math.min(Number($("feeAdvanceDiscount").value || 0), due * months) : 0;
-  const total = due * months + headsTotal + prev + late - advDiscount;
+  // Gap wala mahina: poora band = fees 0, aadha band = chuna tareeka.
+  // feeDue khane me poori mahine ki rakam rehti hai, gap yahan ghatta hai.
+  const monthFees = Array.from({ length: months }, (_, i) =>
+    feeDueForMonth(s, addMonths(month, i), due));
+  const feesSum = monthFees.reduce((a, g) => a + g.due, 0);
+  const gapLines = monthFees.map((g, i) => g.gapDays
+    ? `<br>${esc(addMonths(month, i))}: ${esc(gapFeeNote(g))} — fees ₹${g.due.toLocaleString("en-IN")}` : "").join("");
+  const advDiscount = months > 1 ? Math.min(Number($("feeAdvanceDiscount").value || 0), feesSum) : 0;
+  const total = feesSum + headsTotal + prev + late - advDiscount;
   $("feeBreak").classList.remove("hidden");
   $("feeBreak").innerHTML =
     (c.base || due ? `${c.own ? "Student की तय fees" : "Batch की fees"} ₹${c.base.toLocaleString("en-IN")}` +
       (c.discount ? ` − छूट ₹${c.discount.toLocaleString("en-IN")}` : "") +
       ` = तय रकम ₹${due.toLocaleString("en-IN")}` +
-      (months > 1 ? `<br>Advance ${months} महीने (${month} से ${addMonths(month, months - 1)} तक) × ₹${due.toLocaleString("en-IN")} = ₹${(due * months).toLocaleString("en-IN")}` : "") +
+      (months > 1 ? `<br>Advance ${months} महीने (${month} से ${addMonths(month, months - 1)} तक) = ₹${feesSum.toLocaleString("en-IN")}` : "") +
+      gapLines +
       (advDiscount ? `<br>− Advance / साल भर की छूट ₹${advDiscount.toLocaleString("en-IN")}` : "") +
       heads.map(h => `<br>+ ${esc(h.head)} ₹${h.amount.toLocaleString("en-IN")}`).join("") +
       (prev ? `<br>+ पिछला बाकी (Previous Balance) ₹${prev.toLocaleString("en-IN")}` : "") +
@@ -4383,14 +4742,19 @@ $("feeSave").onclick = async () => {
   const prev = previousBalance(sid, startMonth);
   const months = feeAdvanceMonths();
   const due = Number($("feeDue").value || 0);
-  const advDiscount = months > 1 ? Math.min(Number($("feeAdvanceDiscount").value || 0), due * months) : 0;
+  const stuRec = students.find(x => x.id === sid);
+  const monthFees = Array.from({ length: months }, (_, i) =>
+    feeDueForMonth(stuRec, addMonths(startMonth, i), due).due);
+  const advDiscount = months > 1
+    ? Math.min(Number($("feeAdvanceDiscount").value || 0),
+        monthFees.reduce((a, v) => a + v, 0)) : 0;
   const groupId = months > 1 ? crypto.randomUUID() : null;
   // Har mahine ki alag entry: pehle mahine me heads + pichhla baki + late fee,
   // aakhri mahine me advance chhoot ghategi. Jama rakam mahine-dar-mahine bharegi.
   let remaining = paidTotal;
   const recs = [];
   for (let i = 0; i < months; i++) {
-    const monthDue = due + (i === 0 ? headsTotal + prev : 0)
+    const monthDue = monthFees[i] + (i === 0 ? headsTotal + prev : 0)
       - (i === months - 1 ? advDiscount : 0);
     const late = i === 0 ? feeLateAmount() : 0;
     const pay = Math.min(remaining, Math.max(monthDue + late, 0));
@@ -6378,7 +6742,12 @@ function renderActiveScreen() {
       .forEach(([id, rows]) => { if (rows.length) openAccFor($(id)); });
   }
   $("activeStudents").innerHTML = stuRows.map(x =>
-    activeRow(x.name, [batchName(x.batch_id), x.admission_no ? "ID " + x.admission_no : "", x.left_reason || ""].filter(Boolean).join(" · "),
+    activeRow(x.name, [batchName(x.batch_id), x.admission_no ? "ID " + x.admission_no : "",
+      (() => { const og = openGapOf(x.id);
+        if (og) return `band: ${og.from_date} से · ${gapDaysBetween(og.from_date, today())} दिन हो गए`;
+        const last = studentGapsOf(x.id).filter(g => g.to_date).pop();
+        return last ? `फिर शुरू हुआ ${last.to_date}` : (x.left_reason || ""); })()
+      ].filter(Boolean).join(" · "),
       st(x), "toggleStudent", "deleteStudent", "restoreStudent", x.id,
       x.active && !x.deleted_at ? `<button class="btn small ghost" onclick="markAlumni('${x.id}')">Alumni बनाओ</button>` : "", "showStudentProfile", x)
   ).join("") || '<p class="muted">कोई student नहीं मिला।</p>';
@@ -6410,7 +6779,16 @@ window.markAlumni = async id => {
     if (!error) toast("Alumni बन गया — left_reason के लिए schema_pro_features.sql Run करना बाकी है।");
   }
   if (error) return toast(error.message);
-  await logAction("update", "students", id, "Alumni बना: " + x.name, x, after);
+  let gap = null;
+  if (gapsReady && !openGapOf(id)) {
+    const { data } = await sb.from("student_gaps").insert({
+      student_id: id, from_date: today(), to_date: null,
+      reason: "Alumni (pass-out)", fee_mode: "days", created_by: me.id
+    }).select().single();
+    gap = data || null;
+  }
+  await logAction("update", "student_gap_toggle", id, "Alumni बना: " + x.name,
+    { student: x, gap: null }, { student: after, gap });
   await refreshAll(); toast("Alumni बन गया 🎓", true);
 };
 

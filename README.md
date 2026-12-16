@@ -199,3 +199,12 @@ Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent dele
 2. **Logo लगाना:** ज़्यादा → Settings → **🖼️ Academy Logo** में logo की photo चुनो — अपने आप छोटी (max 400px, 60KB के अंदर) हो जाएगी, preview दिखेगा — फिर **Logo Save करो**। बस, एक ही बार।
 3. **फिर हमेशा वही logo:** ऊपर header में, login screen पर, ID card, admission/joining letter, fees receipt, salary slip और उनकी **image** — सब में वही logo लगेगा, Teacher/Staff के login पर भी।
 4. **बदलना / हटाना:** नया logo चुनकर Save कर दो तो पुराना बदल जाएगा। **Logo हटाओ** दबाओ तो upload वाला हट जाएगा और तय (पुराना) logo लगेगा। Logo सिर्फ़ Admin बदल सकता है।
+
+### 19. Student Gap — beech me band, phir wapas (16 Dec 2026)
+1. Supabase → SQL Editor → `schema_student_gap.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार)। Migration न चला हो तो app टूटेगा नहीं — Inactive/Active पुराने तरीके से होगा और notice आएगा, पर बीच की fees हाथ से देखनी होगी।
+2. **Admission date कभी नहीं बदलेगी** — वह असली date वैसी ही रहेगी। बीच में band रहने का समय अलग **gap record** में रहेगा, इसलिए हिसाब साफ़ रहेगा।
+3. **Inactive करते समय** (ज़्यादा → Active / Inactive): एक छोटी screen खुलेगी — **किस date से band** और चाहो तो **वजह** लिखो। उसी date से fees और attendance बंद।
+4. **वापस Active करते समय:** **किस date से फिर शुरू** लिखो। Screen पर पहले ही दिख जाएगा — कितने दिन band रहा, किस महीने कितनी fees लगेगी। **आधे महीने की fees** का तरीका तुम चुनोगे: **दिन के हिसाब से** (सुझाव — जितने दिन आया उतनी fees), **आधा महीना भी पूरा माफ़**, या **आधे महीने की भी पूरी fees**।
+5. **Fees का नियम:** जिस महीने **पूरा band** रहा, उस महीने की fees **हमेशा 0** — तरीका कुछ भी चुना हो। Defaulter list में gap वाला महीना नहीं आएगा, late fee भी नहीं लगेगा। Fees जमा करते समय gap वाले महीने की रकम अपने आप घटकर आएगी (Advance fees में भी हर महीना अलग गिना जाएगा)। उदाहरण: fees ₹1,500, 10 जनवरी से 31 जनवरी band (21 दिन) — जनवरी में 10 दिन आया, तो दिन के हिसाब से fees करीब ₹484।
+6. **Attendance:** gap के दिन student attendance list में नहीं आएगा और **absent नहीं गिना जाएगा** — profile की attendance गिनती में भी नहीं।
+7. **Profile में:** student के नाम पर click करो — Admission तारीख़, **फिर शुरू होने की date** और पूरी **gap history** (कब से कब तक, कितने दिन, वजह, fees का तरीका) दिखेगी। तरीका बाद में बदलना हो तो वहीं से बदल दो; ग़लती से बना gap record वहीं से **हटाओ** भी सकते हो (सिर्फ़ Admin/Principal)। Alumni बनने पर भी gap record बनता है, ताकि वह कभी वापस आए तो बीच की fees न लगे।
