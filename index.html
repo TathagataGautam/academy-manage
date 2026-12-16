@@ -1047,6 +1047,35 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
     </div>
   </div>
 </div>
+<div id="batchChangeModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h2 id="bcTitle">Batch बदलो</h2>
+    <p class="muted" id="bcNote"></p>
+    <label>अभी का batch</label>
+    <input id="bcFrom" disabled>
+    <label>नया batch चुनो</label>
+    <select id="bcTo"></select>
+    <label>किस date से नया batch?</label>
+    <input id="bcDate" type="date">
+    <div>
+      <label>नए batch की fees कब से लगेगी?</label>
+      <label class="radio-row"><input type="radio" name="bcFeeFrom" value="same" checked>
+        <span><b>उसी महीने से</b><span class="muted">जिस महीने batch बदला, उसी महीने से नए batch की fees</span></span></label>
+      <label class="radio-row"><input type="radio" name="bcFeeFrom" value="next">
+        <span><b>अगले महीने से</b><span class="muted">इस महीने पुराने batch की fees, अगले महीने से नए batch की</span></span></label>
+    </div>
+    <div>
+      <label>वजह (चाहो तो लिखो)</label>
+      <input id="bcReason" placeholder="जैसे सुबह की जगह शाम का batch…">
+    </div>
+    <div id="bcPreview" class="notice hidden"></div>
+    <div class="err" id="bcErr"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="bcSave">Batch बदल दो</button>
+      <button class="btn ghost" id="bcCancel">रद्द</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 <script>
 const SUPABASE_URL = "https://mcwevosxaiwuziseiqmw.supabase.co";
@@ -1097,6 +1126,8 @@ let feeHeads = [], feeHeadsReady = false; // fee_heads table (migration na chala
 let attRemark = {};        // student_id -> leave reason (optional)
 let enquiries = [], leaveRequests = [], payrollHeads = [], notices = [], visitors = [];
 let studentGaps = [], gapsReady = false; // beech me band (gap) record; migration na chala ho to false
+let batchChanges = [], batchChangeReady = false; // batch badalne ki history; migration na chala ho to false
+let feeDueDirty = false;    // fees ki tay rakam user ne haath se badli hai kya
 let inventoryItems = [], inventoryMoves = [];
 let proReady = {};         // table -> migration chala hai ya nahi
 const FEE_HEAD_NAMES = ["Admission","Registration","Books","Notes","Test Series","Fine","Other"];
@@ -1927,6 +1958,51 @@ const I18N = [
 ["Inactive हुआ (band: ", "made inactive (stopped: "],
 ["वापस Active हुआ (फिर शुरू: ", "active again (restarted: "],
 ["Alumni बना: ", "Marked alumni: "],
+// Student batch change (16 Dec 2026)
+["Batch बदलो", "Change batch"],
+["Batch बदल दो", "Change the batch"],
+["अभी का batch", "Current batch"],
+["नया batch चुनो", "Choose the new batch"],
+["किस date से नया batch?", "New batch from which date?"],
+["नए batch की fees कब से लगेगी?", "From when should the new batch's fees apply?"],
+["उसी महीने से", "From the same month"],
+["जिस महीने batch बदला, उसी महीने से नए batch की fees", "New batch fees from the month of the change itself"],
+["अगले महीने से", "From next month"],
+["इस महीने पुराने batch की fees, अगले महीने से नए batch की", "Old batch fees this month, new batch fees from next month"],
+["जैसे सुबह की जगह शाम का batch…", "e.g. evening batch instead of morning…"],
+["Batch बदलने की history", "Batch change history"],
+["कोई batch नहीं बदला है — student शुरू से इसी batch में है।", "Batch never changed — the student has been in this batch from the start."],
+["नए batch की fees ", "New batch fees from "],
+["महीने से", "month"],
+["Batch बदल गया", "Batch changed"],
+["नया batch चुनो।", "Choose the new batch."],
+["नया batch अभी वाले batch से अलग होना चाहिए।", "The new batch must be different from the current batch."],
+["Batch बदलने की date लिखो।", "Enter the batch change date."],
+["इस date पर batch बदलने का record पहले से है — date जाँचो।", "A batch change is already recorded on this date — check the date."],
+["Batch-change record चालू नहीं हुआ है — Supabase SQL Editor में schema_batch_change.sql Run करना बाकी है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।", "Batch-change records are not active yet — schema_batch_change.sql still needs to be run in the Supabase SQL Editor. Until then only the batch will change; history and the fees month must be checked by hand."],
+["Batch बदलने के लिए student list या profile में \"Batch बदलो\" button use करो — वहाँ date और fees कब से लगेगी, यह भी तय होगा।", "To change the batch, use the \"Change batch\" button in the student list or profile — there you also decide the date and from when fees apply."],
+["यह batch-change record हटाऊँ? Fees और attendance का हिसाब फिर पुराने तरीके से होगा।", "Delete this batch-change record? Fees and attendance will be calculated the old way again."],
+["Batch-change record हट गया", "Batch-change record deleted"],
+["से नए batch की fees ₹", "new batch fees ₹"],
+["Batch बदल गया है — इस महीने पुराने batch की fees ₹", "Batch has changed — this month the old batch fees ₹"],
+["लगेंगी, नए batch की fees ", "will apply, new batch fees from "],
+["Student की अपनी तय fees है — batch बदलने से fees नहीं बदलेगी।", "The student has their own fixed fees — changing batch will not change the fees."],
+["Batch बदला (", "Batch changed ("],
+["— इस महीने से नए batch की fees ₹", "— new batch fees from this month ₹"],
+["Batch बदल गया है — इस महीने पुराने batch की fees ₹", "Batch has changed — this month the old batch fees ₹"],
+[" लगेंगी, नए batch की fees ", " will apply, new batch fees from "],
+[" महीने से", " month"],
+["से नया batch", "new batch from"],
+["Attendance: ", "Attendance: "],
+["से नए batch में लगेगी, उससे पहले की पुराने batch में ही रहेगी।", "attendance will be marked in the new batch; earlier attendance stays in the old batch."],
+["Fees: ", "Fees: "],
+["महीने से नए batch की fees ₹", "month, new batch fees ₹"],
+["लगेगी", "will apply"],
+["महीने में पुराने batch की fees ₹", "month the old batch fees ₹"],
+["ही लगेगी।", "will apply."],
+["पुराने batch की fees ₹", "old batch fees ₹"],
+["थी", "was"],
+["पुरानी attendance और जमा fees पुराने batch में ही रहेंगी। नई attendance नए batch में लगेगी।", "Old attendance and paid fees stay in the old batch. New attendance will be marked in the new batch."],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2048,6 +2124,18 @@ async function applyReverse(row, redo) {
       if (error) throw error; }
     else if (from?.gap?.id)
       await sb.from("student_gaps").update({deleted_at: new Date().toISOString()}).eq("id", from.gap.id);
+    return;
+  }
+  if (tbl === "student_batch_change") {  // student ka batch + history record ek saath
+    const stu = to?.student, chg = to?.change;
+    if (stu) { const clean = {...stu}; delete clean.created_at;
+      const { error } = await sb.from("students").upsert(clean);
+      if (error) throw error; }
+    if (chg) { const clean = {...chg}; delete clean.created_at;
+      const { error } = await sb.from("student_batch_changes").upsert(clean);
+      if (error) throw error; }
+    else if (from?.change?.id)
+      await sb.from("student_batch_changes").update({deleted_at: new Date().toISOString()}).eq("id", from.change.id);
     return;
   }
   if (tbl === "app_settings") {  // logo/terms: key se upsert ya delete
@@ -3236,6 +3324,16 @@ function gapHistoryHtml(s) {
     ${gapsReady ? "" : '<div class="notice">Gap record चालू नहीं हुआ है — Supabase SQL Editor में schema_student_gap.sql Run करना बाकी है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।</div>'}
   </div>`;
 }
+function batchHistoryHtml(s) {
+  const ch = batchChangesOf(s.id);
+  const rows = ch.map(c => `<div class="prof-row"><span>${esc(c.change_date)} · ${esc(c.from_batch_name || batchName(c.from_batch_id))} → ${esc(c.to_batch_name || batchName(c.to_batch_id))}<br>नए batch की fees ${esc(c.fee_from_month)} महीने से${c.reason ? "<br>वजह: " + esc(c.reason) : ""}</span>
+      ${isAdmin() ? `<span class="row" style="justify-content:flex-end">
+        <button class="btn small danger" onclick="deleteBatchChange('${c.id}')">हटाओ</button></span>` : ""}</div>`).join("");
+  return `<div class="prof-sec"><h3>Batch बदलने की history</h3>
+    ${ch.length ? rows : '<p class="muted">कोई batch नहीं बदला है — student शुरू से इसी batch में है।</p>'}
+    ${batchChangeReady ? "" : '<div class="notice">Batch-change record चालू नहीं हुआ है — Supabase SQL Editor में schema_batch_change.sql Run करना बाकी है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।</div>'}
+  </div>`;
+}
 window.showStudentProfile = async id => {
   const s = students.find(x => x.id === id); if (!s) return;
   const badge = `<span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span>`;
@@ -3260,9 +3358,10 @@ window.showStudentProfile = async id => {
     ${parentRow("पिता", s.father_name || s.parent_name, s.father_mobile || s.mobile, s.father_occupation)}
     ${parentRow("माता", s.mother_name, s.mother_mobile, s.mother_occupation)}
     ${profRow("Library", lib ? "Library member है" + (lib.seat_no ? " · Seat " + lib.seat_no : "") : "Library member नहीं है")}
-  </div>` + gapHistoryHtml(s);
+  </div>` + gapHistoryHtml(s) + batchHistoryHtml(s);
   const actions = `<div class="row" style="margin-top:14px">
-    ${isAdmin() ? `<button class="btn small" onclick="editStudentFromProfile('${s.id}')">बदलो</button>` : ""}
+    ${isAdmin() ? `<button class="btn small" onclick="editStudentFromProfile('${s.id}')">बदलो</button>
+    <button class="btn small ghost" onclick="openBatchChange('${s.id}')">Batch बदलो</button>` : ""}
     <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
     <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
     ${isAdmin() ? `<button class="btn small ghost" onclick="collectFromDefaulter('${s.id}','${thisMonth()}')">Fees जमा करो</button>` : ""}
@@ -3282,7 +3381,7 @@ window.showStudentProfile = async id => {
   ]);
   if (!currentProfile || currentProfile.id !== id) return;  // beech me band ho gaya
   const fees = feeRes.data || [];
-  const calc = studentFeeCalc(s);
+  const calc = studentFeeCalc(s, month);
   const gapCalc = feeDueForMonth(s, month);
   const prev = previousBalance(id, month, fees);
   const paid = fees.filter(f => f.month === month)
@@ -3295,6 +3394,7 @@ window.showStudentProfile = async id => {
   $("profFeesAtt").innerHTML = `
     <h3>Fees</h3>
     ${calc.base ? profRow("तय fees", "₹" + gapCalc.due.toLocaleString("en-IN") + (calc.discount ? " (छूट ₹" + calc.discount.toLocaleString("en-IN") + ")" : "")) : ""}
+    ${gapCalc.batchNote ? profRow("Batch", esc(gapCalc.batchNote)) : ""}
     ${gapCalc.gapDays ? profRow("Gap", esc(gapFeeNote(gapCalc))) : ""}
     ${prev ? profRow("पिछला बाकी", "₹" + prev.toLocaleString("en-IN")) : ""}
     ${profRow("इस महीने जमा", "₹" + paid.toLocaleString("en-IN"))}
@@ -3751,6 +3851,9 @@ async function refreshAllInner() {
   { const gp = await sb.from("student_gaps").select("*").is("deleted_at", null)
       .order("from_date", {ascending: true}).limit(2000);
     gapsReady = !gp.error; studentGaps = gp.data || []; }
+  { const bc = await sb.from("student_batch_changes").select("*").is("deleted_at", null)
+      .order("change_date", {ascending: true}).limit(2000);
+    batchChangeReady = !bc.error; batchChanges = bc.data || []; }
   { // Pro features (migration na chala ho to notice, app tootta nahi)
     const load = async (tbl, ord, asc) => {
       let q = sb.from(tbl).select("*").is("deleted_at", null);
@@ -3937,6 +4040,47 @@ function gapCoversDate(g, date) {
 function isGapDate(studentId, date) {
   return studentGapsOf(studentId).some(g => gapCoversDate(g, date));
 }
+// ---------- Student batch change: purana record purane batch me ----------
+// students.batch_id = abhi wala batch. History student_batch_changes me:
+// change_date se attendance naye batch me, fee_from_month se naye batch
+// ki fees. Usse pehle ke mahine/date purane batch ke hisab se.
+function batchChangesOf(id) {
+  return batchChanges.filter(c => c.student_id === id && !c.deleted_at)
+    .sort((a, b) => a.change_date.localeCompare(b.change_date)
+      || String(a.created_at || "").localeCompare(String(b.created_at || "")));
+}
+// Us date par student kis batch me tha (attendance ke liye)
+function batchOnDate(s, date) {
+  if (!s) return null;
+  const ch = batchChangesOf(s.id);
+  let bid = ch.length ? ch[0].from_batch_id : s.batch_id;
+  for (const c of ch) if (c.change_date <= date) bid = c.to_batch_id;
+  return bid;
+}
+// Us mahine ki fees kis batch ke hisab se lagegi
+function batchForFeeMonth(s, month) {
+  if (!s) return null;
+  const ch = batchChangesOf(s.id);
+  let bid = ch.length ? ch[0].from_batch_id : s.batch_id;
+  for (const c of ch) if (c.fee_from_month <= month) bid = c.to_batch_id;
+  return bid;
+}
+// Batch badalne ka fees par asar, saaf shabdon me (fees form/profile)
+function batchChangeFeeNote(s, month) {
+  if (!s || !batchChangesOf(s.id).length) return "";
+  const own = s.fee_amount != null && Number(s.fee_amount) > 0;
+  if (own) return "";
+  const thisBid = batchForFeeMonth(s, month);
+  const prevBid = batchForFeeMonth(s, addMonths(month, -1));
+  const feeHere = studentFeeCalc(s, month).due;   // chhoot ghata kar asal rakam
+  if (thisBid !== prevBid)
+    return `Batch बदला (${batchName(prevBid)} → ${batchName(thisBid)}) — इस महीने से नए batch की fees ₹${feeHere.toLocaleString("en-IN")}`;
+  const pending = batchChangesOf(s.id).find(c => c.fee_from_month > month
+    && c.change_date.slice(0, 7) <= month);
+  if (pending)
+    return `Batch बदल गया है — इस महीने पुराने batch की fees ₹${feeHere.toLocaleString("en-IN")} लगेंगी, नए batch की fees ${pending.fee_from_month} महीने से`;
+  return "";
+}
 // Mahine me kitne din gap raha aur fees kitni lagegi.
 // Poora mahina band = fees 0 (mode kuch bhi ho). Aadha mahina band =
 // Admin ka chuna tareeka: waived 0, full poori, days din ke hisab se.
@@ -3968,11 +4112,15 @@ function monthGapInfo(studentId, month) {
 // Us mahine ki asal fees (gap ghata kar). rawDue diya ho to usi par
 // gap lagega (fees form me haath se badli rakam par bhi).
 function feeDueForMonth(s, month, rawDue) {
-  const baseDue = rawDue != null ? Number(rawDue || 0) : studentFeeCalc(s).due;
+  // rawDue sirf tab aata hai jab Admin ne rakam haath se badli ho;
+  // warna us mahine ke batch ke hisab se fees (batch badla ho to
+  // fee_from_month se pehle purani, us mahine se nayi).
+  const baseDue = rawDue != null ? Number(rawDue || 0) : studentFeeCalc(s, month).due;
   const info = s ? monthGapInfo(s.id, month)
     : { daysInMonth: 30, gapDays: 0, activeDays: 30, anyGap: false,
         fullGap: false, partial: false, waived: false, factor: 1 };
-  return { ...info, baseDue, due: Math.round(baseDue * info.factor) };
+  return { ...info, baseDue, due: Math.round(baseDue * info.factor),
+    batchNote: rawDue != null ? "" : batchChangeFeeNote(s, month) };
 }
 function gapFeeNote(info) {
   if (!info || !info.gapDays) return "";
@@ -3981,12 +4129,15 @@ function gapFeeNote(info) {
   if (info.factor < 1) return `इस महीने gap है — ${info.gapDays} दिन band, fees दिन के हिसाब से (${info.activeDays}/${info.daysInMonth} दिन)`;
   return `इस महीने gap है — ${info.gapDays} दिन band`;
 }
-function studentFeeCalc(s) {
-  const batch = s && batches.find(b => b.id === s.batch_id);
+function studentFeeCalc(s, month) {
+  // month diya ho to us mahine ke batch ki fees (batch-change ke hisab
+  // se); na diya ho to abhi wale batch ki. Apni tay fees ho to wahi.
+  const bid = s ? (month ? batchForFeeMonth(s, month) : s.batch_id) : null;
+  const batch = s && batches.find(b => b.id === bid);
   const own = s && s.fee_amount != null && Number(s.fee_amount) > 0;
   const base = s ? (own ? Number(s.fee_amount) : batchMonthlyFee(batch)) : 0;
   const discount = s ? Math.min(Number(s.discount || 0), base) : 0;
-  return { batch, own, base, discount, due: Math.max(base - discount, 0) };
+  return { batch, batchId: bid, own, base, discount, due: Math.max(base - discount, 0) };
 }
 // Pichhle mahine ka baki: sabse haal ke purane mahine ki entry se
 // (us entry ke amount_due me usse pehle ka baki pehle se juda hota hai,
@@ -4041,7 +4192,7 @@ function renderDueList(el, fees, month) {
   const rows = dueRows(fees, month);
   el.innerHTML = rows.length ? rows.map(r => `
     <div class="item"><div><div class="name">${esc(r.s.name)}${r.partial ? ' <span class="badge due">आंशिक जमा</span>' : ""}</div>
-    <div class="sub">${esc(batchName(r.s.batch_id))} · तय ₹${r.due}${r.gap && r.gap.gapDays ? " · " + esc(gapFeeNote(r.gap)) : ""}${r.prev ? " · पिछला बाकी ₹" + r.prev : ""} · जमा ₹${r.paid}${r.late ? " · late fee ₹100" : ""}</div></div>
+    <div class="sub">${esc(batchName(r.s.batch_id))} · तय ₹${r.due}${r.gap && r.gap.batchNote ? " · " + esc(r.gap.batchNote) : ""}${r.gap && r.gap.gapDays ? " · " + esc(gapFeeNote(r.gap)) : ""}${r.prev ? " · पिछला बाकी ₹" + r.prev : ""} · जमा ₹${r.paid}${r.late ? " · late fee ₹100" : ""}</div></div>
     <div class="row" style="flex:0 0 auto"><span class="badge due">बाकी ₹${r.balance}</span>
     <button class="btn small" onclick="collectFromDefaulter('${r.s.id}','${month || thisMonth()}')">जमा करो</button>
     <button class="btn small ghost" onclick="carryForward('${r.s.id}','${month || thisMonth()}')">बाकी आगे ले जाओ</button>
@@ -4098,6 +4249,7 @@ function renderStudents() {
       </div></details>
     </div></div><div class="row" style="flex:0 0 auto">
       <button class="btn small ghost" onclick="editStudent('${s.id}')">बदलो</button>
+      ${isAdmin() ? `<button class="btn small ghost" onclick="openBatchChange('${s.id}')">Batch बदलो</button>` : ""}
       <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
       <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
     </div></div>`).join("")
@@ -4152,6 +4304,11 @@ $("stuSave").onclick = async () => {
     discount: $("stuDiscount").value ? Number($("stuDiscount").value) : 0,
     updated_at: new Date().toISOString() };
   const id = $("stuId").value;
+  if (id && batchChangeReady) {
+    const cur = students.find(x => x.id === id);
+    if (cur && (cur.batch_id || null) !== rec.batch_id)
+      return $("stuErr").textContent = "Batch बदलने के लिए student list या profile में \"Batch बदलो\" button use करो — वहाँ date और fees कब से लगेगी, यह भी तय होगा।";
+  }
   let before = null, after, error;
   if (id) {
     before = students.find(s => s.id === id);
@@ -4353,6 +4510,134 @@ window.restoreStudent = async id => {
   await refreshAll(); toast("वापस आ गया", true);
 };
 
+// ---------- Student batch change ----------
+// Profile/list se "Batch बदलो": naya batch, kis date se, naye batch ki
+// fees usi mahine se ya agle mahine se (Admin chunta hai). Purani
+// attendance/fees purane batch me hi rehti hai, nayi naye batch me.
+let batchChangeState = null;   // {id}
+window.openBatchChange = id => {
+  const s = students.find(x => x.id === id); if (!s) return;
+  batchChangeState = { id };
+  $("bcTitle").textContent = `"${s.name}" — Batch बदलो`;
+  $("bcNote").textContent = "पुरानी attendance और जमा fees पुराने batch में ही रहेंगी। नई attendance नए batch में लगेगी।";
+  $("bcFrom").value = batchName(s.batch_id);
+  $("bcTo").innerHTML = '<option value="">— batch चुनो —</option>' +
+    batches.filter(b => b.active && !b.deleted_at && b.id !== s.batch_id)
+      .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  $("bcDate").value = today();
+  $("bcReason").value = "";
+  document.querySelector('input[name="bcFeeFrom"][value="same"]').checked = true;
+  $("bcErr").textContent = "";
+  $("batchChangeModal").classList.remove("hidden");
+  batchChangePreview();
+};
+function closeBatchChange() {
+  batchChangeState = null;
+  $("batchChangeModal").classList.add("hidden");
+}
+$("bcCancel").onclick = closeBatchChange;
+$("batchChangeModal").addEventListener("click", e => {
+  if (e.target === $("batchChangeModal")) closeBatchChange();
+});
+$("bcTo").onchange = batchChangePreview;
+$("bcDate").onchange = batchChangePreview;
+document.querySelectorAll('input[name="bcFeeFrom"]').forEach(r => r.onchange = batchChangePreview);
+function bcFeeFromMonth() {
+  const date = $("bcDate").value || today();
+  const mode = document.querySelector('input[name="bcFeeFrom"]:checked')?.value || "same";
+  return mode === "next" ? addMonths(date.slice(0, 7), 1) : date.slice(0, 7);
+}
+function batchChangePreview() {
+  const box = $("bcPreview");
+  if (!batchChangeState) { box.classList.add("hidden"); return; }
+  const s = students.find(x => x.id === batchChangeState.id);
+  const toId = $("bcTo").value;
+  if (!s || !toId) { box.classList.add("hidden"); return; }
+  const date = $("bcDate").value || today();
+  const feeFrom = bcFeeFromMonth();
+  const own = s.fee_amount != null && Number(s.fee_amount) > 0;
+  const oldFee = studentFeeCalc(s, addMonths(feeFrom, -1)).due;
+  const newBatch = batches.find(b => b.id === toId);
+  const newFee = own ? Number(s.fee_amount)
+    : Math.max(batchMonthlyFee(newBatch) - Math.min(Number(s.discount || 0), batchMonthlyFee(newBatch)), 0);
+  box.innerHTML = `<b>${esc(batchName(s.batch_id))} → ${esc(batchName(toId))}</b> · ${esc(date)} से नया batch` +
+    `<br>Attendance: ${esc(date)} से नए batch में लगेगी, उससे पहले की पुराने batch में ही रहेगी।` +
+    (own ? "<br>Student की अपनी तय fees है — batch बदलने से fees नहीं बदलेगी।"
+      : `<br>Fees: ${esc(feeFrom)} महीने से नए batch की fees ₹${newFee.toLocaleString("en-IN")} लगेगी` +
+        (feeFrom > date.slice(0, 7)
+          ? `, ${esc(date.slice(0, 7))} महीने में पुराने batch की fees ₹${oldFee.toLocaleString("en-IN")} ही लगेगी।`
+          : ` (पुराने batch की fees ₹${oldFee.toLocaleString("en-IN")} थी)।`)) +
+    (batchChangeReady ? "" : '<br>Batch-change record चालू नहीं हुआ है — Supabase SQL Editor में schema_batch_change.sql Run करना बाकी है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।');
+  box.classList.remove("hidden");
+}
+$("bcSave").onclick = async () => {
+  if (!batchChangeState) return;
+  const s = students.find(x => x.id === batchChangeState.id);
+  if (!s) return closeBatchChange();
+  const err = m => { $("bcErr").textContent = m; };
+  const toId = $("bcTo").value;
+  const date = $("bcDate").value;
+  if (!toId) return err("नया batch चुनो।");
+  if (toId === s.batch_id) return err("नया batch अभी वाले batch से अलग होना चाहिए।");
+  if (!date) return err("Batch बदलने की date लिखो।");
+  if (batchChangesOf(s.id).some(c => c.change_date === date))
+    return err("इस date पर batch बदलने का record पहले से है — date जाँचो।");
+  const feeFrom = bcFeeFromMonth();
+  let change = null;
+  if (batchChangeReady) {
+    const { data, error } = await sb.from("student_batch_changes").insert({
+      student_id: s.id, from_batch_id: s.batch_id || null, to_batch_id: toId,
+      from_batch_name: batchName(s.batch_id), to_batch_name: batchName(toId),
+      change_date: date, fee_from_month: feeFrom,
+      reason: $("bcReason").value.trim() || null, created_by: me.id,
+    }).select().single();
+    if (error) return err(error.message);
+    change = data;
+  }
+  const { data: after, error } = await sb.from("students")
+    .update({ batch_id: toId, updated_at: new Date().toISOString() })
+    .eq("id", s.id).select().single();
+  if (error) {   // student ka batch na badle to history record bhi wapas lo
+    if (change) await sb.from("student_batch_changes")
+      .update({ deleted_at: new Date().toISOString() }).eq("id", change.id);
+    return err(error.message);
+  }
+  await logAction("update", "student_batch_change", s.id,
+    `${s.name} का Batch बदला: ${batchName(s.batch_id)} → ${batchName(toId)} (${date} से, fees ${feeFrom} महीने से)`,
+    { student: s, change: null }, { student: after, change });
+  closeBatchChange();
+  await refreshAll();
+  toast(batchChangeReady ? "Batch बदल गया" :
+    "Batch-change record चालू नहीं हुआ है — Supabase SQL Editor में schema_batch_change.sql Run करना बाकी है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।", true);
+  if (currentProfile?.kind === "student" && currentProfile.id === s.id)
+    showStudentProfile(s.id);
+};
+// Galti wala batch-change record hatana (Admin/Principal). Sabse naya
+// record hate to student ka batch bhi purane batch par wapas.
+window.deleteBatchChange = async changeId => {
+  const c = batchChanges.find(x => x.id === changeId); if (!c) return;
+  if (!confirm("यह batch-change record हटाऊँ? Fees और attendance का हिसाब फिर पुराने तरीके से होगा।")) return;
+  const s = students.find(x => x.id === c.student_id);
+  const isLatest = s && batchChangesOf(s.id).pop()?.id === c.id
+    && s.batch_id === c.to_batch_id;
+  const { data: after, error } = await sb.from("student_batch_changes")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", changeId).select().single();
+  if (error) return toast(error.message);
+  let stuAfter = s;
+  if (isLatest) {
+    const r = await sb.from("students")
+      .update({ batch_id: c.from_batch_id, updated_at: new Date().toISOString() })
+      .eq("id", s.id).select().single();
+    if (!r.error) stuAfter = r.data;
+  }
+  await logAction("delete", "student_batch_change", c.student_id,
+    "Batch-change record हट गया", { student: s, change: c },
+    { student: stuAfter, change: after });
+  await refreshAll(); toast("Batch-change record हट गया", true);
+  if (currentProfile?.kind === "student") showStudentProfile(currentProfile.id);
+};
+
 // ---------- Admission letter + ID card ----------
 function admissionLetterText(s) {
   return ["तथागत PSC Academy, Ramanujganj", "Admission Letter", "",
@@ -4449,9 +4734,9 @@ async function renderAttendance() {
     saved = data || [];
   }
   saved.forEach(a => { attState[a.student_id] = a.status; if (a.remark) attRemark[a.student_id] = a.remark; attMarked.add(a.batch_id); });
-  const stuOf = b => students.filter(x => x.active && !x.deleted_at && x.batch_id === b.id
-    && !isGapDate(x.id, date));   // gap ke din attendance nahi, absent bhi nahi
-  const gapOf = b => students.filter(x => x.active && !x.deleted_at && x.batch_id === b.id
+  const stuOf = b => students.filter(x => x.active && !x.deleted_at && batchOnDate(x, date) === b.id
+    && !isGapDate(x.id, date));   // gap ke din attendance nahi, absent bhi nahi; batch us date wala
+  const gapOf = b => students.filter(x => x.active && !x.deleted_at && batchOnDate(x, date) === b.id
     && isGapDate(x.id, date)).length;
   vis.forEach(b => stuOf(b).forEach(x => { if (!attState[x.id]) attState[x.id] = "present"; }));
   if (!vis.length) {
@@ -4516,7 +4801,8 @@ window.toggleAttSec = (head, ev) => {
   if (!was) sec.classList.add("open");   // ek samay ek hi batch khula
 };
 window.markAllPresent = batchId => {
-  students.filter(x => x.active && !x.deleted_at && x.batch_id === batchId
+  students.filter(x => x.active && !x.deleted_at
+    && batchOnDate(x, $("attDate").value || today()) === batchId
     && !isGapDate(x.id, $("attDate").value || today()))
     .forEach(x => attState[x.id] = "present");
   const sec = $("attSec-" + batchId);
@@ -4547,7 +4833,7 @@ $("attSave").onclick = async () => {
   const vis = visibleAttBatches();
   const rows = [];
   vis.forEach(b => students
-    .filter(x => x.active && !x.deleted_at && x.batch_id === b.id && !isGapDate(x.id, date))
+    .filter(x => x.active && !x.deleted_at && batchOnDate(x, date) === b.id && !isGapDate(x.id, date))
     .forEach(x => rows.push({ student_id: x.id, batch_id: b.id, date,
       status: attState[x.id] || "present", marked_by: me.id, deleted_at: null,
       remark: attState[x.id] === "leave" ? (attRemark[x.id] || null) : null })));
@@ -4618,7 +4904,7 @@ function renderFeeHeadsForm(student) {
   const box = $("feeHeadsBox");
   if (!student) { box.innerHTML = ""; return; }
   box.innerHTML = '<label>Fee Heads — जो इस महीने नहीं लेना, 0 कर दो</label>' +
-    presetHeads(student.batch_id).map(h => `
+    presetHeads(batchForFeeMonth(student, $("feeMonth").value || thisMonth())).map(h => `
     <div class="head-row"><label>${esc(h.head)} (₹)</label>
     <input inputmode="numeric" data-feehead="${esc(h.head)}" value="${h.amount || ""}" placeholder="0"></div>`).join("");
   box.querySelectorAll("input[data-feehead]").forEach(i => i.oninput = () => feeBreakdown());
@@ -4640,14 +4926,14 @@ function feeLateAmount() {
   return d.getDate() > 7 && !$("feeWaive").checked ? 100 : 0;
 }
 function feeStudentChanged() {
-  feePaidDirty = false;
+  feePaidDirty = false; feeDueDirty = false;
   const s = students.find(x => x.id === $("feeStudent").value);
   if (!s) {
     $("feeDue").value = ""; $("feePaid").value = "";
     renderFeeHeadsForm(null);
     $("feeBreak").classList.add("hidden"); feeLateChanged(); return;
   }
-  const c = studentFeeCalc(s);
+  const c = studentFeeCalc(s, $("feeMonth").value || thisMonth());
   renderFeeHeadsForm(s);
   $("feeDue").value = c.due || "";
   feeBreakdown(c);
@@ -4662,7 +4948,8 @@ const addMonths = (month, n) => {
 function feeBreakdown(c) {
   const s = students.find(x => x.id === $("feeStudent").value);
   if (!s) { $("feeBreak").classList.add("hidden"); return; }
-  c = c || studentFeeCalc(s);
+  const month0 = $("feeMonth").value || thisMonth();
+  c = c || studentFeeCalc(s, month0);
   const due = Number($("feeDue").value || 0);
   const late = feeLateAmount();
   const month = $("feeMonth").value || thisMonth();
@@ -4676,10 +4963,11 @@ function feeBreakdown(c) {
   // Gap wala mahina: poora band = fees 0, aadha band = chuna tareeka.
   // feeDue khane me poori mahine ki rakam rehti hai, gap yahan ghatta hai.
   const monthFees = Array.from({ length: months }, (_, i) =>
-    feeDueForMonth(s, addMonths(month, i), due));
+    feeDueForMonth(s, addMonths(month, i), feeDueDirty ? due : null));
   const feesSum = monthFees.reduce((a, g) => a + g.due, 0);
-  const gapLines = monthFees.map((g, i) => g.gapDays
-    ? `<br>${esc(addMonths(month, i))}: ${esc(gapFeeNote(g))} — fees ₹${g.due.toLocaleString("en-IN")}` : "").join("");
+  const gapLines = monthFees.map((g, i) =>
+    (g.batchNote ? `<br>${esc(addMonths(month, i))}: ${esc(g.batchNote)}` : "") +
+    (g.gapDays ? `<br>${esc(addMonths(month, i))}: ${esc(gapFeeNote(g))} — fees ₹${g.due.toLocaleString("en-IN")}` : "")).join("");
   const advDiscount = months > 1 ? Math.min(Number($("feeAdvanceDiscount").value || 0), feesSum) : 0;
   const total = feesSum + headsTotal + prev + late - advDiscount;
   $("feeBreak").classList.remove("hidden");
@@ -4715,7 +5003,12 @@ function feeLateChanged() {
 }
 $("feeDate").onchange = feeLateChanged;
 $("feeWaive").onchange = feeLateChanged;
-$("feeMonth").onchange = () => { if ($("feeStudent").value) feeBreakdown(); };
+$("feeMonth").onchange = () => {
+  const s = students.find(x => x.id === $("feeStudent").value);
+  if (s && !feeDueDirty)
+    $("feeDue").value = studentFeeCalc(s, $("feeMonth").value || thisMonth()).due || "";
+  if (s) { renderFeeHeadsForm(s); feeBreakdown(); }
+};
 $("feeType").onchange = () => {
   const adv = $("feeType").value === "advance";
   $("feeAdvanceBox").classList.toggle("hidden", !adv);
@@ -4725,7 +5018,7 @@ $("feeType").onchange = () => {
 };
 $("feeAdvanceMonths").oninput = () => { feePaidDirty = false; feeBreakdown(); };
 $("feeAdvanceDiscount").oninput = () => { feePaidDirty = false; feeBreakdown(); };
-$("feeDue").oninput = () => feeBreakdown();
+$("feeDue").oninput = () => { feeDueDirty = true; feeBreakdown(); };
 $("feePaid").oninput = () => { feePaidDirty = true; };
 $("defMonth").onchange = renderFeesLists;
 $("feeSave").onclick = async () => {
@@ -4744,7 +5037,7 @@ $("feeSave").onclick = async () => {
   const due = Number($("feeDue").value || 0);
   const stuRec = students.find(x => x.id === sid);
   const monthFees = Array.from({ length: months }, (_, i) =>
-    feeDueForMonth(stuRec, addMonths(startMonth, i), due).due);
+    feeDueForMonth(stuRec, addMonths(startMonth, i), feeDueDirty ? due : null).due);
   const advDiscount = months > 1
     ? Math.min(Number($("feeAdvanceDiscount").value || 0),
         monthFees.reduce((a, v) => a + v, 0)) : 0;
@@ -4844,7 +5137,7 @@ function receiptText(kind, r, person) {
   } else {
     kul = Number(r.amount_due || 0) + Number(r.late_fee || 0);
     if (!kul && person)   // purani entry me amount_due na ho to tay fees se
-      kul = studentFeeCalc(person).due
+      kul = studentFeeCalc(person, /^\d{4}-\d{2}$/.test(String(r.month)) ? r.month : null).due
         + (Array.isArray(r.heads) ? r.heads.reduce((a, h) => a + Number(h.amount || 0), 0) : 0)
         + Number(r.previous_balance || 0) + Number(r.late_fee || 0);
     if (!paidBefore && /^\d{4}-\d{2}$/.test(String(r.month))) {
