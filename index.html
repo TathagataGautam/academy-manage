@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Tathagata PSC Academy — Management</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 :root{--accent:#166534;--accent-dark:#14532d;--accent-soft:#e8f5ec;--bg:#f5f7f5;--card:#fff;--text:#1c2b1e;--muted:#66766a;--red:#b91c1c;--amber:#b45309;--border:#e2eae3;--shadow:0 1px 3px rgba(20,60,35,.06),0 4px 14px rgba(20,60,35,.05);--radius:16px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -234,6 +235,18 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .idcard .photo{overflow:hidden}
 .idcard .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .badge.pending{background:#fef3c7;color:var(--amber)}
+/* Student/Parent portal + family fees + online UPI payment */
+.portal-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.portal-menu .btn{margin-top:0;padding:15px 10px}
+@media(min-width:700px){.portal-menu{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.portal-students{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.portal-students .chip{padding:9px 16px}
+.qr-box{text-align:center;margin:14px auto;max-width:300px}
+.qr-box svg{width:100%;height:auto;background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px}
+.pay-total{font-size:20px;font-weight:800;color:var(--accent-dark)}
+.family-row{border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-top:10px;background:#fff}
+.family-row .row{align-items:end}
+.family-row label{margin-top:6px}
 /* desktop: saaf sidebar (eSkooly-jaisi professional feel, copy nahi) */
 @media(min-width:900px){
   body{padding-bottom:24px}
@@ -271,13 +284,13 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
     <button class="btn" id="loginBtn" style="width:100%">Login करो</button>
     <div class="err" id="loginErr"></div>
     <p style="margin:12px 0 0"><a href="#" id="forgotLink">Password भूल गए?</a></p>
-    <p style="margin:10px 0 0"><a href="#" id="signupLink">Teacher/Staff? नया account बनाओ</a></p>
+    <p style="margin:10px 0 0"><a href="#" id="signupLink">Teacher/Staff/Student/Parent? नया account बनाओ</a></p>
     <div id="signupBox" class="hidden">
-      <p class="muted" style="margin-top:10px">पहले Admin आपको Teacher/Staff में email के साथ add करेगा — वही असली entry है। फिर यहाँ उसी email से अपना password बनाओ; system email मिलाकर आपको उसी record से जोड़ देगा और Admin के दिए batch के rights मिल जाएँगे। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।</p>
+      <p class="muted" style="margin-top:10px">पहले Admin आपको add करेगा — Teacher/Staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाओ; system email मिलाकर आपको उसी record से जोड़ देगा। Student/Parent को सिर्फ़ अपने बच्चे का profile दिखेगा। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।</p>
       <label>पूरा नाम *</label><input id="signupName" autocomplete="name">
       <label>Email *</label><input id="signupEmail" type="email" autocomplete="username">
       <label>मैं कौन हूँ</label>
-      <select id="signupRole"><option value="teacher">Teacher</option><option value="staff">Staff</option></select>
+      <select id="signupRole"><option value="teacher">Teacher</option><option value="staff">Staff</option><option value="student">Student / Parent</option></select>
       <label>Password बनाओ (कम से कम 6 अक्षर) *</label>
       <input id="signupPass" type="password" autocomplete="new-password">
       <label>फिर से वही Password *</label>
@@ -354,6 +367,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       </div></div>
       <label>पिता/माता का नाम</label><input id="stuParent">
       <label>Mobile (parent का)</label><input id="stuMobile" inputmode="tel">
+      <label>Portal email (Student/Parent login के लिए)</label><input id="stuPortalEmail" type="email" autocomplete="off" placeholder="parent/student का email">
+      <p class="muted">Admin यहाँ email भरेगा — student/parent login screen पर उसी email से अपना password बनाएगा और सिर्फ़ अपना profile देखेगा। भाई-बहन हों तो एक ही parent email सब पर डाल सकते हो।</p>
       <label>Class</label><input id="stuClass">
       <label>Batch</label><select id="stuBatch"></select>
       <label>Fees (₹) — खाली छोड़ो तो batch की fees</label><input id="stuFee" inputmode="numeric">
@@ -426,6 +441,29 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="feeWaive" style="width:auto"> Late fee माफ़ करो</label>
       <button class="btn" id="feeSave" style="width:100%">Fees Save करो</button>
       <div class="err" id="feeErr"></div>
+    </div>
+    <div class="card" id="familyFeeCard">
+      <h2>👨‍👩‍👧‍👦 Family Fees — भाई-बहन एक साथ</h2>
+      <p class="muted">एक payment में सब भाई-बहन की fees जमा होगी, पर हर student के हिस्से की अलग entry बनेगी — इसलिए हर एक के personal profile और receipt में उसका अपना हिस्सा साफ़ दिखेगा।</p>
+      <div id="familyFeeNotice"></div>
+      <label>Family — नाम के 3 अक्षर लिखो</label>
+      <div class="pick"><input id="familyFeeSearch" placeholder="Family / student के नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="familyFee"><div class="pick-list hidden" id="familyFeeList"></div><div class="pick-chosen hidden" id="familyFeeChosen"></div></div>
+      <div class="row">
+        <div><label>महीना</label><input id="familyFeeMonth" type="month"></div>
+        <div><label>तारीख़</label><input id="familyFeeDate" type="date"></div>
+        <div><label>तरीका</label><select id="familyFeeMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select></div>
+      </div>
+      <div id="familyFeeRows"></div>
+      <div id="familyFeeTotal" class="fee-break hidden"></div>
+      <button class="btn" id="familyFeeSave" style="width:100%">Family Fees Save करो</button>
+      <div class="err" id="familyFeeErr"></div>
+    </div>
+    <div class="card" id="onlinePayCard">
+      <h2>📱 Online Payment Confirm करो</h2>
+      <p class="muted">Parent academy के UPI पर payment करके UTR भरता है। यह auto-confirm नहीं है — पहले अपने bank/UPI app में पैसा और UTR मिलाओ, फिर यहाँ Confirm दबाओ। Confirm होते ही हर student के हिस्से की अलग fees entry और receipt बनेगी, जिसे WhatsApp/SMS/image से भेज सकते हो।</p>
+      <div id="onlinePayNotice"></div>
+      <div id="onlinePayList" style="margin-top:10px"></div>
+      <div class="err" id="onlinePayErr"></div>
     </div>
     <div class="card" id="feeDueCard"><h2>Fees बाकी वाले (Defaulters)</h2>
       <label>महीना</label><input id="defMonth" type="month">
@@ -1088,6 +1126,15 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <span class="muted" id="logoInfo"></span></div>
       </div></div>
       <div class="err" id="logoErr"></div>
+      <h2 style="margin-top:16px">📱 Online Fees — Academy UPI</h2>
+      <p class="muted">यहाँ academy की UPI ID भरो — student/parent portal में fees due पर UPI link और QR दिखेगा। Parent payment करके UTR भरेगा; fees entry तभी बनेगी जब तुम bank/UPI में पैसा देखकर Fees → Online Payment Confirm में confirm करोगे। यह auto-confirm नहीं है। UPI ID खाली छोड़ो तो online payment बंद रहेगा।</p>
+      <div id="upiNotice"></div>
+      <div class="row">
+        <div><label>Academy UPI ID</label><input id="academyUpiId" autocomplete="off" placeholder="जैसे 8959483233@upi"></div>
+        <div><label>UPI पर दिखने वाला नाम</label><input id="academyUpiName" autocomplete="off" placeholder="Tathagata PSC Academy"></div>
+      </div>
+      <button class="btn small" id="upiSave">UPI Save करो</button>
+      <div class="err" id="upiErr"></div>
       <h2 style="margin-top:16px">📄 Joining Letter — Terms &amp; Conditions</h2>
       <p class="muted">Teacher/Staff add होने पर joining letter इन्हीं terms के साथ बनेगा। एक line में एक term लिखो — बदलकर Save कर दो, save रहेगा।</p>
       <div id="termsNotice"></div>
@@ -1096,6 +1143,29 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="err" id="termsErr"></div>
     </div>
     <div class="card acc" id="historyCard"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">History (किसने, कब, क्या)</span><span class="badge acc-count" id="historyCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="historyList" style="margin-top:8px"></div></div></div></div>
+  </section>
+
+  <!-- STUDENT / PARENT PORTAL: sirf apna profile, ek samay ek screen -->
+  <section id="view-portal" class="hidden">
+    <div class="card" id="portalHomeCard">
+      <h2>🎒 Student / Parent Portal</h2>
+      <p class="muted">यहाँ सिर्फ़ आपके बच्चे की जानकारी दिखेगी — attendance, fees, test result, timetable, notice और library seat।</p>
+      <div id="portalNotice"></div>
+      <div id="portalStudents" class="portal-students"></div>
+      <div id="portalSummary" style="margin-top:10px"></div>
+      <div class="portal-menu">
+        <button class="btn" onclick="portalOpen('profile')">👤 मेरा Profile</button>
+        <button class="btn ghost" onclick="portalOpen('attendance')">✅ Attendance</button>
+        <button class="btn ghost" onclick="portalOpen('fees')">💰 Fees / Receipt</button>
+        <button class="btn ghost" onclick="portalOpen('tests')">📝 Test Result</button>
+        <button class="btn ghost" onclick="portalOpen('timetable')">🕐 Timetable</button>
+        <button class="btn ghost" onclick="portalOpen('notices')">📢 Notice</button>
+        <button class="btn ghost" onclick="portalOpen('library')">📚 Library Seat</button>
+        <button class="btn" onclick="portalOpen('pay')">📱 Online Fees भरो</button>
+      </div>
+    </div>
+    <div class="backbar hidden" id="portalBack"><button class="btn small ghost" onclick="portalHome()">← Portal Menu</button><span class="back-title" id="portalBackTitle"></span></div>
+    <div class="card hidden" id="portalScreenCard"><div id="portalScreen"></div></div>
   </section>
 
   <!-- DOCUMENT: admission letter / ID card / receipt / salary slip.
@@ -1177,6 +1247,21 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
     </div>
   </div>
 </div>
+<div id="familyModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h2 id="familyTitle">भाई-बहन / Family जोड़ो</h2>
+    <p class="muted" id="familyNote"></p>
+    <div id="familyCurrent"></div>
+    <label>भाई-बहन खोजो — नाम के 3 अक्षर लिखो</label>
+    <div class="pick"><input id="familySiblingSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="familySibling"><div class="pick-list hidden" id="familySiblingList"></div><div class="pick-chosen hidden" id="familySiblingChosen"></div></div>
+    <div class="err" id="familyErr"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="familyLinkSave">Family से जोड़ दो</button>
+      <button class="btn ghost hidden" id="familyRemove">Family से हटाओ</button>
+      <button class="btn ghost" id="familyCancel">रद्द</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 <script>
 const SUPABASE_URL = "https://mcwevosxaiwuziseiqmw.supabase.co";
@@ -1230,6 +1315,10 @@ let studentGaps = [], gapsReady = false; // beech me band (gap) record; migratio
 let batchChanges = [], batchChangeReady = false; // batch badalne ki history; migration na chala ho to false
 let tests = [], testMarks = [], testsReady = false;   // test/exam + marks
 let timetable = [], timetableReady = false;           // batch timetable
+let families = [], onlinePayments = [], portalReady = false; // family + online UPI payment
+let academyUpiId = "", academyUpiName = "";           // app_settings se (Admin Settings me bhare)
+let portalStudentId = null, portalSection = null;     // portal me chuna student / khuli screen
+let portalAttendance = [];                            // portal student ki is mahine attendance
 let currentTestId = null;                             // marks/result screen wala test
 let feeDueDirty = false;    // fees ki tay rakam user ne haath se badli hai kya
 let inventoryItems = [], inventoryMoves = [];
@@ -2173,6 +2262,105 @@ const I18N = [
 ["Class save हो गई","Class saved"],["Class बदल गई","Class updated"],
 ["Class हट गई","Class deleted"],
 ["तुम्हारी class","Your class"],
+// Student/Parent portal + Family + Online UPI payment
+["Teacher/Staff/Student/Parent? नया account बनाओ","Teacher/Staff/Student/Parent? Create a new account"],
+["पहले Admin आपको add करेगा — Teacher/Staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाओ; system email मिलाकर आपको उसी record से जोड़ देगा। Student/Parent को सिर्फ़ अपने बच्चे का profile दिखेगा। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।","First the Admin adds you — as Teacher/Staff with your email, or with a portal email on the student record. That is the real entry. Then create your password here with the same email; the system will match the email and link you to that record. A student/parent sees only their own child's profile. An email the Admin has not added gets no access."],
+["Student / Parent","Student / Parent"],
+["Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाओ (Teacher/Staff में, या Student के record में portal email), फिर login होगा।","The Admin has not added you — first ask the Admin to add your name with this same email (as Teacher/Staff, or as the portal email on the student record), then you can log in."],
+["Portal email (Student/Parent login के लिए)","Portal email (for student/parent login)"],
+["parent/student का email","Parent/student email"],
+["Admin यहाँ email भरेगा — student/parent login screen पर उसी email से अपना password बनाएगा और सिर्फ़ अपना profile देखेगा। भाई-बहन हों तो एक ही parent email सब पर डाल सकते हो।","The Admin fills the email here — the student/parent creates their own password on the login screen with the same email and sees only their own profile. For siblings, the same parent email can go on each child."],
+["सही portal email डालो या खाली छोड़ो।","Enter a valid portal email or leave it empty."],
+["Portal login","Portal login"],["जुड़ा हुआ है","Linked"],
+["अभी password नहीं बनाया","Password not created yet"],
+["Portal email नहीं भरा है","Portal email not filled"],
+["भाई-बहन / Family","Siblings / Family"],["भाई-बहन / Family जोड़ो","Link siblings / family"],
+["Family से जोड़ो","Link to family"],["Family से हटाओ","Remove from family"],
+["Family से जोड़ दो","Link to family"],["Family fees जमा करो","Collect family fees"],
+["Family का कुल बाकी","Family total due"],["अपना हिस्सा","Own share"],
+["Family payment के साथ जमा","Paid with family payment"],
+["Online UPI से जमा","Paid by online UPI"],
+["Family payment के साथ जमा — यह इस student का अपना हिस्सा है","Paid with a family payment — this is this student's own share"],
+["Online UPI से जमा — Admin ने confirm किया","Paid by online UPI — confirmed by the Admin"],
+["👨‍👩‍👧‍👦 Family Fees — भाई-बहन एक साथ","👨‍👩‍👧‍👦 Family Fees — siblings together"],
+["Family Fees — भाई-बहन एक साथ","Family Fees — siblings together"],
+["एक payment में सब भाई-बहन की fees जमा होगी, पर हर student के हिस्से की अलग entry बनेगी — इसलिए हर एक के personal profile और receipt में उसका अपना हिस्सा साफ़ दिखेगा।","All siblings' fees are collected in one payment, but a separate entry is made for each student's share — so each personal profile and receipt clearly shows their own share."],
+["Family — नाम के 3 अक्षर लिखो","Family — type 3 letters of the name"],
+["Family / student के नाम के 3 अक्षर लिखो…","Type 3 letters of the family / student name…"],
+["Family Fees Save करो","Save family fees"],["Family चुनो।","Select a family."],
+["कुल जमा करना है","Total to collect"],["Family Fees Receipt","Family Fees Receipt"],
+["Family का नाम","Family name"],["कुल जमा","Total paid"],
+["कुल बाकी Due","Total balance due"],
+["Family fees जमा हो गई — हर student के profile में अपना हिस्सा दिखेगा","Family fees received — each student's profile shows their own share"],
+["📱 Online Payment Confirm करो","📱 Confirm online payments"],
+["Online Payment Confirm","Confirm online payment"],
+["Parent academy के UPI पर payment करके UTR भरता है। यह auto-confirm नहीं है — पहले अपने bank/UPI app में पैसा और UTR मिलाओ, फिर यहाँ Confirm दबाओ। Confirm होते ही हर student के हिस्से की अलग fees entry और receipt बनेगी, जिसे WhatsApp/SMS/image से भेज सकते हो।","The parent pays on the academy UPI and enters the UTR. This is not auto-confirm — first match the money and UTR in your bank/UPI app, then press Confirm here. On confirmation, a separate fees entry and receipt is made for each student's share, which you can send by WhatsApp/SMS/image."],
+["कोई online payment confirm करने के लिए बाकी नहीं है।","No online payment is waiting for confirmation."],
+["Confirm करो","Confirm"],["Reject करो","Reject"],["Pending","Pending"],
+["Confirmed","Confirmed"],["Rejected","Rejected"],
+["Payment confirm हो गया — fees entry और receipt बन गई","Payment confirmed — fees entry and receipt created"],
+["Payment reject हो गया","Payment rejected"],
+["इस payment को reject करूँ? Parent को फिर से payment की जानकारी भरनी होगी।","Reject this payment? The parent will have to submit the payment details again."],
+["📱 Online Fees — Academy UPI","📱 Online Fees — Academy UPI"],
+["यहाँ academy की UPI ID भरो — student/parent portal में fees due पर UPI link और QR दिखेगा। Parent payment करके UTR भरेगा; fees entry तभी बनेगी जब तुम bank/UPI में पैसा देखकर Fees → Online Payment Confirm में confirm करोगे। यह auto-confirm नहीं है। UPI ID खाली छोड़ो तो online payment बंद रहेगा।","Fill the academy UPI ID here — the student/parent portal will show a UPI link and QR against fees due. The parent pays and enters the UTR; the fees entry is made only when you see the money in your bank/UPI and confirm it in Fees → Confirm online payment. This is not auto-confirm. Leave the UPI ID empty to keep online payment off."],
+["Academy UPI ID","Academy UPI ID"],["UPI पर दिखने वाला नाम","Name shown on UPI"],
+["जैसे 8959483233@upi","e.g. 8959483233@upi"],["UPI Save करो","Save UPI"],
+["सही UPI ID डालो (जैसे naam@bank) या खाली छोड़कर online payment बंद रखो।","Enter a valid UPI ID (like name@bank) or leave it empty to keep online payment off."],
+["UPI save हो गया — portal में online payment दिखेगा","UPI saved — online payment will show in the portal"],
+["UPI सिर्फ़ Admin बदल सकता है।","Only the Admin can change the UPI."],
+["Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।","Portal / Family / Online payment is not switched on yet — schema_portal_family_payment.sql still needs to be run in the Supabase SQL Editor. The rest of the system will keep working."],
+["🎒 Student / Parent Portal","🎒 Student / Parent Portal"],
+["Student / Parent Portal","Student / Parent Portal"],
+["यहाँ सिर्फ़ आपके बच्चे की जानकारी दिखेगी — attendance, fees, test result, timetable, notice और library seat।","Only your child's information is shown here — attendance, fees, test results, timetable, notices and library seat."],
+["👤 मेरा Profile","👤 My Profile"],["✅ Attendance","✅ Attendance"],
+["💰 Fees / Receipt","💰 Fees / Receipt"],["📝 Test Result","📝 Test Results"],
+["🕐 Timetable","🕐 Timetable"],["📢 Notice","📢 Notices"],
+["📚 Library Seat","📚 Library Seat"],["📱 Online Fees भरो","📱 Pay fees online"],
+["← Portal Menu","← Portal Menu"],["मेरा Profile","My Profile"],
+["Online Fees भरो","Pay fees online"],["Attendance %","Attendance %"],
+["इस महीने attendance %","Attendance % this month"],
+["अभी attendance नहीं लगी है।","Attendance has not been marked yet."],
+["Fees पूरी जमा है 🎉","Fees fully paid 🎉"],
+["Family के सब बच्चे","All children in the family"],
+["हर बच्चे का हिस्सा अलग-अलग दिख रहा है — एक साथ payment करने पर भी हर बच्चे के profile में उसका अपना हिस्सा और receipt दिखेगा।","Each child's share is shown separately — even when paid together, each child's profile shows their own share and receipt."],
+["अभी कोई notice नहीं है।","No notice yet."],
+["Library member नहीं है — seat चाहिए तो academy में बात करो।","Not a library member — ask at the academy if you want a seat."],
+["Library fees इस महीने","Library fees this month"],
+["Online payment अभी चालू नहीं है — academy में fees जमा करो या Admin से बात करो।","Online payment is not switched on yet — pay fees at the academy or talk to the Admin."],
+["UPI से payment करो","Pay by UPI"],["UPI ID copy करो","Copy UPI ID"],
+["UPI ID copy हो गई","UPI ID copied"],
+["QR scan करके या UPI button दबाकर payment करो।","Scan the QR or tap the UPI button to pay."],
+["Payment करने के बाद नीचे UTR भरकर \"Payment किया\" दबाओ। Admin bank/UPI में पैसा देखकर confirm करेगा — तभी fees entry और receipt बनेगी। यह auto-confirm नहीं है, इसलिए UTR सही भरना ज़रूरी है।","After paying, enter the UTR below and tap \"I have paid\". The Admin will see the money in the bank/UPI and confirm — only then are the fees entry and receipt made. This is not auto-confirm, so entering the correct UTR is important."],
+["Payment किया — UTR भेजो","I have paid — send UTR"],
+["UTR / Transaction ID *","UTR / Transaction ID *"],
+["Payment करने वाले का नाम","Payer's name"],["Payment करने वाले का mobile","Payer's mobile"],
+["UTR भरना ज़रूरी है — payment के बाद UPI app में UTR/Transaction ID दिखता है।","The UTR is required — it is shown in the UPI app after payment."],
+["यह UTR पहले से भेजा जा चुका है — दोबारा मत भेजो। Admin confirm करेगा तो receipt यहाँ दिखेगी।","This UTR has already been submitted — do not send it again. When the Admin confirms, the receipt will show here."],
+["Payment की जानकारी Admin को भेज दी — confirm होते ही fees entry और receipt यहाँ दिखेगी।","Payment details sent to the Admin — once confirmed, the fees entry and receipt will show here."],
+["मेरे online payment","My online payments"],
+["Admin के confirm का इंतज़ार है","Waiting for Admin confirmation"],
+["Admin ने confirm कर दिया — receipt ऊपर fees में दिख रही है","Confirmed by the Admin — the receipt is shown in fees above"],
+["Admin ने यह payment reject किया — UTR जाँचकर फिर भेजो या academy में बात करो","The Admin rejected this payment — check the UTR and send again, or talk to the academy"],
+["अभी कोई online payment नहीं भेजा है।","No online payment submitted yet."],
+["भाई-बहन खोजो — नाम के 3 अक्षर लिखो","Search sibling — type 3 letters of the name"],
+["पहले भाई-बहन चुनो।","Select a sibling first."],
+["Family से जुड़ गया — अब family fees एक साथ जमा होगी, हर profile में अपना हिस्सा दिखेगा","Linked to family — family fees can now be collected together, and each profile shows its own share"],
+["Family से हट गया","Removed from family"],
+["को family से हटाऊँ? उसकी fees फिर अलग से जमा होगी।"," — remove from the family? Their fees will then be collected separately."],
+["अभी family से नहीं जुड़ा है। भाई-बहन चुनकर जोड़ो — फिर family fees एक साथ जमा होगी और portal में सब बच्चे एक साथ दिखेंगे।","Not linked to a family yet. Select a sibling to link — then family fees can be collected together and all children will show together in the portal."],
+["Student / Parent login सिर्फ़ अपने profile के लिए है — batch/library rights नहीं मिलते।","Student / Parent login is only for their own profile — no batch/library rights."],
+["जुड़े student","Linked students"],
+["Role बदलने से student/parent का portal बंद हो सकता है — पक्का है?","Changing the role may close the student/parent portal — are you sure?"],
+["यह student","this student"],["परिवार","Family"],
+["Family चुनो — सब भाई-बहन का बाकी और हिस्सा यहाँ दिखेगा।","Select a family — every sibling's balance and share will show here."],
+["अभी कोई family नहीं बनी है — student profile में \"भाई-बहन / Family जोड़ो\" से पहले भाई-बहन जोड़ो।","No family has been created yet — first link siblings from a student profile with \"Link siblings / family\"."],
+["हर student के हिस्से की अलग entry बनेगी — personal profile में अपना हिस्सा दिखेगा।","A separate entry will be made for each student's share — the personal profile will show their own share."],
+["रकम लिखो — 0 से ज़्यादा होनी चाहिए।","Enter an amount — it must be more than 0."],
+["का हिस्सा","'s share"],["अपना हिस्सा ₹","Own share ₹"],
+["Bank/UPI में","In the bank/UPI"],["मिल गया है? Confirm करते ही हर student के हिस्से की अलग fees entry और receipt बनेगी।","received? On confirmation, a separate fees entry and receipt will be made for each student's share."],
+["यह student पहले से","This student is already in"],
+["में है। और भाई-बहन जोड़ने के लिए नीचे खोजकर चुनो।",". Search below to link another sibling."],
+["भाई-बहन खोजकर चुनो — दोनों एक family में जुड़ जाएँगे। फिर family fees एक साथ जमा होगी, पर हर profile में अपना हिस्सा अलग दिखेगा।","Search and select a sibling — both will join one family. Family fees can then be collected together, while each profile still shows its own share separately."],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2239,7 +2427,8 @@ function setLang(l) {
   LANG = l;
   localStorage.setItem("tathagata-manage-lang", l);
   applyLang();
-  if (me) refreshAll();   // dynamic hisse nayi bhasha me dobara banein
+  if (me && me.role === "student") refreshPortal();
+  else if (me) refreshAll();   // dynamic hisse nayi bhasha me dobara banein
 }
 $("langBtn").onclick = () => setLang(LANG === "en" ? "hi" : "en");
 // Dynamic content (list, toast, error) bhi apne aap translate ho
@@ -2626,7 +2815,8 @@ async function afterLogin(user) {
     // Migration baki ho to khud pending profile banao — RLS sirf
     // inactive teacher/staff profile allow karta hai, access kuch nahi.
     const meta = user.user_metadata || {};
-    const role = meta.desired_role === "staff" ? "staff" : "teacher";
+    const role = ["staff", "student"].includes(meta.desired_role)
+      ? meta.desired_role : "teacher";
     let ins = await sb.from("profiles").insert({
       id: user.id, name: meta.name || user.email, email: user.email,
       role, active: false, approved: false, rejected: false }).select().single();
@@ -2641,7 +2831,7 @@ async function afterLogin(user) {
     $("loginErr").textContent = prof.rejected
       ? "यह account हटा दिया गया है — Admin से कहो।"
       : prof.approved === false
-        ? "Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email Teacher/Staff में add करवाओ, फिर login होगा।"
+        ? "Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाओ (Teacher/Staff में, या Student के record में portal email), फिर login होगा।"
         : "तुम्हारा login बंद है — Admin से कहो।";
     await sb.auth.signOut(); return;
   }
@@ -2650,6 +2840,18 @@ async function afterLogin(user) {
   $("whoName").textContent = me.name + " (" + roleLabel(me.role) + ")";
   $("logoutBtn").classList.remove("hidden");
   $("view-login").classList.add("hidden");
+  if (me.role === "student") {   // Student/Parent: sirf apna portal, admin tab nahi
+    document.body.classList.add("portal-mode");
+    $("bottomNav").classList.add("hidden");
+    ["dashboard","students","attendance","fees","library","more","doc","profile"]
+      .forEach(x => $("view-" + x)?.classList.add("hidden"));
+    $("view-portal").classList.remove("hidden");
+    currentView = "portal";
+    await refreshPortal();
+    return;
+  }
+  document.body.classList.remove("portal-mode");
+  $("view-portal").classList.add("hidden");
   $("bottomNav").classList.remove("hidden");
   $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth(); $("defMonth").value = thisMonth();
   $("libPayDate").value = today(); $("libPayMonth").value = thisMonth(); $("libAttDate").value = today();
@@ -2676,7 +2878,7 @@ const SECTIONS = {
   dashboard: ["dashOverviewCard","dashCharts","dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard","dashDueCard","dashRecentCard"],
   students: ["stuListCard","stuFormCard"],
   attendance: ["attCard"],
-  fees: ["feeCollectCard","feeDueCard","feeHeadsCard","feeRecentCard","feeReportCard"],
+  fees: ["feeCollectCard","familyFeeCard","onlinePayCard","feeDueCard","feeHeadsCard","feeRecentCard","feeReportCard"],
   library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
   more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","settingsCard","historyCard"],
 };
@@ -2759,7 +2961,7 @@ function openDoc(title, html, returnTo) {
   window._lastDocTitle = title || "";
   window._lastDocPhoto = ""; window._lastDocName = ""; window._lastDocChart = null;
   $("docBox").innerHTML = html;
-  ["dashboard","students","attendance","fees","library","more"].forEach(x =>
+  ["dashboard","students","attendance","fees","library","more","portal"].forEach(x =>
     $("view-" + x).classList.add("hidden"));
   $("view-profile").classList.add("hidden");
   $("view-doc").classList.remove("hidden");
@@ -2770,6 +2972,11 @@ window.closeDoc = () => {
   $("view-doc").classList.add("hidden");
   $("docBox").innerHTML = "";
   if (r && r.profile) { reopenProfile(r.profile); return; }
+  if (me?.role === "student" || r?.view === "portal") {
+    $("view-portal").classList.remove("hidden"); currentView = "portal";
+    if (portalSection) portalOpen(portalSection); else portalHome();
+    return;
+  }
   if (!r || !SECTIONS[r.view]) { showView(currentView || "dashboard"); return; }
   focusSel[r.view] = r.sel;
   focusLabel[r.view] = r.label;
@@ -3469,7 +3676,7 @@ function openProfile(kind, id, title, html) {
   currentProfile = { kind, id };
   $("profTitle").textContent = title;
   $("profBox").innerHTML = html;
-  ["dashboard","students","attendance","fees","library","more"].forEach(x =>
+  ["dashboard","students","attendance","fees","library","more","portal"].forEach(x =>
     $("view-" + x).classList.add("hidden"));
   $("view-doc").classList.add("hidden");
   $("view-profile").classList.remove("hidden");
@@ -3485,6 +3692,11 @@ window.closeProfile = () => {
   const r = profileReturn; profileReturn = null; currentProfile = null;
   $("view-profile").classList.add("hidden");
   $("profBox").innerHTML = "";
+  if (me?.role === "student" || r?.view === "portal") {
+    $("view-portal").classList.remove("hidden"); currentView = "portal";
+    if (portalSection) portalOpen(portalSection); else portalHome();
+    return;
+  }
   if (!r || !SECTIONS[r.view]) { showView(currentView || "dashboard"); return; }
   focusSel[r.view] = r.sel;
   focusLabel[r.view] = r.label;
@@ -3554,13 +3766,15 @@ window.showStudentProfile = async id => {
     ${parentRow("पिता", s.father_name || s.parent_name, s.father_mobile || s.mobile, s.father_occupation)}
     ${parentRow("माता", s.mother_name, s.mother_mobile, s.mother_occupation)}
     ${profRow("Library", lib ? "Library member है" + (lib.seat_no ? " · Seat " + lib.seat_no : "") : "Library member नहीं है")}
-  </div>` + gapHistoryHtml(s) + batchHistoryHtml(s);
+  </div>` + familyProfileHtml(s) + gapHistoryHtml(s) + batchHistoryHtml(s);
   const actions = `<div class="row" style="margin-top:14px">
     ${isAdmin() ? `<button class="btn small" onclick="editStudentFromProfile('${s.id}')">बदलो</button>
     <button class="btn small ghost" onclick="openBatchChange('${s.id}')">Batch बदलो</button>` : ""}
     <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
     <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
-    ${isAdmin() ? `<button class="btn small ghost" onclick="collectFromDefaulter('${s.id}','${thisMonth()}')">Fees जमा करो</button>` : ""}
+    ${isAdmin() ? `<button class="btn small ghost" onclick="collectFromDefaulter('${s.id}','${thisMonth()}')">Fees जमा करो</button>
+    <button class="btn small ghost" onclick="openFamilyLink('${s.id}')">भाई-बहन / Family जोड़ो</button>
+    ${s.family_id ? `<button class="btn small ghost" onclick="goFamilyFees('${s.family_id}')">Family fees जमा करो</button>` : ""}` : ""}
   </div>`;
   openProfile("student", id, "Student Profile",
     head + details + `<div class="prof-sec" id="profFeesAtt"><p class="muted">जानकारी आ रही है…</p></div>` + actions);
@@ -3600,7 +3814,7 @@ window.showStudentProfile = async id => {
       : `<span class="badge">Fees पूरी जमा है</span>`)}
     <h3 style="margin-top:12px">पिछली जमा fees</h3>
     ${recent.length ? recent.map(f => `<div class="prof-row"><span>${esc(f.month)} · ${esc(f.paid_on || "")}</span>
-      <b>₹${Number(f.amount_paid).toLocaleString("en-IN")}${f.receipt_no ? " · " + esc(f.receipt_no) : ""}</b></div>`).join("")
+      <b>₹${Number(f.amount_paid).toLocaleString("en-IN")}${f.receipt_no ? " · " + esc(f.receipt_no) : ""}${f.family_group ? "<br>Family payment के साथ जमा · अपना हिस्सा" : ""}${f.payment_request_id ? "<br>Online UPI से जमा" : ""}</b></div>`).join("")
       : '<p class="muted">अभी कोई fees जमा नहीं हुई है।</p>'}
     <h3 style="margin-top:12px">इस महीने की attendance</h3>
     ${profRow("हाज़िर", cnt("present"))}${profRow("ग़ैरहाज़िर", cnt("absent"))}${profRow("छुट्टी", cnt("leave"))}
@@ -3712,7 +3926,7 @@ function showView(v, keepFocus) {
     ctxOpen[v] = -1;
     if (v === "more") ctxOpen.side = -1;
   }
-  ["dashboard","students","attendance","fees","library","more"].forEach(x =>
+  ["dashboard","students","attendance","fees","library","more","portal"].forEach(x =>
     $("view-" + x).classList.toggle("hidden", x !== v));
   document.querySelectorAll("#bottomNav button").forEach(b =>
     b.classList.toggle("on", b.dataset.view === v));
@@ -3746,6 +3960,8 @@ const MENU = [
     ["नया Test बनाओ", "more", "testCard", "newTest"] ] },
   { g: "Fees", ic: "💰", need: "admin", subs: [
     ["Fees जमा करो", "fees", "feeCollectCard"],
+    ["Family Fees — भाई-बहन एक साथ", "fees", "familyFeeCard"],
+    ["Online Payment Confirm", "fees", "onlinePayCard"],
     ["Advance Fees", "fees", "feeCollectCard", "advance"],
     ["Fees बाकी वाले (Defaulters)", "fees", "feeDueCard"],
     ["Fee Heads (Particulars) तय करो", "fees", "feeHeadsCard", null, "admin"],
@@ -3966,6 +4182,8 @@ setupPicker("staffPayStaff", () => [
     sub: "Non-Teaching Staff" + (x.post ? " · " + x.post : ""),
     search: "staff non-teaching " + (x.post || "") + " " + (x.mobile || "") })),
 ], () => staffPayChanged());
+setupPicker("familyFee", () => familyPickItems(), () => renderFamilyFeeRows(false));
+setupPicker("familySibling", () => siblingPickItems(), null);
 
 async function refreshAll() {
   const bar = $("loadBar");
@@ -4087,17 +4305,40 @@ async function refreshAllInner() {
     tests = ts.data || []; testMarks = tm.data || [];
     timetableReady = !tt.error; timetable = tt.data || [];
   }
+  { // Portal/Family/Online payment (migration na chala ho to notice)
+    const [fam, pay, upi] = await Promise.all([
+      sb.from("families").select("*").is("deleted_at", null).order("name"),
+      isAdmin() ? sb.from("online_payment_requests").select("*")
+        .is("deleted_at", null).order("created_at", { ascending: false }).limit(200)
+        : Promise.resolve({ data: [], error: null }),
+      sb.from("app_settings").select("*")
+        .in("key", ["academy_upi_id", "academy_upi_name"]),
+    ]);
+    portalReady = !fam.error && !pay.error;
+    families = fam.data || []; onlinePayments = pay.data || [];
+    const upiRows = upi.data || [];
+    academyUpiId = upiRows.find(r => r.key === "academy_upi_id")?.value || "";
+    academyUpiName = upiRows.find(r => r.key === "academy_upi_name")?.value || "";
+    if ($("academyUpiId") && document.activeElement !== $("academyUpiId"))
+      $("academyUpiId").value = academyUpiId;
+    if ($("academyUpiName") && document.activeElement !== $("academyUpiName"))
+      $("academyUpiName").value = academyUpiName;
+    if ($("upiNotice")) $("upiNotice").innerHTML = portalReady ? "" :
+      '<div class="notice">Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।</div>';
+  }
   await resolvePhotoUrls();
   fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches(); renderStaff(); renderUsers();
   renderActiveScreen(); renderPro();
   renderCombinedAttendance();
   renderAttendance(); renderFeeForm(); renderLibrary(); renderHisab(); renderDashboard();
   renderTests(); renderTimetable(); renderFeeReport();
+  renderFamilyFees(); renderOnlinePayments();
 }
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
 const isSuperAdmin = () => me && me.role === "admin"; // Admin sabse upar: salary, settings, delete, user/role rights
 const isAdmin = () => me && (me.role === "admin" || me.role === "principal"); // roz ka bada kaam Admin + Principal dono
-const roleLabel = r => ({admin:"Admin", principal:"Principal", teacher:"Teacher", staff:"Staff"})[r] || r;
+const roleLabel = r => ({admin:"Admin", principal:"Principal", teacher:"Teacher", staff:"Staff", student:"Student / Parent"})[r] || r;
+const isPortalStudent = () => me && me.role === "student";
 // Library rights: Admin/Principal sab; teacher/staff sirf tick wala.
 // Migration na chala ho to purana vyavhaar (library sabko) bana rahe,
 // taaki code push aur SQL ke beech library band na ho jaye.
@@ -4492,7 +4733,7 @@ $("stuBatch").onchange = () => {  // batch chunte hi uski fees hint me dikhe
 };
 $("stuAddBtn").onclick = () => {
   $("stuId").value = ""; $("stuFormTitle").textContent = "नया Student";
-  ["stuName","stuParent","stuMobile","stuClass","stuFee","stuAddress","stuAdmNo","stuFather","stuMother","stuFatherMob","stuMotherMob","stuFatherOcc","stuMotherOcc","stuDob","stuGender","stuReligion","stuCategory","stuAdmDate","stuDiscount"].forEach(i => $(i).value = "");
+  ["stuName","stuParent","stuMobile","stuPortalEmail","stuClass","stuFee","stuAddress","stuAdmNo","stuFather","stuMother","stuFatherMob","stuMotherMob","stuFatherOcc","stuMotherOcc","stuDob","stuGender","stuReligion","stuCategory","stuAdmDate","stuDiscount"].forEach(i => $(i).value = "");
   resetPhotoField("stu", null);
   $("stuFormCard").classList.remove("hidden"); focusSection("students", "stuFormCard", "नया Student"); $("stuName").focus();
 };
@@ -4501,7 +4742,8 @@ window.editStudent = id => {
   const s = students.find(x => x.id === id); if (!s) return;
   $("stuId").value = s.id; $("stuFormTitle").textContent = "Student बदलो";
   $("stuName").value = s.name; $("stuParent").value = s.parent_name || "";
-  $("stuMobile").value = s.mobile || ""; $("stuClass").value = s.class_name || "";
+  $("stuMobile").value = s.mobile || ""; $("stuPortalEmail").value = s.portal_email || "";
+  $("stuClass").value = s.class_name || "";
   $("stuBatch").value = s.batch_id || ""; $("stuFee").value = s.fee_amount ?? "";
   $("stuAddress").value = s.address || "";
   $("stuAdmNo").value = s.admission_no || ""; $("stuFather").value = s.father_name || "";
@@ -4517,8 +4759,13 @@ window.editStudent = id => {
 $("stuSave").onclick = async () => {
   const name = $("stuName").value.trim();
   if (!name) return $("stuErr").textContent = "नाम ज़रूरी है।";
+  const portalEmail = $("stuPortalEmail").value.trim().toLowerCase();
+  if (portalEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(portalEmail))
+    return $("stuErr").textContent = "सही portal email डालो या खाली छोड़ो।";
   const rec = { name, parent_name: $("stuParent").value.trim() || null,
-    mobile: $("stuMobile").value.trim() || null, class_name: $("stuClass").value.trim() || null,
+    mobile: $("stuMobile").value.trim() || null,
+    portal_email: portalEmail || null,
+    class_name: $("stuClass").value.trim() || null,
     batch_id: $("stuBatch").value || null,
     fee_amount: $("stuFee").value ? Number($("stuFee").value) : null,
     address: $("stuAddress").value.trim() || null,
@@ -4536,20 +4783,41 @@ $("stuSave").onclick = async () => {
     if (cur && (cur.batch_id || null) !== rec.batch_id)
       return $("stuErr").textContent = "Batch बदलने के लिए student list या profile में \"Batch बदलो\" button use करो — वहाँ date और fees कब से लगेगी, यह भी तय होगा।";
   }
-  let before = null, after, error;
-  if (id) {
-    before = students.find(s => s.id === id);
-    ({ data: after, error } = await sb.from("students").update(rec).eq("id", id).select().single());
-  } else {
-    ({ data: after, error } = await sb.from("students").insert(rec).select().single());
+  let before = null, after, error, portalStripped = false;
+  const saveStudentRec = r => id
+    ? sb.from("students").update(r).eq("id", id).select().single()
+    : sb.from("students").insert(r).select().single();
+  if (id) before = students.find(s => s.id === id);
+  ({ data: after, error } = await saveStudentRec(rec));
+  if (error && /portal_email/.test(error.message || "")) {
+    const { portal_email: _pe, ...oldRec } = rec;
+    ({ data: after, error } = await saveStudentRec(oldRec));
+    portalStripped = !error;
   }
   if (error) return $("stuErr").textContent = error.message;
   const stuPhoto = await applyPhotoAfterSave("stu", "students", "students", after);
   after = stuPhoto.record;
+  if (portalEmail && isSuperAdmin() && !portalStripped) {
+    // Pending student/parent account pehle se bana ho to turant jod do;
+    // nahi bana ho to password banate samay claim apne aap jod dega.
+    const { data: profs } = await sb.from("profiles")
+      .select("id,name,role,email,rejected").eq("role", "student");
+    const match = (profs || []).find(p => !p.rejected &&
+      (p.email || "").toLowerCase() === portalEmail);
+    if (match) {
+      await sb.from("profiles").update({ name, active: true,
+        approved: true, rejected: false }).eq("id", match.id);
+      const linked = await sb.from("students")
+        .update({ profile_id: match.id }).eq("id", after.id).select().single();
+      if (!linked.error) after = linked.data;
+    }
+  }
   await logAction(id ? "update" : "insert", "students", after.id,
     (id ? "Student बदला: " : "Student जोड़ा: ") + name, before, after);
   await refreshAll();
-  toast(stuPhoto.photoErr || "Student save हो गया", !stuPhoto.photoErr);
+  toast(stuPhoto.photoErr || (portalStripped
+    ? "Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।"
+    : "Student save हो गया"), !stuPhoto.photoErr && !portalStripped);
   if (!id) { // naya admission: letter + ID card turant print/share
     $("stuId").value = after.id;
     showAdmissionLetter(after.id, true);
@@ -5345,6 +5613,10 @@ function receiptText(kind, r, person) {
   ];
   if (kind !== "library" && person) lines.push("Batch: " + batchName(person.batch_id));
   lines.push("महीना: " + r.month);
+  if (kind !== "library" && r.family_group)
+    lines.push("Family payment के साथ जमा — यह इस student का अपना हिस्सा है");
+  if (kind !== "library" && r.payment_request_id)
+    lines.push("Online UPI से जमा — Admin ने confirm किया");
   (Array.isArray(r.heads) ? r.heads : []).forEach(h =>
     lines.push(h.head + ": " + inr(h.amount)));
   if (Number(r.previous_balance)) lines.push("पिछला बाकी: " + inr(r.previous_balance));
@@ -5434,7 +5706,7 @@ async function renderFeesLists() {
   $("feeRecent").innerHTML = all.length ? all.slice(0, 15).map(f => {
     const s = students.find(x => x.id === f.student_id);
     return `<div class="item"><div><div class="name">${esc(s?.name || "—")} · ₹${Number(f.amount_paid).toLocaleString("en-IN")}</div>
-      <div class="sub">${esc(f.month)} · ${esc(f.paid_on)} · ${esc(f.method)} · Receipt ${esc(f.receipt_no || "")}${f.late_fee ? " · late fee ₹" + f.late_fee : ""}</div></div>
+      <div class="sub">${esc(f.month)} · ${esc(f.paid_on)} · ${esc(f.method)} · Receipt ${esc(f.receipt_no || "")}${f.late_fee ? " · late fee ₹" + f.late_fee : ""}${f.family_group ? " · Family payment के साथ जमा" : ""}${f.payment_request_id ? " · Online UPI" : ""}</div></div>
       <button class="btn small ghost" onclick="showFeeReceipt('${f.id}')">Receipt</button></div>`;
   }).join("") : '<p class="muted">अभी कोई fees जमा नहीं हुई।</p>';
   if ($("feeStudent").value) feeBreakdown();
@@ -5709,8 +5981,10 @@ function resultCardText(t, r) {
     testSubjectsOf(t).forEach(x =>
       lines.push(x.name + ": " + (r.m.marks?.[x.name] ?? "—") + " / " + x.max));
     lines.push("कुल नंबर: " + r.total + " / " + max,
-      "प्रतिशत: " + r.pct + "%",
-      "Rank: " + r.rank);
+      "प्रतिशत: " + r.pct + "%");
+    // Portal me RLS se sirf apne marks aate hain — rank ka andaza galat
+    // hoga, isliye student/parent ko rank nahi dikhate.
+    if (!isPortalStudent()) lines.push("Rank: " + r.rank);
   }
   lines.push("", "धन्यवाद!", "संपर्क: 89594 83233");
   return lines.join("\n");
@@ -7396,17 +7670,20 @@ function renderUsers() {
     '<div class="notice">Batch rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक batch tick save नहीं होंगे।</div>')
     + (staffPlusReady ? "" :
     '<div class="notice">Library rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_staff_plus.sql Run करना बाकी है। तब तक Library tick save नहीं होंगे।</div>');
-  const order = {admin:0, principal:1, teacher:2, staff:3};
+  const order = {admin:0, principal:1, teacher:2, staff:3, student:4};
   const list = profiles.filter(u => !u.rejected).sort((a,b) =>
     ((a.approved === false && !a.active) ? 0 : 1) - ((b.approved === false && !b.active) ? 0 : 1)
     || (order[a.role] ?? 9) - (order[b.role] ?? 9) || a.name.localeCompare(b.name));
   const activeBatches = batches.filter(b => b.active && !b.deleted_at);
   $("userList").innerHTML = list.length ? list.map(u => {
     const self = u.id === me.id;
-    const opts = ["admin","principal","teacher","staff"].map(r =>
+    const opts = ["admin","principal","teacher","staff","student"].map(r =>
       `<option value="${r}" ${u.role === r ? "selected" : ""}>${roleLabel(r)}</option>`).join("");
     const mine = new Set(profileBatches.filter(r => r.profile_id === u.id).map(r => r.batch_id));
-    const batchBox = (u.role === "admin" || u.role === "principal")
+    const linkedStudents = students.filter(x => x.profile_id === u.id && !x.deleted_at);
+    const batchBox = u.role === "student"
+      ? `<div class="sub" style="margin-top:6px">Student / Parent login सिर्फ़ अपने profile के लिए है — batch/library rights नहीं मिलते।${linkedStudents.length ? "<br>जुड़े student: " + linkedStudents.map(x => esc(x.name)).join(", ") : ""}</div>`
+      : (u.role === "admin" || u.role === "principal")
       ? `<div class="sub" style="margin-top:6px">Attendance के batch: <span class="badge">सब batch (अपने आप)</span></div>`
       : `<div class="sub" style="margin-top:8px">Attendance के batch:</div>
          <div class="user-batches">${activeBatches.map(b =>
@@ -7414,7 +7691,8 @@ function renderUsers() {
              ${mine.has(b.id) ? "checked" : ""} ${rightsReady ? "" : "disabled"}> ${esc(b.name)}</label>`).join("")
            || '<span class="muted">कोई batch नहीं</span>'}</div>`;
     const myRights = new Set(profileRights.filter(r => r.profile_id === u.id).map(r => r.right_name));
-    const libraryBox = (u.role === "admin" || u.role === "principal")
+    const libraryBox = u.role === "student" ? ""
+      : (u.role === "admin" || u.role === "principal")
       ? `<div class="sub" style="margin-top:6px">Library: <span class="badge">सब अपने आप</span></div>`
       : `<div class="sub" style="margin-top:8px">Library rights (tick वाला ही देखेगा):</div>
          <div class="user-batches">
@@ -7444,6 +7722,14 @@ function renderUsers() {
 // form naam/email bhara khulega, Save karte hi profile Active ho jayega.
 window.addPendingUser = id => {
   const u = profiles.find(x => x.id === id); if (!u) return;
+  if (u.role === "student") {
+    showView("students", true);
+    $("stuAddBtn").click();
+    $("stuName").value = u.name || "";
+    $("stuPortalEmail").value = u.email || "";
+    window.scrollTo(0, 0);
+    return;
+  }
   showView("more", true);
   if (u.role === "staff") {
     focusSection("more", "staffCard", "Non-Teaching Staff");
@@ -7498,6 +7784,8 @@ window.saveUser = async id => {
   if (!roleChanged && !batchesChanged && !rightsChanged) return toast("कुछ बदला ही नहीं।");
   if (role === "admin" && u.role !== "admin" &&
       !confirm(`"${u.name}" को Admin बनाना है? Admin सबसे ऊपर होता है — salary, settings, delete और सबके rights उसके हाथ में चले जाएँगे।`)) return;
+  if (role !== u.role && (role === "student" || u.role === "student") &&
+      !confirm("Role बदलने से student/parent का portal बंद हो सकता है — पक्का है?")) return;
   $("userErr").textContent = "";
   if (roleChanged) {
     let { data: after, error } = await sb.from("profiles")
@@ -8301,6 +8589,763 @@ window.stockMove = async (id, type) => {
   }
   toast(type === "in" ? "Stock आ गया" : "Stock चला गया", true);
 };
+
+
+// ---------- Student/Parent Portal + Sibling/Family + Online UPI ----------
+// Student form me Admin portal email bharta hai; student/parent login
+// screen par usi email se apna password banata hai. RLS se portal ko
+// sirf apna (aur apni family ke bhai-behen ka) data milta hai.
+// Family fees ek payment me jama hoti hai, par har student ke hisse
+// ki alag fees_payments entry banti hai (family_group se judi) —
+// personal profile/receipt me apna hissa saaf dikhta hai.
+// Online payment gateway nahi hai: parent UPI par pay karke UTR
+// bharta hai, Admin bank/UPI me paisa dekhkar confirm karta hai,
+// tabhi fees entry + receipt banti hai. Auto-confirm ka daava nahi.
+const PORTAL_NOTICE = '<div class="notice">Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।</div>';
+const familyName = id => (families.find(f => f.id === id) || {}).name || "Family";
+const familyStudents = fid => students
+  .filter(s => s.family_id === fid && s.active && !s.deleted_at)
+  .sort((a, b) => a.name.localeCompare(b.name));
+function familyPickItems() {
+  return families.filter(f => !f.deleted_at).map(f => {
+    const kids = familyStudents(f.id);
+    return { id: f.id, label: f.name || "Family",
+      sub: kids.map(s => s.name).join(", ") || "कोई student नहीं",
+      search: kids.map(s => s.name + " " + (s.mobile || "") + " " +
+        (s.admission_no || "")).join(" ") + " " + (f.mobile || "") };
+  }).filter(x => familyStudents(x.id).length);
+}
+let familyLinkStudentId = null;
+function siblingPickItems() {
+  return students.filter(s => s.active && !s.deleted_at &&
+      s.id !== familyLinkStudentId)
+    .map(s => ({ id: s.id, label: s.name,
+      sub: [batchName(s.batch_id), s.family_id ? familyName(s.family_id) : "",
+        s.mobile || ""].filter(Boolean).join(" · "),
+      search: (s.admission_no || "") + " " + (s.mobile || "") }));
+}
+// Ek student ka us mahine ka poora hisab: tay fees (gap ghata kar) +
+// pichhla baki + late fee − is mahine jama = baki.
+function feeBalanceForStudent(s, month, fees) {
+  fees = fees || feePaymentsCache;
+  const gap = feeDueForMonth(s, month);
+  const prev = previousBalance(s.id, month, fees);
+  const paid = fees.filter(f => f.student_id === s.id && f.month === month &&
+      !f.deleted_at)
+    .reduce((a, f) => a + Number(f.amount_paid || 0), 0);
+  const late = (month === thisMonth() && new Date().getDate() > 7 &&
+      gap.due > 0 && paid < gap.due + prev) ? 100 : 0;
+  return { s, month, due: gap.due, prev, paid, late, gap,
+    totalDue: gap.due + prev + late,
+    balance: Math.max(gap.due + prev + late - paid, 0) };
+}
+function familyProfileHtml(s) {
+  const kids = s.family_id ? familyStudents(s.family_id) : [];
+  const rows = kids.map(k => {
+    const b = feeBalanceForStudent(k, thisMonth());
+    return `<div class="prof-row"><span>${esc(k.name)}${k.id === s.id ? " (यह student)" : ""}<br>${esc(batchName(k.batch_id))}</span>
+      <b>${b.balance > 0 ? "बाकी ₹" + b.balance.toLocaleString("en-IN") : "Fees पूरी जमा है"}</b></div>`;
+  }).join("");
+  const total = kids.reduce((a, k) =>
+    a + feeBalanceForStudent(k, thisMonth()).balance, 0);
+  return `<div class="prof-sec"><h3>Portal / भाई-बहन / Family</h3>
+    ${profRow("Portal email", s.portal_email ? esc(s.portal_email) : "Portal email नहीं भरा है")}
+    ${profRow("Portal login", s.profile_id ? "जुड़ा हुआ है"
+      : s.portal_email ? "अभी password नहीं बनाया" : "—")}
+    ${s.family_id
+      ? profRow("Family", esc(familyName(s.family_id))) + rows +
+        profRow("Family का कुल बाकी", total > 0
+          ? "₹" + total.toLocaleString("en-IN") : "Fees पूरी जमा है")
+      : '<p class="muted">अभी family से नहीं जुड़ा है। भाई-बहन चुनकर जोड़ो — फिर family fees एक साथ जमा होगी और portal में सब बच्चे एक साथ दिखेंगे।</p>'}
+    ${portalReady ? "" : PORTAL_NOTICE}
+  </div>`;
+}
+// Bhai-behen jodo: chuna student jis family me hai usi me jodo; dono
+// bina family ke hon to nayi family banao. Dono alag family me hon to
+// is student ko chune hue ki family me le aao (confirm karke).
+window.openFamilyLink = id => {
+  const s = students.find(x => x.id === id); if (!s) return;
+  if (!portalReady) return toast("Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।");
+  familyLinkStudentId = id;
+  $("familyTitle").textContent = `"${s.name}" — भाई-बहन / Family जोड़ो`;
+  $("familyNote").textContent = s.family_id
+    ? "यह student पहले से " + familyName(s.family_id) + " में है। और भाई-बहन जोड़ने के लिए नीचे खोजकर चुनो।"
+    : "भाई-बहन खोजकर चुनो — दोनों एक family में जुड़ जाएँगे। फिर family fees एक साथ जमा होगी, पर हर profile में अपना हिस्सा अलग दिखेगा।";
+  $("familyCurrent").innerHTML = s.family_id
+    ? familyStudents(s.family_id).map(k =>
+        `<div class="prof-row"><span>${esc(k.name)}</span><b>${esc(batchName(k.batch_id))}</b></div>`).join("")
+    : "";
+  setPickerValue("familySibling", ""); $("familySiblingSearch").value = "";
+  $("familyErr").textContent = "";
+  $("familyRemove").classList.toggle("hidden", !s.family_id);
+  $("familyModal").classList.remove("hidden");
+  setTimeout(() => $("familySiblingSearch").focus(), 60);
+};
+function closeFamilyLink() {
+  familyLinkStudentId = null;
+  $("familyModal").classList.add("hidden");
+}
+$("familyCancel").onclick = closeFamilyLink;
+$("familyModal").addEventListener("click", e => {
+  if (e.target === $("familyModal")) closeFamilyLink();
+});
+$("familyLinkSave").onclick = async () => {
+  const s = students.find(x => x.id === familyLinkStudentId);
+  const sib = students.find(x => x.id === $("familySibling").value);
+  if (!s) return closeFamilyLink();
+  if (!sib) return $("familyErr").textContent = "पहले भाई-बहन चुनो।";
+  if (s.family_id && sib.family_id && s.family_id !== sib.family_id &&
+      !confirm(`"${s.name}" अभी ${familyName(s.family_id)} में है — उसे ${familyName(sib.family_id)} में ले जाऊँ?`))
+    return;
+  $("familyErr").textContent = "";
+  let familyId = sib.family_id || s.family_id || null;
+  let familyRow = families.find(f => f.id === familyId) || null;
+  if (!familyId) {
+    const parentName = s.father_name || s.parent_name || sib.father_name ||
+      sib.parent_name || "";
+    const { data, error } = await sb.from("families").insert({
+      name: (parentName ? parentName + " " : "") + "परिवार",
+      parent_name: parentName || null,
+      mobile: s.mobile || s.father_mobile || sib.mobile || sib.father_mobile || null,
+      email: s.portal_email || sib.portal_email || null,
+    }).select().single();
+    if (error) return $("familyErr").textContent = error.message;
+    familyRow = data; familyId = data.id;
+  }
+  const before = [s, sib].map(x => ({ ...x }));
+  const { data: after, error } = await sb.from("students")
+    .update({ family_id: familyId, updated_at: new Date().toISOString() })
+    .in("id", [s.id, sib.id]).select();
+  if (error) return $("familyErr").textContent = error.message;
+  await logAction("update", "students", s.id,
+    `Family से जोड़ा: ${s.name} + ${sib.name} (${familyRow?.name || "Family"})`,
+    before, after);
+  closeFamilyLink();
+  await refreshAll();
+  toast("Family से जुड़ गया — अब family fees एक साथ जमा होगी, हर profile में अपना हिस्सा दिखेगा", true);
+  if (currentProfile?.kind === "student") showStudentProfile(currentProfile.id);
+};
+$("familyRemove").onclick = async () => {
+  const s = students.find(x => x.id === familyLinkStudentId);
+  if (!s || !s.family_id) return closeFamilyLink();
+  if (!confirm(`"${s.name}" को family से हटाऊँ? उसकी fees फिर अलग से जमा होगी।`)) return;
+  const { data: after, error } = await sb.from("students")
+    .update({ family_id: null, updated_at: new Date().toISOString() })
+    .eq("id", s.id).select().single();
+  if (error) return $("familyErr").textContent = error.message;
+  await logAction("update", "students", s.id,
+    "Family से हटाया: " + s.name, s, after);
+  closeFamilyLink();
+  await refreshAll();
+  toast("Family से हट गया", true);
+  if (currentProfile?.kind === "student") showStudentProfile(currentProfile.id);
+};
+window.goFamilyFees = familyId => {
+  profileReturn = null; currentProfile = null;
+  $("view-profile").classList.add("hidden");
+  showView("fees", true);
+  focusSection("fees", "familyFeeCard", "Family Fees — भाई-बहन एक साथ");
+  buildMenus();
+  if (!$("familyFeeMonth").value) $("familyFeeMonth").value = thisMonth();
+  if (!$("familyFeeDate").value) $("familyFeeDate").value = today();
+  if (familyId) setPickerValue("familyFee", familyId);
+  renderFamilyFeeRows(false);
+  window.scrollTo(0, 0);
+};
+// ---------- Family fees: ek payment, har hisse ki alag entry ----------
+function renderFamilyFees() {
+  if (!$("familyFeeCard")) return;
+  $("familyFeeNotice").innerHTML = portalReady ? "" : PORTAL_NOTICE;
+  if (!$("familyFeeMonth").value) $("familyFeeMonth").value = thisMonth();
+  if (!$("familyFeeDate").value) $("familyFeeDate").value = today();
+  refreshPicker("familyFee");
+  renderFamilyFeeRows();
+}
+function renderFamilyFeeRows(preserve = true) {
+  const box = $("familyFeeRows"); if (!box) return;
+  const fid = $("familyFee").value;
+  const month = $("familyFeeMonth").value || thisMonth();
+  if (!fid) {
+    box.innerHTML = families.some(f => familyStudents(f.id).length)
+      ? '<p class="muted">Family चुनो — सब भाई-बहन का बाकी और हिस्सा यहाँ दिखेगा।</p>'
+      : '<p class="muted">अभी कोई family नहीं बनी है — student profile में "भाई-बहन / Family जोड़ो" से पहले भाई-बहन जोड़ो।</p>';
+    $("familyFeeTotal").classList.add("hidden");
+    return;
+  }
+  // Refresh par haath se badli rakam na ude
+  const entered = {};
+  if (preserve) box.querySelectorAll("input[data-family-pay]").forEach(i =>
+    entered[i.dataset.familyPay] = i.value);
+  const kids = familyStudents(fid);
+  box.innerHTML = kids.map(k => {
+    const b = feeBalanceForStudent(k, month);
+    const val = entered[k.id] != null ? entered[k.id] : (b.balance || "");
+    return `<div class="family-row">
+      <div class="name" style="font-weight:700">${esc(k.name)}</div>
+      <div class="sub" style="color:var(--muted);font-size:12.5px">${esc(batchName(k.batch_id))} · तय ₹${b.due.toLocaleString("en-IN")}${b.prev ? " · पिछला बाकी ₹" + b.prev.toLocaleString("en-IN") : ""}${b.paid ? " · जमा ₹" + b.paid.toLocaleString("en-IN") : ""}${b.late ? " · late fee ₹100" : ""} · <b>बाकी ₹${b.balance.toLocaleString("en-IN")}</b></div>
+      <label>${esc(k.name)} का हिस्सा (₹)</label>
+      <input inputmode="numeric" data-family-pay="${k.id}" value="${esc(val)}" placeholder="0">
+    </div>`;
+  }).join("");
+  box.querySelectorAll("input[data-family-pay]").forEach(i =>
+    i.oninput = familyFeeTotalUpdate);
+  familyFeeTotalUpdate();
+}
+function familyFeeTotalUpdate() {
+  const total = [...$("familyFeeRows").querySelectorAll("input[data-family-pay]")]
+    .reduce((a, i) => a + Number(i.value || 0), 0);
+  const box = $("familyFeeTotal");
+  box.classList.remove("hidden");
+  box.innerHTML = `<div class="total">कुल जमा करना है ₹${total.toLocaleString("en-IN")}</div>
+    <div class="muted">हर student के हिस्से की अलग entry बनेगी — personal profile में अपना हिस्सा दिखेगा।</div>`;
+}
+$("familyFeeMonth").onchange = () => renderFamilyFeeRows(false);
+$("familyFeeSave").onclick = async () => {
+  const fid = $("familyFee").value;
+  if (!portalReady)
+    return $("familyFeeErr").textContent = "Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।";
+  if (!fid) return $("familyFeeErr").textContent = "Family चुनो।";
+  const month = $("familyFeeMonth").value || thisMonth();
+  const paidOn = $("familyFeeDate").value || today();
+  const kids = familyStudents(fid);
+  const rows = kids.map(k => {
+    const b = feeBalanceForStudent(k, month);
+    const pay = Number($("familyFeeRows")
+      .querySelector(`input[data-family-pay="${k.id}"]`)?.value || 0);
+    return { k, b, pay };
+  }).filter(r => r.pay > 0);
+  if (!rows.length)
+    return $("familyFeeErr").textContent = "रकम लिखो — 0 से ज़्यादा होनी चाहिए।";
+  $("familyFeeErr").textContent = "";
+  const groupId = crypto.randomUUID();
+  const recs = rows.map(r => ({
+    student_id: r.k.id, month,
+    amount_due: r.b.due + r.b.prev, amount_paid: r.pay,
+    late_fee: r.b.late, late_fee_waived: false, paid_on: paidOn,
+    method: $("familyFeeMethod").value, collected_by: me.id,
+    heads: [], previous_balance: r.b.prev, family_group: groupId,
+    note: "Family payment — " + familyName(fid),
+  }));
+  const { data: after, error } = await sb.from("fees_payments")
+    .insert(recs).select();
+  if (error) return $("familyFeeErr").textContent = error.message;
+  const total = rows.reduce((a, r) => a + r.pay, 0);
+  await logAction("insert", "fees_payments", after?.[0]?.id || null,
+    `Family fees जमा: ${familyName(fid)} ₹${total} (${rows.map(r => r.k.name + " ₹" + r.pay).join(", ")})`,
+    null, after);
+  await refreshAll();
+  toast("Family fees जमा हो गई — हर student के profile में अपना हिस्सा दिखेगा", true);
+  showCombinedReceipt(rows.map(r => ({
+    student: r.k, month, due: r.b.totalDue, paid: r.pay,
+    paidBefore: r.b.paid,
+    receiptNo: (after || []).find(f => f.student_id === r.k.id)?.receipt_no || "",
+  })), { familyName: familyName(fid), month, paidOn,
+    method: $("familyFeeMethod").value,
+    mobile: kids[0]?.mobile || kids[0]?.father_mobile ||
+      kids[0]?.mother_mobile || "" });
+};
+// Combined receipt: family kul + har student ka apna hissa/baki saaf.
+function combinedReceiptText(rows, opts) {
+  const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+  const lines = ["तथागत PSC Academy, Ramanujganj", "Family Fees Receipt",
+    "Family का नाम: " + (opts.familyName || "Family"),
+    "महीना: " + opts.month, ""];
+  rows.forEach(r => {
+    const baki = Math.max(r.due - (r.paidBefore || 0) - r.paid, 0);
+    lines.push(r.student.name + " (" + batchName(r.student.batch_id) + ")",
+      "कुल fees: " + inr(r.due),
+      "जमा रकम: " + inr(r.paid) + " — अपना हिस्सा");
+    if (r.paidBefore) lines.push("पहले जमा: " + inr(r.paidBefore));
+    lines.push("बाकी Due: " + (baki > 0 ? inr(baki) : "Fees पूरी जमा है"));
+    if (r.receiptNo) lines.push("Receipt नंबर: " + r.receiptNo);
+    lines.push("");
+  });
+  const totalPaid = rows.reduce((a, r) => a + r.paid, 0);
+  const totalBaki = rows.reduce((a, r) =>
+    a + Math.max(r.due - (r.paidBefore || 0) - r.paid, 0), 0);
+  lines.push("कुल जमा: " + inr(totalPaid),
+    "कुल बाकी Due: " + (totalBaki > 0 ? inr(totalBaki) : "Fees पूरी जमा है"),
+    "तारीख़: " + opts.paidOn, "तरीका: " + opts.method, "धन्यवाद!");
+  return lines.join("\n");
+}
+function showCombinedReceipt(rows, opts) {
+  const txt = combinedReceiptText(rows, opts);
+  window._lastReceiptText = txt;
+  openDoc("Family Fees Receipt",
+    `<div class="receipt">${docHeadHtml()}
+    <div class="muted">Family Fees Receipt</div>
+    ${txt.split("\n").slice(2).map(l => {
+      const i = l.indexOf(": ");
+      return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
+        : l ? `<div class="rrow"><span><b>${esc(l)}</b></span></div>` : "";
+    }).join("")}
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">Receipt print करो</button>
+      <button class="btn small ghost" onclick="shareReceipt()">Receipt share करो</button>
+      ${docImageButtons()}
+      ${docSendButtons(opts.mobile || "", txt)}
+    </div>${docImageNote()}${docSendNotice(opts.mobile || "")}</div>`);
+}
+// ---------- Online payment: Admin confirm ----------
+function onlineAllocRows(req) {
+  return (Array.isArray(req.allocations) ? req.allocations : []).map(a => {
+    const s = students.find(x => x.id === a.student_id);
+    return { student: s || { id: a.student_id, name: a.student_name || "—" },
+      month: a.month || req.month,
+      due: Number(a.amount_due || 0) + Number(a.late_fee || 0),
+      paid: Number(a.amount_paid || 0),
+      paidBefore: Number(a.paid_before || 0), receiptNo: "" };
+  });
+}
+function renderOnlinePayments() {
+  const box = $("onlinePayList"); if (!box) return;
+  $("onlinePayNotice").innerHTML = portalReady ? "" : PORTAL_NOTICE;
+  if (!isAdmin()) { box.innerHTML = ""; return; }
+  const rank = { pending: 0, confirmed: 1, rejected: 2 };
+  const list = [...onlinePayments].sort((a, b) =>
+    (rank[a.status] - rank[b.status]) ||
+    String(b.created_at).localeCompare(String(a.created_at)));
+  box.innerHTML = list.length ? list.slice(0, 30).map(req => {
+    const rows = onlineAllocRows(req);
+    const who = req.family_id ? familyName(req.family_id)
+      : (students.find(x => x.id === req.student_id)?.name || "Student");
+    const statusBadge = req.status === "pending"
+      ? '<span class="badge pending">Pending — Admin के confirm का इंतज़ार है</span>'
+      : req.status === "confirmed"
+        ? '<span class="badge">Confirmed</span>'
+        : '<span class="badge off">Rejected</span>';
+    return `<div class="item"><div>
+      <div class="name">${esc(who)} · ₹${Number(req.amount).toLocaleString("en-IN")} ${statusBadge}</div>
+      <div class="sub">महीना ${esc(req.month)} · UTR ${esc(req.utr || "—")}${req.payer_name ? " · " + esc(req.payer_name) : ""}${req.payer_mobile ? " · " + esc(req.payer_mobile) : ""} · ${new Date(req.created_at).toLocaleString(LANG === "hi" ? "hi-IN" : "en-IN")}</div>
+      ${rows.map(r => `<div class="sub">${esc(r.student.name)} — अपना हिस्सा ₹${r.paid.toLocaleString("en-IN")} (कुल fees ₹${r.due.toLocaleString("en-IN")})</div>`).join("")}
+      </div>
+      ${req.status === "pending" ? `<div class="row">
+        <button class="btn small" onclick="confirmOnlinePayment('${req.id}')">Confirm करो</button>
+        <button class="btn small danger" onclick="rejectOnlinePayment('${req.id}')">Reject करो</button>
+      </div>` : ""}
+    </div>`;
+  }).join("") : '<p class="muted">कोई online payment confirm करने के लिए बाकी नहीं है।</p>';
+}
+window.confirmOnlinePayment = async id => {
+  const req = onlinePayments.find(x => x.id === id); if (!req) return;
+  if (!confirm(`Bank/UPI में ₹${Number(req.amount).toLocaleString("en-IN")} (UTR ${req.utr || "—"}) मिल गया है? Confirm करते ही हर student के हिस्से की अलग fees entry और receipt बनेगी।`))
+    return;
+  $("onlinePayErr").textContent = "";
+  const { data, error } = await sb.rpc("confirm_online_payment",
+    { p_request: id });
+  if (error) return $("onlinePayErr").textContent = error.message;
+  await logAction("update", "online_payment_requests", id,
+    `Online payment confirm: ₹${Number(req.amount).toLocaleString("en-IN")} · UTR ${req.utr || "—"}`,
+    req, { ...req, status: "confirmed", family_group: data?.family_group || null });
+  await refreshAll();
+  toast("Payment confirm हो गया — fees entry और receipt बन गई", true);
+  const feeIds = data?.fee_ids || [];
+  const rows = onlineAllocRows(req).map((r, i) => ({
+    ...r, receiptNo: feePaymentsCache.find(f => f.id === feeIds[i])?.receipt_no || "",
+  }));
+  const kids = rows.map(r => students.find(x => x.id === r.student.id)).filter(Boolean);
+  if (rows.length > 1 || req.family_id) {
+    showCombinedReceipt(rows, {
+      familyName: req.family_id ? familyName(req.family_id) : "Family",
+      month: req.month, paidOn: today(), method: "upi",
+      mobile: req.payer_mobile || kids[0]?.mobile ||
+        kids[0]?.father_mobile || kids[0]?.mother_mobile || "" });
+  } else if (feeIds.length) {
+    const rec = feePaymentsCache.find(f => f.id === feeIds[0]);
+    if (rec) showReceipt("fees", rec, kids[0]);
+  }
+};
+window.rejectOnlinePayment = async id => {
+  const req = onlinePayments.find(x => x.id === id); if (!req) return;
+  if (!confirm("इस payment को reject करूँ? Parent को फिर से payment की जानकारी भरनी होगी।")) return;
+  const { data: after, error } = await sb.from("online_payment_requests")
+    .update({ status: "rejected", confirmed_by: me.id,
+      confirmed_at: new Date().toISOString(),
+      updated_at: new Date().toISOString() })
+    .eq("id", id).select().single();
+  if (error) return $("onlinePayErr").textContent = error.message;
+  await logAction("update", "online_payment_requests", id,
+    `Online payment reject: ₹${Number(req.amount).toLocaleString("en-IN")} · UTR ${req.utr || "—"}`,
+    req, after);
+  await refreshAll();
+  toast("Payment reject हो गया", true);
+};
+// ---------- Settings: academy UPI (sirf Admin) ----------
+$("upiSave").onclick = async () => {
+  if (!isSuperAdmin()) return $("upiErr").textContent = "UPI सिर्फ़ Admin बदल सकता है।";
+  const upiId = $("academyUpiId").value.trim();
+  const upiName = $("academyUpiName").value.trim();
+  if (upiId && !/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(upiId))
+    return $("upiErr").textContent = "सही UPI ID डालो (जैसे naam@bank) या खाली छोड़कर online payment बंद रखो।";
+  $("upiErr").textContent = "";
+  const before = [{ key: "academy_upi_id", value: academyUpiId || null },
+    { key: "academy_upi_name", value: academyUpiName || null }];
+  const rows = [{ key: "academy_upi_id", value: upiId || null },
+    { key: "academy_upi_name", value: upiName || "Tathagata PSC Academy" }]
+    .map(r => ({ ...r, updated_at: new Date().toISOString() }));
+  const { data: after, error } = await sb.from("app_settings")
+    .upsert(rows).select();
+  if (error) return $("upiErr").textContent =
+    "Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा। (" + error.message + ")";
+  academyUpiId = upiId; academyUpiName = upiName || "Tathagata PSC Academy";
+  await logAction("update", "app_settings", null,
+    "Academy UPI बदला: " + (upiId || "(बंद)"), before, after);
+  toast("UPI save हो गया — portal में online payment दिखेगा", true);
+};
+// ---------- Student/Parent portal (sirf apna data, RLS) ----------
+async function refreshPortal() {
+  const [b, s, t, lm, lp, ls, nt, ts, tm, tt, gp, bc, fam, pay, upi, fees] =
+    await Promise.all([
+      sb.from("batches").select("*").is("deleted_at", null).order("name"),
+      sb.from("students").select("*").order("name"),
+      sb.from("teachers").select("*").order("name"),
+      sb.from("library_members").select("*").is("deleted_at", null),
+      sb.from("library_payments").select("*").is("deleted_at", null),
+      sb.from("library_settings").select("*").eq("id", 1).maybeSingle(),
+      sb.from("notices").select("*").is("deleted_at", null)
+        .order("created_at", { ascending: false }).limit(50),
+      sb.from("tests").select("*").is("deleted_at", null)
+        .order("test_date", { ascending: false }).limit(200),
+      sb.from("test_marks").select("*").is("deleted_at", null).limit(1000),
+      sb.from("timetable").select("*").is("deleted_at", null)
+        .order("start_time", { ascending: true, nullsFirst: false }).limit(500),
+      sb.from("student_gaps").select("*").is("deleted_at", null),
+      sb.from("student_batch_changes").select("*").is("deleted_at", null),
+      sb.from("families").select("*").is("deleted_at", null),
+      sb.from("online_payment_requests").select("*").is("deleted_at", null)
+        .order("created_at", { ascending: false }).limit(100),
+      sb.from("app_settings").select("*")
+        .in("key", ["academy_upi_id", "academy_upi_name"]),
+      sb.from("fees_payments").select("*").is("deleted_at", null)
+        .order("created_at", { ascending: false }).limit(1000),
+    ]);
+  batches = b.data || []; students = s.data || []; teachers = t.data || [];
+  libMembers = lm.data || []; libPayments = lp.data || [];
+  libSettings = ls.data || null;
+  libReady = !lm.error;
+  notices = (nt.data || []).filter(n => ["all", "students"].includes(n.audience));
+  tests = ts.data || []; testMarks = tm.data || [];
+  testsReady = !ts.error && !tm.error;
+  timetable = tt.data || []; timetableReady = !tt.error;
+  studentGaps = gp.data || []; gapsReady = !gp.error;
+  batchChanges = bc.data || []; batchChangeReady = !bc.error;
+  families = fam.data || []; onlinePayments = pay.data || [];
+  portalReady = !fam.error && !pay.error;
+  feePaymentsCache = fees.data || [];
+  const upiRows = upi.data || [];
+  academyUpiId = upiRows.find(r => r.key === "academy_upi_id")?.value || "";
+  academyUpiName = upiRows.find(r => r.key === "academy_upi_name")?.value || "";
+  const mine = portalStudentsList();
+  if (!mine.some(x => x.id === portalStudentId))
+    portalStudentId = mine[0]?.id || null;
+  const month = thisMonth();
+  const d = new Date(month + "-01T00:00:00"); d.setMonth(d.getMonth() + 1);
+  const att = await sb.from("attendance").select("*")
+    .gte("date", month + "-01").lt("date", d.toLocaleDateString("en-CA"))
+    .is("deleted_at", null).order("date", { ascending: false });
+  portalAttendance = att.data || [];
+  await loadAcademyLogo();
+  await resolvePhotoUrls();
+  renderPortalHome();
+  if (portalSection) portalOpen(portalSection);
+}
+const portalStudentsList = () => students
+  .filter(x => x.active && !x.deleted_at)
+  .sort((a, b) => a.name.localeCompare(b.name));
+const portalStudent = () =>
+  portalStudentsList().find(x => x.id === portalStudentId) || null;
+function portalAttendanceStats(studentId) {
+  const rows = portalAttendance.filter(a => a.student_id === studentId &&
+    !isGapDate(studentId, a.date));
+  const cnt = st => rows.filter(a => a.status === st).length;
+  const present = cnt("present"), absent = cnt("absent"), leave = cnt("leave");
+  const total = present + absent + leave;
+  return { rows, present, absent, leave, total,
+    pct: total ? Math.round(present / total * 100) : null };
+}
+function renderPortalHome() {
+  const mine = portalStudentsList();
+  $("portalNotice").innerHTML = portalReady ? "" : PORTAL_NOTICE;
+  $("portalStudents").innerHTML = mine.map(x =>
+    `<button class="chip${x.id === portalStudentId ? " on" : ""}" onclick="portalSelectStudent('${x.id}')">${esc(x.name)}</button>`).join("");
+  const s = portalStudent();
+  if (!s) {
+    $("portalSummary").innerHTML =
+      '<p class="muted">Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाओ (Teacher/Staff में, या Student के record में portal email), फिर login होगा।</p>';
+    return;
+  }
+  const bal = feeBalanceForStudent(s, thisMonth());
+  const att = portalAttendanceStats(s.id);
+  const lib = libMembers.find(m => m.active && m.student_id === s.id);
+  $("portalSummary").innerHTML = `
+    ${profHead(s.name, `${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`, s)}
+    <div class="stats" style="margin-top:14px">
+      <div class="stat big"><b>${att.pct == null ? "—" : att.pct + "%"}</b><span>इस महीने attendance %</span></div>
+      <div class="stat big"><b>${bal.balance > 0 ? "₹" + bal.balance.toLocaleString("en-IN") : "₹0"}</b><span>${bal.balance > 0 ? "कुल बाकी" : "Fees पूरी जमा है 🎉"}</span></div>
+      <div class="stat"><b>${lib?.seat_no ? "Seat " + lib.seat_no : "—"}</b><span>Library Seat</span></div>
+      <div class="stat"><b>${notices.length}</b><span>Notice</span></div>
+    </div>`;
+}
+window.portalSelectStudent = id => {
+  portalStudentId = id;
+  renderPortalHome();
+  if (portalSection) portalOpen(portalSection);
+};
+window.portalHome = () => {
+  portalSection = null;
+  $("portalHomeCard").classList.remove("hidden");
+  $("portalBack").classList.add("hidden");
+  $("portalScreenCard").classList.add("hidden");
+  renderPortalHome();
+  window.scrollTo(0, 0);
+};
+const PORTAL_TITLES = { profile: "मेरा Profile", attendance: "Attendance",
+  fees: "Fees / Receipt", tests: "Test Result", timetable: "Timetable",
+  notices: "Notice", library: "Library Seat", pay: "Online Fees भरो" };
+window.portalOpen = section => {
+  const s = portalStudent();
+  portalSection = section;
+  $("portalHomeCard").classList.add("hidden");
+  $("portalBack").classList.remove("hidden");
+  $("portalBackTitle").textContent = PORTAL_TITLES[section] || "";
+  $("portalScreenCard").classList.remove("hidden");
+  $("portalScreen").innerHTML = !s
+    ? '<p class="muted">Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाओ (Teacher/Staff में, या Student के record में portal email), फिर login होगा।</p>'
+    : section === "profile" ? portalProfileHtml(s)
+    : section === "attendance" ? portalAttendanceHtml(s)
+    : section === "fees" ? portalFeesHtml(s)
+    : section === "tests" ? portalTestsHtml(s)
+    : section === "timetable" ? portalTimetableHtml(s)
+    : section === "notices" ? portalNoticesHtml()
+    : section === "library" ? portalLibraryHtml(s)
+    : portalPayHtml(s);
+  window.scrollTo(0, 0);
+};
+function portalProfileHtml(s) {
+  const lib = libMembers.find(m => m.active && m.student_id === s.id);
+  return `${profHead(s.name, `${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`, s)}
+  <div class="prof-sec"><h3>जानकारी</h3>
+    ${profRow("Admission No.", esc(s.admission_no || "—"))}
+    ${profRow("Batch", esc(batchName(s.batch_id)))}
+    ${s.class_name ? profRow("Class", esc(s.class_name)) : ""}
+    ${s.admission_date ? profRow("Admission तारीख़", esc(s.admission_date)) : ""}
+    ${s.father_name || s.parent_name ? profRow("पिता", esc(s.father_name || s.parent_name)) : ""}
+    ${s.mother_name ? profRow("माता", esc(s.mother_name)) : ""}
+    ${s.mobile || s.father_mobile ? profRow("Mobile", esc(s.mobile || s.father_mobile)) : ""}
+    ${profRow("Library", lib ? "Library member है" + (lib.seat_no ? " · Seat " + lib.seat_no : "") : "Library member नहीं है")}
+  </div>${familyProfileHtml(s)}`;
+}
+function portalAttendanceHtml(s) {
+  const a = portalAttendanceStats(s.id);
+  const label = { present: "हाज़िर", absent: "ग़ैरहाज़िर", leave: "छुट्टी" };
+  return `<h2>✅ Attendance — ${esc(s.name)}</h2>
+    <div class="stats">
+      <div class="stat big"><b>${a.pct == null ? "—" : a.pct + "%"}</b><span>इस महीने attendance %</span></div>
+      <div class="stat"><b>${a.present}</b><span>हाज़िर</span></div>
+      <div class="stat"><b>${a.absent}</b><span>ग़ैरहाज़िर</span></div>
+      <div class="stat"><b>${a.leave}</b><span>छुट्टी</span></div>
+    </div>
+    ${a.rows.length ? a.rows.map(r =>
+      `<div class="prof-row"><span>${esc(r.date)}</span><b>${esc(label[r.status] || r.status)}</b></div>`).join("")
+      : '<p class="muted" style="margin-top:10px">अभी attendance नहीं लगी है।</p>'}`;
+}
+function portalFeesHtml(s) {
+  const month = thisMonth();
+  const b = feeBalanceForStudent(s, month);
+  const recent = feePaymentsCache.filter(f => f.student_id === s.id &&
+      Number(f.amount_paid) > 0).slice(0, 12);
+  const kids = s.family_id ? familyStudents(s.family_id) : [];
+  const familyBox = kids.length > 1 ? `<h2 style="margin-top:16px">Family के सब बच्चे</h2>
+    <p class="muted">हर बच्चे का हिस्सा अलग-अलग दिख रहा है — एक साथ payment करने पर भी हर बच्चे के profile में उसका अपना हिस्सा और receipt दिखेगा।</p>
+    ${kids.map(k => {
+      const kb = feeBalanceForStudent(k, month);
+      return `<div class="prof-row"><span>${esc(k.name)}<br>${esc(batchName(k.batch_id))}</span>
+        <b>${kb.balance > 0 ? "बाकी ₹" + kb.balance.toLocaleString("en-IN") : "Fees पूरी जमा है"}</b></div>`;
+    }).join("")}
+    ${profRow("Family का कुल बाकी", "₹" + kids.reduce((a, k) =>
+      a + feeBalanceForStudent(k, month).balance, 0).toLocaleString("en-IN"))}` : "";
+  return `<h2>💰 Fees / Receipt — ${esc(s.name)}</h2>
+    ${profRow("तय fees", "₹" + b.due.toLocaleString("en-IN"))}
+    ${b.prev ? profRow("पिछला बाकी", "₹" + b.prev.toLocaleString("en-IN")) : ""}
+    ${b.late ? profRow("late fee", "₹100") : ""}
+    ${profRow("इस महीने जमा", "₹" + b.paid.toLocaleString("en-IN"))}
+    ${profRow("कुल बाकी", b.balance > 0
+      ? `<span class="badge due">बाकी ₹${b.balance.toLocaleString("en-IN")}</span>`
+      : '<span class="badge">Fees पूरी जमा है 🎉</span>')}
+    ${b.balance > 0 ? '<button class="btn" onclick="portalOpen(\'pay\')">📱 Online Fees भरो</button>' : ""}
+    ${familyBox}
+    <h2 style="margin-top:16px">पिछली जमा fees</h2>
+    ${recent.length ? recent.map(f => `<div class="item"><div>
+      <div class="name">₹${Number(f.amount_paid).toLocaleString("en-IN")} · ${esc(f.month)}</div>
+      <div class="sub">${esc(f.paid_on || "")} · ${esc(f.method || "")}${f.receipt_no ? " · Receipt " + esc(f.receipt_no) : ""}${f.family_group ? " · Family payment के साथ जमा · अपना हिस्सा" : ""}${f.payment_request_id ? " · Online UPI से जमा" : ""}</div></div>
+      <button class="btn small ghost" onclick="showFeeReceipt('${f.id}')">Receipt</button></div>`).join("")
+      : '<p class="muted">अभी कोई fees जमा नहीं हुई है।</p>'}`;
+}
+function portalTestsHtml(s) {
+  const rows = testMarks.filter(m => m.student_id === s.id && !m.deleted_at)
+    .map(m => ({ m, t: tests.find(x => x.id === m.test_id && !x.deleted_at) }))
+    .filter(x => x.t)
+    .sort((a, b) => b.t.test_date.localeCompare(a.t.test_date));
+  return `<h2>📝 Test Result — ${esc(s.name)}</h2>` + (rows.length
+    ? rows.map(({ m, t }) => {
+        const max = testMaxTotal(t);
+        const pct = max ? Math.round(Number(m.total || 0) / max * 1000) / 10 : 0;
+        return `<div class="item"><div>
+          <div class="name">${esc(t.title)}</div>
+          <div class="sub">${esc(t.test_date)} · ${esc(batchName(t.batch_id))}</div>
+          <div class="sub">${m.absent ? "Absent" : testSubjectsOf(t).map(x =>
+            esc(x.name) + " " + (m.marks?.[x.name] ?? "—") + "/" + x.max).join(" · ")}</div></div>
+          <div class="row"><span class="badge">${m.absent ? "Absent" :
+            Number(m.total || 0) + "/" + max + " · " + pct + "%"}</span>
+          <button class="btn small ghost" onclick="showResultCard('${t.id}','${s.id}')">Result Card</button></div></div>`;
+      }).join("")
+    : '<p class="muted">अभी कोई test result नहीं है।</p>');
+}
+function portalTimetableHtml(s) {
+  const list = timetable.filter(x => x.active && !x.deleted_at &&
+    x.batch_id === s.batch_id);
+  const todayDow = new Date().getDay();
+  return `<h2>🕐 Timetable — ${esc(batchName(s.batch_id))}</h2>` + (list.length
+    ? DAY_ORDER.map(dow => {
+        const dayList = list.filter(x => x.day_of_week === dow)
+          .sort((a, b) => String(a.start_time || "").localeCompare(String(b.start_time || "")));
+        if (!dayList.length) return "";
+        return `<h2 style="margin-top:14px">${DAY_NAMES[dow]}${dow === todayDow ? ' <span class="badge">आज</span>' : ""}</h2>` +
+          dayList.map(x => `<div class="item"><div>
+            <div class="name">${esc(x.subject || batchName(x.batch_id))}</div>
+            <div class="sub">${ttTime(x.start_time)}${x.end_time ? "–" + ttTime(x.end_time) : ""}${x.teacher_id ? " · " + esc(teacherName(x.teacher_id)) : ""}${x.note ? " · " + esc(x.note) : ""}</div>
+            </div></div>`).join("");
+      }).join("")
+    : '<p class="muted">अभी timetable में कोई class नहीं है।</p>');
+}
+function portalNoticesHtml() {
+  return `<h2>📢 Notice</h2>` + (notices.length ? notices.map(n =>
+    `<div class="item"><div><div class="name">📢 ${esc(n.title)}</div>
+      <div class="sub">${n.event_date ? esc(n.event_date) + " · " : ""}${esc(n.body || "")}</div></div></div>`).join("")
+    : '<p class="muted">अभी कोई notice नहीं है।</p>');
+}
+function portalLibraryHtml(s) {
+  const lib = libMembers.find(m => m.active && m.student_id === s.id);
+  if (!lib)
+    return `<h2>📚 Library Seat — ${esc(s.name)}</h2>
+      <p class="muted">Library member नहीं है — seat चाहिए तो academy में बात करो।</p>`;
+  const paid = libPayments.filter(p => p.member_id === lib.id &&
+      p.month === thisMonth() && !p.deleted_at)
+    .reduce((a, p) => a + Number(p.amount || 0), 0);
+  const due = Math.max(Number(lib.fee_amount || 0) - paid, 0);
+  return `<h2>📚 Library Seat — ${esc(s.name)}</h2>
+    ${profRow("Seat", lib.seat_no ? "Seat " + lib.seat_no : "—")}
+    ${libSettings?.timing ? profRow("समय", esc(libSettings.timing)) : ""}
+    ${profRow("महीने की fees", "₹" + Number(lib.fee_amount || 0).toLocaleString("en-IN"))}
+    ${profRow("Library fees इस महीने", due > 0
+      ? "बाकी ₹" + due.toLocaleString("en-IN") : "Fees पूरी जमा है")}`;
+}
+function portalPayRows(s) {
+  const kids = s.family_id ? familyStudents(s.family_id) : [s];
+  return kids.map(k => feeBalanceForStudent(k, thisMonth()))
+    .filter(b => b.balance > 0);
+}
+function portalPayHtml(s) {
+  const rows = portalPayRows(s);
+  const total = rows.reduce((a, b) => a + b.balance, 0);
+  const myPayments = onlinePayments.slice(0, 10);
+  const history = `<h2 style="margin-top:18px">मेरे online payment</h2>` +
+    (myPayments.length ? myPayments.map(req => {
+      const status = req.status === "pending"
+        ? "Admin के confirm का इंतज़ार है"
+        : req.status === "confirmed"
+          ? "Admin ने confirm कर दिया — receipt ऊपर fees में दिख रही है"
+          : "Admin ने यह payment reject किया — UTR जाँचकर फिर भेजो या academy में बात करो";
+      return `<div class="item"><div>
+        <div class="name">₹${Number(req.amount).toLocaleString("en-IN")} · ${esc(req.month)}</div>
+        <div class="sub">UTR ${esc(req.utr || "—")} · ${esc(status)}</div>
+        ${onlineAllocRows(req).map(r =>
+          `<div class="sub">${esc(r.student.name)} — अपना हिस्सा ₹${r.paid.toLocaleString("en-IN")}</div>`).join("")}
+        </div></div>`;
+    }).join("") : '<p class="muted">अभी कोई online payment नहीं भेजा है।</p>');
+  if (!total)
+    return `<h2>📱 Online Fees भरो</h2>
+      <p class="muted">Fees पूरी जमा है 🎉</p>${history}`;
+  if (!academyUpiId)
+    return `<h2>📱 Online Fees भरो</h2>
+      <div class="notice">Online payment अभी चालू नहीं है — academy में fees जमा करो या Admin से बात करो।</div>
+      ${rows.map(b => `<div class="prof-row"><span>${esc(b.s.name)}</span><b>बाकी ₹${b.balance.toLocaleString("en-IN")}</b></div>`).join("")}
+      ${history}`;
+  const note = "Fees " + rows.map(b => b.s.name).join(", ") + " " + thisMonth();
+  const upiLink = "upi://pay?pa=" + encodeURIComponent(academyUpiId) +
+    "&pn=" + encodeURIComponent(academyUpiName || "Tathagata PSC Academy") +
+    "&am=" + encodeURIComponent(total) + "&cu=INR&tn=" +
+    encodeURIComponent(note);
+  let qrSvg = "";
+  try {
+    if (window.qrcode) {
+      const qr = qrcode(0, "M");
+      qr.addData(upiLink); qr.make();
+      qrSvg = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
+    }
+  } catch (e) { qrSvg = ""; }
+  return `<h2>📱 Online Fees भरो</h2>
+    ${rows.map(b => `<div class="prof-row"><span>${esc(b.s.name)}<br>${esc(batchName(b.s.batch_id))}</span>
+      <b>अपना हिस्सा ₹${b.balance.toLocaleString("en-IN")}</b></div>`).join("")}
+    <div class="fee-break"><div class="total">कुल जमा करना है ₹${total.toLocaleString("en-IN")}</div>
+    <div class="muted">एक साथ payment करने पर भी हर बच्चे के profile में उसका अपना हिस्सा और receipt अलग दिखेगा।</div></div>
+    ${qrSvg ? `<div class="qr-box">${qrSvg}<div class="muted">QR scan करके या UPI button दबाकर payment करो।</div></div>` : ""}
+    <div class="row" style="margin-top:12px">
+      <a class="btn" href="${esc(upiLink)}">UPI से payment करो</a>
+      <button class="btn ghost" onclick="copyAcademyUpi()">UPI ID copy करो</button>
+    </div>
+    <p class="muted" style="margin-top:8px">UPI ID: <b>${esc(academyUpiId)}</b> · ${esc(academyUpiName || "Tathagata PSC Academy")}</p>
+    <div class="notice">Payment करने के बाद नीचे UTR भरकर "Payment किया" दबाओ। Admin bank/UPI में पैसा देखकर confirm करेगा — तभी fees entry और receipt बनेगी। यह auto-confirm नहीं है, इसलिए UTR सही भरना ज़रूरी है।</div>
+    <label>UTR / Transaction ID *</label><input id="portalUtr" autocomplete="off" placeholder="जैसे 123456789012">
+    <div class="row">
+      <div><label>Payment करने वाले का नाम</label><input id="portalPayerName" value="${esc(s.father_name || s.parent_name || "")}"></div>
+      <div><label>Payment करने वाले का mobile</label><input id="portalPayerMobile" inputmode="tel" value="${esc(s.mobile || s.father_mobile || s.mother_mobile || "")}"></div>
+    </div>
+    <button class="btn" id="portalPaySubmit" style="width:100%" onclick="submitPortalPayment()">Payment किया — UTR भेजो</button>
+    <div class="err" id="portalPayErr"></div>
+    ${history}`;
+}
+window.copyAcademyUpi = async () => {
+  try {
+    await navigator.clipboard.writeText(academyUpiId);
+    toast("UPI ID copy हो गई");
+  } catch (e) { toast(academyUpiId); }
+};
+window.submitPortalPayment = async () => {
+  const s = portalStudent(); if (!s) return;
+  const err = m => { const el = $("portalPayErr"); if (el) el.textContent = m; };
+  const utr = $("portalUtr")?.value.trim() || "";
+  if (!utr)
+    return err("UTR भरना ज़रूरी है — payment के बाद UPI app में UTR/Transaction ID दिखता है।");
+  const rows = portalPayRows(s);
+  if (!rows.length) return err("Fees पूरी जमा है 🎉");
+  const total = rows.reduce((a, b) => a + b.balance, 0);
+  const allocations = rows.map(b => ({
+    student_id: b.s.id, student_name: b.s.name, month: b.month,
+    amount_due: b.due + b.prev, amount_paid: b.balance,
+    late_fee: b.late, previous_balance: b.prev, paid_before: b.paid,
+  }));
+  const btn = $("portalPaySubmit");
+  if (btn) btn.disabled = true;
+  const { error } = await sb.from("online_payment_requests").insert({
+    student_id: rows.length === 1 ? rows[0].s.id : null,
+    family_id: s.family_id || null,
+    month: thisMonth(), amount: total, allocations, utr,
+    payer_name: $("portalPayerName")?.value.trim() || null,
+    payer_mobile: $("portalPayerMobile")?.value.trim() || null,
+    status: "pending", submitted_by: me.id,
+  });
+  if (btn) btn.disabled = false;
+  if (error) {
+    if (/duplicate|unique|idx_online_pay_utr/i.test(error.message || ""))
+      return err("यह UTR पहले से भेजा जा चुका है — दोबारा मत भेजो। Admin confirm करेगा तो receipt यहाँ दिखेगी।");
+    return err(error.message);
+  }
+  toast("Payment की जानकारी Admin को भेज दी — confirm होते ही fees entry और receipt यहाँ दिखेगी।");
+  await refreshPortal();
+  portalOpen("pay");
+};
+
 
 // ---------- History + CSV ----------
 async function renderHistory() {
