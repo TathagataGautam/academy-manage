@@ -189,6 +189,26 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 @keyframes flashBg{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
 @media print{body>*{display:none!important}#printArea{display:block!important;position:static}}
 #printArea{display:none}
+/* batch checkbox: har batch ek saaf row — checkbox left, naam bagal me */
+.batch-checks{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.batch-check{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;margin:0;padding:9px 12px;border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;font-weight:600;cursor:pointer;background:#fff;text-align:left}
+.batch-check input{flex:0 0 auto;width:18px;height:18px;margin:0;padding:0;accent-color:var(--accent)}
+.batch-check span{flex:1;min-width:0;overflow-wrap:normal;word-break:normal}
+.batch-check:has(input:checked){background:var(--accent-soft);border-color:var(--accent);font-weight:750}
+/* photo: profile/list me gol photo, na ho to initials */
+.avatar{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;overflow:hidden}
+.avatar img,.prof-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.prof-photo{overflow:hidden}
+.person-line{display:flex;align-items:center;gap:10px}
+.person-line>div{min-width:0}
+.photo-field{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
+.photo-preview{flex:0 0 auto;width:72px;height:72px;border-radius:50%;background:var(--accent-soft);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;color:var(--accent-dark);font-weight:800}
+.photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-actions{flex:1;min-width:0}
+.photo-actions label{margin-top:0}
+.idcard .photo{overflow:hidden}
+.idcard .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.badge.pending{background:#fef3c7;color:var(--amber)}
 /* desktop: saaf sidebar (eSkooly-jaisi professional feel, copy nahi) */
 @media(min-width:900px){
   body{padding-bottom:24px}
@@ -225,6 +245,20 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
     <button class="btn" id="loginBtn" style="width:100%">Login करो</button>
     <div class="err" id="loginErr"></div>
     <p style="margin:12px 0 0"><a href="#" id="forgotLink">Password भूल गए?</a></p>
+    <p style="margin:10px 0 0"><a href="#" id="signupLink">Teacher/Staff? नया account बनाओ</a></p>
+    <div id="signupBox" class="hidden">
+      <p class="muted" style="margin-top:10px">पहले Admin आपको Teacher/Staff में email के साथ add करेगा — वही असली entry है। फिर यहाँ उसी email से अपना password बनाओ; system email मिलाकर आपको उसी record से जोड़ देगा और Admin के दिए batch के rights मिल जाएँगे। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।</p>
+      <label>पूरा नाम *</label><input id="signupName" autocomplete="name">
+      <label>Email *</label><input id="signupEmail" type="email" autocomplete="username">
+      <label>मैं कौन हूँ</label>
+      <select id="signupRole"><option value="teacher">Teacher</option><option value="staff">Staff</option></select>
+      <label>Password बनाओ (कम से कम 6 अक्षर) *</label>
+      <input id="signupPass" type="password" autocomplete="new-password">
+      <label>फिर से वही Password *</label>
+      <input id="signupPass2" type="password" autocomplete="new-password">
+      <button class="btn" id="signupBtn" style="width:100%">Account बनाओ</button>
+      <div class="err" id="signupMsg"></div>
+    </div>
     <div id="forgotBox" class="hidden">
       <label>अपना Email डालो — password बदलने का link email पर जाएगा</label>
       <input id="forgotEmail" type="email" autocomplete="username">
@@ -286,6 +320,11 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <h2 id="stuFormTitle">नया Student</h2>
       <input type="hidden" id="stuId">
       <label>नाम *</label><input id="stuName">
+      <div class="photo-field"><div class="photo-preview" id="stuPhotoPreview">📷</div>
+      <div class="photo-actions"><label>Photo (अपने आप 20–30 KB में छोटी हो जाएगी)</label>
+      <input id="stuPhotoFile" type="file" accept="image/*">
+      <div class="row" style="margin-top:6px"><button type="button" class="btn small ghost hidden" id="stuPhotoRemove">Photo हटाओ</button><span class="muted" id="stuPhotoInfo"></span></div>
+      </div></div>
       <label>पिता/माता का नाम</label><input id="stuParent">
       <label>Mobile (parent का)</label><input id="stuMobile" inputmode="tel">
       <label>Class</label><input id="stuClass">
@@ -614,9 +653,15 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="hidden" id="teaForm">
         <input type="hidden" id="teaId">
         <label>नाम *</label><input id="teaName">
+        <div class="photo-field"><div class="photo-preview" id="teaPhotoPreview">📷</div>
+      <div class="photo-actions"><label>Photo (अपने आप 20–30 KB में छोटी हो जाएगी)</label>
+      <input id="teaPhotoFile" type="file" accept="image/*">
+      <div class="row" style="margin-top:6px"><button type="button" class="btn small ghost hidden" id="teaPhotoRemove">Photo हटाओ</button><span class="muted" id="teaPhotoInfo"></span></div>
+      </div></div>
         <label>Mobile</label><input id="teaMobile" inputmode="tel">
-        <label>Login email (Supabase Auth में बनाया हुआ)</label><input id="teaEmail" type="email">
-        <label>कौन-से batch पढ़ाता है</label><div id="teaBatches"></div>
+        <label>Login email</label><input id="teaEmail" type="email">
+        <p class="muted">तुम्हारा यह add करना ही असली entry है। Teacher login screen पर इसी email से अपना password बनाएगा — system email मिलाकर उसे इसी record से जोड़ देगा और ऊपर tick किए batch के attendance rights उसे मिल जाएँगे।</p>
+        <label>कौन-से batch पढ़ाता है</label><div id="teaBatches" class="batch-checks"></div>
         <div class="row"><button class="btn" id="teaSave">Save</button>
         <button class="btn ghost" id="teaCancel">रद्द</button></div>
         <div class="err" id="teaErr"></div>
@@ -633,6 +678,11 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="hidden" id="staffForm">
         <input type="hidden" id="staffId">
         <label>नाम *</label><input id="staffName">
+        <div class="photo-field"><div class="photo-preview" id="staffPhotoPreview">📷</div>
+      <div class="photo-actions"><label>Photo (अपने आप 20–30 KB में छोटी हो जाएगी)</label>
+      <input id="staffPhotoFile" type="file" accept="image/*">
+      <div class="row" style="margin-top:6px"><button type="button" class="btn small ghost hidden" id="staffPhotoRemove">Photo हटाओ</button><span class="muted" id="staffPhotoInfo"></span></div>
+      </div></div>
         <label>पद (Post)</label>
         <input id="staffPost" list="staffPostList" placeholder="जैसे चपरासी, सफ़ाई, Clerk…">
         <datalist id="staffPostList">
@@ -648,7 +698,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
           <div><label>Mobile</label><input id="staffMobile" inputmode="tel"></div>
           <div><label>जुड़ने की तारीख़</label><input id="staffJoining" type="date"></div>
         </div>
-        <label>Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए, Supabase Auth में बनाया हुआ)</label>
+        <label>Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए)</label>
+        <p class="muted">तुम्हारा यह add करना ही असली entry है। Staff login screen पर इसी email से अपना password बनाएगा — system email मिलाकर उसे इसी record से जोड़ देगा।</p>
         <input id="staffEmail" type="email">
         <div id="staffSalaryBox">
           <label>महीने की salary (₹) — यह सिर्फ़ Admin को दिखेगी</label>
@@ -713,7 +764,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
     </div>
     <div class="card hidden" id="userCard">
       <h2>👑 User / Rights — सिर्फ़ Admin</h2>
-      <p class="muted">Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दो, और login Active/Inactive करो। नया login (email/password) Supabase Authentication में बनता है; वहाँ user बनाकर profile बनने के बाद यहाँ उसका role चुनो। अपना role/active यहाँ से नहीं बदलेगा, ताकि तुम खुद lock न हो जाओ। Teacher/Staff के नीचे batch tick करो — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हो। Admin और Principal को सब batch अपने आप मिलते हैं।</p>
+      <p class="muted">Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दो, और login Active/Inactive करो। Teacher/Staff को पहले तुम email के साथ add करते हो — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को तुमने add नहीं किया, वह यहाँ Pending दिखेगा — चाहो तो add करके जोड़ दो, या हटा दो। अपना role/active यहाँ से नहीं बदलेगा, ताकि तुम खुद lock न हो जाओ। Teacher/Staff के नीचे batch tick करो — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हो। Admin और Principal को सब batch अपने आप मिलते हैं।</p>
       <div id="userBatchNotice"></div><div id="userList"></div>
       <div class="err" id="userErr"></div>
     </div>
@@ -1010,6 +1061,34 @@ const I18N = [
 ["Login नहीं हुआ: ","Login failed: "],
 ["तुम्हारा profile नहीं बना है — Admin से कहो।","Your profile has not been created — ask the Admin."],
 ["तुम्हारा login बंद है — Admin से कहो।","Your login is disabled — ask the Admin."],
+["Teacher/Staff? नया account बनाओ","Teacher/Staff? Create a new account"],
+["पहले Admin आपको Teacher/Staff में email के साथ add करेगा — वही असली entry है। फिर यहाँ उसी email से अपना password बनाओ; system email मिलाकर आपको उसी record से जोड़ देगा और Admin के दिए batch के rights मिल जाएँगे। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।","First the Admin adds you as Teacher/Staff with your email — that is the real entry. Then create your password here with the same email; the system will match the email, link you to that record and give you the batch rights the Admin assigned. An email the Admin has not added gets no access."],
+["पूरा नाम *","Full name *"],["मैं कौन हूँ","I am a"],
+["Password बनाओ (कम से कम 6 अक्षर) *","Create a password (at least 6 characters) *"],
+["फिर से वही Password *","Repeat the same password *"],
+["Account बनाओ","Create account"],
+["नाम और सही email डालो।","Enter your name and a valid email."],
+["दोनों password एक जैसे नहीं हैं — फिर से डालो।","The two passwords do not match — enter them again."],
+["Account बन गया और Admin के add किए record से जुड़ भी गया — अब login करो।","Account created and linked to the record the Admin added — now log in."],
+["Account बन गया, पर Admin ने इस email को add नहीं किया है — कोई access नहीं मिलेगा। पहले Admin से अपना नाम और यही email add करवाओ, फिर login होगा।","Account created, but the Admin has not added this email — you will get no access. First ask the Admin to add your name with this same email, then you can log in."],
+["Account बन गया। Email पर आया confirm link खोलो, फिर login करो — Admin ने यही email add किया होगा तो सीधे अंदर आ जाओगे।","Account created. Open the confirmation link sent to your email, then log in — if the Admin added this same email, you will get straight in."],
+["इस email से account पहले से बना है — login करो, या Password भूल गए? से नया password बनाओ।","An account with this email already exists — log in, or use Forgot password to set a new one."],
+["Account नहीं बना: ","Account could not be created: "],
+["Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email Teacher/Staff में add करवाओ, फिर login होगा।","The Admin has not added you — first ask the Admin to add your name with this same email as Teacher/Staff, then you can log in."],
+["Pending — Admin ने add नहीं किया","Pending — not added by Admin"],
+["Add करके जोड़ो","Add and link"],["हटा दो","Remove"],
+["यह account हटा दिया गया है — Admin से कहो।","This account has been removed — ask the Admin."],
+["Login email","Login email"],
+["तुम्हारा यह add करना ही असली entry है। Teacher login screen पर इसी email से अपना password बनाएगा — system email मिलाकर उसे इसी record से जोड़ देगा और ऊपर tick किए batch के attendance rights उसे मिल जाएँगे।","Your adding them is the real entry. The teacher will create their own password on the login screen with this same email — the system will match the email, link them to this record and give them attendance rights for the batches ticked above."],
+["Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए)","Login email (only for staff like Clerk/Librarian)"],
+["तुम्हारा यह add करना ही असली entry है। Staff login screen पर इसी email से अपना password बनाएगा — system email मिलाकर उसे इसी record से जोड़ देगा।","Your adding them is the real entry. The staff member will create their own password on the login screen with this same email — the system will match the email and link them to this record."],
+["Photo (अपने आप 20–30 KB में छोटी हो जाएगी)","Photo (auto-compressed to 20–30 KB)"],
+["Photo हटाओ","Remove photo"],["Photo तैयार है","Photo ready"],
+["Photo नहीं लगी: ","Photo could not be added: "],
+[" — schema_signup_photo.sql Run करना बाकी है।"," — schema_signup_photo.sql still needs to be run."],
+["Photo save हो गई","Photo saved"],
+["नया login (email/password) Supabase Authentication में बनता है; वहाँ user बनाकर profile बनने के बाद यहाँ उसका role चुनो।","A new Teacher/Staff signs up themselves from the login screen (with their own password) — their profile shows here as Pending; choose their role, tick batches, activate and Save, only then can they log in."],
+["Teacher/Staff को पहले तुम email के साथ add करते हो — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को तुमने add नहीं किया, वह यहाँ Pending दिखेगा — चाहो तो add करके जोड़ दो, या हटा दो।","You add Teacher/Staff first with their email — that is the real entry. They create their password on the login screen with the same email and get linked automatically. An email you have not added shows here as Pending — add and link it, or remove it."],
 // Dashboard
 ["Fees collection — पिछले 6 महीने","Fees collection — last 6 months"],
 ["Student attendance — पिछले 7 दिन","Student attendance — last 7 days"],
@@ -1719,6 +1798,134 @@ async function undoFromHistory(id) {
   await doUndo(row.undone);
 }
 
+// ---------- Photo: compress (20-30KB) + Supabase Storage 'photos' ----------
+// photo_url column me storage path rehta hai (bucket private hai —
+// sirf login wale signed URL se dekhte hain). Migration na chala ho to
+// photo nahi lagegi, baaki record save ho jayega aur notice aayega.
+let photoSigned = {};   // storage path -> signed URL
+const photoState = { stu: {}, tea: {}, staff: {} };  // {blob, path, remove, previewUrl}
+const photoSrc = rec => {
+  const u = rec && rec.photo_url;
+  if (!u) return "";
+  return /^https?:\/\//.test(u) ? u : (photoSigned[u] || "");
+};
+async function resolvePhotoUrls() {
+  const paths = [...new Set([...students, ...teachers, ...staff]
+    .map(r => r.photo_url).filter(u => u && !/^https?:\/\//.test(u)))];
+  const missing = paths.filter(p => !photoSigned[p]);
+  if (!missing.length) return;
+  try {
+    const { data } = await sb.storage.from("photos").createSignedUrls(missing, 3600);
+    (data || []).forEach((r, i) => { if (r.signedUrl) photoSigned[missing[i]] = r.signedUrl; });
+  } catch (e) { /* bucket/migration baki — initials dikhenge */ }
+}
+const avatarHtml = rec => {
+  const src = photoSrc(rec);
+  return `<div class="avatar">${src ? `<img src="${esc(src)}" alt="">` : esc(initials(rec?.name))}</div>`;
+};
+// Browser me hi photo chhoti karo: max 300px, JPEG quality ghata-ghata
+// kar 30KB ke andar (20-30KB ya usse kam).
+async function compressPhoto(file) {
+  const bmp = window.createImageBitmap ? await createImageBitmap(file) : null;
+  const img = bmp || await new Promise((res, rej) => {
+    const i = new Image(), url = URL.createObjectURL(file);
+    i.onload = () => { URL.revokeObjectURL(url); res(i); };
+    i.onerror = rej; i.src = url;
+  });
+  const w0 = img.width, h0 = img.height;
+  for (const maxDim of [300, 240, 200, 160]) {
+    const scale = Math.min(1, maxDim / Math.max(w0, h0));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w0 * scale));
+    c.height = Math.max(1, Math.round(h0 * scale));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    for (let q = 0.82; q >= 0.35; q -= 0.09) {
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+      if (blob && blob.size <= 30 * 1024) return blob;
+    }
+  }
+  const c = document.createElement("canvas");
+  const scale = Math.min(1, 140 / Math.max(w0, h0));
+  c.width = Math.max(1, Math.round(w0 * scale)); c.height = Math.max(1, Math.round(h0 * scale));
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, "image/jpeg", 0.35));
+}
+function resetPhotoField(prefix, rec) {
+  const st = photoState[prefix];
+  if (st.previewUrl) URL.revokeObjectURL(st.previewUrl);
+  photoState[prefix] = { blob: null, path: rec?.photo_url || null, remove: false, previewUrl: null };
+  const fileEl = $(prefix + "PhotoFile"); if (fileEl) fileEl.value = "";
+  const src = photoSrc(rec);
+  $(prefix + "PhotoPreview").innerHTML = src ? `<img src="${esc(src)}" alt="">` : (rec?.name ? esc(initials(rec.name)) : "📷");
+  $(prefix + "PhotoInfo").textContent = "";
+  $(prefix + "PhotoRemove").classList.toggle("hidden", !src);
+}
+function setupPhotoField(prefix) {
+  const fileEl = $(prefix + "PhotoFile");
+  if (!fileEl) return;
+  fileEl.onchange = async () => {
+    const f = fileEl.files && fileEl.files[0];
+    if (!f) return;
+    $(prefix + "PhotoInfo").textContent = "…";
+    try {
+      const blob = await compressPhoto(f);
+      const st = photoState[prefix];
+      if (st.previewUrl) URL.revokeObjectURL(st.previewUrl);
+      st.blob = blob; st.remove = false;
+      st.previewUrl = URL.createObjectURL(blob);
+      $(prefix + "PhotoPreview").innerHTML = `<img src="${st.previewUrl}" alt="">`;
+      $(prefix + "PhotoInfo").textContent =
+        "Photo तैयार है · " + Math.max(1, Math.round(blob.size / 1024)) + " KB";
+      $(prefix + "PhotoRemove").classList.remove("hidden");
+    } catch (e) {
+      $(prefix + "PhotoInfo").textContent = "Photo नहीं लगी: " + e.message;
+    }
+  };
+  $(prefix + "PhotoRemove").onclick = () => {
+    const st = photoState[prefix];
+    if (st.previewUrl) URL.revokeObjectURL(st.previewUrl);
+    st.blob = null; st.previewUrl = null; st.remove = true;
+    fileEl.value = "";
+    $(prefix + "PhotoPreview").textContent = "📷";
+    $(prefix + "PhotoInfo").textContent = "";
+    $(prefix + "PhotoRemove").classList.add("hidden");
+  };
+}
+["stu", "tea", "staff"].forEach(setupPhotoField);
+// Record save hone ke baad photo upload/remove. Error aaye to message
+// lautao — record save rehta hai, sirf photo baki rehti hai.
+async function applyPhotoAfterSave(prefix, table, kind, record) {
+  const st = photoState[prefix];
+  try {
+    if (st.blob) {
+      const path = kind + "/" + record.id + "-" + Date.now() + ".jpg";
+      const { error: upErr } = await sb.storage.from("photos")
+        .upload(path, st.blob, { contentType: "image/jpeg", upsert: false });
+      if (upErr) throw upErr;
+      const { data, error } = await sb.from(table)
+        .update({ photo_url: path }).eq("id", record.id).select().single();
+      if (error) throw error;
+      if (st.path && st.path !== path && !/^https?:\/\//.test(st.path))
+        await sb.storage.from("photos").remove([st.path]);
+      photoState[prefix] = { blob: null, path, remove: false, previewUrl: st.previewUrl };
+      return { record: data, photoErr: "" };
+    }
+    if (st.remove && st.path) {
+      const { data, error } = await sb.from(table)
+        .update({ photo_url: null }).eq("id", record.id).select().single();
+      if (error) throw error;
+      if (!/^https?:\/\//.test(st.path))
+        await sb.storage.from("photos").remove([st.path]);
+      photoState[prefix] = { blob: null, path: null, remove: false, previewUrl: null };
+      return { record: data, photoErr: "" };
+    }
+  } catch (e) {
+    return { record, photoErr: "Photo नहीं लगी: " + e.message +
+      " — schema_signup_photo.sql Run करना बाकी है।" };
+  }
+  return { record, photoErr: "" };
+}
+
 // ---------- Login / session ----------
 // Password reset link se aaye ho to seedha naya-password screen dikhao, dashboard nahi.
 let recoveryMode = /type=recovery/.test(location.hash);
@@ -1778,6 +1985,49 @@ $("resetBtn").onclick = async () => {
     $("loginErr").textContent = "Password बदल गया — नए password से login करो।";
   }, 1200);
 };
+$("signupLink").onclick = (e) => {
+  e.preventDefault();
+  $("signupBox").classList.toggle("hidden");
+  $("forgotBox").classList.add("hidden");
+  $("signupMsg").textContent = "";
+};
+$("signupBtn").onclick = async () => {
+  const name = $("signupName").value.trim();
+  const email = $("signupEmail").value.trim();
+  const p1 = $("signupPass").value, p2 = $("signupPass2").value;
+  const msg = $("signupMsg");
+  msg.style.color = "";
+  if (!name || !email.includes("@")) return msg.textContent = "नाम और सही email डालो।";
+  if (p1.length < 6) return msg.textContent = "Password कम से कम 6 अक्षर का रखो।";
+  if (p1 !== p2) return msg.textContent = "दोनों password एक जैसे नहीं हैं — फिर से डालो।";
+  $("signupBtn").disabled = true;
+  const { data, error } = await sb.auth.signUp({
+    email, password: p1,
+    options: { data: { name, desired_role: $("signupRole").value },
+               emailRedirectTo: "https://manage.tathagatapsc.in/" } });
+  $("signupBtn").disabled = false;
+  if (error) return msg.textContent = "Account नहीं बना: " + error.message;
+  if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length)
+    return msg.textContent =
+      "इस email से account पहले से बना है — login करो, या Password भूल गए? से नया password बनाओ।";
+  // Admin ne ye email add kiya hoga to trigger/claim use usi record se
+  // jodkar Active kar dega; nahi kiya to pending, koi access nahi.
+  let claim = "";
+  if (data.session) {
+    const r = await sb.rpc("claim_signup");
+    claim = r.data || "";
+    await sb.auth.signOut();
+  }
+  msg.style.color = claim === "pending" || claim === "rejected" ? "" : "var(--green)";
+  msg.textContent = !data.session
+    ? "Account बन गया। Email पर आया confirm link खोलो, फिर login करो — Admin ने यही email add किया होगा तो सीधे अंदर आ जाओगे।"
+    : claim === "matched"
+      ? "Account बन गया और Admin के add किए record से जुड़ भी गया — अब login करो।"
+      : claim === "rejected"
+        ? "यह account हटा दिया गया है — Admin से कहो।"
+        : "Account बन गया, पर Admin ने इस email को add नहीं किया है — कोई access नहीं मिलेगा। पहले Admin से अपना नाम और यही email add करवाओ, फिर login होगा।";
+  $("signupPass").value = ""; $("signupPass2").value = "";
+};
 $("loginBtn").onclick = async () => {
   $("loginErr").style.color = "";
   $("loginErr").textContent = "";
@@ -1789,9 +2039,37 @@ $("loginBtn").onclick = async () => {
 $("logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
 async function afterLogin(user) {
-  const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).single();
-  if (!prof) { $("loginErr").textContent = "तुम्हारा profile नहीं बना है — Admin से कहो।"; await sb.auth.signOut(); return; }
-  if (!prof.active) { $("loginErr").textContent = "तुम्हारा login बंद है — Admin से कहो।"; await sb.auth.signOut(); return; }
+  let { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).single();
+  if (!prof || !prof.active) {
+    // Admin ne ye email add kiya hai to claim use record se jodkar
+    // Active kar dega (signup ke baad add kiya ho tab bhi).
+    const claim = await sb.rpc("claim_signup");
+    if (!claim.error)
+      ({ data: prof } = await sb.from("profiles").select("*").eq("id", user.id).single());
+  }
+  if (!prof) {
+    // Migration baki ho to khud pending profile banao — RLS sirf
+    // inactive teacher/staff profile allow karta hai, access kuch nahi.
+    const meta = user.user_metadata || {};
+    const role = meta.desired_role === "staff" ? "staff" : "teacher";
+    let ins = await sb.from("profiles").insert({
+      id: user.id, name: meta.name || user.email, email: user.email,
+      role, active: false, approved: false, rejected: false }).select().single();
+    if (ins.error)
+      ins = await sb.from("profiles").insert({
+        id: user.id, name: meta.name || user.email, email: user.email,
+        role, active: false, approved: false }).select().single();
+    prof = ins.data || null;
+    if (!prof) { $("loginErr").textContent = "तुम्हारा profile नहीं बना है — Admin से कहो।"; await sb.auth.signOut(); return; }
+  }
+  if (!prof.active) {
+    $("loginErr").textContent = prof.rejected
+      ? "यह account हटा दिया गया है — Admin से कहो।"
+      : prof.approved === false
+        ? "Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email Teacher/Staff में add करवाओ, फिर login होगा।"
+        : "तुम्हारा login बंद है — Admin से कहो।";
+    await sb.auth.signOut(); return;
+  }
   me = prof;
   document.body.classList.add("logged-in");
   $("whoName").textContent = me.name + " (" + roleLabel(me.role) + ")";
@@ -1989,8 +2267,9 @@ window.closeProfile = () => {
   applyFocus(r.view);
   window.scrollTo(0, r.scrollY || 0);
 };
-function profHead(name, subHtml) {
-  return `<div class="prof-head"><div class="prof-photo">${esc(initials(name))}</div>
+function profHead(name, subHtml, rec) {
+  const src = photoSrc(rec);
+  return `<div class="prof-head"><div class="prof-photo">${src ? `<img src="${esc(src)}" alt="">` : esc(initials(name))}</div>
     <div><div class="prof-name">${esc(name)}</div><div class="sub">${subHtml}</div></div></div>`;
 }
 window.showStudentProfile = async id => {
@@ -2002,7 +2281,7 @@ window.showStudentProfile = async id => {
   const lib = libMembers.find(m => m.active && !m.deleted_at &&
     (m.student_id === s.id || (s.mobile && m.mobile === s.mobile) ||
      (s.father_mobile && m.mobile === s.father_mobile)));
-  const head = profHead(s.name, `${badge} ${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`);
+  const head = profHead(s.name, `${badge} ${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`, s);
   const details = `<div class="prof-sec"><h3>जानकारी</h3>
     ${profRow("Admission No.", esc(s.admission_no || "—"))}
     ${profRow("Batch", esc(batchName(s.batch_id)))}
@@ -2081,7 +2360,7 @@ window.showTeacherProfile = async id => {
     .is("deleted_at", null);
   const cnt = st => (att || []).filter(a => a.status === st).length;
   openProfile("teacher", id, "Teacher Profile",
-    profHead(t.name, `<span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span> Teacher`) +
+    profHead(t.name, `<span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span> Teacher`, t) +
     `<div class="prof-sec"><h3>जानकारी</h3>
       ${profRow("पढ़ाता है", esc(myB || "कोई batch नहीं"))}
       ${t.mobile ? profRow("Mobile", esc(t.mobile)) : ""}
@@ -2113,7 +2392,7 @@ window.showStaffProfile = async id => {
     : { data: [] };
   const cnt = st => (att || []).filter(a => a.status === st).length;
   openProfile("staff", id, "Staff Profile",
-    profHead(x.name, `<span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>${x.post ? " " + esc(x.post) : ""}`) +
+    profHead(x.name, `<span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>${x.post ? " " + esc(x.post) : ""}`, x) +
     `<div class="prof-sec"><h3>जानकारी</h3>
       ${x.post ? profRow("पद (Post)", esc(x.post)) : ""}
       ${x.mobile ? profRow("Mobile", esc(x.mobile)) : ""}
@@ -2443,6 +2722,7 @@ async function refreshAllInner() {
     payrollHeads = isSuperAdmin() ? await load("payroll_heads","name",true) : [];
     if (!isSuperAdmin()) proReady.payroll_heads = true;
   }
+  await resolvePhotoUrls();
   fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches(); renderStaff(); renderUsers();
   renderActiveScreen(); renderPro();
   renderCombinedAttendance();
@@ -2680,7 +2960,7 @@ function renderStudents() {
   let list = students.filter(s => s.active && !s.deleted_at).filter(s => !$("stuBatchFilter").value || s.batch_id === $("stuBatchFilter").value)
   .filter(s => !q || s.name.toLowerCase().includes(q) || (s.admission_no||"").toLowerCase().includes(q) || (s.mobile||"").includes(q));
   $("stuList").innerHTML = list.length ? list.map(s => `
-    <div class="item"><div>
+    <div class="item"><div class="person-line">${avatarHtml(s)}<div>
       <div class="name"><span class="name-link" onclick="showStudentProfile('${s.id}')">${esc(s.name)}</span> <span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span></div>
       <div class="sub">${s.admission_no ? "ID " + esc(s.admission_no) + " · " : ""}${esc(batchName(s.batch_id))}${s.mobile ? " · " + esc(s.mobile) : ""}${Number(s.discount) ? " · छूट ₹" + Number(s.discount) : ""}</div>
       <details><summary style="cursor:pointer" class="sub">पूरी जानकारी</summary><div class="sub">
@@ -2689,7 +2969,7 @@ function renderStudents() {
       ${s.dob ? "जन्म: " + esc(s.dob) + " · " : ""}${s.gender ? esc(s.gender === "male" ? "लड़का" : s.gender === "female" ? "लड़की" : s.gender) + " · " : ""}${s.category ? esc(s.category) + " · " : ""}${s.religion ? esc(s.religion) : ""}
       ${s.admission_date ? "<br>Admission: " + esc(s.admission_date) : ""}${s.address ? "<br>" + esc(s.address) : ""}
       </div></details>
-    </div><div class="row" style="flex:0 0 auto">
+    </div></div><div class="row" style="flex:0 0 auto">
       <button class="btn small ghost" onclick="editStudent('${s.id}')">बदलो</button>
       <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
       <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
@@ -2707,6 +2987,7 @@ $("stuBatch").onchange = () => {  // batch chunte hi uski fees hint me dikhe
 $("stuAddBtn").onclick = () => {
   $("stuId").value = ""; $("stuFormTitle").textContent = "नया Student";
   ["stuName","stuParent","stuMobile","stuClass","stuFee","stuAddress","stuAdmNo","stuFather","stuMother","stuFatherMob","stuMotherMob","stuFatherOcc","stuMotherOcc","stuDob","stuGender","stuReligion","stuCategory","stuAdmDate","stuDiscount"].forEach(i => $(i).value = "");
+  resetPhotoField("stu", null);
   $("stuFormCard").classList.remove("hidden"); focusSection("students", "stuFormCard", "नया Student"); $("stuName").focus();
 };
 $("stuCancel").onclick = () => { $("stuFormCard").classList.add("hidden"); resetFocus("students"); };
@@ -2724,6 +3005,7 @@ window.editStudent = id => {
   $("stuGender").value = s.gender || ""; $("stuReligion").value = s.religion || "";
   $("stuCategory").value = s.category || ""; $("stuAdmDate").value = s.admission_date || "";
   $("stuDiscount").value = s.discount ?? "";
+  resetPhotoField("stu", s);
   $("stuFormCard").classList.remove("hidden"); focusSection("students", "stuFormCard", "Student बदलो"); window.scrollTo(0, 0);
 };
 $("stuSave").onclick = async () => {
@@ -2751,9 +3033,12 @@ $("stuSave").onclick = async () => {
     ({ data: after, error } = await sb.from("students").insert(rec).select().single());
   }
   if (error) return $("stuErr").textContent = error.message;
+  const stuPhoto = await applyPhotoAfterSave("stu", "students", "students", after);
+  after = stuPhoto.record;
   await logAction(id ? "update" : "insert", "students", after.id,
     (id ? "Student बदला: " : "Student जोड़ा: ") + name, before, after);
-  await refreshAll(); toast("Student save हो गया", true);
+  await refreshAll();
+  toast(stuPhoto.photoErr || "Student save हो गया", !stuPhoto.photoErr);
   if (!id) { // naya admission: letter + ID card turant print/share
     $("stuId").value = after.id;
     showAdmissionLetter(after.id, true);
@@ -2803,7 +3088,7 @@ function admissionLetterText(s) {
 function idCardHtml(s) {
   return `<div class="idcard"><h3>तथागत PSC Academy</h3>
     <div class="muted" style="text-align:center">Ramanujganj · Student ID Card</div>
-    <div class="photo">Photo<br>(बाद में लगेगी)</div>
+    <div class="photo">${photoSrc(s) ? `<img src="${esc(photoSrc(s))}" alt="">` : "Photo"}</div>
     <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>नाम</span><b>${esc(s.name)}</b></div>
     <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>Batch</span><b>${esc(batchName(s.batch_id))}</b></div>
     <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>Admission No.</span><b>${esc(s.admission_no || "—")}</b></div>
@@ -3287,20 +3572,20 @@ async function renderTeachers() {
   const activeTeachers = teachers.filter(t => t.active && !t.deleted_at);
   $("teaList").innerHTML = activeTeachers.length ? activeTeachers.map(t => {
     const myB = (links || []).filter(l => l.teacher_id === t.id).map(l => batchName(l.batch_id)).join(", ");
-    return `<div class="item"><div>
+    return `<div class="item"><div class="person-line">${avatarHtml(t)}<div>
       <div class="name"><span class="name-link" onclick="showTeacherProfile('${t.id}')">${esc(t.name)}</span> <span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span></div>
-      <div class="sub">${esc(myB || "कोई batch नहीं")}${t.mobile ? " · " + esc(t.mobile) : ""}</div></div>
+      <div class="sub">${esc(myB || "कोई batch नहीं")}${t.mobile ? " · " + esc(t.mobile) : ""}</div></div></div>
       ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
         <button class="btn small ghost" onclick="editTeacher('${t.id}')">बदलो</button></div>` : ""}
     </div>`;
   }).join("") : '<p class="muted">कोई teacher नहीं है।</p>';
   $("teaAddBtn").style.display = isAdmin() ? "" : "none";
   $("teaBatches").innerHTML = batches.filter(b => b.active).map(b =>
-    `<label class="row" style="justify-content:flex-start;gap:8px;color:var(--text)">
-       <input type="checkbox" class="teaBatchChk" value="${b.id}" style="width:auto"> ${esc(b.name)}</label>`).join("");
+    `<label class="batch-check"><input type="checkbox" class="teaBatchChk" value="${b.id}"><span>${esc(b.name)}</span></label>`).join("");
 }
 $("teaAddBtn").onclick = () => {
   $("teaId").value = ""; ["teaName","teaMobile","teaEmail"].forEach(i => $(i).value = "");
+  resetPhotoField("tea", null);
   document.querySelectorAll(".teaBatchChk").forEach(c => c.checked = false);
   $("teaForm").classList.remove("hidden");
 };
@@ -3309,6 +3594,7 @@ window.editTeacher = async id => {
   const t = teachers.find(x => x.id === id); if (!t) return;
   $("teaId").value = t.id; $("teaName").value = t.name;
   $("teaMobile").value = t.mobile || ""; $("teaEmail").value = t.email || "";
+  resetPhotoField("tea", t);
   const { data: links } = await sb.from("batch_teachers").select("*").eq("teacher_id", id);
   const mine = new Set((links || []).map(l => l.batch_id));
   document.querySelectorAll(".teaBatchChk").forEach(c => c.checked = mine.has(c.value));
@@ -3319,10 +3605,10 @@ $("teaSave").onclick = async () => {
   if (!name) return $("teaErr").textContent = "नाम ज़रूरी है।";
   const email = $("teaEmail").value.trim() || null;
   let profileId = null;
-  if (email) { // Auth user का profile email से जोड़ो (profile Admin पहले बनाता है — README देखो)
-    const { data: profs } = await sb.from("profiles").select("id,name,role");
-    // email profiles में नहीं रहता; नाम से मिलान की कोशिश, न मिले तो बाद में जोड़ना होगा
-    const match = (profs || []).find(p => p.role === "teacher" && p.name === name);
+  if (email) { // signup wala pending profile email se jodo (Active Admin karega)
+    const { data: profs } = await sb.from("profiles").select("id,name,role,email");
+    const match = (profs || []).find(p => (p.email || "").toLowerCase() === email.toLowerCase())
+      || (profs || []).find(p => p.role === "teacher" && p.name === name);
     if (match) profileId = match.id;
   }
   const rec = { name, mobile: $("teaMobile").value.trim() || null, email,
@@ -3333,14 +3619,26 @@ $("teaSave").onclick = async () => {
     ({ data: after, error } = await sb.from("teachers").update(rec).eq("id", id).select().single());
   } else ({ data: after, error } = await sb.from("teachers").insert(rec).select().single());
   if (error) return $("teaErr").textContent = error.message;
+  const teaPhoto = await applyPhotoAfterSave("tea", "teachers", "teachers", after);
+  after = teaPhoto.record;
   const chosen = [...document.querySelectorAll(".teaBatchChk:checked")].map(c => c.value);
   await sb.from("batch_teachers").delete().eq("teacher_id", after.id);
   if (chosen.length) await sb.from("batch_teachers")
     .insert(chosen.map(batch_id => ({ batch_id, teacher_id: after.id })));
+  if (profileId) {
+    // Admin ka add karna hi entry hai: is email se account bana ho to
+    // profile Active + tick kiye batch ke rights abhi de do.
+    await sb.from("profiles").update({ role: "teacher", active: true, approved: true, rejected: false })
+      .eq("id", profileId);
+    if (chosen.length) await sb.from("profile_batches")
+      .upsert(chosen.map(batch_id => ({ profile_id: profileId, batch_id })),
+              { onConflict: "profile_id,batch_id" });
+  }
   await logAction(id ? "update" : "insert", "teachers", after.id,
     (id ? "Teacher बदला: " : "Teacher जोड़ा: ") + name, before, after);
   $("teaForm").classList.add("hidden");
-  await refreshAll(); toast("Teacher save हो गया", true);
+  await refreshAll();
+  toast(teaPhoto.photoErr || "Teacher save हो गया", !teaPhoto.photoErr);
 };
 window.toggleTeacher = async id => {
   const t = teachers.find(x => x.id === id);
@@ -3384,11 +3682,11 @@ function renderStaff() {
   const q = $("staffSearch").value.trim().toLowerCase();
   const list = staff.filter(x => x.active && !x.deleted_at).filter(x => !q || (x.name + " " + (x.post || "")).toLowerCase().includes(q));
   $("staffList").innerHTML = list.length ? list.map(x => `
-    <div class="item"><div>
+    <div class="item"><div class="person-line">${avatarHtml(x)}<div>
       <div class="name"><span class="name-link" onclick="showStaffProfile('${x.id}')">${esc(x.name)}</span> <span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>
       ${x.post ? `<span class="badge">${esc(x.post)}</span>` : ""}</div>
       <div class="sub">${x.mobile ? esc(x.mobile) + " · " : ""}${x.joining_date ? "जुड़ा " + esc(x.joining_date) : ""}${isSuperAdmin() && staffSalary(x.id) ? " · salary ₹" + staffSalary(x.id).toLocaleString("en-IN") + "/महीना" : ""}</div>
-    </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+    </div></div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
       <button class="btn small ghost" onclick="editStaff('${x.id}')">बदलो</button>
     </div>` : ""}</div>`).join("")
     : '<p class="muted">कोई staff नहीं मिला।</p>';
@@ -3401,6 +3699,7 @@ $("staffSearch").oninput = renderStaff;
 $("staffAddBtn").onclick = () => {
   $("staffId").value = "";
   ["staffName","staffPost","staffMobile","staffEmail","staffSalary"].forEach(i => $(i).value = "");
+  resetPhotoField("staff", null);
   $("staffJoining").value = today();
   $("staffForm").classList.remove("hidden"); $("staffName").focus();
 };
@@ -3411,6 +3710,7 @@ window.editStaff = id => {
   $("staffPost").value = x.post || ""; $("staffMobile").value = x.mobile || "";
   $("staffEmail").value = x.email || ""; $("staffJoining").value = x.joining_date || today();
   $("staffSalary").value = staffSalary(x.id) || "";
+  resetPhotoField("staff", x);
   $("staffForm").classList.remove("hidden");
 };
 $("staffSave").onclick = async () => {
@@ -3418,9 +3718,10 @@ $("staffSave").onclick = async () => {
   if (!name) return $("staffErr").textContent = "नाम ज़रूरी है।";
   const email = $("staffEmail").value.trim() || null;
   let profileId = null;
-  if (email) { // teacher जैसा ही: profile नाम से मिलान (profile Admin पहले बनाता है — README देखो)
-    const { data: profs } = await sb.from("profiles").select("id,name,role");
-    const match = (profs || []).find(p => p.role === "staff" && p.name === name);
+  if (email) { // signup wala pending profile email se jodo (Active Admin karega)
+    const { data: profs } = await sb.from("profiles").select("id,name,role,email");
+    const match = (profs || []).find(p => (p.email || "").toLowerCase() === email.toLowerCase())
+      || (profs || []).find(p => p.role === "staff" && p.name === name);
     if (match) profileId = match.id;
   }
   const rec = { name, post: $("staffPost").value.trim() || null,
@@ -3433,6 +3734,11 @@ $("staffSave").onclick = async () => {
     ({ data: after, error } = await sb.from("staff").update(rec).eq("id", id).select().single());
   } else ({ data: after, error } = await sb.from("staff").insert(rec).select().single());
   if (error) return $("staffErr").textContent = error.message;
+  const staffPhoto = await applyPhotoAfterSave("staff", "staff", "staff", after);
+  after = staffPhoto.record;
+  if (profileId)  // Admin ka add karna hi entry: account bana ho to Active
+    await sb.from("profiles").update({ role: "staff", active: true, approved: true, rejected: false })
+      .eq("id", profileId);
   await logAction(id ? "update" : "insert", "staff", after.id,
     (id ? "Staff बदला: " : "Staff जोड़ा: ") + name + (rec.post ? " (" + rec.post + ")" : ""), before, after);
   // Salary अलग Admin-only table में
@@ -3447,7 +3753,8 @@ $("staffSave").onclick = async () => {
       `Salary तय: ${name} ₹${salary.toLocaleString("en-IN")}/महीना`, beforePriv, privAfter);
   }
   $("staffForm").classList.add("hidden");
-  await refreshAll(); toast("Staff save हो गया", true);
+  await refreshAll();
+  toast(staffPhoto.photoErr || "Staff save हो गया", !staffPhoto.photoErr);
 };
 window.toggleStaff = async id => {
   const x = staff.find(s => s.id === id);
@@ -4118,8 +4425,9 @@ function renderUsers() {
   $("userBatchNotice").innerHTML = rightsReady ? "" :
     '<div class="notice">Batch rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक batch tick save नहीं होंगे।</div>';
   const order = {admin:0, principal:1, teacher:2, staff:3};
-  const list = [...profiles].sort((a,b) =>
-    (order[a.role] ?? 9) - (order[b.role] ?? 9) || a.name.localeCompare(b.name));
+  const list = profiles.filter(u => !u.rejected).sort((a,b) =>
+    ((a.approved === false && !a.active) ? 0 : 1) - ((b.approved === false && !b.active) ? 0 : 1)
+    || (order[a.role] ?? 9) - (order[b.role] ?? 9) || a.name.localeCompare(b.name));
   const activeBatches = batches.filter(b => b.active && !b.deleted_at);
   $("userList").innerHTML = list.length ? list.map(u => {
     const self = u.id === me.id;
@@ -4134,16 +4442,49 @@ function renderUsers() {
              ${mine.has(b.id) ? "checked" : ""} ${rightsReady ? "" : "disabled"}> ${esc(b.name)}</label>`).join("")
            || '<span class="muted">कोई batch नहीं</span>'}</div>`;
     return `<div class="item" style="align-items:flex-start"><div style="flex:1">
-      <div class="name">${esc(u.name)} <span class="badge ${u.active ? "" : "off"}">${roleLabel(u.role)}${u.active ? "" : " · Inactive"}</span>${self ? ' <span class="badge">तुम खुद</span>' : ""}</div>
-      <div class="sub">${self ? "अपना role/active यहाँ से नहीं बदलेगा" : "role चुनो, Active/Inactive करो, फिर Save"}</div>
+      <div class="name">${esc(u.name)} <span class="badge ${u.active ? "" : "off"}">${roleLabel(u.role)}${u.active ? "" : " · Inactive"}</span>${u.approved === false && !u.active ? ' <span class="badge pending">Pending — Admin ने add नहीं किया</span>' : ""}${self ? ' <span class="badge">तुम खुद</span>' : ""}</div>
+      <div class="sub">${u.email ? esc(u.email) + " · " : ""}${self ? "अपना role/active यहाँ से नहीं बदलेगा" : "role चुनो, batch tick करो, Active करो, फिर Save"}</div>
       ${batchBox}
     </div><div class="row">
       <select id="userRole-${u.id}" style="width:auto;padding:7px" ${self ? "disabled" : ""}>${opts}</select>
       <label class="row" style="flex:0 0 auto;gap:4px;margin:0"><input type="checkbox" id="userActive-${u.id}" style="width:auto" ${u.active ? "checked" : ""} ${self ? "disabled" : ""}> Active</label>
       ${self ? "" : `<button class="btn small" onclick="saveUser('${u.id}')">Save</button>`}
+      ${u.approved === false && !u.active ? `<button class="btn small ghost" onclick="addPendingUser('${u.id}')">Add करके जोड़ो</button>
+      <button class="btn small danger" onclick="rejectPendingUser('${u.id}')">हटा दो</button>` : ""}
     </div></div>`;
   }).join("") : '<p class="muted">कोई user profile नहीं मिला।</p>';
 }
+// Pending (Admin ne add nahi kiya) ko teacher/staff me add karke jodo:
+// form naam/email bhara khulega, Save karte hi profile Active ho jayega.
+window.addPendingUser = id => {
+  const u = profiles.find(x => x.id === id); if (!u) return;
+  showView("more", true);
+  if (u.role === "staff") {
+    focusSection("more", "staffCard", "Non-Teaching Staff");
+    buildMenus();
+    $("staffAddBtn").click();
+    $("staffName").value = u.name || "";
+    $("staffEmail").value = u.email || "";
+  } else {
+    focusSection("more", "teacherCard", "Teaching Staff");
+    buildMenus();
+    $("teaAddBtn").click();
+    $("teaName").value = u.name || "";
+    $("teaEmail").value = u.email || "";
+  }
+  window.scrollTo(0, 0);
+};
+window.rejectPendingUser = async id => {
+  const u = profiles.find(x => x.id === id); if (!u) return;
+  if (!confirm(`"${u.name}" (${u.email || ""}) का pending account हटा दूँ? उसे कोई access नहीं मिलेगा।`)) return;
+  let { data: after, error } = await sb.from("profiles")
+    .update({ rejected: true, active: false, approved: false }).eq("id", id).select().single();
+  if (error && /rejected/.test(error.message || ""))
+    ({ data: after, error } = await sb.from("profiles").delete().eq("id", id).select().single());
+  if (error) return $("userErr").textContent = error.message;
+  await logAction("update", "profiles", id, "Pending account हटाया: " + u.name, u, after);
+  await refreshAll(); toast("Pending account हट गया", true);
+};
 window.saveUser = async id => {
   const u = profiles.find(x => x.id === id);
   if (!u || id === me.id) return;
@@ -4164,9 +4505,15 @@ window.saveUser = async id => {
       !confirm(`"${u.name}" को Admin बनाना है? Admin सबसे ऊपर होता है — salary, settings, delete और सबके rights उसके हाथ में चले जाएँगे।`)) return;
   $("userErr").textContent = "";
   if (roleChanged) {
-    const { data: after, error } = await sb.from("profiles")
-      .update({role, active}).eq("id", id).select().single();
+    let { data: after, error } = await sb.from("profiles")
+      .update({role, active, approved: active ? true : u.approved, rejected: false}).eq("id", id).select().single();
+    if (error && /approved|email/.test(error.message || ""))
+      ({ data: after, error } = await sb.from("profiles")
+        .update({role, active}).eq("id", id).select().single());
     if (error) return $("userErr").textContent = error.message;
+    // Linked teacher/staff record bhi saath Active/Inactive
+    if (role === "teacher") await sb.from("teachers").update({active}).eq("profile_id", id);
+    if (role === "staff") await sb.from("staff").update({active}).eq("profile_id", id);
     await logAction("update", "profiles", id,
       `User rights बदले: ${u.name} — ${roleLabel(u.role)}${u.active ? "" : " (Inactive)"} → ${roleLabel(after.role)}${after.active ? "" : " (Inactive)"}`,
       u, after);
@@ -4501,7 +4848,7 @@ $("sesSave").onclick = async () => {
 
 // ---------- Active / Inactive alag screen + Alumni ----------
 // Inactive/Delete sirf yahin se — main list me button nahi, galti nahi hogi.
-function activeRow(name, sub, status, toggleFn, deleteFn, restoreFn, id, extra, profileFn) {
+function activeRow(name, sub, status, toggleFn, deleteFn, restoreFn, id, extra, profileFn, rec) {
   const badge = status === "trash" ? '<span class="badge off">Trash</span>'
     : status === "active" ? '<span class="badge">Active</span>' : '<span class="badge off">Inactive</span>';
   const btns = status === "trash"
@@ -4509,8 +4856,8 @@ function activeRow(name, sub, status, toggleFn, deleteFn, restoreFn, id, extra, 
     : `<button class="btn small ${status === "active" ? "amber" : ""}" onclick="${toggleFn}('${id}')">${status === "active" ? "Inactive" : "Active"}</button>
        ${extra || ""}
        ${isSuperAdmin() ? `<button class="btn small danger" onclick="${deleteFn}('${id}')">हटाओ</button>` : ""}`;
-  return `<div class="item"><div><div class="name">${profileFn ? `<span class="name-link" onclick="${profileFn}('${id}')">${esc(name)}</span>` : esc(name)} ${badge}</div>
-    <div class="sub">${esc(sub || "")}</div></div>
+  return `<div class="item"><div class="person-line">${avatarHtml(rec || {name})}<div><div class="name">${profileFn ? `<span class="name-link" onclick="${profileFn}('${id}')">${esc(name)}</span>` : esc(name)} ${badge}</div>
+    <div class="sub">${esc(sub || "")}</div></div></div>
     <div class="row" style="flex:0 0 auto">${btns}</div></div>`;
 }
 function renderActiveScreen() {
@@ -4535,20 +4882,20 @@ function renderActiveScreen() {
   $("activeStudents").innerHTML = stuRows.map(x =>
     activeRow(x.name, [batchName(x.batch_id), x.admission_no ? "ID " + x.admission_no : "", x.left_reason || ""].filter(Boolean).join(" · "),
       st(x), "toggleStudent", "deleteStudent", "restoreStudent", x.id,
-      x.active && !x.deleted_at ? `<button class="btn small ghost" onclick="markAlumni('${x.id}')">Alumni बनाओ</button>` : "", "showStudentProfile")
+      x.active && !x.deleted_at ? `<button class="btn small ghost" onclick="markAlumni('${x.id}')">Alumni बनाओ</button>` : "", "showStudentProfile", x)
   ).join("") || '<p class="muted">कोई student नहीं मिला।</p>';
   $("activeTeachers").innerHTML = teaRows.map(x =>
-    activeRow(x.name, x.mobile || "", st(x), "toggleTeacher", "deleteTeacher", "restoreTeacher", x.id, "", "showTeacherProfile")
+    activeRow(x.name, x.mobile || "", st(x), "toggleTeacher", "deleteTeacher", "restoreTeacher", x.id, "", "showTeacherProfile", x)
   ).join("") || '<p class="muted">कोई teacher नहीं मिला।</p>';
   $("activeStaff").innerHTML = staffRows.map(x =>
     activeRow(x.name, [x.post || "", x.mobile || ""].filter(Boolean).join(" · "),
-      st(x), "toggleStaff", "deleteStaff", "restoreStaff", x.id, "", "showStaffProfile")
+      st(x), "toggleStaff", "deleteStaff", "restoreStaff", x.id, "", "showStaffProfile", x)
   ).join("") || '<p class="muted">कोई staff नहीं मिला।</p>';
   const alumni = students.filter(x => !x.deleted_at && !x.active && (x.left_reason || "").toLowerCase().includes("alumni"));
   $("alumniCount").textContent = alumni.length;
   $("alumniList").innerHTML = alumni.length ? alumni.map(x =>
-    `<div class="item"><div><div class="name">🎓 ${esc(x.name)}</div>
-     <div class="sub">${esc(batchName(x.batch_id))}${x.mobile ? " · " + esc(x.mobile) : ""}${x.left_date ? " · छोड़ा " + esc(x.left_date) : ""}</div></div>
+    `<div class="item"><div class="person-line">${avatarHtml(x)}<div><div class="name">🎓 ${esc(x.name)}</div>
+     <div class="sub">${esc(batchName(x.batch_id))}${x.mobile ? " · " + esc(x.mobile) : ""}${x.left_date ? " · छोड़ा " + esc(x.left_date) : ""}</div></div></div>
      <button class="btn small ghost" onclick="toggleStudent('${x.id}')">वापस Active</button></div>`).join("")
     : '<p class="muted">अभी कोई Alumni नहीं है। ऊपर student के सामने "Alumni बनाओ" दबाओ।</p>';
 }
