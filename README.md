@@ -3,6 +3,7 @@
 manage.tathagatapsc.in पर चलेगा। Page GitHub से, data Supabase (project: tathagata-academy, Mumbai) में।
 Phase 1: Login, Student, Teacher, Batch, Attendance, Fees (7 तारीख़ + ₹100 late fee), Active/Inactive, Trash/Restore, Undo/Redo, History, CSV download.
 Phase 1.5: Library — seat map, member (बाहर के student भी), ₹500/महीना fees, किताबें, issue/return, overdue list।
+Phase 1.6: Non-Teaching Staff — चपरासी/सफ़ाई/clerk/librarian/guard/driver, attendance (आधा दिन भी), salary + advance का हिसाब। Salary सिर्फ़ Admin को दिखती है, teacher को नहीं।
 
 ## Setup — क्रम से (एक बार)
 
@@ -47,6 +48,19 @@ Phase 1.5: Library — seat map, member (बाहर के student भी), �
 3. Seat map में खाली (हरी) seat tap करके member जोड़ो, या "+ नया Member" से। Academy का student हो तो चुन लो, बाहर का हो तो खाली छोड़ दो।
 4. किताबें जोड़ो, फिर "किताब दो / वापस लो" से issue करो — वापस की तारीख़ 14 दिन बाद अपने आप आती है, बदल सकते हो। देर वाली किताबें overdue list में लाल दिखेंगी।
 5. Teacher library member/किताब देख सकता है, fees जमा और किताब issue/return कर सकता है; member/किताब जोड़ना-हटाना और setting सिर्फ़ Admin।
+
+### 6. Non-Teaching Staff चालू करो (Phase 1.6)
+1. Supabase → SQL Editor → `schema_staff.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
+2. App में **ज़्यादा → Non-Teaching Staff** → "+ नया Staff": नाम, पद (चपरासी/सफ़ाई/clerk/librarian/guard/driver — अपना पद भी लिख सकते हो), mobile, जुड़ने की तारीख़, महीने की salary।
+3. **Salary सिर्फ़ Admin को दिखेगी** — salary अलग तालिका में है, teacher/staff login को staff की list दिखेगी पर salary और salary payment बिल्कुल नहीं।
+4. रोज़ की attendance वहीं नीचे लगती है — हाज़िर/ग़ैरहाज़िर/छुट्टी/**आधा दिन**। Admin या staff login (clerk/librarian) लगा सकता है, teacher सिर्फ़ देखेगा।
+5. Salary/advance देते समय "Salary / Advance दो" से entry करो — receipt number अपने आप बनेगा, advance इस महीने की salary से घटकर बाकी रकम दिखेगी।
+6. Clerk/Librarian को login देना हो तो teacher जैसा ही: Authentication में user बनाओ, फिर SQL Editor में role `'staff'` रखकर profile बनाओ —
+   ```sql
+   insert into public.profiles (id, name, role)
+   values ('staff-की-UID', 'Staff का नाम', 'staff');
+   ```
+   फिर app में staff जोड़ते/बदलते समय वही नाम और login email लिखो, login जुड़ जाएगा। Staff login library fees/किताब issue-return और staff attendance कर पाएगा; student/fees में उसका हाथ नहीं होगा। Inactive करने पर login बंद।
 
 ## रोज़ का काम
 - **Attendance:** नीचे Attendance → batch → तारीख़ → हाज़िर/ग़ैरहाज़िर/छुट्टी → Save

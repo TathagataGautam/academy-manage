@@ -51,6 +51,7 @@ nav button span{display:block;font-size:19px}
 .att-btn.p.on{background:var(--green2);color:#fff}
 .att-btn.a.on{background:var(--red);color:#fff}
 .att-btn.l.on{background:var(--amber);color:#fff}
+.att-btn.h.on{background:#7c3aed;color:#fff}
 .hidden{display:none!important}
 .err{color:var(--red);font-size:13px;margin-top:8px}
 .muted{color:var(--muted);font-size:13px}
@@ -262,6 +263,75 @@ a{color:var(--green2)}
       </div>
     </div>
     <div class="card">
+      <h2>🧹 Non-Teaching Staff</h2>
+      <div id="staffNotice"></div>
+      <input id="staffSearch" placeholder="नाम / पद से खोजो…">
+      <div class="chips" id="staffFilter">
+        <button class="chip on" data-f="active">Active</button>
+        <button class="chip" data-f="inactive">Inactive</button>
+        <button class="chip" data-f="all">सब</button>
+        <button class="chip" data-f="trash">Trash</button>
+      </div>
+      <div id="staffList"></div>
+      <button class="btn" id="staffAddBtn">+ नया Staff</button>
+      <div class="hidden" id="staffForm">
+        <input type="hidden" id="staffId">
+        <label>नाम *</label><input id="staffName">
+        <label>पद (Post)</label>
+        <input id="staffPost" list="staffPostList" placeholder="जैसे चपरासी, सफ़ाई, Clerk…">
+        <datalist id="staffPostList">
+          <option value="चपरासी (Peon)"></option>
+          <option value="सफ़ाई कर्मचारी"></option>
+          <option value="Clerk"></option>
+          <option value="Librarian"></option>
+          <option value="Guard"></option>
+          <option value="Driver"></option>
+          <option value="अन्य"></option>
+        </datalist>
+        <div class="row">
+          <div><label>Mobile</label><input id="staffMobile" inputmode="tel"></div>
+          <div><label>जुड़ने की तारीख़</label><input id="staffJoining" type="date"></div>
+        </div>
+        <label>Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए, Supabase Auth में बनाया हुआ)</label>
+        <input id="staffEmail" type="email">
+        <div id="staffSalaryBox">
+          <label>महीने की salary (₹) — यह सिर्फ़ Admin को दिखेगी</label>
+          <input id="staffSalary" inputmode="numeric">
+        </div>
+        <div class="row"><button class="btn" id="staffSave">Save</button>
+        <button class="btn ghost" id="staffCancel">रद्द</button></div>
+        <div class="err" id="staffErr"></div>
+      </div>
+
+      <h2 style="margin-top:18px">Staff Attendance</h2>
+      <label>तारीख़</label><input id="staffAttDate" type="date">
+      <div id="staffAttList" style="margin-top:10px"></div>
+      <button class="btn" id="staffAttSave" style="width:100%">Staff Attendance Save करो</button>
+      <div class="err" id="staffAttErr"></div>
+
+      <div id="staffPayBox">
+        <h2 style="margin-top:18px">Salary / Advance दो</h2>
+        <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है।</p>
+        <label>Staff</label><select id="staffPayStaff"></select>
+        <div class="row">
+          <div><label>किस महीने की</label><input id="staffPayMonth" type="month"></div>
+          <div><label>प्रकार</label><select id="staffPayType">
+            <option value="salary">Salary</option><option value="advance">Advance</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>रकम (₹)</label><input id="staffPayAmt" inputmode="numeric"></div>
+          <div><label>तारीख़</label><input id="staffPayDate" type="date"></div>
+        </div>
+        <label>तरीका</label>
+        <select id="staffPayMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select>
+        <label>Note</label><input id="staffPayNote" placeholder="जैसे advance घर के काम के लिए">
+        <button class="btn" id="staffPaySave" style="width:100%">Payment Save करो</button>
+        <div class="err" id="staffPayErr"></div>
+        <h2 style="margin-top:16px">इस महीने salary का हिसाब</h2><div id="staffDueList"></div>
+        <h2 style="margin-top:16px">हाल की salary / advance</h2><div id="staffPayRecent"></div>
+      </div>
+    </div>
+    <div class="card">
       <h2>Batch</h2><div id="batchList"></div>
       <button class="btn" id="batchAddBtn">+ नया Batch</button>
       <div class="hidden" id="batchForm">
@@ -289,6 +359,8 @@ a{color:var(--green2)}
         <button class="btn ghost small" data-csv="attendance">Attendance CSV</button>
         <button class="btn ghost small" data-csv="library_members">Library Member CSV</button>
         <button class="btn ghost small" data-csv="books">किताब CSV</button>
+        <button class="btn ghost small" data-csv="staff">Staff CSV</button>
+        <button class="btn ghost small" data-csv="staff_payments">Salary CSV</button>
       </div>
     </div>
     <div class="card"><h2>History (किसने, कब, क्या)</h2><div id="historyList"></div></div>
@@ -314,6 +386,9 @@ const thisMonth = () => today().slice(0,7);
 let me = null;             // profile {id,name,role,active}
 let batches = [], students = [], teachers = [];
 let libMembers = [], libPayments = [], books = [], bookIssues = [], libSettings = null, libReady = false;
+let staff = [], staffPrivate = {}, staffPayments = [], staffReady = false;
+let staffFilterVal = "active";
+let staffAttState = {};    // staff_id -> status
 let libFilterVal = "active";
 let stuFilterVal = "active";
 let attState = {};         // student_id -> status
@@ -349,10 +424,8 @@ async function applyReverse(row, redo) {
     return;
   }
   if (!to) {                          // insert का undo = record हटाओ (soft)
-    if (tbl === "fees_payments" || tbl === "attendance")
-      await sb.from(tbl).update({deleted_at: new Date().toISOString()}).eq("id", row.record_id);
-    else
-      await sb.from(tbl).update({deleted_at: new Date().toISOString()}).eq("id", row.record_id);
+    const idCol = tbl === "staff_private" ? "staff_id" : "id"; // salary table की key staff_id है
+    await sb.from(tbl).update({deleted_at: new Date().toISOString()}).eq(idCol, row.record_id);
     return;
   }
   const clean = {...to}; delete clean.created_at;
@@ -397,12 +470,13 @@ async function afterLogin(user) {
   if (!prof) { $("loginErr").textContent = "तुम्हारा profile नहीं बना है — Admin से कहो।"; await sb.auth.signOut(); return; }
   if (!prof.active) { $("loginErr").textContent = "तुम्हारा login बंद है — Admin से कहो।"; await sb.auth.signOut(); return; }
   me = prof;
-  $("whoName").textContent = me.name + (me.role === "admin" ? " (Admin)" : " (Teacher)");
+  $("whoName").textContent = me.name + (me.role === "admin" ? " (Admin)" : me.role === "staff" ? " (Staff)" : " (Teacher)");
   $("logoutBtn").classList.remove("hidden");
   $("view-login").classList.add("hidden");
   $("bottomNav").classList.remove("hidden");
   $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth();
   $("libPayDate").value = today(); $("libPayMonth").value = thisMonth();
+  $("staffAttDate").value = today(); $("staffPayDate").value = today(); $("staffPayMonth").value = thisMonth();
   $("issueDate").value = today();
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
   showView("dashboard");
@@ -415,7 +489,7 @@ function showView(v) {
     b.classList.toggle("on", b.dataset.view === v));
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
-  if (v === "more") renderHistory();
+  if (v === "more") { renderStaff(); renderHistory(); }
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
@@ -437,7 +511,20 @@ async function refreshAll() {
   libReady = !lm.error && !ls.error;
   libMembers = lm.data || []; libPayments = lp.data || [];
   books = bk.data || []; bookIssues = bi.data || []; libSettings = ls.data || null;
-  fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches();
+  const st = await sb.from("staff").select("*").order("name");
+  staffReady = !st.error;
+  staff = st.data || [];
+  if (staffReady && isAdmin()) {   // salary सिर्फ़ Admin के लिए load होती है
+    const [sp, pay] = await Promise.all([
+      sb.from("staff_private").select("*").is("deleted_at", null),
+      sb.from("staff_payments").select("*").is("deleted_at", null)
+        .order("created_at", {ascending:false}).limit(200),
+    ]);
+    staffPrivate = {};
+    (sp.data || []).forEach(r => staffPrivate[r.staff_id] = r);
+    staffPayments = pay.data || [];
+  } else { staffPrivate = {}; staffPayments = []; }
+  fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches(); renderStaff();
   renderAttendance(); renderFeeForm(); renderLibrary(); renderDashboard();
 }
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
@@ -460,7 +547,9 @@ async function renderDashboard() {
     <div class="stat"><b>₹${collected.toLocaleString("en-IN")}</b><span>इस महीने fees आई</span></div>
     <div class="stat"><b>${batches.filter(b=>b.active).length}</b><span>चल रहे batch</span></div>
     <div class="stat"><b>${libMembers.filter(m=>m.active&&!m.deleted_at).length}</b><span>Library member</span></div>
-    <div class="stat"><b>${libSettings?.total_seats ? Math.max(libSettings.total_seats - libMembers.filter(m=>m.active&&!m.deleted_at&&m.seat_no).length,0) : "—"}</b><span>Library खाली seat</span></div>`;
+    <div class="stat"><b>${libSettings?.total_seats ? Math.max(libSettings.total_seats - libMembers.filter(m=>m.active&&!m.deleted_at&&m.seat_no).length,0) : "—"}</b><span>Library खाली seat</span></div>
+    <div class="stat"><b>${staff.filter(x=>x.active&&!x.deleted_at).length}</b><span>Non-teaching staff</span></div>
+    <div class="stat"><b>${teachers.filter(x=>x.active&&!x.deleted_at).length}</b><span>Teacher</span></div>`;
   renderDueList($("dashDue"), fees);
 }
 function dueRows(fees) {
@@ -766,6 +855,229 @@ window.deleteTeacher = async id => {
   if (t.profile_id) await sb.from("profiles").update({active: false}).eq("id", t.profile_id);
   await logAction("delete", "teachers", id, "Teacher हटाया: " + t.name, t, after);
   await refreshAll(); toast("Teacher हट गया", true);
+};
+
+// ---------- Non-Teaching Staff ----------
+const staffName = id => (staff.find(x => x.id === id) || {}).name || "—";
+const staffSalary = id => Number(staffPrivate[id]?.monthly_salary ?? 0);
+const canMarkStaffAtt = () => isAdmin() || (me && me.role === "staff");
+
+function renderStaff() {
+  if (!me) return;
+  $("staffNotice").innerHTML = staffReady ? "" :
+    '<p class="err">Staff की तालिकाएँ अभी database में नहीं बनी हैं — Supabase SQL Editor में schema_staff.sql चलाना होगा। बाकी system चलता रहेगा।</p>';
+  const q = $("staffSearch").value.trim().toLowerCase();
+  const list = staff.filter(x => {
+    if (staffFilterVal === "trash") return !!x.deleted_at;
+    if (x.deleted_at) return false;
+    if (staffFilterVal === "active") return x.active;
+    if (staffFilterVal === "inactive") return !x.active;
+    return true;
+  }).filter(x => !q || (x.name + " " + (x.post || "")).toLowerCase().includes(q));
+  $("staffList").innerHTML = list.length ? list.map(x => `
+    <div class="item"><div>
+      <div class="name">${esc(x.name)} <span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>
+      ${x.post ? `<span class="badge">${esc(x.post)}</span>` : ""}</div>
+      <div class="sub">${x.mobile ? esc(x.mobile) + " · " : ""}${x.joining_date ? "जुड़ा " + esc(x.joining_date) : ""}${isAdmin() && staffSalary(x.id) ? " · salary ₹" + staffSalary(x.id).toLocaleString("en-IN") + "/महीना" : ""}</div>
+    </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+      ${x.deleted_at
+        ? `<button class="btn small" onclick="restoreStaff('${x.id}')">Restore</button>`
+        : `<button class="btn small ghost" onclick="editStaff('${x.id}')">बदलो</button>
+           <button class="btn small ${x.active ? "amber" : ""}" onclick="toggleStaff('${x.id}')">${x.active ? "Inactive" : "Active"}</button>
+           <button class="btn small danger" onclick="deleteStaff('${x.id}')">हटाओ</button>`}
+    </div>` : ""}</div>`).join("")
+    : '<p class="muted">कोई staff नहीं मिला।</p>';
+  $("staffAddBtn").style.display = isAdmin() ? "" : "none";
+  $("staffSalaryBox").style.display = isAdmin() ? "" : "none";
+  $("staffPayBox").style.display = isAdmin() ? "" : "none";
+  $("staffAttSave").style.display = canMarkStaffAtt() ? "" : "none";
+  renderStaffAttendance(); renderStaffPay();
+}
+$("staffSearch").oninput = renderStaff;
+document.querySelectorAll("#staffFilter .chip").forEach(c => c.onclick = () => {
+  document.querySelectorAll("#staffFilter .chip").forEach(x => x.classList.remove("on"));
+  c.classList.add("on"); staffFilterVal = c.dataset.f; renderStaff();
+});
+$("staffAddBtn").onclick = () => {
+  $("staffId").value = "";
+  ["staffName","staffPost","staffMobile","staffEmail","staffSalary"].forEach(i => $(i).value = "");
+  $("staffJoining").value = today();
+  $("staffForm").classList.remove("hidden"); $("staffName").focus();
+};
+$("staffCancel").onclick = () => $("staffForm").classList.add("hidden");
+window.editStaff = id => {
+  const x = staff.find(s => s.id === id); if (!x) return;
+  $("staffId").value = x.id; $("staffName").value = x.name;
+  $("staffPost").value = x.post || ""; $("staffMobile").value = x.mobile || "";
+  $("staffEmail").value = x.email || ""; $("staffJoining").value = x.joining_date || today();
+  $("staffSalary").value = staffSalary(x.id) || "";
+  $("staffForm").classList.remove("hidden");
+};
+$("staffSave").onclick = async () => {
+  const name = $("staffName").value.trim();
+  if (!name) return $("staffErr").textContent = "नाम ज़रूरी है।";
+  const email = $("staffEmail").value.trim() || null;
+  let profileId = null;
+  if (email) { // teacher जैसा ही: profile नाम से मिलान (profile admin पहले बनाता है — README देखो)
+    const { data: profs } = await sb.from("profiles").select("id,name,role");
+    const match = (profs || []).find(p => p.role === "staff" && p.name === name);
+    if (match) profileId = match.id;
+  }
+  const rec = { name, post: $("staffPost").value.trim() || null,
+    mobile: $("staffMobile").value.trim() || null, email,
+    joining_date: $("staffJoining").value || today(),
+    ...(profileId ? {profile_id: profileId} : {}), updated_at: new Date().toISOString() };
+  const id = $("staffId").value;
+  let before = null, after, error;
+  if (id) { before = staff.find(x => x.id === id);
+    ({ data: after, error } = await sb.from("staff").update(rec).eq("id", id).select().single());
+  } else ({ data: after, error } = await sb.from("staff").insert(rec).select().single());
+  if (error) return $("staffErr").textContent = error.message;
+  await logAction(id ? "update" : "insert", "staff", after.id,
+    (id ? "Staff बदला: " : "Staff जोड़ा: ") + name + (rec.post ? " (" + rec.post + ")" : ""), before, after);
+  // Salary अलग admin-only table में
+  const salary = Number($("staffSalary").value || 0);
+  const beforePriv = staffPrivate[after.id] || null;
+  if (isAdmin() && salary !== staffSalary(after.id)) {
+    const { data: privAfter, error: privErr } = await sb.from("staff_private")
+      .upsert({ staff_id: after.id, monthly_salary: salary, deleted_at: null,
+                updated_at: new Date().toISOString() }).select().single();
+    if (privErr) return $("staffErr").textContent = "Staff save हो गया, salary नहीं: " + privErr.message;
+    await logAction(beforePriv ? "update" : "insert", "staff_private", privAfter.staff_id,
+      `Salary तय: ${name} ₹${salary.toLocaleString("en-IN")}/महीना`, beforePriv, privAfter);
+  }
+  $("staffForm").classList.add("hidden");
+  await refreshAll(); toast("Staff save हो गया", true);
+};
+window.toggleStaff = async id => {
+  const x = staff.find(s => s.id === id);
+  const { data: after, error } = await sb.from("staff")
+    .update({active: !x.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  if (x.profile_id) await sb.from("profiles").update({active: after.active}).eq("id", x.profile_id);
+  await logAction("update", "staff", id, x.name + (after.active ? " Active" : " Inactive (login बंद)"), x, after);
+  await refreshAll(); toast(after.active ? "Active हो गया" : "Inactive — login बंद", true);
+};
+window.deleteStaff = async id => {
+  const x = staff.find(s => s.id === id);
+  if (prompt(`"${x.name}" हटाना है तो नाम लिखो। Record Trash में जाएगा, salary/attendance का हिसाब सुरक्षित रहेगा।`) !== x.name)
+    return toast("नहीं हटाया।");
+  const { data: after, error } = await sb.from("staff")
+    .update({deleted_at: new Date().toISOString(), active: false}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  if (x.profile_id) await sb.from("profiles").update({active: false}).eq("id", x.profile_id);
+  await logAction("delete", "staff", id, "Staff हटाया: " + x.name, x, after);
+  await refreshAll(); toast("Trash में चला गया", true);
+};
+window.restoreStaff = async id => {
+  const x = staff.find(s => s.id === id);
+  const { data: after, error } = await sb.from("staff")
+    .update({deleted_at: null, active: false}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("restore", "staff", id, "Staff वापस आया (Inactive): " + x.name, x, after);
+  await refreshAll(); toast("वापस आ गया — Active करना हो तो button दबाओ", true);
+};
+
+// Staff attendance — Admin या staff login (clerk/librarian) लगाएगा, teacher सिर्फ़ देखेगा
+async function renderStaffAttendance() {
+  const date = $("staffAttDate").value || today();
+  const list = staff.filter(x => x.active && !x.deleted_at);
+  staffAttState = {};
+  if (staffReady && list.length) {
+    const { data } = await sb.from("staff_attendance").select("*")
+      .eq("date", date).is("deleted_at", null);
+    (data || []).forEach(a => staffAttState[a.staff_id] = a.status);
+  }
+  list.forEach(x => { if (!staffAttState[x.id]) staffAttState[x.id] = "present"; });
+  const btn = (x, st, cls, label) =>
+    `<button class="att-btn ${cls} ${staffAttState[x.id]===st?"on":""}" ${canMarkStaffAtt() ? `onclick="setStaffAtt('${x.id}','${st}',this)"` : "disabled"}>${label}</button>`;
+  $("staffAttList").innerHTML = list.length ? list.map(x => `
+    <div class="item"><div><div class="name">${esc(x.name)}</div>
+    <div class="sub">${esc(x.post || "")}</div></div>
+    <div class="row" style="flex:0 0 auto">
+      ${btn(x,"present","p","हाज़िर")}${btn(x,"absent","a","ग़ैरहाज़िर")}
+      ${btn(x,"leave","l","छुट्टी")}${btn(x,"half_day","h","आधा दिन")}
+    </div></div>`).join("")
+    : '<p class="muted">कोई Active staff नहीं है।</p>';
+}
+window.setStaffAtt = (sid, status, btn) => {
+  staffAttState[sid] = status;
+  btn.parentElement.querySelectorAll(".att-btn").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on");
+};
+$("staffAttDate").onchange = renderStaffAttendance;
+$("staffAttSave").onclick = async () => {
+  const date = $("staffAttDate").value;
+  if (!date) return $("staffAttErr").textContent = "तारीख़ चुनो।";
+  const { data: before } = await sb.from("staff_attendance").select("*").eq("date", date);
+  const rows = Object.entries(staffAttState).map(([staff_id, status]) =>
+    ({ staff_id, date, status, marked_by: me.id, deleted_at: null }));
+  if (!rows.length) return $("staffAttErr").textContent = "कोई Active staff नहीं है।";
+  const { data: after, error } = await sb.from("staff_attendance")
+    .upsert(rows, { onConflict: "staff_id,date" }).select();
+  if (error) return $("staffAttErr").textContent = error.message;
+  const beforeIds = new Set((before || []).map(r => r.id));
+  const beforeForUndo = (after || []).map(r =>
+    beforeIds.has(r.id) ? before.find(b => b.id === r.id) : { id: r.id, _deleted: true });
+  await logAction("update", "staff_attendance", null,
+    `Staff attendance save: ${date} · ${rows.length} staff`, beforeForUndo, after);
+  toast("Staff attendance save हो गई", true);
+};
+
+// Salary / advance — सिर्फ़ Admin
+function staffMonthRows(month) {
+  return staff.filter(x => x.active && !x.deleted_at).map(x => {
+    const pays = staffPayments.filter(p => p.staff_id === x.id && p.month === month);
+    const salaryPaid = pays.filter(p => p.type === "salary").reduce((a,p) => a + Number(p.amount), 0);
+    const advance = pays.filter(p => p.type === "advance").reduce((a,p) => a + Number(p.amount), 0);
+    const salary = staffSalary(x.id);
+    return { x, salary, salaryPaid, advance, balance: salary - advance - salaryPaid };
+  });
+}
+function renderStaffPay() {
+  if (!isAdmin()) return;
+  const active = staff.filter(x => x.active && !x.deleted_at);
+  const cur = $("staffPayStaff").value;
+  $("staffPayStaff").innerHTML = active.map(x =>
+    `<option value="${x.id}">${esc(x.name)}${x.post ? " (" + esc(x.post) + ")" : ""}</option>`).join("")
+    || '<option value="">कोई staff नहीं</option>';
+  if (active.some(x => x.id === cur)) $("staffPayStaff").value = cur;
+  staffPayChanged();
+  const rows = staffMonthRows(thisMonth());
+  $("staffDueList").innerHTML = rows.length ? rows.map(r => `
+    <div class="item"><div><div class="name">${esc(r.x.name)}</div>
+    <div class="sub">salary ₹${r.salary.toLocaleString("en-IN")}${r.advance ? " · advance ₹" + r.advance.toLocaleString("en-IN") : ""} · दी ₹${r.salaryPaid.toLocaleString("en-IN")}</div></div>
+    ${r.balance > 0 ? `<span class="badge due">बाकी ₹${r.balance.toLocaleString("en-IN")}</span>`
+      : `<span class="badge">पूरा हो गया</span>`}</div>`).join("")
+    : '<p class="muted">कोई Active staff नहीं है।</p>';
+  $("staffPayRecent").innerHTML = staffPayments.length ? staffPayments.slice(0, 15).map(p => `
+    <div class="item"><div><div class="name">${esc(staffName(p.staff_id))} · ₹${Number(p.amount).toLocaleString("en-IN")} ${p.type === "advance" ? "(Advance)" : "(Salary)"}</div>
+    <div class="sub">${esc(p.month)} · ${esc(p.paid_on)} · ${esc(p.method)} · Receipt ${esc(p.receipt_no || "")}${p.note ? " · " + esc(p.note) : ""}</div></div></div>`).join("")
+    : '<p class="muted">अभी कोई salary/advance नहीं दिया।</p>';
+}
+function staffPayChanged() {
+  const sid = $("staffPayStaff").value;
+  const month = $("staffPayMonth").value || thisMonth();
+  const row = staffMonthRows(month).find(r => r.x.id === sid);
+  if (row) $("staffPayAmt").value = Math.max(row.balance, 0) || row.salary || "";
+}
+$("staffPayStaff").onchange = staffPayChanged;
+$("staffPayMonth").onchange = staffPayChanged;
+$("staffPaySave").onclick = async () => {
+  const sid = $("staffPayStaff").value;
+  if (!sid) return $("staffPayErr").textContent = "Staff चुनो।";
+  const amt = Number($("staffPayAmt").value || 0);
+  if (amt <= 0) return $("staffPayErr").textContent = "रकम लिखो।";
+  const rec = { staff_id: sid, month: $("staffPayMonth").value || thisMonth(),
+    type: $("staffPayType").value, amount: amt,
+    paid_on: $("staffPayDate").value || today(), method: $("staffPayMethod").value,
+    note: $("staffPayNote").value.trim() || null, paid_by: me.id };
+  const { data: after, error } = await sb.from("staff_payments").insert(rec).select().single();
+  if (error) return $("staffPayErr").textContent = error.message;
+  await logAction("insert", "staff_payments", after.id,
+    `${rec.type === "advance" ? "Advance" : "Salary"} दी: ${staffName(sid)} ₹${amt.toLocaleString("en-IN")} (${after.receipt_no})`, null, after);
+  $("staffPayNote").value = "";
+  await refreshAll(); toast(`Payment save हो गया · Receipt ${after.receipt_no}`, true);
 };
 
 // ---------- Batches ----------
