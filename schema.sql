@@ -19,6 +19,7 @@ create table public.batches (
   timing text,
   days text,
   fee_amount numeric(10,2) not null default 0,
+  monthly_fee numeric(10,2) not null default 0,  -- mahine ki fees, pre-fill ke liye (schema_fees_prefill.sql)
   fee_cycle text not null default 'monthly' check (fee_cycle in ('monthly','yearly')),
   start_date date,
   active boolean not null default true,
@@ -1412,3 +1413,17 @@ create policy staff_attendance_super_delete on public.staff_attendance for delet
   using (public.is_super_admin());
 
 -- Anon (bina login) ke liye koi policy nahi = kuch nahi dikhega.
+
+
+-- ---------- Fees pre-fill: batches.monthly_fee (16 Dec 2026) ----------
+-- (schema_fees_prefill.sql — purane database par wahi file alag se chalao)
+alter table public.batches
+  add column if not exists monthly_fee numeric(10,2) not null default 0;
+update public.batches
+set monthly_fee = case
+      when fee_cycle = 'yearly' then round(fee_amount / 12)
+      else fee_amount
+    end
+where monthly_fee = 0 and fee_amount > 0;
+comment on column public.batches.monthly_fee is
+  'Batch ki mahine ki fees — fees jama karte samay pre-fill hoti hai';

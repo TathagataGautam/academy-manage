@@ -100,6 +100,28 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .user-batches label{display:flex;align-items:center;gap:5px;margin:0;padding:5px 11px;border:1px solid var(--border);border-radius:99px;font-size:12.5px;color:var(--text);cursor:pointer;background:#fff}
 .user-batches input{width:auto}
 .user-batches label:has(input:checked){background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+/* search-select (naam ke akshar likho, list aayegi) */
+.pick{position:relative}
+.pick-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(20,60,35,.16);z-index:30;max-height:264px;overflow:auto}
+.pick-item{padding:10px 13px;cursor:pointer;border-bottom:1px solid var(--border)}
+.pick-item:last-child{border-bottom:0}
+.pick-item:hover,.pick-item:active{background:var(--accent-soft)}
+.pick-item .n{font-weight:700}
+.pick-item .s{font-size:12px;color:var(--muted)}
+.pick-chosen{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:700;color:var(--accent-dark)}
+.pick-chosen button{background:var(--accent-soft);border:1px solid var(--border);border-radius:99px;padding:2px 11px;cursor:pointer;font-weight:700;color:var(--accent-dark)}
+.pick-empty{padding:12px 13px;color:var(--muted);font-size:13px}
+.shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shortcuts .btn{margin-top:0;padding:14px 10px;font-size:14.5px}
+@media(min-width:900px){.shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fee-break{background:#f4fbf6;border:1px solid #bfe3cc;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+.fee-break .total{font-size:17px;font-weight:800;color:var(--accent-dark)}
+.receipt{border:1.5px dashed var(--accent);border-radius:14px;padding:16px;margin-top:14px;background:#fff}
+.receipt h3{color:var(--accent-dark);margin-bottom:2px}
+.receipt .rrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted var(--border);font-size:14px}
+.receipt .rrow:last-of-type{border-bottom:0}
+@media print{body>*{display:none!important}#printArea{display:block!important;position:static}}
+#printArea{display:none}
 /* desktop: saaf sidebar (eSkooly-jaisi professional feel, copy nahi) */
 @media(min-width:900px){
   body{padding-bottom:24px}
@@ -153,7 +175,13 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- DASHBOARD -->
   <section id="view-dashboard" class="hidden">
-    <div class="card"><h2>Dashboard</h2><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+    <div class="card"><h2>Dashboard</h2><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="shortcuts" style="margin-top:14px">
+      <button class="btn" onclick="goCollectFees()">💰 Fees जमा करो</button>
+      <button class="btn" onclick="showView('attendance')">✅ Attendance लगाओ</button>
+      <button class="btn ghost" onclick="goAddStudent()">🎒 नया Student</button>
+      <button class="btn ghost" onclick="showView('library')">📚 Library</button>
+    </div></div>
     <div class="two-col">
       <div class="card"><h2>Fees collection — पिछले 6 महीने</h2><div id="dashFeesChart"><div class="skel"></div></div></div>
       <div class="card"><h2>Student attendance — पिछले 7 दिन</h2><div id="dashAttChart"><div class="skel"></div></div></div>
@@ -167,6 +195,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
     <div class="card">
       <h2>Student</h2>
       <input id="stuSearch" placeholder="नाम या Admission No. से खोजो…">
+      <label>Batch से छाँटो</label><select id="stuBatchFilter"><option value="">सब batch</option></select>
       <div class="chips" id="stuFilter">
         <button class="chip on" data-f="active">Active</button>
         <button class="chip" data-f="inactive">Inactive</button>
@@ -213,6 +242,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <h2>Student Attendance</h2>
       <p class="muted">सारे batch एक ही page पर हैं — तारीख़ चुनो, हर batch में हाज़िरी लगाओ, एक ही Save से सब save होगा।</p>
       <label>तारीख़</label><input id="attDate" type="date">
+      <label>Student खोजो</label><input id="attSearch" placeholder="नाम के अक्षर लिखो…">
       <div id="attNotice"></div>
       <div id="attSummary" class="muted" style="margin-top:10px"></div>
       <div id="attSections"></div>
@@ -225,7 +255,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
   <section id="view-fees" class="hidden">
     <div class="card">
       <h2>Fees जमा करो</h2>
-      <label>Student</label><select id="feeStudent"></select>
+      <label>Student — नाम के 3 अक्षर लिखो</label>
+      <div class="pick"><input id="feeStudentSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="feeStudent"><div class="pick-list hidden" id="feeStudentList"></div><div class="pick-chosen hidden" id="feeStudentChosen"></div></div>
       <div class="row">
         <div><label>महीना</label><input id="feeMonth" type="month"></div>
         <div><label>तय रकम (₹)</label><input id="feeDue" inputmode="numeric"></div>
@@ -236,12 +267,16 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       </div>
       <label>तरीका</label>
       <select id="feeMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select>
+      <div id="feeBreak" class="fee-break hidden"></div>
       <div id="feeLateInfo" class="muted" style="margin-top:8px"></div>
       <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="feeWaive" style="width:auto"> Late fee माफ़ करो</label>
       <button class="btn" id="feeSave" style="width:100%">Fees Save करो</button>
       <div class="err" id="feeErr"></div>
+      <div id="feeReceiptBox"></div>
     </div>
-    <div class="card"><h2>इस महीने की बाकी fees</h2><div id="feeDueList"></div></div>
+    <div class="card"><h2>Fees बाकी वाले (Defaulters)</h2>
+      <label>महीना</label><input id="defMonth" type="month">
+      <div id="feeDueList" style="margin-top:10px"></div></div>
     <div class="card"><h2>हाल की जमा fees</h2><div id="feeRecent"></div></div>
   </section>
 
@@ -279,7 +314,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <input type="hidden" id="libId">
         <label>नाम *</label><input id="libName">
         <label>Mobile</label><input id="libMobile" inputmode="tel">
-        <label>Academy का student है तो चुनो (बाहर का हो तो खाली छोड़ो)</label><select id="libStudent"></select>
+        <label>Academy का student है तो चुनो (बाहर का हो तो खाली छोड़ो) — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="libStudentSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="libStudent"><div class="pick-list hidden" id="libStudentList"></div><div class="pick-chosen hidden" id="libStudentChosen"></div></div>
         <div class="row">
           <div><label>Seat नंबर</label><input id="libSeat" inputmode="numeric"></div>
           <div><label>शुरू तारीख़</label><input id="libStart" type="date"></div>
@@ -293,7 +328,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
     <div class="card">
       <h2>Library fees जमा करो</h2>
-      <label>Member</label><select id="libPayMember"></select>
+      <label>Member — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="libPayMemberSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="libPayMember"><div class="pick-list hidden" id="libPayMemberList"></div><div class="pick-chosen hidden" id="libPayMemberChosen"></div></div>
       <div class="row">
         <div><label>महीना</label><input id="libPayMonth" type="month"></div>
         <div><label>रकम (₹)</label><input id="libPayAmt" inputmode="numeric"></div>
@@ -303,6 +338,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <select id="libPayMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select>
       <button class="btn" id="libPaySave" style="width:100%">Library fees Save करो</button>
       <div class="err" id="libPayErr"></div>
+      <div id="libReceiptBox"></div>
       <h2 style="margin-top:16px">इस महीने library fees बाकी</h2><div id="libDueList"></div>
       <h2 style="margin-top:16px">हाल की जमा</h2><div id="libPayRecent"></div>
     </div>
@@ -328,8 +364,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
     <div class="card">
       <h2>किताब दो / वापस लो</h2>
-      <label>किताब (जो उपलब्ध है)</label><select id="issueBook"></select>
-      <label>Member</label><select id="issueMember"></select>
+      <label>किताब (जो उपलब्ध है) — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="issueBookSearch" placeholder="किताब के नाम के अक्षर लिखो…" autocomplete="off"><input type="hidden" id="issueBook"><div class="pick-list hidden" id="issueBookList"></div><div class="pick-chosen hidden" id="issueBookChosen"></div></div>
+      <label>Member — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="issueMemberSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="issueMember"><div class="pick-list hidden" id="issueMemberList"></div><div class="pick-chosen hidden" id="issueMemberChosen"></div></div>
       <div class="row">
         <div><label>देने की तारीख़</label><input id="issueDate" type="date"></div>
         <div><label>वापस की तारीख़</label><input id="issueDue" type="date"></div>
@@ -511,7 +547,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div id="staffPayBox">
         <h2 style="margin-top:18px">Salary / Advance दो</h2>
         <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं।</p>
-        <label>Staff</label><select id="staffPayStaff"></select>
+        <label>Staff — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="staffPayStaffSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="staffPayStaff"><div class="pick-list hidden" id="staffPayStaffList"></div><div class="pick-chosen hidden" id="staffPayStaffChosen"></div></div>
         <div class="row">
           <div><label>किस महीने की</label><input id="staffPayMonth" type="month"></div>
           <div><label>प्रकार</label><select id="staffPayType">
@@ -541,8 +577,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
           <div><label>दिन</label><input id="batchDays" placeholder="सोम–शनि"></div>
         </div>
         <div class="row">
-          <div><label>Fees (₹)</label><input id="batchFee" inputmode="numeric"></div>
-          <div><label>Fees का समय</label><select id="batchCycle"><option value="monthly">हर महीने</option><option value="yearly">साल की</option></select></div>
+          <div><label>महीने की fees (₹)</label><input id="batchFee" inputmode="numeric" placeholder="जैसे 1500"></div>
+          <div class="muted" style="align-self:end;padding-bottom:10px">यह fees हर महीने अपने आप student चुनते ही आ जाएगी।</div>
         </div>
         <div class="row"><button class="btn" id="batchSave">Save</button>
         <button class="btn ghost" id="batchCancel">रद्द</button></div>
@@ -583,6 +619,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
   <button data-view="library"><span>📚</span>Library</button>
   <button data-view="more"><span>☰</span>ज़्यादा</button>
 </nav>
+<div id="printArea"></div>
 <div id="toast"></div>
 <script>
 const SUPABASE_URL = "https://mcwevosxaiwuziseiqmw.supabase.co";
@@ -610,6 +647,78 @@ let profileBatches = [];   // profile_batches rows (batch-wise attendance rights
 let rightsReady = false;   // schema_attendance_rights.sql chala hai ya nahi
 let attMarked = new Set(); // is date par jin batch ki attendance lag chuki
 let lastAction = null;     // undo के लिए activity_log row
+let feePaidDirty = false;  // fees जमा रकम user ne haath se badli hai kya
+let feePaymentsCache = []; // हाल की fees (पहले से जमा जाँच के लिए)
+
+// ---------- Search-select: नाम के अक्षर लिखो, list आएगी ----------
+// हर picker: hidden input (id), search input (id+Search), list (id+List),
+// chosen (id+Chosen). getItems() -> [{id,label,sub,search}]
+const pickers = {};
+function setupPicker(id, getItems, onPick) {
+  pickers[id] = { getItems, onPick };
+  const inp = $(id + "Search"), list = $(id + "List");
+  if (!inp || !list) return;
+  inp.addEventListener("input", () => {
+    if ($(id).value) { $(id).value = ""; renderPickerChosen(id); if (onPick) onPick(""); }
+    showPickerList(id);
+  });
+  inp.addEventListener("focus", () => { if (inp.value.trim()) showPickerList(id); });
+  document.addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest(".pick")) list.classList.add("hidden");
+  });
+}
+function pickerItems(id) { try { return pickers[id].getItems() || []; } catch (e) { return []; } }
+function showPickerList(id) {
+  const q = $(id + "Search").value.trim().toLowerCase();
+  const list = $(id + "List");
+  if (!q) { list.classList.add("hidden"); list.innerHTML = ""; return; }
+  const all = pickerItems(id);
+  const starts = all.filter(x => x.label.toLowerCase().startsWith(q));
+  const rest = all.filter(x => !starts.includes(x) &&
+    (x.label + " " + (x.sub || "") + " " + (x.search || "")).toLowerCase().includes(q));
+  const hits = starts.concat(rest).slice(0, 8);
+  list.innerHTML = hits.length ? hits.map(x =>
+    `<div class="pick-item" onclick="pickChoose('${id}','${x.id}')"><div class="n">${esc(x.label)}</div>${x.sub ? `<div class="s">${esc(x.sub)}</div>` : ""}</div>`).join("")
+    : '<div class="pick-empty">कोई नाम नहीं मिला — अक्षर जाँचो।</div>';
+  list.classList.remove("hidden");
+}
+window.pickChoose = (id, value) => {
+  setPickerValue(id, value);
+  $(id + "List").classList.add("hidden");
+  if (pickers[id]?.onPick) pickers[id].onPick(value);
+};
+function setPickerValue(id, value) {
+  const item = pickerItems(id).find(x => x.id === value);
+  $(id).value = item ? value : "";
+  $(id + "Search").value = item ? item.label : "";
+  renderPickerChosen(id);
+}
+function renderPickerChosen(id) {
+  const box = $(id + "Chosen"); if (!box) return;
+  const item = pickerItems(id).find(x => x.id === $(id).value);
+  if (!item) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  box.classList.remove("hidden");
+  box.innerHTML = `✓ चुना गया: ${esc(item.label)}${item.sub ? " · " + esc(item.sub) : ""} <button type="button" onclick="pickClear('${id}')">बदलो ✕</button>`;
+}
+window.pickClear = id => {
+  setPickerValue(id, ""); $(id + "Search").value = ""; $(id + "Search").focus();
+  if (pickers[id]?.onPick) pickers[id].onPick("");
+};
+// data refresh ke baad: chuna hua ab bhi hai to rakho, nahi to saaf karo
+function refreshPicker(id) {
+  if (!pickers[id]) return;
+  const cur = $(id).value;
+  if (cur && !pickerItems(id).some(x => x.id === cur)) setPickerValue(id, "");
+  else renderPickerChosen(id);
+}
+const studentPickItems = () => students.filter(s => s.active && !s.deleted_at).map(s => ({
+  id: s.id, label: s.name,
+  sub: [batchName(s.batch_id), s.admission_no ? "ID " + s.admission_no : "", s.mobile || ""].filter(Boolean).join(" · "),
+  search: (s.admission_no || "") + " " + (s.mobile || "") + " " + batchName(s.batch_id) }));
+const memberPickItems = () => libMembers.filter(m => m.active && !m.deleted_at).map(m => ({
+  id: m.id, label: m.name,
+  sub: [m.seat_no ? "Seat " + m.seat_no : "", m.mobile || ""].filter(Boolean).join(" · "),
+  search: m.mobile || "" }));
 
 
 // ---------- Language: Hindi / English switch (default English) ----------
@@ -939,6 +1048,39 @@ const I18N = [
 ["ख़र्चा","Expense"],["कोई staff नहीं","No staff"],
 ["कोई Active student नहीं है।","No active student."],
 ["Permanent ख़र्चा","Fixed expense"],
+// Search-select + pre-filled fees + defaulters + receipt (16 Dec 2026)
+["Student — नाम के 3 अक्षर लिखो","Student — type 3 letters of the name"],
+["नाम के 3 अक्षर लिखो…","Type 3 letters of the name…"],
+["नाम के अक्षर लिखो…","Type letters of the name…"],
+["किताब के नाम के अक्षर लिखो…","Type letters of the book title…"],
+["Member — नाम के 3 अक्षर लिखो","Member — type 3 letters of the name"],
+["Staff — नाम के 3 अक्षर लिखो","Staff — type 3 letters of the name"],
+["किताब (जो उपलब्ध है) — नाम के 3 अक्षर लिखो","Book (available) — type 3 letters of the title"],
+["Academy का student है तो चुनो (बाहर का हो तो खाली छोड़ो) — नाम के 3 अक्षर लिखो","If an academy student, pick them (leave empty if outside) — type 3 letters"],
+["Student खोजो","Search student"],["Batch से छाँटो","Filter by batch"],["सब batch","All batches"],
+["चुना गया: ","Selected: "],["बदलो ✕","Change ✕"],["कोई नाम नहीं मिला — अक्षर जाँचो।","No name found — check the letters."],
+["पहले नाम के अक्षर लिखकर student चुनो।","First type letters of the name and pick a student."],
+["Fees बाकी वाले (Defaulters)","Fees defaulters"],
+["Attendance लगाओ","Take attendance"],["जैसे 1500","e.g. 1500"],
+["Batch की fees","Batch fees"],["Student की तय fees","Student's fixed fees"],["छूट","Discount"],
+["तय रकम","Fixed amount"],["कुल जमा करना है","Total to collect"],
+["इस batch की महीने की fees set नहीं है — ज़्यादा → Batch में जाकर fees भरो, फिर यहाँ अपने आप आएगी।","This batch's monthly fees are not set — go to More → Batch and fill the fees, then they will come here automatically."],
+["Batch की fees भरो","Fill batch fees"],
+["इस महीने की fees पहले से जमा है: ₹","This month's fees are already paid: ₹"],
+["जमा करो","Collect"],["Reminder भेजो","Send reminder"],["WhatsApp reminder","WhatsApp reminder"],
+["Receipt","Receipt"],["Receipt print करो","Print receipt"],["Receipt share करो","Share receipt"],
+["Receipt copy हो गई — जहाँ चाहो paste कर दो।","Receipt copied — paste it anywhere."],
+["तथागत PSC Academy, Ramanujganj","Tathagata PSC Academy, Ramanujganj"],
+["Fees Receipt","Fees receipt"],["Library Fees Receipt","Library fees receipt"],
+["Student का नाम","Student name"],["Member का नाम","Member name"],["महीना: ","Month: "],
+["जमा रकम: ₹","Amount paid: ₹"],["तारीख़: ","Date: "],["तरीका: ","Method: "],
+["Receipt नंबर: ","Receipt number: "],["धन्यवाद!","Thank you!"],
+["नमस्ते, ","Hello, "],[" की इस महीने की fees ₹","'s fees for this month, ₹"],
+[" बाकी है। कृपया जमा कर दें। — तथागत PSC Academy"," is due. Please deposit it. — Tathagata PSC Academy"],
+["रकम लिखो — 0 से ज़्यादा होनी चाहिए।","Enter an amount — it must be more than 0."],
+["कोई बाकी नहीं है 🎉","Nothing is due 🎉"],
+["यह fees हर महीने अपने आप student चुनते ही आ जाएगी।","These fees will come automatically every month as soon as you pick a student."],
+["fees set नहीं है","fees not set"],["उपलब्ध","available"],["सब बाहर","all out"],
 ["(आधा दिन भी हाज़िर में गिना है; महीने के दिन में आधा दिन = 0.5)","(half day counts as present; in monthly days, half day = 0.5)"],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
@@ -1179,7 +1321,7 @@ async function afterLogin(user) {
   $("logoutBtn").classList.remove("hidden");
   $("view-login").classList.add("hidden");
   $("bottomNav").classList.remove("hidden");
-  $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth();
+  $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth(); $("defMonth").value = thisMonth();
   $("libPayDate").value = today(); $("libPayMonth").value = thisMonth();
   $("combAttDate").value = today(); $("staffPayDate").value = today(); $("staffPayMonth").value = thisMonth();
   $("issueDate").value = today();
@@ -1202,6 +1344,20 @@ function showView(v) {
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
+window.goCollectFees = () => { showView("fees"); setTimeout(() => $("feeStudentSearch").focus(), 60); };
+window.goAddStudent = () => { showView("students"); if (isAdmin()) $("stuAddBtn").click(); };
+// Search-select picker चालू करो (student/member/book/staff — सब जगह)
+setupPicker("feeStudent", studentPickItems, () => feeStudentChanged());
+setupPicker("libStudent", studentPickItems, null);
+setupPicker("libPayMember", memberPickItems, () => libPayMemberChanged());
+setupPicker("issueMember", memberPickItems, null);
+setupPicker("issueBook", () => books.filter(b => bookAvailable(b) > 0).map(b => ({
+  id: b.id, label: b.title,
+  sub: [b.author || "", b.category || "", bookAvailable(b) + " उपलब्ध"].filter(Boolean).join(" · "),
+  search: (b.author || "") + " " + (b.category || "") })), null);
+setupPicker("staffPayStaff", () => staff.filter(x => x.active && !x.deleted_at).map(x => ({
+  id: x.id, label: x.name, sub: x.post || "", search: x.post || "" })),
+  () => staffPayChanged());
 
 async function refreshAll() {
   const bar = $("loadBar");
@@ -1346,31 +1502,67 @@ async function renderDashboard() {
     </div></div>`).join("")
     : '<p class="muted">अभी कोई activity नहीं है।</p>';
 }
-function dueRows(fees) {
+// Batch ki mahine ki fees: monthly_fee pehle, nahi to purani fee_amount
+// (saal wali fees ho to 12 se bhaag). Student ki apni fees ho to wahi.
+function batchMonthlyFee(b) {
+  if (!b) return 0;
+  if (b.monthly_fee != null && Number(b.monthly_fee) > 0) return Number(b.monthly_fee);
+  const amt = Number(b.fee_amount || 0);
+  return b.fee_cycle === "yearly" ? Math.round(amt / 12) : amt;
+}
+function studentFeeCalc(s) {
+  const batch = s && batches.find(b => b.id === s.batch_id);
+  const own = s && s.fee_amount != null && Number(s.fee_amount) > 0;
+  const base = s ? (own ? Number(s.fee_amount) : batchMonthlyFee(batch)) : 0;
+  const discount = s ? Math.min(Number(s.discount || 0), base) : 0;
+  return { batch, own, base, discount, due: Math.max(base - discount, 0) };
+}
+function dueRows(fees, month) {
   const paidBy = {};
   fees.forEach(f => paidBy[f.student_id] = (paidBy[f.student_id]||0) + Number(f.amount_paid));
+  const isThisMonth = !month || month === thisMonth();
   return students.filter(s => s.active && !s.deleted_at).map(s => {
-    const batch = batches.find(b => b.id === s.batch_id);
-    const due = Number(s.fee_amount ?? batch?.fee_amount ?? 0);
+    const due = studentFeeCalc(s).due;
     const paid = paidBy[s.id] || 0;
-    const late = (new Date().getDate() > 7 && paid < due) ? 100 : 0;
+    const late = (isThisMonth && new Date().getDate() > 7 && paid < due) ? 100 : 0;
     return { s, due, paid, late, balance: due + late - paid };
-  }).filter(r => r.due > 0 && r.balance > 0);
+  }).filter(r => r.due > 0 && r.balance > 0)
+    .sort((a, b) => b.balance - a.balance);
 }
-function renderDueList(el, fees) {
-  const rows = dueRows(fees);
+function reminderLinks(s, balance, month) {
+  const mob = String(s.mobile || s.father_mobile || s.mother_mobile || "").replace(/\D/g, "");
+  if (!mob) return "";
+  const num = mob.length === 10 ? "91" + mob : mob;
+  const msg = encodeURIComponent(`नमस्ते, ${s.name} की इस महीने की fees ₹${balance} बाकी है। कृपया जमा कर दें। — तथागत PSC Academy`);
+  return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">WhatsApp reminder</a>
+    <a class="btn small ghost" href="sms:${num}?body=${msg}">SMS</a>`;
+}
+function renderDueList(el, fees, month) {
+  const rows = dueRows(fees, month);
   el.innerHTML = rows.length ? rows.map(r => `
     <div class="item"><div><div class="name">${esc(r.s.name)}</div>
     <div class="sub">${esc(batchName(r.s.batch_id))} · तय ₹${r.due} · जमा ₹${r.paid}${r.late ? " · late fee ₹100" : ""}</div></div>
-    <span class="badge due">बाकी ₹${r.balance}</span></div>`).join("")
+    <div class="row" style="flex:0 0 auto"><span class="badge due">बाकी ₹${r.balance}</span>
+    <button class="btn small" onclick="collectFromDefaulter('${r.s.id}','${month || thisMonth()}')">जमा करो</button>
+    ${reminderLinks(r.s, r.balance, month)}</div></div>`).join("")
     : '<p class="muted">सबकी fees आ गई है 🎉</p>';
 }
+window.collectFromDefaulter = (sid, month) => {
+  showView("fees");
+  $("feeMonth").value = month || thisMonth();
+  setPickerValue("feeStudent", sid);
+  feeStudentChanged();
+  window.scrollTo(0, 0);
+};
 
 // ---------- Students ----------
 function fillBatchSelects() {
   const opts = batches.filter(b => b.active)
     .map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
   $("stuBatch").innerHTML = '<option value="">— batch चुनो —</option>' + opts;
+  const curF = $("stuBatchFilter").value;
+  $("stuBatchFilter").innerHTML = '<option value="">सब batch</option>' + opts;
+  if ([...$("stuBatchFilter").options].some(o => o.value === curF)) $("stuBatchFilter").value = curF;
 }
 function renderStudents() {
   const q = $("stuSearch").value.trim().toLowerCase();
@@ -1380,7 +1572,8 @@ function renderStudents() {
     if (stuFilterVal === "active") return s.active;
     if (stuFilterVal === "inactive") return !s.active;
     return true;
-  }).filter(s => !q || s.name.toLowerCase().includes(q) || (s.admission_no||"").toLowerCase().includes(q));
+  }).filter(s => !$("stuBatchFilter").value || s.batch_id === $("stuBatchFilter").value)
+  .filter(s => !q || s.name.toLowerCase().includes(q) || (s.admission_no||"").toLowerCase().includes(q) || (s.mobile||"").includes(q));
   $("stuList").innerHTML = list.length ? list.map(s => `
     <div class="item"><div>
       <div class="name">${esc(s.name)} <span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span></div>
@@ -1402,6 +1595,12 @@ function renderStudents() {
   $("stuAddBtn").style.display = isAdmin() ? "" : "none";
 }
 $("stuSearch").oninput = renderStudents;
+$("stuBatchFilter").onchange = renderStudents;
+$("stuBatch").onchange = () => {  // batch chunte hi uski fees hint me dikhe
+  const b = batches.find(x => x.id === $("stuBatch").value);
+  const f = batchMonthlyFee(b);
+  $("stuFee").placeholder = f ? "Batch fees ₹" + f : "";
+};
 document.querySelectorAll("#stuFilter .chip").forEach(c => c.onclick = () => {
   document.querySelectorAll("#stuFilter .chip").forEach(x => x.classList.remove("on"));
   c.classList.add("on"); stuFilterVal = c.dataset.f; renderStudents();
@@ -1538,7 +1737,7 @@ async function renderAttendance() {
         ${list.length ? `<button class="btn small ghost" onclick="markAllPresent('${b.id}')">सब हाज़िर</button>` : ""}
       </div>
       ${list.length ? list.map(x => `
-      <div class="item"><div class="name">${esc(x.name)}</div>
+      <div class="item att-stu" data-name="${esc(x.name.toLowerCase())}"><div class="name">${esc(x.name)}</div>
       <div class="row" style="flex:0 0 auto">
         <button class="att-btn p ${attState[x.id]==="present"?"on":""}" onclick="setAtt('${x.id}','present',this)">हाज़िर</button>
         <button class="att-btn a ${attState[x.id]==="absent"?"on":""}" onclick="setAtt('${x.id}','absent',this)">ग़ैरहाज़िर</button>
@@ -1573,6 +1772,18 @@ window.markAllPresent = batchId => {
   renderAttSummary();
 };
 $("attDate").onchange = renderAttendance;
+$("attSearch").oninput = () => {
+  const q = $("attSearch").value.trim().toLowerCase();
+  document.querySelectorAll(".att-sec").forEach(sec => {
+    let any = false;
+    sec.querySelectorAll(".att-stu").forEach(row => {
+      const show = !q || row.dataset.name.includes(q);
+      row.style.display = show ? "" : "none";
+      if (show) any = true;
+    });
+    sec.style.display = any || !q ? "" : "none";
+  });
+};
 $("attSave").onclick = async () => {
   const date = $("attDate").value;
   $("attErr").textContent = "";
@@ -1602,38 +1813,76 @@ $("attSave").onclick = async () => {
 
 // ---------- Fees ----------
 function renderFeeForm() {
-  const list = students.filter(s => s.active && !s.deleted_at);
-  $("feeStudent").innerHTML = list.map(s =>
-    `<option value="${s.id}">${esc(s.name)} (${esc(batchName(s.batch_id))})</option>`).join("")
-    || '<option value="">कोई student नहीं</option>';
-  feeStudentChanged(); renderFeesLists();
+  refreshPicker("feeStudent");
+  if ($("feeStudent").value) feeStudentChanged();
+  renderFeesLists();
+}
+function feeLateAmount() {
+  const d = $("feeDate").value ? new Date($("feeDate").value) : new Date();
+  return d.getDate() > 7 && !$("feeWaive").checked ? 100 : 0;
 }
 function feeStudentChanged() {
+  feePaidDirty = false;
   const s = students.find(x => x.id === $("feeStudent").value);
-  const batch = s && batches.find(b => b.id === s.batch_id);
-  const due = s ? Number(s.fee_amount ?? batch?.fee_amount ?? 0) : 0;
-  $("feeDue").value = due || "";
-  $("feePaid").value = due || "";
+  if (!s) {
+    $("feeDue").value = ""; $("feePaid").value = "";
+    $("feeBreak").classList.add("hidden"); feeLateChanged(); return;
+  }
+  const c = studentFeeCalc(s);
+  $("feeDue").value = c.due || "";
+  feeBreakdown(c);
   feeLateChanged();
 }
+function feeBreakdown(c) {
+  const s = students.find(x => x.id === $("feeStudent").value);
+  if (!s) { $("feeBreak").classList.add("hidden"); return; }
+  c = c || studentFeeCalc(s);
+  const due = Number($("feeDue").value || 0);
+  const late = feeLateAmount();
+  const paidThisMonth = feePaymentsCache
+    .filter(f => f.student_id === s.id && f.month === ($("feeMonth").value || thisMonth()))
+    .reduce((a, f) => a + Number(f.amount_paid), 0);
+  $("feeBreak").classList.remove("hidden");
+  $("feeBreak").innerHTML =
+    (c.base ? `${c.own ? "Student की तय fees" : "Batch की fees"} ₹${c.base.toLocaleString("en-IN")}` +
+      (c.discount ? ` − छूट ₹${c.discount.toLocaleString("en-IN")}` : "") +
+      ` = तय रकम ₹${due.toLocaleString("en-IN")}` +
+      (late ? ` + late fee ₹100` : "") +
+      `<div class="total">कुल जमा करना है ₹${(due + late).toLocaleString("en-IN")}</div>`
+    : `<div>⚠️ इस batch की महीने की fees set नहीं है — ज़्यादा → Batch में जाकर fees भरो, फिर यहाँ अपने आप आएगी।
+       <button class="btn small" onclick="goFillBatchFee('${c.batch?.id || ""}')">Batch की fees भरो</button></div>`) +
+    (paidThisMonth ? `<div class="muted">इस महीने की fees पहले से जमा है: ₹${paidThisMonth.toLocaleString("en-IN")}</div>` : "");
+  if (!feePaidDirty) $("feePaid").value = due + late || "";
+}
+window.goFillBatchFee = batchId => {
+  showView("more");
+  if (batchId) editBatch(batchId);
+  setTimeout(() => $("batchFee").focus(), 80);
+};
 function feeLateChanged() {
   const d = $("feeDate").value ? new Date($("feeDate").value) : new Date();
   const late = d.getDate() > 7;
   $("feeLateInfo").textContent = late
     ? "⚠️ 7 तारीख़ के बाद जमा हो रही है — ₹100 late fee लगेगा" + ($("feeWaive").checked ? " (माफ़ किया गया)" : "")
     : "7 तारीख़ तक है — late fee नहीं लगेगा।";
+  if ($("feeStudent").value) feeBreakdown();
 }
-$("feeStudent").onchange = feeStudentChanged;
 $("feeDate").onchange = feeLateChanged;
 $("feeWaive").onchange = feeLateChanged;
+$("feeMonth").onchange = () => { if ($("feeStudent").value) feeBreakdown(); };
+$("feeDue").oninput = () => feeBreakdown();
+$("feePaid").oninput = () => { feePaidDirty = true; };
+$("defMonth").onchange = renderFeesLists;
 $("feeSave").onclick = async () => {
   const sid = $("feeStudent").value;
-  if (!sid) return $("feeErr").textContent = "Student चुनो।";
+  if (!sid) return $("feeErr").textContent = "पहले नाम के अक्षर लिखकर student चुनो।";
+  if (Number($("feePaid").value || 0) <= 0)
+    return $("feeErr").textContent = "रकम लिखो — 0 से ज़्यादा होनी चाहिए।";
+  $("feeErr").textContent = "";
   const paidOn = $("feeDate").value || today();
-  const late = new Date(paidOn).getDate() > 7 && !$("feeWaive").checked ? 100 : 0;
   const rec = { student_id: sid, month: $("feeMonth").value || thisMonth(),
     amount_due: Number($("feeDue").value || 0), amount_paid: Number($("feePaid").value || 0),
-    late_fee: late, late_fee_waived: $("feeWaive").checked, paid_on: paidOn,
+    late_fee: feeLateAmount(), late_fee_waived: $("feeWaive").checked, paid_on: paidOn,
     method: $("feeMethod").value, collected_by: me.id };
   const { data: after, error } = await sb.from("fees_payments").insert(rec).select().single();
   if (error) return $("feeErr").textContent = error.message;
@@ -1641,18 +1890,81 @@ $("feeSave").onclick = async () => {
   await logAction("insert", "fees_payments", after.id,
     `Fees जमा: ${s?.name} ₹${rec.amount_paid} (${after.receipt_no})`, null, after);
   toast(`Fees जमा हो गई · Receipt ${after.receipt_no}`, true);
+  showReceipt("fees", after, s);
+  setPickerValue("feeStudent", ""); $("feeStudentSearch").value = "";
+  $("feeDue").value = ""; $("feePaid").value = ""; $("feeBreak").classList.add("hidden");
   renderFeesLists(); renderDashboard();
+};
+// ---------- Receipt: print / share ----------
+function receiptText(kind, r, person) {
+  const lines = [
+    "तथागत PSC Academy, Ramanujganj",
+    kind === "library" ? "Library Fees Receipt" : "Fees Receipt",
+    (kind === "library" ? "Member का नाम" : "Student का नाम") + ": " + (person?.name || "—"),
+  ];
+  if (kind !== "library" && person) lines.push("Batch: " + batchName(person.batch_id));
+  lines.push("महीना: " + r.month,
+    "जमा रकम: ₹" + Number(kind === "library" ? r.amount : r.amount_paid).toLocaleString("en-IN"));
+  if (r.late_fee) lines.push("Late fee: ₹" + Number(r.late_fee).toLocaleString("en-IN"));
+  lines.push("तारीख़: " + r.paid_on, "तरीका: " + r.method,
+    "Receipt नंबर: " + (r.receipt_no || ""), "धन्यवाद!");
+  return lines.join("\n");
+}
+function showReceipt(kind, r, person) {
+  const box = kind === "library" ? $("libReceiptBox") : $("feeReceiptBox");
+  if (!box) return;
+  const txt = receiptText(kind, r, person);
+  const mob = String(person?.mobile || person?.father_mobile || person?.mother_mobile || "").replace(/\D/g, "");
+  const num = mob.length === 10 ? "91" + mob : mob;
+  box.innerHTML = `<div class="receipt"><h3>तथागत PSC Academy, Ramanujganj</h3>
+    <div class="muted">${kind === "library" ? "Library Fees Receipt" : "Fees Receipt"}</div>
+    ${txt.split("\n").slice(2).map(l => {
+      const i = l.indexOf(": ");
+      return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
+        : `<div class="rrow"><span>${esc(l)}</span></div>`;
+    }).join("")}
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">Receipt print करो</button>
+      <button class="btn small ghost" onclick="shareReceipt()">Receipt share करो</button>
+      ${num ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}">WhatsApp</a>` : ""}
+    </div></div>`;
+  window._lastReceiptText = txt;
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+window.printReceipt = () => {
+  $("printArea").innerHTML = `<pre style="font-family:inherit;font-size:15px;white-space:pre-wrap;padding:24px">${esc(window._lastReceiptText || "")}</pre>`;
+  window.print();
+};
+window.shareReceipt = async () => {
+  const txt = window._lastReceiptText || "";
+  if (navigator.share) { try { await navigator.share({ text: txt }); return; } catch (e) { /* user ne band kiya */ } }
+  try { await navigator.clipboard.writeText(txt); toast("Receipt copy हो गई — जहाँ चाहो paste कर दो।"); }
+  catch (e) { toast(txt); }
+};
+window.showFeeReceipt = id => {
+  const r = feePaymentsCache.find(f => f.id === id); if (!r) return;
+  showReceipt("fees", r, students.find(x => x.id === r.student_id));
 };
 async function renderFeesLists() {
   const { data } = await sb.from("fees_payments").select("*")
-    .is("deleted_at", null).order("created_at", {ascending:false}).limit(50);
+    .is("deleted_at", null).order("created_at", {ascending:false}).limit(200);
   const all = data || [];
-  renderDueList($("feeDueList"), all.filter(f => f.month === thisMonth()));
+  feePaymentsCache = all;
+  const defMonth = $("defMonth").value || thisMonth();
+  let defFees = all.filter(f => f.month === defMonth);
+  if (defMonth !== thisMonth() && !defFees.length) {
+    const { data: dm } = await sb.from("fees_payments").select("*")
+      .eq("month", defMonth).is("deleted_at", null).limit(1000);
+    defFees = dm || [];
+  }
+  renderDueList($("feeDueList"), defFees, defMonth);
   $("feeRecent").innerHTML = all.length ? all.slice(0, 15).map(f => {
     const s = students.find(x => x.id === f.student_id);
     return `<div class="item"><div><div class="name">${esc(s?.name || "—")} · ₹${Number(f.amount_paid).toLocaleString("en-IN")}</div>
-      <div class="sub">${esc(f.month)} · ${esc(f.paid_on)} · ${esc(f.method)} · Receipt ${esc(f.receipt_no || "")}${f.late_fee ? " · late fee ₹" + f.late_fee : ""}</div></div></div>`;
+      <div class="sub">${esc(f.month)} · ${esc(f.paid_on)} · ${esc(f.method)} · Receipt ${esc(f.receipt_no || "")}${f.late_fee ? " · late fee ₹" + f.late_fee : ""}</div></div>
+      <button class="btn small ghost" onclick="showFeeReceipt('${f.id}')">Receipt</button></div>`;
   }).join("") : '<p class="muted">अभी कोई fees जमा नहीं हुई।</p>';
+  if ($("feeStudent").value) feeBreakdown();
 }
 
 // ---------- Teachers ----------
@@ -1995,13 +2307,8 @@ function staffMonthRows(month) {
 }
 function renderStaffPay() {
   if (!isSuperAdmin()) return;
-  const active = staff.filter(x => x.active && !x.deleted_at);
-  const cur = $("staffPayStaff").value;
-  $("staffPayStaff").innerHTML = active.map(x =>
-    `<option value="${x.id}">${esc(x.name)}${x.post ? " (" + esc(x.post) + ")" : ""}</option>`).join("")
-    || '<option value="">कोई staff नहीं</option>';
-  if (active.some(x => x.id === cur)) $("staffPayStaff").value = cur;
-  staffPayChanged();
+  refreshPicker("staffPayStaff");
+  if ($("staffPayStaff").value) staffPayChanged();
   const rows = staffMonthRows(thisMonth());
   $("staffDueList").innerHTML = rows.length ? rows.map(r => `
     <div class="item"><div><div class="name">${esc(r.x.name)}</div>
@@ -2020,7 +2327,7 @@ function staffPayChanged() {
   const row = staffMonthRows(month).find(r => r.x.id === sid);
   if (row) $("staffPayAmt").value = Math.max(row.balance, 0) || row.salary || "";
 }
-$("staffPayStaff").onchange = staffPayChanged;
+
 $("staffPayMonth").onchange = staffPayChanged;
 $("staffPaySave").onclick = async () => {
   const sid = $("staffPayStaff").value;
@@ -2044,7 +2351,7 @@ function renderBatches() {
   $("batchList").innerHTML = batches.length ? batches.map(b => `
     <div class="item"><div>
       <div class="name">${esc(b.name)} <span class="badge ${b.active ? "" : "off"}">${b.active ? "चल रहा है" : "बंद"}</span></div>
-      <div class="sub">${esc(b.timing || "")}${b.days ? " · " + esc(b.days) : ""} · Fees ₹${Number(b.fee_amount).toLocaleString("en-IN")} ${b.fee_cycle === "yearly" ? "/साल" : "/महीना"} · ${students.filter(s=>s.batch_id===b.id&&s.active&&!s.deleted_at).length} student</div>
+      <div class="sub">${esc(b.timing || "")}${b.days ? " · " + esc(b.days) : ""} · Fees ₹${batchMonthlyFee(b).toLocaleString("en-IN")}/महीना${batchMonthlyFee(b) ? "" : " (fees set नहीं है)"} · ${students.filter(s=>s.batch_id===b.id&&s.active&&!s.deleted_at).length} student</div>
     </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
       <button class="btn small ghost" onclick="editBatch('${b.id}')">बदलो</button>
       <button class="btn small ${b.active ? "amber" : ""}" onclick="toggleBatch('${b.id}')">${b.active ? "बंद करो" : "चालू करो"}</button></div>` : ""}
@@ -2061,21 +2368,30 @@ window.editBatch = id => {
   const b = batches.find(x => x.id === id); if (!b) return;
   $("batchId").value = b.id; $("batchName").value = b.name;
   $("batchTiming").value = b.timing || ""; $("batchDays").value = b.days || "";
-  $("batchFee").value = b.fee_amount; $("batchCycle").value = b.fee_cycle;
+  $("batchFee").value = batchMonthlyFee(b) || "";
   $("batchForm").classList.remove("hidden");
 };
 $("batchSave").onclick = async () => {
   const name = $("batchName").value.trim();
   if (!name) return $("batchErr").textContent = "Batch का नाम ज़रूरी है।";
+  const monthlyFee = Number($("batchFee").value || 0);
   const rec = { name, timing: $("batchTiming").value.trim() || null,
     days: $("batchDays").value.trim() || null,
-    fee_amount: Number($("batchFee").value || 0), fee_cycle: $("batchCycle").value,
+    monthly_fee: monthlyFee,
+    fee_amount: monthlyFee, fee_cycle: "monthly",
     updated_at: new Date().toISOString() };
   const id = $("batchId").value;
   let before = null, after, error;
-  if (id) { before = batches.find(b => b.id === id);
-    ({ data: after, error } = await sb.from("batches").update(rec).eq("id", id).select().single());
-  } else ({ data: after, error } = await sb.from("batches").insert(rec).select().single());
+  const saveBatch = async r => id
+    ? sb.from("batches").update(r).eq("id", id).select().single()
+    : sb.from("batches").insert(r).select().single();
+  if (id) before = batches.find(b => b.id === id);
+  ({ data: after, error } = await saveBatch(rec));
+  if (error && /monthly_fee/.test(error.message || "")) {
+    // migration (schema_fees_prefill.sql) na chala ho to purane column se save karo
+    const { monthly_fee, ...oldRec } = rec;
+    ({ data: after, error } = await saveBatch(oldRec));
+  }
   if (error) return $("batchErr").textContent = error.message;
   await logAction(id ? "update" : "insert", "batches", after.id,
     (id ? "Batch बदला: " : "Batch बनाया: ") + name, before, after);
@@ -2171,14 +2487,8 @@ function renderLibMembers() {
     </div>` : ""}</div>`).join("")
     : '<p class="muted">कोई member नहीं मिला।</p>';
   $("libAddBtn").style.display = isAdmin() ? "" : "none";
-  $("libStudent").innerHTML = '<option value="">— बाहर का student —</option>' +
-    students.filter(s => s.active && !s.deleted_at)
-      .map(s => `<option value="${s.id}">${esc(s.name)} (${esc(batchName(s.batch_id))})</option>`).join("");
-  const activeOpts = libMembers.filter(m => m.active && !m.deleted_at)
-    .map(m => `<option value="${m.id}">${esc(m.name)}${m.seat_no ? " (Seat " + m.seat_no + ")" : ""}</option>`).join("");
-  $("libPayMember").innerHTML = activeOpts || '<option value="">कोई member नहीं</option>';
-  $("issueMember").innerHTML = activeOpts || '<option value="">कोई member नहीं</option>';
-  libPayMemberChanged();
+  refreshPicker("libStudent"); refreshPicker("libPayMember"); refreshPicker("issueMember");
+  if ($("libPayMember").value) libPayMemberChanged();
 }
 $("libSearch").oninput = renderLibMembers;
 document.querySelectorAll("#libFilter .chip").forEach(c => c.onclick = () => {
@@ -2188,7 +2498,7 @@ document.querySelectorAll("#libFilter .chip").forEach(c => c.onclick = () => {
 function openLibForm() {
   $("libId").value = "";
   ["libName","libMobile","libSeat"].forEach(i => $(i).value = "");
-  $("libStudent").value = ""; $("libStart").value = today();
+  setPickerValue("libStudent", ""); $("libStudentSearch").value = ""; $("libStart").value = today();
   $("libFee").value = libSettings?.fee_amount ?? 500;
   $("libForm").classList.remove("hidden"); $("libName").focus();
 }
@@ -2197,7 +2507,7 @@ $("libCancel").onclick = () => $("libForm").classList.add("hidden");
 window.editLibMember = id => {
   const m = libMembers.find(x => x.id === id); if (!m) return;
   $("libId").value = m.id; $("libName").value = m.name;
-  $("libMobile").value = m.mobile || ""; $("libStudent").value = m.student_id || "";
+  $("libMobile").value = m.mobile || ""; setPickerValue("libStudent", m.student_id || "");
   $("libSeat").value = m.seat_no ?? ""; $("libStart").value = m.start_date || today();
   $("libFee").value = m.fee_amount;
   $("libForm").classList.remove("hidden");
@@ -2259,7 +2569,7 @@ function libPayMemberChanged() {
   const m = libMembers.find(x => x.id === $("libPayMember").value);
   if (m) $("libPayAmt").value = m.fee_amount;
 }
-$("libPayMember").onchange = libPayMemberChanged;
+
 $("libPaySave").onclick = async () => {
   const mid = $("libPayMember").value;
   if (!mid) return $("libPayErr").textContent = "Member चुनो।";
@@ -2270,7 +2580,14 @@ $("libPaySave").onclick = async () => {
   if (error) return $("libPayErr").textContent = error.message;
   await logAction("insert", "library_payments", after.id,
     `Library fees जमा: ${libMemberName(mid)} ₹${rec.amount} (${after.receipt_no})`, null, after);
+  const mem = libMembers.find(x => x.id === mid);
   await refreshAll(); toast(`Library fees जमा · Receipt ${after.receipt_no}`, true);
+  showReceipt("library", after, mem);
+  setPickerValue("libPayMember", ""); $("libPayMemberSearch").value = ""; $("libPayAmt").value = "";
+};
+window.showLibReceipt = id => {
+  const r = libPayments.find(p => p.id === id); if (!r) return;
+  showReceipt("library", r, libMembers.find(m => m.id === r.member_id));
 };
 function renderLibFees() {
   const paidBy = {};
@@ -2286,7 +2603,8 @@ function renderLibFees() {
     : '<p class="muted">सबकी library fees आ गई है 🎉</p>';
   $("libPayRecent").innerHTML = libPayments.length ? libPayments.slice(0, 15).map(p => `
     <div class="item"><div><div class="name">${esc(libMemberName(p.member_id))} · ₹${Number(p.amount).toLocaleString("en-IN")}</div>
-    <div class="sub">${esc(p.month)} · ${esc(p.paid_on)} · ${esc(p.method)} · Receipt ${esc(p.receipt_no || "")}</div></div></div>`).join("")
+    <div class="sub">${esc(p.month)} · ${esc(p.paid_on)} · ${esc(p.method)} · Receipt ${esc(p.receipt_no || "")}</div></div>
+    <button class="btn small ghost" onclick="showLibReceipt('${p.id}')">Receipt</button></div>`).join("")
     : '<p class="muted">अभी कोई library fees जमा नहीं हुई।</p>';
 }
 
@@ -2305,9 +2623,7 @@ function renderBooks() {
     </div>`;
   }).join("") : '<p class="muted">कोई किताब नहीं है — पहली किताब जोड़ो।</p>';
   $("bookAddBtn").style.display = isAdmin() ? "" : "none";
-  $("issueBook").innerHTML = books.filter(b => bookAvailable(b) > 0)
-    .map(b => `<option value="${b.id}">${esc(b.title)} (${bookAvailable(b)} उपलब्ध)</option>`).join("")
-    || '<option value="">कोई किताब उपलब्ध नहीं</option>';
+  refreshPicker("issueBook");
 }
 $("bookSearch").oninput = renderBooks;
 $("bookAddBtn").onclick = () => {
