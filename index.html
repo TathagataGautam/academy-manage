@@ -38,13 +38,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .stat span{font-size:12px;color:var(--muted);font-weight:600}
 .stat.big{padding:20px 12px;background:linear-gradient(180deg,#fff,#f2f9f4)}
 .stat.big b{font-size:34px}
-.item>*{min-width:0}
-.item .name,.item .sub{overflow-wrap:anywhere}
-.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid var(--border)}
+.item{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:12px 2px;border-bottom:1px solid var(--border)}
 .item:last-child{border-bottom:0}
-.item .name{font-weight:650}
-.item .sub{font-size:12px;color:var(--muted)}
-.badge{overflow-wrap:anywhere;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;white-space:nowrap}
+.item>*{min-width:0;width:100%}
+.item .name{font-weight:650;font-size:15.5px;line-height:1.35;overflow-wrap:normal;word-break:normal}
+.item .sub{font-size:12.5px;color:var(--muted);line-height:1.45;overflow-wrap:normal;word-break:normal;margin-top:2px}
+.item .row{justify-content:flex-start;flex-wrap:wrap;gap:7px}
+.item .row>*{flex:0 1 auto}
+.item>.badge,.item>b,.item>.btn{align-self:flex-start;width:auto}
+.item details{margin-top:5px}
+#dashFeeEst .item{flex-direction:row;justify-content:space-between;align-items:center;gap:10px}
+#dashFeeEst .item>*{width:auto}
+@media(min-width:700px){.item.att-item{flex-direction:row;align-items:center;justify-content:space-between}.item.att-item>*{width:auto}.item.att-item>.name{flex:1}}
+.badge{overflow-wrap:normal;word-break:normal;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;white-space:nowrap}
 .badge.off{background:#fee2e2;color:var(--red)}
 .badge.due{background:#fef3c7;color:var(--amber)}
 .chips{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
@@ -147,6 +153,17 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .subtab{flex:0 0 auto;background:#fff;border:1px solid var(--border);border-radius:99px;padding:7px 15px;font-size:13.5px;font-weight:650;color:var(--muted);cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
 .subtab:hover{color:var(--accent-dark);border-color:#bfe3cc}
 .subtab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* accordion card/section: header par click = expand, phir click = collapse */
+.acc-head{width:100%;display:flex;align-items:center;gap:9px;background:none;border:0;padding:2px 0;font-size:16px;font-weight:750;color:var(--accent-dark);cursor:pointer;text-align:left;font-family:inherit}
+.acc-head .acc-title{flex:1;min-width:0;overflow-wrap:normal;word-break:normal}
+.acc-head .chev{flex:0 0 auto;color:var(--muted);transition:transform .25s;font-size:14px}
+.acc.open>.acc-head .chev,.acc-sec.open>.acc-head .chev{transform:rotate(180deg)}
+.acc-count{flex:0 0 auto}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.acc.open>.acc-body,.acc-sec.open>.acc-body{grid-template-rows:1fr}
+.acc-inner{overflow:hidden;min-height:0}
+.acc-sec{border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-top:12px;background:#fff}
+.acc-sec>.acc-head{font-size:15.5px}
 .flash{animation:flashBg 1.6s ease}
 @keyframes flashBg{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
 @media print{body>*{display:none!important}#printArea{display:block!important;position:static}}
@@ -228,7 +245,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="card" id="dashBirthCard"><h2>जन्मदिन — आज / कल</h2><div id="dashBirthdays"></div></div>
     </div>
     <div class="card" id="dashDueCard" style="margin-top:14px"><h2>इस महीने fees बाकी</h2><div id="dashDue"></div></div>
-    <div class="card" id="dashRecentCard"><h2>हाल की activity</h2><div id="dashRecent"></div></div>
+    <div class="card acc" id="dashRecentCard"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">हाल की activity</span><span class="badge acc-count" id="dashRecentCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="dashRecent" style="margin-top:8px"></div></div></div></div>
   </section>
 
   <!-- STUDENTS -->
@@ -438,12 +455,13 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <h2>🔘 Active / Inactive</h2>
       <p class="muted">Student, Teacher और Staff को Inactive करना, वापस Active करना और Delete (Trash) — सिर्फ़ यहीं से होगा, ताकि list में गलती से न दब जाए। हर काम पर पहले पूछा जाएगा।</p>
       <input id="activeSearch" placeholder="नाम से खोजो…">
-      <h2 style="margin-top:16px">Student</h2><div id="activeStudents"></div>
-      <h2 style="margin-top:16px">Teacher</h2><div id="activeTeachers"></div>
-      <h2 style="margin-top:16px">Non-Teaching Staff</h2><div id="activeStaff"></div>
-      <h2 style="margin-top:16px">🎓 Alumni (पुराने / Pass-out student)</h2>
-      <p class="muted">जो student पढ़ाई पूरी करके चले गए, उन्हें यहाँ Alumni बनाओ — record सुरक्षित रहेगा, fees/attendance की list में नहीं आएँगे।</p>
+      <div class="acc-sec" id="accActiveStudents"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">Student</span><span class="badge acc-count" id="activeStudentsCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="activeStudents" style="margin-top:6px"></div></div></div></div>
+      <div class="acc-sec" id="accActiveTeachers"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">Teacher</span><span class="badge acc-count" id="activeTeachersCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="activeTeachers" style="margin-top:6px"></div></div></div></div>
+      <div class="acc-sec" id="accActiveStaff"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">Non-Teaching Staff</span><span class="badge acc-count" id="activeStaffCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="activeStaff" style="margin-top:6px"></div></div></div></div>
+      <div class="acc-sec" id="accAlumni"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">🎓 Alumni (पुराने / Pass-out student)</span><span class="badge acc-count" id="alumniCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner">
+      <p class="muted" style="margin-top:8px">जो student पढ़ाई पूरी करके चले गए, उन्हें यहाँ Alumni बनाओ — record सुरक्षित रहेगा, fees/attendance की list में नहीं आएँगे।</p>
       <div id="alumniList"></div>
+      </div></div></div>
     </div>
     <div class="card hidden" id="hisabCard">
       <h2>🧾 हिसाब — Income / Expense</h2>
@@ -777,7 +795,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <button class="btn ghost small" data-csv="inventory_items">Stock CSV</button>
       </div>
     </div>
-    <div class="card" id="historyCard"><h2>History (किसने, कब, क्या)</h2><div id="historyList"></div></div>
+    <div class="card acc" id="historyCard"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">History (किसने, कब, क्या)</span><span class="badge acc-count" id="historyCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="historyList" style="margin-top:8px"></div></div></div></div>
   </section>
 </main>
 <nav id="bottomNav" class="hidden">
@@ -1790,6 +1808,23 @@ const MENU = [
     ["History", "more", "historyCard"] ] },
 ];
 let menuOpen = -1, menuActive = "";
+// Accordion: header par click = expand, phir click = collapse
+window.toggleAcc = btn => {
+  const box = btn.closest(".acc, .acc-sec");
+  if (!box) return;
+  const open = box.classList.toggle("open");
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+};
+function openAccFor(el) {
+  if (!el) return;
+  const box = el.classList.contains("acc") || el.classList.contains("acc-sec")
+    ? el : el.closest(".acc, .acc-sec");
+  if (box && !box.classList.contains("open")) {
+    box.classList.add("open");
+    const head = box.querySelector(":scope > .acc-head");
+    if (head) head.setAttribute("aria-expanded", "true");
+  }
+}
 const menuAllowed = need => !need || (need === "admin" ? isAdmin() : isSuperAdmin());
 function menuHTML() {
   return MENU.map((grp, gi) => {
@@ -1835,6 +1870,7 @@ function goMenu(key, su) {
   setTimeout(() => {
     const el = target && $(target);
     if (!el) return;
+    openAccFor(el);
     el.scrollIntoView({ behavior: "smooth", block: "start" });
     const card = el.classList.contains("card") ? el : el.closest(".card");
     if (card) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
@@ -1887,6 +1923,7 @@ function goSubtab(view, su) {
   setTimeout(() => {
     const el = su[2] && $(su[2]);
     if (!el) return;
+    openAccFor(el);
     el.scrollIntoView({ behavior: "smooth", block: "start" });
     const card = el.classList.contains("card") ? el : el.closest(".card");
     if (card) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
@@ -2106,6 +2143,7 @@ async function renderDashboard() {
     '<p class="muted">आज/कल किसी का जन्मदिन नहीं है।</p>';
   // Recent activity
   const acts = actRes.data || [];
+  $("dashRecentCount").textContent = acts.length;
   $("dashRecent").innerHTML = acts.length ? acts.map(r => `
     <div class="item"><div>
       <div class="name" style="font-size:14px">${esc(r.description || r.action)}</div>
@@ -2429,8 +2467,8 @@ async function renderAttendance() {
       </div>
       ${list.length ? list.map(x => `
       <div class="att-stu" data-name="${esc(x.name.toLowerCase())}">
-      <div class="item"><div class="name">${esc(x.name)}</div>
-      <div class="row" style="flex:0 0 auto">
+      <div class="item att-item"><div class="name">${esc(x.name)}</div>
+      <div class="row att-row">
         <button class="att-btn p ${attState[x.id]==="present"?"on":""}" title="हाज़िर (Present)" onclick="setAtt('${x.id}','present',this)">P</button>
         <button class="att-btn a ${attState[x.id]==="absent"?"on":""}" title="ग़ैरहाज़िर (Absent)" onclick="setAtt('${x.id}','absent',this)">A</button>
         <button class="att-btn l ${attState[x.id]==="leave"?"on":""}" title="छुट्टी (Leave)" onclick="setAtt('${x.id}','leave',this)">L</button>
@@ -3043,7 +3081,7 @@ async function renderCombinedAttendance() {
 
   const canMark = canMarkStaffAtt();
   const row = (person, sub, state, monthDays, setter, enabled) => `
-    <div class="item"><div><div class="name">${esc(person.name)}</div>
+    <div class="item att-item"><div><div class="name">${esc(person.name)}</div>
     <div class="sub">${esc(sub)}${sub ? " · " : ""}इस महीने हाज़िर ${fmtDays(monthDays[person.id] || 0)} दिन</div></div>
     <div class="row att-row">
       ${ATT_OPTS.map(([st, cls, label]) =>
@@ -3652,7 +3690,7 @@ function renderUsers() {
       <div class="name">${esc(u.name)} <span class="badge ${u.active ? "" : "off"}">${roleLabel(u.role)}${u.active ? "" : " · Inactive"}</span>${self ? ' <span class="badge">तुम खुद</span>' : ""}</div>
       <div class="sub">${self ? "अपना role/active यहाँ से नहीं बदलेगा" : "role चुनो, Active/Inactive करो, फिर Save"}</div>
       ${batchBox}
-    </div><div class="row" style="flex:0 0 auto;flex-wrap:nowrap">
+    </div><div class="row">
       <select id="userRole-${u.id}" style="width:auto;padding:7px" ${self ? "disabled" : ""}>${opts}</select>
       <label class="row" style="flex:0 0 auto;gap:4px;margin:0"><input type="checkbox" id="userActive-${u.id}" style="width:auto" ${u.active ? "checked" : ""} ${self ? "disabled" : ""}> Active</label>
       ${self ? "" : `<button class="btn small" onclick="saveUser('${u.id}')">Save</button>`}
@@ -4037,19 +4075,30 @@ function renderActiveScreen() {
   const st = x => x.deleted_at ? "trash" : x.active ? "active" : "inactive";
   const order = { active: 0, inactive: 1, trash: 2 };
   const sortFn = (a, b) => order[st(a)] - order[st(b)] || a.name.localeCompare(b.name);
-  $("activeStudents").innerHTML = students.filter(x => match(x.name)).sort(sortFn).map(x =>
+  const stuRows = students.filter(x => match(x.name)).sort(sortFn);
+  const teaRows = teachers.filter(x => match(x.name)).sort(sortFn);
+  const staffRows = staff.filter(x => match(x.name)).sort(sortFn);
+  $("activeStudentsCount").textContent = stuRows.length;
+  $("activeTeachersCount").textContent = teaRows.length;
+  $("activeStaffCount").textContent = staffRows.length;
+  if (q) { // search par match wale section apne aap khul jayein
+    [["accActiveStudents", stuRows], ["accActiveTeachers", teaRows], ["accActiveStaff", staffRows]]
+      .forEach(([id, rows]) => { if (rows.length) openAccFor($(id)); });
+  }
+  $("activeStudents").innerHTML = stuRows.map(x =>
     activeRow(x.name, [batchName(x.batch_id), x.admission_no ? "ID " + x.admission_no : "", x.left_reason || ""].filter(Boolean).join(" · "),
       st(x), "toggleStudent", "deleteStudent", "restoreStudent", x.id,
       x.active && !x.deleted_at ? `<button class="btn small ghost" onclick="markAlumni('${x.id}')">Alumni बनाओ</button>` : "")
   ).join("") || '<p class="muted">कोई student नहीं मिला।</p>';
-  $("activeTeachers").innerHTML = teachers.filter(x => match(x.name)).sort(sortFn).map(x =>
+  $("activeTeachers").innerHTML = teaRows.map(x =>
     activeRow(x.name, x.mobile || "", st(x), "toggleTeacher", "deleteTeacher", "restoreTeacher", x.id)
   ).join("") || '<p class="muted">कोई teacher नहीं मिला।</p>';
-  $("activeStaff").innerHTML = staff.filter(x => match(x.name)).sort(sortFn).map(x =>
+  $("activeStaff").innerHTML = staffRows.map(x =>
     activeRow(x.name, [x.post || "", x.mobile || ""].filter(Boolean).join(" · "),
       st(x), "toggleStaff", "deleteStaff", "restoreStaff", x.id)
   ).join("") || '<p class="muted">कोई staff नहीं मिला।</p>';
   const alumni = students.filter(x => !x.deleted_at && !x.active && (x.left_reason || "").toLowerCase().includes("alumni"));
+  $("alumniCount").textContent = alumni.length;
   $("alumniList").innerHTML = alumni.length ? alumni.map(x =>
     `<div class="item"><div><div class="name">🎓 ${esc(x.name)}</div>
      <div class="sub">${esc(batchName(x.batch_id))}${x.mobile ? " · " + esc(x.mobile) : ""}${x.left_date ? " · छोड़ा " + esc(x.left_date) : ""}</div></div>
@@ -4437,6 +4486,7 @@ window.stockMove = async (id, type) => {
 async function renderHistory() {
   const { data } = await sb.from("activity_log").select("*")
     .order("created_at", {ascending:false}).limit(50);
+  $("historyCount").textContent = (data || []).length;
   $("historyList").innerHTML = (data || []).length ? data.map(r => `
     <div class="item"><div>
       <div class="name" style="font-size:14px">${esc(r.description || r.action)}</div>
