@@ -495,3 +495,33 @@ create policy staff_payments_admin_all on public.staff_payments for all to authe
   using (public.is_admin()) with check (public.is_admin());
 
 -- Anon (bina login) ke liye koi policy nahi = kuch nahi dikhega.
+
+-- ============================================================
+-- Teacher Attendance (Phase 1.7) — fresh install me ye bhi chalega.
+-- Purane project me sirf schema_teacher_attendance.sql chalana hai,
+-- poora schema.sql dobara nahi.
+-- Teaching + Non-Teaching attendance app me ek hi screen par lagegi.
+-- ============================================================
+create table public.teacher_attendance (
+  id uuid primary key default gen_random_uuid(),
+  teacher_id uuid not null references public.teachers(id) on delete cascade,
+  date date not null default current_date,
+  status text not null check (status in ('present','absent','leave','half_day')),
+  marked_by uuid references public.profiles(id),
+  deleted_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (teacher_id, date)
+);
+
+create index idx_teacher_attendance_date on public.teacher_attendance(date, teacher_id);
+
+alter table public.teacher_attendance enable row level security;
+
+create policy teacher_attendance_admin_all on public.teacher_attendance for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+create policy teacher_attendance_select on public.teacher_attendance for select to authenticated
+  using (public.is_active_user());
+create policy teacher_attendance_staff_insert on public.teacher_attendance for insert to authenticated
+  with check (public.is_staff());
+create policy teacher_attendance_staff_update on public.teacher_attendance for update to authenticated
+  using (public.is_staff()) with check (public.is_staff());

@@ -3,7 +3,8 @@
 manage.tathagatapsc.in पर चलेगा। Page GitHub से, data Supabase (project: tathagata-academy, Mumbai) में।
 Phase 1: Login, Student, Teacher, Batch, Attendance, Fees (7 तारीख़ + ₹100 late fee), Active/Inactive, Trash/Restore, Undo/Redo, History, CSV download.
 Phase 1.5: Library — seat map, member (बाहर के student भी), ₹500/महीना fees, किताबें, issue/return, overdue list।
-Phase 1.6: Non-Teaching Staff — चपरासी/सफ़ाई/clerk/librarian/guard/driver, attendance (आधा दिन भी), salary + advance का हिसाब। Salary सिर्फ़ Admin को दिखती है, teacher को नहीं।
+Phase 1.6: Non-Teaching Staff — चपरासी/सफ़ाई/clerk/librarian/guard/driver, salary + advance का हिसाब। Salary सिर्फ़ Admin को दिखती है, teacher को नहीं।
+Phase 1.7: Teaching + Non-Teaching attendance एक ही screen पर, एक ही Save से — हाज़िर/ग़ैरहाज़िर/छुट्टी/आधा दिन, महीने के हाज़िर दिन साथ में।
 
 ## Setup — क्रम से (एक बार)
 
@@ -53,7 +54,7 @@ Phase 1.6: Non-Teaching Staff — चपरासी/सफ़ाई/clerk/libra
 1. Supabase → SQL Editor → `schema_staff.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
 2. App में **ज़्यादा → Non-Teaching Staff** → "+ नया Staff": नाम, पद (चपरासी/सफ़ाई/clerk/librarian/guard/driver — अपना पद भी लिख सकते हो), mobile, जुड़ने की तारीख़, महीने की salary।
 3. **Salary सिर्फ़ Admin को दिखेगी** — salary अलग तालिका में है, teacher/staff login को staff की list दिखेगी पर salary और salary payment बिल्कुल नहीं।
-4. रोज़ की attendance वहीं नीचे लगती है — हाज़िर/ग़ैरहाज़िर/छुट्टी/**आधा दिन**। Admin या staff login (clerk/librarian) लगा सकता है, teacher सिर्फ़ देखेगा।
+4. रोज़ की attendance नीचे Phase 1.7 वाले combined screen से लगती है।
 5. Salary/advance देते समय "Salary / Advance दो" से entry करो — receipt number अपने आप बनेगा, advance इस महीने की salary से घटकर बाकी रकम दिखेगी।
 6. Clerk/Librarian को login देना हो तो teacher जैसा ही: Authentication में user बनाओ, फिर SQL Editor में role `'staff'` रखकर profile बनाओ —
    ```sql
@@ -74,3 +75,9 @@ Phase 1.6: Non-Teaching Staff — चपरासी/सफ़ाई/clerk/libra
 - Database password भूल जाओ तो Supabase Settings → Database से reset हो जाता है।
 - Free project एक हफ़्ता बिल्कुल इस्तेमाल न हो तो सो जाता है — रोज़ इस्तेमाल से नहीं सोएगा; सो जाए तो Supabase dashboard से एक click में जाग जाता है, data नहीं मिटता।
 - Internet चाहिए — net न हो तो entry बाद में डालनी होगी।
+
+### 7. Teaching + Non-Teaching attendance एक साथ (Phase 1.7)
+1. Supabase → SQL Editor → `schema_teacher_attendance.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
+2. App में **ज़्यादा** tab सबसे ऊपर **Staff Attendance — Teaching + Non-Teaching** card है: तारीख़ चुनो, ऊपर Teacher, नीचे non-teaching staff — हाज़िर/ग़ैरहाज़िर/छुट्टी/**आधा दिन** tap करो, **एक ही Save** से दोनों save होंगे।
+3. हर नाम के नीचे इस महीने के हाज़िर दिन दिखते हैं (आधा दिन = 0.5)। Dashboard पर आज teacher+staff हाज़िर गिनती भी दिखती है।
+4. Attendance Admin या staff login (clerk) लगाएगा — **teacher अपनी attendance खुद नहीं लगा सकता**, सिर्फ़ देखेगा। ग़लती हो तो Undo से दोनों एक साथ वापस होंगे।

@@ -52,6 +52,9 @@ nav button span{display:block;font-size:19px}
 .att-btn.a.on{background:var(--red);color:#fff}
 .att-btn.l.on{background:var(--amber);color:#fff}
 .att-btn.h.on{background:#7c3aed;color:#fff}
+.att-row{flex:0 0 auto;flex-wrap:nowrap}
+.att-row .att-btn{padding:7px 8px;font-size:13px}
+@media(max-width:560px){.att-row .att-btn{padding:7px 6px;font-size:12px}}
 .hidden{display:none!important}
 .err{color:var(--red);font-size:13px;margin-top:8px}
 .muted{color:var(--muted);font-size:13px}
@@ -249,6 +252,19 @@ a{color:var(--green2)}
   <!-- MORE -->
   <section id="view-more" class="hidden">
     <div class="card">
+      <h2>👥 Staff Attendance — Teaching + Non-Teaching</h2>
+      <div id="combAttNotice"></div>
+      <p class="muted">Teacher और non-teaching staff की attendance एक साथ लगाओ, एक ही Save से दोनों save होंगी। Admin या staff login (clerk) लगा सकता है, teacher सिर्फ़ देखेगा।</p>
+      <label>तारीख़</label><input id="combAttDate" type="date">
+      <h2 style="margin-top:16px">🎓 Teaching Staff (Teacher)</h2>
+      <div id="teacherAttList" style="margin-top:6px"></div>
+      <h2 style="margin-top:16px">🧹 Non-Teaching Staff</h2>
+      <div id="staffAttList" style="margin-top:6px"></div>
+      <div id="combAttSummary" class="muted" style="margin-top:10px"></div>
+      <button class="btn" id="combAttSave" style="width:100%">दोनों की Attendance Save करो</button>
+      <div class="err" id="combAttErr"></div>
+    </div>
+    <div class="card">
       <h2>Teacher</h2><div id="teaList"></div>
       <button class="btn" id="teaAddBtn">+ नया Teacher</button>
       <div class="hidden" id="teaForm">
@@ -303,12 +319,6 @@ a{color:var(--green2)}
         <div class="err" id="staffErr"></div>
       </div>
 
-      <h2 style="margin-top:18px">Staff Attendance</h2>
-      <label>तारीख़</label><input id="staffAttDate" type="date">
-      <div id="staffAttList" style="margin-top:10px"></div>
-      <button class="btn" id="staffAttSave" style="width:100%">Staff Attendance Save करो</button>
-      <div class="err" id="staffAttErr"></div>
-
       <div id="staffPayBox">
         <h2 style="margin-top:18px">Salary / Advance दो</h2>
         <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है।</p>
@@ -361,6 +371,8 @@ a{color:var(--green2)}
         <button class="btn ghost small" data-csv="books">किताब CSV</button>
         <button class="btn ghost small" data-csv="staff">Staff CSV</button>
         <button class="btn ghost small" data-csv="staff_payments">Salary CSV</button>
+        <button class="btn ghost small" data-csv="teacher_attendance">Teacher Attendance CSV</button>
+        <button class="btn ghost small" data-csv="staff_attendance">Staff Attendance CSV</button>
       </div>
     </div>
     <div class="card"><h2>History (किसने, कब, क्या)</h2><div id="historyList"></div></div>
@@ -389,6 +401,9 @@ let libMembers = [], libPayments = [], books = [], bookIssues = [], libSettings 
 let staff = [], staffPrivate = {}, staffPayments = [], staffReady = false;
 let staffFilterVal = "active";
 let staffAttState = {};    // staff_id -> status
+let teacherAttState = {};  // teacher_id -> status
+let teacherAttReady = false;
+let combAttMonth = { teacher: {}, staff: {} }; // id -> इस महीने हाज़िर दिन (आधा दिन = 0.5)
 let libFilterVal = "active";
 let stuFilterVal = "active";
 let attState = {};         // student_id -> status
@@ -416,9 +431,18 @@ async function applyReverse(row, redo) {
   const from = redo ? row.before_data : row.after_data;
   const to   = redo ? row.after_data  : row.before_data;
   const tbl = row.table_name;
+  if (tbl === "combined_staff_attendance") {  // teacher + staff एक साथ save हुआ था
+    for (const t of ["teacher_attendance", "staff_attendance"]) {
+      for (const rec of (to?.[t] || [])) {
+        if (rec._deleted) await sb.from(t).update({deleted_at: new Date().toISOString()}).eq("id", rec.id);
+        else await sb.from(t).upsert(rec);
+      }
+    }
+    return;
+  }
   if (Array.isArray(to)) {           // attendance batch-save जैसा bulk
     for (const rec of to) {
-      if (rec._deleted) await sb.from(tbl).delete().eq("id", rec.id);
+      if (rec._deleted) await sb.from(tbl).update({deleted_at: new Date().toISOString()}).eq("id", rec.id);
       else await sb.from(tbl).upsert(rec);
     }
     return;
@@ -476,7 +500,7 @@ async function afterLogin(user) {
   $("bottomNav").classList.remove("hidden");
   $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth();
   $("libPayDate").value = today(); $("libPayMonth").value = thisMonth();
-  $("staffAttDate").value = today(); $("staffPayDate").value = today(); $("staffPayMonth").value = thisMonth();
+  $("combAttDate").value = today(); $("staffPayDate").value = today(); $("staffPayMonth").value = thisMonth();
   $("issueDate").value = today();
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
   showView("dashboard");
@@ -489,7 +513,7 @@ function showView(v) {
     b.classList.toggle("on", b.dataset.view === v));
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
-  if (v === "more") { renderStaff(); renderHistory(); }
+  if (v === "more") { renderStaff(); renderCombinedAttendance(); renderHistory(); }
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
@@ -525,6 +549,7 @@ async function refreshAll() {
     staffPayments = pay.data || [];
   } else { staffPrivate = {}; staffPayments = []; }
   fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches(); renderStaff();
+  renderCombinedAttendance();
   renderAttendance(); renderFeeForm(); renderLibrary(); renderDashboard();
 }
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
@@ -534,16 +559,24 @@ const isAdmin = () => me && me.role === "admin";
 async function renderDashboard() {
   if (!me) return;
   const activeStu = students.filter(s => s.active && !s.deleted_at).length;
-  const [{ count: attCount }, feesRes] = await Promise.all([
+  const [{ count: attCount }, feesRes, teaAttRes, staffAttRes] = await Promise.all([
     sb.from("attendance").select("id", {count:"exact", head:true})
       .eq("date", today()).eq("status","present").is("deleted_at", null),
     sb.from("fees_payments").select("*").eq("month", thisMonth()).is("deleted_at", null),
+    sb.from("teacher_attendance").select("status")
+      .eq("date", today()).is("deleted_at", null),
+    sb.from("staff_attendance").select("status")
+      .eq("date", today()).is("deleted_at", null),
   ]);
+  // teacher + non-teaching staff: हाज़िर + आधा दिन वाले (आए तो हैं)
+  const staffPresentToday = [...(teaAttRes.data || []), ...(staffAttRes.data || [])]
+    .filter(a => a.status === "present" || a.status === "half_day").length;
   const fees = feesRes.data || [];
   const collected = fees.reduce((a,f) => a + Number(f.amount_paid), 0);
   $("dashStats").innerHTML = `
     <div class="stat"><b>${activeStu}</b><span>Active student</span></div>
-    <div class="stat"><b>${attCount ?? 0}</b><span>आज हाज़िर</span></div>
+    <div class="stat"><b>${attCount ?? 0}</b><span>आज student हाज़िर</span></div>
+    <div class="stat"><b>${staffPresentToday}</b><span>आज teacher+staff हाज़िर</span></div>
     <div class="stat"><b>₹${collected.toLocaleString("en-IN")}</b><span>इस महीने fees आई</span></div>
     <div class="stat"><b>${batches.filter(b=>b.active).length}</b><span>चल रहे batch</span></div>
     <div class="stat"><b>${libMembers.filter(m=>m.active&&!m.deleted_at).length}</b><span>Library member</span></div>
@@ -890,8 +923,7 @@ function renderStaff() {
   $("staffAddBtn").style.display = isAdmin() ? "" : "none";
   $("staffSalaryBox").style.display = isAdmin() ? "" : "none";
   $("staffPayBox").style.display = isAdmin() ? "" : "none";
-  $("staffAttSave").style.display = canMarkStaffAtt() ? "" : "none";
-  renderStaffAttendance(); renderStaffPay();
+  renderStaffPay();
 }
 $("staffSearch").oninput = renderStaff;
 document.querySelectorAll("#staffFilter .chip").forEach(c => c.onclick = () => {
@@ -978,50 +1010,128 @@ window.restoreStaff = async id => {
   await refreshAll(); toast("वापस आ गया — Active करना हो तो button दबाओ", true);
 };
 
-// Staff attendance — Admin या staff login (clerk/librarian) लगाएगा, teacher सिर्फ़ देखेगा
-async function renderStaffAttendance() {
-  const date = $("staffAttDate").value || today();
-  const list = staff.filter(x => x.active && !x.deleted_at);
-  staffAttState = {};
-  if (staffReady && list.length) {
-    const { data } = await sb.from("staff_attendance").select("*")
-      .eq("date", date).is("deleted_at", null);
-    (data || []).forEach(a => staffAttState[a.staff_id] = a.status);
-  }
-  list.forEach(x => { if (!staffAttState[x.id]) staffAttState[x.id] = "present"; });
-  const btn = (x, st, cls, label) =>
-    `<button class="att-btn ${cls} ${staffAttState[x.id]===st?"on":""}" ${canMarkStaffAtt() ? `onclick="setStaffAtt('${x.id}','${st}',this)"` : "disabled"}>${label}</button>`;
-  $("staffAttList").innerHTML = list.length ? list.map(x => `
-    <div class="item"><div><div class="name">${esc(x.name)}</div>
-    <div class="sub">${esc(x.post || "")}</div></div>
-    <div class="row" style="flex:0 0 auto">
-      ${btn(x,"present","p","हाज़िर")}${btn(x,"absent","a","ग़ैरहाज़िर")}
-      ${btn(x,"leave","l","छुट्टी")}${btn(x,"half_day","h","आधा दिन")}
-    </div></div>`).join("")
-    : '<p class="muted">कोई Active staff नहीं है।</p>';
+// Combined attendance — Teaching (teacher) + Non-Teaching (staff) एक साथ।
+// Admin या staff login (clerk) लगाएगा; teacher अपनी attendance खुद नहीं लगाएगा, सिर्फ़ देखेगा।
+const ATT_OPTS = [["present","p","हाज़िर"],["absent","a","ग़ैरहाज़िर"],["leave","l","छुट्टी"],["half_day","h","आधा दिन"]];
+const attDays = rows => {  // id -> हाज़िर दिन, आधा दिन = 0.5
+  const m = {};
+  (rows || []).forEach(a => {
+    const key = a.teacher_id || a.staff_id;
+    if (a.status === "present") m[key] = (m[key] || 0) + 1;
+    else if (a.status === "half_day") m[key] = (m[key] || 0) + 0.5;
+  });
+  return m;
+};
+const fmtDays = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+
+async function renderCombinedAttendance() {
+  if (!me) return;
+  const date = $("combAttDate").value || today();
+  const monthStart = date.slice(0, 7) + "-01";
+  const nextMonth = new Date(date.slice(0, 7) + "-01T00:00:00");
+  nextMonth.setMonth(nextMonth.getMonth() + 1);
+  const monthEnd = nextMonth.toLocaleDateString("en-CA");
+  const teaList = teachers.filter(t => t.active && !t.deleted_at);
+  const staffList = staff.filter(x => x.active && !x.deleted_at);
+
+  const [teaDay, teaMonth, staffDay, staffMonth] = await Promise.all([
+    sb.from("teacher_attendance").select("*").eq("date", date).is("deleted_at", null),
+    sb.from("teacher_attendance").select("*").gte("date", monthStart).lt("date", monthEnd).is("deleted_at", null),
+    staffReady ? sb.from("staff_attendance").select("*").eq("date", date).is("deleted_at", null)
+               : Promise.resolve({ data: [] }),
+    staffReady ? sb.from("staff_attendance").select("*").gte("date", monthStart).lt("date", monthEnd).is("deleted_at", null)
+               : Promise.resolve({ data: [] }),
+  ]);
+  teacherAttReady = !teaDay.error;
+  $("combAttNotice").innerHTML = teacherAttReady ? "" :
+    '<p class="err">Teacher attendance की तालिका अभी database में नहीं बनी है — Supabase SQL Editor में schema_teacher_attendance.sql चलाना होगा। तब तक सिर्फ़ non-teaching staff की attendance save होगी।</p>';
+
+  teacherAttState = {}; staffAttState = {};
+  (teaDay.data || []).forEach(a => teacherAttState[a.teacher_id] = a.status);
+  (staffDay.data || []).forEach(a => staffAttState[a.staff_id] = a.status);
+  teaList.forEach(t => { if (!teacherAttState[t.id]) teacherAttState[t.id] = "present"; });
+  staffList.forEach(x => { if (!staffAttState[x.id]) staffAttState[x.id] = "present"; });
+  combAttMonth = { teacher: attDays(teaMonth.data), staff: attDays(staffMonth.data) };
+
+  const canMark = canMarkStaffAtt();
+  const row = (person, sub, state, monthDays, setter, enabled) => `
+    <div class="item"><div><div class="name">${esc(person.name)}</div>
+    <div class="sub">${esc(sub)}${sub ? " · " : ""}इस महीने हाज़िर ${fmtDays(monthDays[person.id] || 0)} दिन</div></div>
+    <div class="row att-row">
+      ${ATT_OPTS.map(([st, cls, label]) =>
+        `<button class="att-btn ${cls} ${state[person.id]===st?"on":""}" ${enabled ? `onclick="${setter}('${person.id}','${st}',this)"` : "disabled"}>${label}</button>`).join("")}
+    </div></div>`;
+  $("teacherAttList").innerHTML = teaList.length
+    ? teaList.map(t => row(t, "Teacher", teacherAttState, combAttMonth.teacher, "setTeacherAtt", canMark && teacherAttReady)).join("")
+    : '<p class="muted">कोई Active teacher नहीं है।</p>';
+  $("staffAttList").innerHTML = staffList.length
+    ? staffList.map(x => row(x, x.post || "", staffAttState, combAttMonth.staff, "setStaffAtt", canMark && staffReady)).join("")
+    : '<p class="muted">कोई Active non-teaching staff नहीं है।</p>';
+  $("combAttSave").style.display = canMark ? "" : "none";
+  renderCombAttSummary();
 }
+function renderCombAttSummary() {
+  const count = state => Object.values(state).filter(v => v === "present" || v === "half_day").length;
+  const total = st => Object.keys(st).length;
+  $("combAttSummary").textContent =
+    `चुना हुआ: Teacher ${count(teacherAttState)}/${total(teacherAttState)} हाज़िर · ` +
+    `Non-teaching staff ${count(staffAttState)}/${total(staffAttState)} हाज़िर ` +
+    `(आधा दिन भी हाज़िर में गिना है; महीने के दिन में आधा दिन = 0.5)`;
+}
+window.setTeacherAtt = (tid, status, btn) => {
+  teacherAttState[tid] = status;
+  btn.parentElement.querySelectorAll(".att-btn").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on"); renderCombAttSummary();
+};
 window.setStaffAtt = (sid, status, btn) => {
   staffAttState[sid] = status;
   btn.parentElement.querySelectorAll(".att-btn").forEach(b => b.classList.remove("on"));
-  btn.classList.add("on");
+  btn.classList.add("on"); renderCombAttSummary();
 };
-$("staffAttDate").onchange = renderStaffAttendance;
-$("staffAttSave").onclick = async () => {
-  const date = $("staffAttDate").value;
-  if (!date) return $("staffAttErr").textContent = "तारीख़ चुनो।";
-  const { data: before } = await sb.from("staff_attendance").select("*").eq("date", date);
-  const rows = Object.entries(staffAttState).map(([staff_id, status]) =>
-    ({ staff_id, date, status, marked_by: me.id, deleted_at: null }));
-  if (!rows.length) return $("staffAttErr").textContent = "कोई Active staff नहीं है।";
-  const { data: after, error } = await sb.from("staff_attendance")
-    .upsert(rows, { onConflict: "staff_id,date" }).select();
-  if (error) return $("staffAttErr").textContent = error.message;
-  const beforeIds = new Set((before || []).map(r => r.id));
-  const beforeForUndo = (after || []).map(r =>
-    beforeIds.has(r.id) ? before.find(b => b.id === r.id) : { id: r.id, _deleted: true });
-  await logAction("update", "staff_attendance", null,
-    `Staff attendance save: ${date} · ${rows.length} staff`, beforeForUndo, after);
-  toast("Staff attendance save हो गई", true);
+$("combAttDate").onchange = renderCombinedAttendance;
+$("combAttSave").onclick = async () => {
+  const date = $("combAttDate").value;
+  $("combAttErr").textContent = "";
+  if (!date) return $("combAttErr").textContent = "तारीख़ चुनो।";
+  const teaRows = teacherAttReady
+    ? Object.entries(teacherAttState).map(([teacher_id, status]) =>
+        ({ teacher_id, date, status, marked_by: me.id, deleted_at: null })) : [];
+  const staffRows = staffReady
+    ? Object.entries(staffAttState).map(([staff_id, status]) =>
+        ({ staff_id, date, status, marked_by: me.id, deleted_at: null })) : [];
+  if (!teaRows.length && !staffRows.length)
+    return $("combAttErr").textContent = "कोई Active teacher/staff नहीं है, या तालिकाएँ अभी नहीं बनी हैं।";
+
+  const [teaBefore, staffBefore] = await Promise.all([
+    teaRows.length ? sb.from("teacher_attendance").select("*").eq("date", date) : Promise.resolve({ data: [] }),
+    staffRows.length ? sb.from("staff_attendance").select("*").eq("date", date) : Promise.resolve({ data: [] }),
+  ]);
+  let teaAfter = [], staffAfter = [];
+  if (teaRows.length) {
+    const { data, error } = await sb.from("teacher_attendance")
+      .upsert(teaRows, { onConflict: "teacher_id,date" }).select();
+    if (error) return $("combAttErr").textContent = "Teacher attendance नहीं हुई: " + error.message;
+    teaAfter = data || [];
+  }
+  if (staffRows.length) {
+    const { data, error } = await sb.from("staff_attendance")
+      .upsert(staffRows, { onConflict: "staff_id,date" }).select();
+    if (error) return $("combAttErr").textContent =
+      "Teacher attendance save हो गई, staff की नहीं हुई: " + error.message;
+    staffAfter = data || [];
+  }
+  // undo के लिए: पहले जो नहीं था वह _deleted निशान के साथ, दोनों तालिकाएँ एक साथ
+  const forUndo = (before, after) => {
+    const ids = new Set((before || []).map(r => r.id));
+    return (after || []).map(r => ids.has(r.id) ? before.find(b => b.id === r.id) : { id: r.id, _deleted: true });
+  };
+  await logAction("update", "combined_staff_attendance", null,
+    `Staff attendance save: ${date} · ${teaRows.length} teacher + ${staffRows.length} staff`,
+    { teacher_attendance: forUndo(teaBefore.data, teaAfter),
+      staff_attendance: forUndo(staffBefore.data, staffAfter) },
+    { teacher_attendance: teaAfter, staff_attendance: staffAfter });
+  toast("दोनों की attendance save हो गई", true);
+  renderCombinedAttendance(); renderDashboard();
 };
 
 // Salary / advance — सिर्फ़ Admin
