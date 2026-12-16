@@ -118,3 +118,8 @@ Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent dele
 - **सबके शुरू के password Admin ही तय करेगा** — नया login Supabase Authentication में बनाते समय Admin password रखकर उस व्यक्ति को देगा। बाद में कोई भूल जाए तो वह खुद reset link से बदल सकता है।
 - ध्यान रहे: Supabase के free default email से reset link जाता है, पर उसकी **limit है — घंटे में कुछ ही email** जाते हैं, और कभी-कभी email spam/junk में भी चला जाता है। Link न पहुँचे या देर हो तो घबराना नहीं: **Admin Supabase → Authentication → Users** में जाकर उस user का password खुद बदल सकता है।
 - Reset link **https://manage.tathagatapsc.in/** पर वापस आता है — Supabase → Authentication → URL Configuration में यह पता Site URL / Redirect URLs में होना चाहिए, वरना link काम नहीं करेगा।
+
+## Student import (16 Dec 2026, 59 student)
+1. Supabase SQL Editor me `schema_students_extra.sql` Run karo.
+2. Phir `import_students.sql` chalao — file badi hai, isliye 4 hisso me baanti hai (batch wala hissa + Hissa 1/4 se 4/4). Ek-ek hissa paste karke Run kar sakte ho, ya poori file ek saath.
+3. Dobara chalane par admission_no se duplicate nahi hoga.

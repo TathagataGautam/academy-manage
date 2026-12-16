@@ -109,7 +109,7 @@ a{color:var(--green2)}
   <section id="view-students" class="hidden">
     <div class="card">
       <h2>Student</h2>
-      <input id="stuSearch" placeholder="नाम से खोजो…">
+      <input id="stuSearch" placeholder="नाम या Admission No. से खोजो…">
       <div class="chips" id="stuFilter">
         <button class="chip on" data-f="active">Active</button>
         <button class="chip" data-f="inactive">Inactive</button>
@@ -128,6 +128,21 @@ a{color:var(--green2)}
       <label>Class</label><input id="stuClass">
       <label>Batch</label><select id="stuBatch"></select>
       <label>Fees (₹) — खाली छोड़ो तो batch की fees</label><input id="stuFee" inputmode="numeric">
+      <details><summary style="cursor:pointer;font-weight:600;margin:8px 0">और जानकारी (Admission No., माता-पिता, DOB…)</summary>
+      <label>Admission No.</label><input id="stuAdmNo">
+      <label>पिता का नाम</label><input id="stuFather">
+      <label>माता का नाम</label><input id="stuMother">
+      <div class="row"><div><label>पिता Mobile</label><input id="stuFatherMob" inputmode="tel"></div>
+      <div><label>माता Mobile</label><input id="stuMotherMob" inputmode="tel"></div></div>
+      <div class="row"><div><label>पिता का काम</label><input id="stuFatherOcc"></div>
+      <div><label>माता का काम</label><input id="stuMotherOcc"></div></div>
+      <div class="row"><div><label>जन्म तारीख़</label><input id="stuDob" type="date"></div>
+      <div><label>लिंग</label><select id="stuGender"><option value="">—</option><option value="male">लड़का</option><option value="female">लड़की</option></select></div></div>
+      <div class="row"><div><label>धर्म</label><input id="stuReligion"></div>
+      <div><label>वर्ग (ST/SC/OBC/General)</label><input id="stuCategory"></div></div>
+      <label>Admission तारीख़</label><input id="stuAdmDate" type="date">
+      <label>Fees में छूट (₹)</label><input id="stuDiscount" inputmode="numeric">
+      </details>
       <label>पता</label><input id="stuAddress">
       <div class="row"><button class="btn" id="stuSave">Save</button>
       <button class="btn ghost" id="stuCancel">रद्द</button></div>
@@ -192,7 +207,7 @@ a{color:var(--green2)}
 
     <div class="card">
       <h2>Library Member</h2>
-      <input id="libSearch" placeholder="नाम से खोजो…">
+      <input id="libSearch" placeholder="नाम या Admission No. से खोजो…">
       <div class="chips" id="libFilter">
         <button class="chip on" data-f="active">Active</button>
         <button class="chip" data-f="inactive">Inactive</button>
@@ -708,11 +723,17 @@ function renderStudents() {
     if (stuFilterVal === "active") return s.active;
     if (stuFilterVal === "inactive") return !s.active;
     return true;
-  }).filter(s => !q || s.name.toLowerCase().includes(q));
+  }).filter(s => !q || s.name.toLowerCase().includes(q) || (s.admission_no||"").toLowerCase().includes(q));
   $("stuList").innerHTML = list.length ? list.map(s => `
     <div class="item"><div>
       <div class="name">${esc(s.name)} <span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span></div>
-      <div class="sub">${esc(batchName(s.batch_id))}${s.class_name ? " · " + esc(s.class_name) : ""}${s.mobile ? " · " + esc(s.mobile) : ""}</div>
+      <div class="sub">${s.admission_no ? "ID " + esc(s.admission_no) + " · " : ""}${esc(batchName(s.batch_id))}${s.mobile ? " · " + esc(s.mobile) : ""}${Number(s.discount) ? " · छूट ₹" + Number(s.discount) : ""}</div>
+      <details><summary style="cursor:pointer" class="sub">पूरी जानकारी</summary><div class="sub">
+      ${s.father_name ? "पिता: " + esc(s.father_name) + (s.father_mobile ? " (" + esc(s.father_mobile) + ")" : "") + (s.father_occupation ? " · " + esc(s.father_occupation) : "") + "<br>" : ""}
+      ${s.mother_name ? "माता: " + esc(s.mother_name) + (s.mother_mobile ? " (" + esc(s.mother_mobile) + ")" : "") + (s.mother_occupation ? " · " + esc(s.mother_occupation) : "") + "<br>" : ""}
+      ${s.dob ? "जन्म: " + esc(s.dob) + " · " : ""}${s.gender ? esc(s.gender === "male" ? "लड़का" : s.gender === "female" ? "लड़की" : s.gender) + " · " : ""}${s.category ? esc(s.category) + " · " : ""}${s.religion ? esc(s.religion) : ""}
+      ${s.admission_date ? "<br>Admission: " + esc(s.admission_date) : ""}${s.address ? "<br>" + esc(s.address) : ""}
+      </div></details>
     </div><div class="row" style="flex:0 0 auto">
       ${s.deleted_at
         ? (isSuperAdmin() ? `<button class="btn small" onclick="restoreStudent('${s.id}')">Restore</button>` : "")
@@ -730,7 +751,7 @@ document.querySelectorAll("#stuFilter .chip").forEach(c => c.onclick = () => {
 });
 $("stuAddBtn").onclick = () => {
   $("stuId").value = ""; $("stuFormTitle").textContent = "नया Student";
-  ["stuName","stuParent","stuMobile","stuClass","stuFee","stuAddress"].forEach(i => $(i).value = "");
+  ["stuName","stuParent","stuMobile","stuClass","stuFee","stuAddress","stuAdmNo","stuFather","stuMother","stuFatherMob","stuMotherMob","stuFatherOcc","stuMotherOcc","stuDob","stuGender","stuReligion","stuCategory","stuAdmDate","stuDiscount"].forEach(i => $(i).value = "");
   $("stuFormCard").classList.remove("hidden"); $("stuName").focus();
 };
 $("stuCancel").onclick = () => $("stuFormCard").classList.add("hidden");
@@ -741,6 +762,13 @@ window.editStudent = id => {
   $("stuMobile").value = s.mobile || ""; $("stuClass").value = s.class_name || "";
   $("stuBatch").value = s.batch_id || ""; $("stuFee").value = s.fee_amount ?? "";
   $("stuAddress").value = s.address || "";
+  $("stuAdmNo").value = s.admission_no || ""; $("stuFather").value = s.father_name || "";
+  $("stuMother").value = s.mother_name || ""; $("stuFatherMob").value = s.father_mobile || "";
+  $("stuMotherMob").value = s.mother_mobile || ""; $("stuFatherOcc").value = s.father_occupation || "";
+  $("stuMotherOcc").value = s.mother_occupation || ""; $("stuDob").value = s.dob || "";
+  $("stuGender").value = s.gender || ""; $("stuReligion").value = s.religion || "";
+  $("stuCategory").value = s.category || ""; $("stuAdmDate").value = s.admission_date || "";
+  $("stuDiscount").value = s.discount ?? "";
   $("stuFormCard").classList.remove("hidden"); window.scrollTo(0, document.body.scrollHeight);
 };
 $("stuSave").onclick = async () => {
@@ -750,7 +778,15 @@ $("stuSave").onclick = async () => {
     mobile: $("stuMobile").value.trim() || null, class_name: $("stuClass").value.trim() || null,
     batch_id: $("stuBatch").value || null,
     fee_amount: $("stuFee").value ? Number($("stuFee").value) : null,
-    address: $("stuAddress").value.trim() || null, updated_at: new Date().toISOString() };
+    address: $("stuAddress").value.trim() || null,
+    admission_no: $("stuAdmNo").value.trim() || null, father_name: $("stuFather").value.trim() || null,
+    mother_name: $("stuMother").value.trim() || null, father_mobile: $("stuFatherMob").value.trim() || null,
+    mother_mobile: $("stuMotherMob").value.trim() || null, father_occupation: $("stuFatherOcc").value.trim() || null,
+    mother_occupation: $("stuMotherOcc").value.trim() || null, dob: $("stuDob").value || null,
+    gender: $("stuGender").value || null, religion: $("stuReligion").value.trim() || null,
+    category: $("stuCategory").value.trim() || null, admission_date: $("stuAdmDate").value || null,
+    discount: $("stuDiscount").value ? Number($("stuDiscount").value) : 0,
+    updated_at: new Date().toISOString() };
   const id = $("stuId").value;
   let before = null, after, error;
   if (id) {
