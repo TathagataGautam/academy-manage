@@ -141,6 +141,12 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .menu-sub.on{background:var(--accent-soft);color:var(--accent-dark)}
 .menu-sub:disabled{opacity:.45;cursor:default}
 #sideMenu{display:none}
+/* har main tab ke upar sub-tab strip (eSkooly-jaisa, mobile compact) */
+.subtabs{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.subtabs::-webkit-scrollbar{display:none}
+.subtab{flex:0 0 auto;background:#fff;border:1px solid var(--border);border-radius:99px;padding:7px 15px;font-size:13.5px;font-weight:650;color:var(--muted);cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
+.subtab:hover{color:var(--accent-dark);border-color:#bfe3cc}
+.subtab.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .flash{animation:flashBg 1.6s ease}
 @keyframes flashBg{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
 @media print{body>*{display:none!important}#printArea{display:block!important;position:static}}
@@ -202,30 +208,32 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- DASHBOARD -->
   <section id="view-dashboard" class="hidden">
-    <div class="card"><h2>Dashboard</h2><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="subtabs" id="subtabs-dashboard"></div>
+    <div class="card" id="dashOverviewCard"><h2>Dashboard</h2><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="shortcuts" style="margin-top:14px">
       <button class="btn" onclick="goCollectFees()">💰 Fees जमा करो</button>
       <button class="btn" onclick="showView('attendance')">✅ Attendance लगाओ</button>
       <button class="btn ghost" onclick="goAddStudent()">🎒 नया Student</button>
       <button class="btn ghost" onclick="showView('library')">📚 Library</button>
     </div></div>
-    <div class="two-col">
+    <div class="two-col" id="dashCharts">
       <div class="card"><h2>Fees collection — पिछले 6 महीने</h2><div id="dashFeesChart"><div class="skel"></div></div></div>
       <div class="card"><h2>Student attendance — पिछले 7 दिन</h2><div id="dashAttChart"><div class="skel"></div></div></div>
     </div>
     <div class="widget-grid" style="margin-top:14px">
-      <div class="card"><h2>आज ग़ैरहाज़िर student</h2><div id="dashAbsent"></div></div>
+      <div class="card" id="dashAbsentCard"><h2>आज ग़ैरहाज़िर student</h2><div id="dashAbsent"></div></div>
       <div class="card"><h2>आज हाज़िर teacher / staff</h2><div id="dashStaffPresent"></div></div>
       <div class="card"><h2>इस महीने fees — अंदाज़ा / जमा / बाकी</h2><div id="dashFeeEst"></div></div>
       <div class="card" id="batchCard"><h2>Batch-wise student (लड़के / लड़कियाँ)</h2><div id="dashBatchStrength"></div></div>
-      <div class="card"><h2>जन्मदिन — आज / कल</h2><div id="dashBirthdays"></div></div>
+      <div class="card" id="dashBirthCard"><h2>जन्मदिन — आज / कल</h2><div id="dashBirthdays"></div></div>
     </div>
-    <div class="card" style="margin-top:14px"><h2>इस महीने fees बाकी</h2><div id="dashDue"></div></div>
-    <div class="card"><h2>हाल की activity</h2><div id="dashRecent"></div></div>
+    <div class="card" id="dashDueCard" style="margin-top:14px"><h2>इस महीने fees बाकी</h2><div id="dashDue"></div></div>
+    <div class="card" id="dashRecentCard"><h2>हाल की activity</h2><div id="dashRecent"></div></div>
   </section>
 
   <!-- STUDENTS -->
   <section id="view-students" class="hidden">
+    <div class="subtabs" id="subtabs-students"></div>
     <div class="card" id="stuListCard">
       <h2>Student</h2>
       <input id="stuSearch" placeholder="नाम या Admission No. से खोजो…">
@@ -267,7 +275,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- ATTENDANCE -->
   <section id="view-attendance" class="hidden">
-    <div class="card">
+    <div class="subtabs" id="subtabs-attendance"></div>
+    <div class="card" id="attCard">
       <h2>Student Attendance</h2>
       <p class="muted">सारे batch एक ही page पर हैं — तारीख़ चुनो, हर batch में हाज़िरी लगाओ, एक ही Save से सब save होगा।</p>
       <label>तारीख़</label><input id="attDate" type="date">
@@ -282,6 +291,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- FEES -->
   <section id="view-fees" class="hidden">
+    <div class="subtabs" id="subtabs-fees"></div>
     <div class="card" id="feeCollectCard">
       <h2>Fees जमा करो</h2>
       <label>Student — नाम के 3 अक्षर लिखो</label>
@@ -325,6 +335,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- LIBRARY -->
   <section id="view-library" class="hidden">
+    <div class="subtabs" id="subtabs-library"></div>
     <div class="card" id="libMainCard">
       <h2>📚 तथागत Library</h2>
       <div id="libNotice"></div>
@@ -901,6 +912,7 @@ const I18N = [
 ["Non-Teaching Staff","Non-Teaching Staff"],["Staff Attendance","Staff Attendance"],
 ["Salary","Salary"],["Leave (छुट्टी)","Leave"],["Payroll Heads","Payroll Heads"],
 ["Members","Members"],["Seat Map","Seat Map"],["Library Fees","Library Fees"],
+["Overview","Overview"],["Charts","Charts"],["Report","Report"],["Student Attendance","Student Attendance"],
 
 ["Income","Income"],
 ["Reports (साल का हिसाब)","Reports (yearly accounts)"],
@@ -1721,6 +1733,7 @@ function showView(v) {
     $("view-" + x).classList.toggle("hidden", x !== v));
   document.querySelectorAll("#bottomNav button").forEach(b =>
     b.classList.toggle("on", b.dataset.view === v));
+  if (typeof buildSubtabs === "function") buildSubtabs();
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
   if (v === "more") { buildMenu(); renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); }
@@ -1813,6 +1826,7 @@ function buildMenu() {
 }
 function goMenu(key, su) {
   menuActive = key;
+  Object.keys(SUBTABS).forEach(v => { if (SUBTABS[v].some(x => x[0] === su[0] && x[2] === su[2])) subActive[v] = su[0]; });
   const [, view, target, action] = su;
   if (action === "addStudent") { buildMenu(); goAddStudent(); return; }
   showView(view);
@@ -1820,6 +1834,58 @@ function goMenu(key, su) {
   buildMenu();
   setTimeout(() => {
     const el = target && $(target);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const card = el.classList.contains("card") ? el : el.closest(".card");
+    if (card) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
+  }, 80);
+}
+// ---------- Har main tab ke upar sub-tab strip ----------
+// Jis tab me possible hai wahan: sub-tab par click = usi tab ka section
+// (ya doosre tab ki screen) smooth scroll + highlight ke saath khulta hai.
+const SUBTABS = {
+  dashboard: [
+    ["Overview", "dashboard", "dashOverviewCard"],
+    ["Charts", "dashboard", "dashCharts"],
+    ["आज ग़ैरहाज़िर student", "dashboard", "dashAbsentCard"],
+    ["इस महीने fees बाकी", "dashboard", "dashDueCard"],
+    ["जन्मदिन — आज / कल", "dashboard", "dashBirthCard"],
+    ["हाल की activity", "dashboard", "dashRecentCard"] ],
+  students: MENU[0].subs,
+  attendance: [
+    ["Student Attendance", "attendance", "attCard"],
+    ["Staff Attendance", "more", "combAttCard", null, "admin"],
+    ["Report", "dashboard", "dashCharts"] ],
+  fees: MENU[1].subs,
+  library: MENU[3].subs,
+};
+let subActive = {};   // view -> chuna hua sub-tab label
+function buildSubtabs() {
+  if (!me) return;
+  Object.keys(SUBTABS).forEach(view => {
+    const box = $("subtabs-" + view);
+    if (!box) return;
+    const subs = SUBTABS[view].filter(su => menuAllowed(su[4]));
+    if (!subActive[view] && subs.length) subActive[view] = subs[0][0];
+    box.innerHTML = subs.map(su =>
+      `<button class="subtab${subActive[view] === su[0] ? " on" : ""}" data-subtab="${view}" data-label="${esc(su[0])}"${su[3] === "soon" ? " disabled" : ""}>${esc(su[0])}</button>`).join("");
+  });
+  document.querySelectorAll("[data-subtab]").forEach(b => b.onclick = () => {
+    const view = b.dataset.subtab;
+    const su = SUBTABS[view].find(x => x[0] === b.dataset.label);
+    if (su) goSubtab(view, su);
+  });
+}
+function goSubtab(view, su) {
+  subActive[view] = su[0];
+  // More/sidebar menu ka highlight bhi saath rakho jahan wahi item hai
+  MENU.forEach((grp, gi) => { if (grp.subs.some(x => x[0] === su[0] && x[2] === su[2])) menuActive = gi + ":" + su[0]; });
+  if (su[3] === "addStudent") { buildSubtabs(); buildMenu(); goAddStudent(); return; }
+  showView(su[1]);
+  if (su[3] === "advance") { $("feeType").value = "advance"; $("feeType").onchange(); }
+  buildSubtabs(); buildMenu();
+  setTimeout(() => {
+    const el = su[2] && $(su[2]);
     if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "start" });
     const card = el.classList.contains("card") ? el : el.closest(".card");
