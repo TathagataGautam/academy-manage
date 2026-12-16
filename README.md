@@ -3,8 +3,9 @@
 manage.tathagatapsc.in पर चलेगा। Page GitHub से, data Supabase (project: tathagata-academy, Mumbai) में।
 Phase 1: Login, Student, Teacher, Batch, Attendance, Fees (7 तारीख़ + ₹100 late fee), Active/Inactive, Trash/Restore, Undo/Redo, History, CSV download.
 Phase 1.5: Library — seat map, member (बाहर के student भी), ₹500/महीना fees, किताबें, issue/return, overdue list।
-Phase 1.6: Non-Teaching Staff — चपरासी/सफ़ाई/clerk/librarian/guard/driver, salary + advance का हिसाब। Salary सिर्फ़ Admin को दिखती है, teacher को नहीं।
+Phase 1.6: Non-Teaching Staff — चपरासी/सफ़ाई/clerk/librarian/guard/driver, salary + advance का हिसाब। Salary सिर्फ़ Principal को दिखती है, Admin/teacher को नहीं।
 Phase 1.7: Teaching + Non-Teaching attendance एक ही screen पर, एक ही Save से — हाज़िर/ग़ैरहाज़िर/छुट्टी/आधा दिन, महीने के हाज़िर दिन साथ में।
+Phase 1.8: Principal और Admin अलग-अलग — Principal को ज़्यादा rights (salary, settings, user, permanent delete, किसी का भी Undo), Admin रोज़ का काम। Attendance कोई भी login वाला ले सकता है।
 
 ## Setup — क्रम से (एक बार)
 
@@ -14,7 +15,7 @@ Phase 1.7: Teaching + Non-Teaching attendance एक ही screen पर, ए�
 3. `schema.sql` का पूरा content paste करो → **Run**
 4. "Success" आए तो तालिकाएँ, नियम (RLS) सब बन गए।
 
-### 2. अपना Admin login बनाओ
+### 2. अपना Principal login बनाओ
 1. Supabase → **Authentication → Users → Add user → Create new user**
 2. Email: अपना email, Password: मज़बूत password (note में रख लो, किसी को मत भेजो)
 3. "Auto Confirm User" चालू रखो → Create
@@ -22,7 +23,7 @@ Phase 1.7: Teaching + Non-Teaching attendance एक ही screen पर, ए�
 5. SQL Editor में यह चलाओ (UID और नाम बदलकर):
    ```sql
    insert into public.profiles (id, name, role)
-   values ('यहाँ-UID-paste-करो', 'Tathagata', 'admin');
+   values ('यहाँ-UID-paste-करो', 'Tathagata', 'principal');
    ```
 
 ### 3. Teacher का login (जब teacher जोड़ना हो)
@@ -48,12 +49,12 @@ Phase 1.7: Teaching + Non-Teaching attendance एक ही screen पर, ए�
 2. App में नीचे **Library** tab खोलो → सबसे ऊपर **कुल seat कितनी हैं** भरो → setting save करो (fees ₹500 और समय सुबह 6 – रात 1 पहले से भरा है, बदल सकते हो)
 3. Seat map में खाली (हरी) seat tap करके member जोड़ो, या "+ नया Member" से। Academy का student हो तो चुन लो, बाहर का हो तो खाली छोड़ दो।
 4. किताबें जोड़ो, फिर "किताब दो / वापस लो" से issue करो — वापस की तारीख़ 14 दिन बाद अपने आप आती है, बदल सकते हो। देर वाली किताबें overdue list में लाल दिखेंगी।
-5. Teacher library member/किताब देख सकता है, fees जमा और किताब issue/return कर सकता है; member/किताब जोड़ना-हटाना और setting सिर्फ़ Admin।
+5. Teacher library member/किताब देख सकता है, fees जमा और किताब issue/return कर सकता है; member/किताब जोड़ना Admin भी कर सकता है, हटाना और setting सिर्फ़ Principal।
 
 ### 6. Non-Teaching Staff चालू करो (Phase 1.6)
 1. Supabase → SQL Editor → `schema_staff.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
 2. App में **ज़्यादा → Non-Teaching Staff** → "+ नया Staff": नाम, पद (चपरासी/सफ़ाई/clerk/librarian/guard/driver — अपना पद भी लिख सकते हो), mobile, जुड़ने की तारीख़, महीने की salary।
-3. **Salary सिर्फ़ Admin को दिखेगी** — salary अलग तालिका में है, teacher/staff login को staff की list दिखेगी पर salary और salary payment बिल्कुल नहीं।
+3. **Salary सिर्फ़ Principal को दिखेगी** — salary अलग तालिका में है, Admin/teacher/staff login को staff की list दिखेगी पर salary और salary payment बिल्कुल नहीं।
 4. रोज़ की attendance नीचे Phase 1.7 वाले combined screen से लगती है।
 5. Salary/advance देते समय "Salary / Advance दो" से entry करो — receipt number अपने आप बनेगा, advance इस महीने की salary से घटकर बाकी रकम दिखेगी।
 6. Clerk/Librarian को login देना हो तो teacher जैसा ही: Authentication में user बनाओ, फिर SQL Editor में role `'staff'` रखकर profile बनाओ —
@@ -80,4 +81,23 @@ Phase 1.7: Teaching + Non-Teaching attendance एक ही screen पर, ए�
 1. Supabase → SQL Editor → `schema_teacher_attendance.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
 2. App में **ज़्यादा** tab सबसे ऊपर **Staff Attendance — Teaching + Non-Teaching** card है: तारीख़ चुनो, ऊपर Teacher, नीचे non-teaching staff — हाज़िर/ग़ैरहाज़िर/छुट्टी/**आधा दिन** tap करो, **एक ही Save** से दोनों save होंगे।
 3. हर नाम के नीचे इस महीने के हाज़िर दिन दिखते हैं (आधा दिन = 0.5)। Dashboard पर आज teacher+staff हाज़िर गिनती भी दिखती है।
-4. Attendance Admin या staff login (clerk) लगाएगा — **teacher अपनी attendance खुद नहीं लगा सकता**, सिर्फ़ देखेगा। ग़लती हो तो Undo से दोनों एक साथ वापस होंगे।
+4. Attendance **कोई भी login वाला** लगा सकता है — Principal, Admin, Teacher या Staff। ग़लती हो तो Undo से दोनों एक साथ वापस होंगे।
+
+### 8. Principal / Admin अलग-अलग (Phase 1.8)
+1. Supabase → SQL Editor → `schema_principal.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
+2. **अपने आप को Principal बनाओ** — यह न किया तो salary/settings दिखना बंद हो जाएगा, क्योंकि Admin के पास वह rights नहीं हैं:
+   ```sql
+   update public.profiles set role = 'principal' where name = 'Tathagata';
+   ```
+3. Admin का login बनाना हो तो teacher जैसा ही: Authentication में user बनाओ, फिर role `'admin'` रखकर profile बनाओ।
+
+| काम | Principal | Admin | Teacher | Staff |
+|---|---|---|---|---|
+| Student/Teacher/Staff/Batch जोड़ना-बदलना, Active/Inactive | ✅ | ✅ | — | — |
+| Fees जमा, Library member/किताब, किताब issue/return | ✅ | ✅ | अपने batch की fees, library fees/issue | library fees/issue |
+| Attendance (student + teacher + staff) | ✅ | ✅ | ✅ | ✅ |
+| Salary देखना/देना, advance | ✅ | — | — | — |
+| Settings (library seat/fees, fees नियम), CSV download | ✅ | — | — | — |
+| Login/user बनाना, role बदलना | ✅ | — (सिर्फ़ Active/Inactive) | — | — |
+| हटाओ (Trash) / Restore / permanent delete | ✅ | — (सिर्फ़ Inactive) | — | — |
+| Undo/Redo | किसी का भी | सिर्फ़ अपना | सिर्फ़ अपना | सिर्फ़ अपना |

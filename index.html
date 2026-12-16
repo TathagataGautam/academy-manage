@@ -254,7 +254,7 @@ a{color:var(--green2)}
     <div class="card">
       <h2>👥 Staff Attendance — Teaching + Non-Teaching</h2>
       <div id="combAttNotice"></div>
-      <p class="muted">Teacher और non-teaching staff की attendance एक साथ लगाओ, एक ही Save से दोनों save होंगी। Admin या staff login (clerk) लगा सकता है, teacher सिर्फ़ देखेगा।</p>
+      <p class="muted">Teacher और non-teaching staff की attendance एक साथ लगाओ, एक ही Save से दोनों save होंगी। कोई भी login वाला — Principal, Admin, Teacher या Staff — attendance लगा सकता है।</p>
       <label>तारीख़</label><input id="combAttDate" type="date">
       <h2 style="margin-top:16px">🎓 Teaching Staff (Teacher)</h2>
       <div id="teacherAttList" style="margin-top:6px"></div>
@@ -311,7 +311,7 @@ a{color:var(--green2)}
         <label>Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए, Supabase Auth में बनाया हुआ)</label>
         <input id="staffEmail" type="email">
         <div id="staffSalaryBox">
-          <label>महीने की salary (₹) — यह सिर्फ़ Admin को दिखेगी</label>
+          <label>महीने की salary (₹) — यह सिर्फ़ Principal को दिखेगी</label>
           <input id="staffSalary" inputmode="numeric">
         </div>
         <div class="row"><button class="btn" id="staffSave">Save</button>
@@ -321,7 +321,7 @@ a{color:var(--green2)}
 
       <div id="staffPayBox">
         <h2 style="margin-top:18px">Salary / Advance दो</h2>
-        <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है।</p>
+        <p class="muted">यह हिस्सा सिर्फ़ Principal को दिखता है, Admin को भी नहीं।</p>
         <label>Staff</label><select id="staffPayStaff"></select>
         <div class="row">
           <div><label>किस महीने की</label><input id="staffPayMonth" type="month"></div>
@@ -360,9 +360,9 @@ a{color:var(--green2)}
         <div class="err" id="batchErr"></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card hidden" id="settingsCard">
       <h2>Settings / Data</h2>
-      <p class="muted">Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।</p>
+      <p class="muted">यह हिस्सा सिर्फ़ Principal को दिखता है। Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।</p>
       <div class="row">
         <button class="btn ghost small" data-csv="students">Student CSV</button>
         <button class="btn ghost small" data-csv="fees_payments">Fees CSV</button>
@@ -491,10 +491,10 @@ $("logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(
 
 async function afterLogin(user) {
   const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).single();
-  if (!prof) { $("loginErr").textContent = "तुम्हारा profile नहीं बना है — Admin से कहो।"; await sb.auth.signOut(); return; }
-  if (!prof.active) { $("loginErr").textContent = "तुम्हारा login बंद है — Admin से कहो।"; await sb.auth.signOut(); return; }
+  if (!prof) { $("loginErr").textContent = "तुम्हारा profile नहीं बना है — Principal से कहो।"; await sb.auth.signOut(); return; }
+  if (!prof.active) { $("loginErr").textContent = "तुम्हारा login बंद है — Principal से कहो।"; await sb.auth.signOut(); return; }
   me = prof;
-  $("whoName").textContent = me.name + (me.role === "admin" ? " (Admin)" : me.role === "staff" ? " (Staff)" : " (Teacher)");
+  $("whoName").textContent = me.name + " (" + roleLabel(me.role) + ")";
   $("logoutBtn").classList.remove("hidden");
   $("view-login").classList.add("hidden");
   $("bottomNav").classList.remove("hidden");
@@ -503,6 +503,7 @@ async function afterLogin(user) {
   $("combAttDate").value = today(); $("staffPayDate").value = today(); $("staffPayMonth").value = thisMonth();
   $("issueDate").value = today();
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
+  $("settingsCard").classList.toggle("hidden", !isPrincipal());
   showView("dashboard");
   await refreshAll();
 }
@@ -538,7 +539,7 @@ async function refreshAll() {
   const st = await sb.from("staff").select("*").order("name");
   staffReady = !st.error;
   staff = st.data || [];
-  if (staffReady && isAdmin()) {   // salary सिर्फ़ Admin के लिए load होती है
+  if (staffReady && isPrincipal()) {   // salary सिर्फ़ Principal के लिए load होती है, Admin को भी नहीं
     const [sp, pay] = await Promise.all([
       sb.from("staff_private").select("*").is("deleted_at", null),
       sb.from("staff_payments").select("*").is("deleted_at", null)
@@ -553,7 +554,9 @@ async function refreshAll() {
   renderAttendance(); renderFeeForm(); renderLibrary(); renderDashboard();
 }
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
-const isAdmin = () => me && me.role === "admin";
+const isPrincipal = () => me && me.role === "principal";
+const isAdmin = () => me && (me.role === "principal" || me.role === "admin"); // Principal >= Admin, roz ka kaam dono
+const roleLabel = r => ({principal:"Principal", admin:"Admin", teacher:"Teacher", staff:"Staff"})[r] || r;
 
 // ---------- Dashboard ----------
 async function renderDashboard() {
@@ -627,10 +630,10 @@ function renderStudents() {
       <div class="sub">${esc(batchName(s.batch_id))}${s.class_name ? " · " + esc(s.class_name) : ""}${s.mobile ? " · " + esc(s.mobile) : ""}</div>
     </div><div class="row" style="flex:0 0 auto">
       ${s.deleted_at
-        ? `<button class="btn small" onclick="restoreStudent('${s.id}')">Restore</button>`
+        ? (isPrincipal() ? `<button class="btn small" onclick="restoreStudent('${s.id}')">Restore</button>` : "")
         : `<button class="btn small ghost" onclick="editStudent('${s.id}')">बदलो</button>
            <button class="btn small ${s.active ? "amber" : ""}" onclick="toggleStudent('${s.id}')">${s.active ? "Inactive" : "Active"}</button>
-           ${isAdmin() ? `<button class="btn small danger" onclick="deleteStudent('${s.id}')">हटाओ</button>` : ""}`}
+           ${isPrincipal() ? `<button class="btn small danger" onclick="deleteStudent('${s.id}')">हटाओ</button>` : ""}`}
     </div></div>`).join("")
     : '<p class="muted">कोई student नहीं मिला।</p>';
   $("stuAddBtn").style.display = isAdmin() ? "" : "none";
@@ -819,7 +822,7 @@ async function renderTeachers() {
       ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
         <button class="btn small ghost" onclick="editTeacher('${t.id}')">बदलो</button>
         <button class="btn small ${t.active ? "amber" : ""}" onclick="toggleTeacher('${t.id}')">${t.active ? "Inactive" : "Active"}</button>
-        <button class="btn small danger" onclick="deleteTeacher('${t.id}')">हटाओ</button></div>` : ""}
+        ${isPrincipal() ? `<button class="btn small danger" onclick="deleteTeacher('${t.id}')">हटाओ</button>` : ""}</div>` : ""}
     </div>`;
   }).join("") : '<p class="muted">कोई teacher नहीं है।</p>';
   $("teaAddBtn").style.display = isAdmin() ? "" : "none";
@@ -847,7 +850,7 @@ $("teaSave").onclick = async () => {
   if (!name) return $("teaErr").textContent = "नाम ज़रूरी है।";
   const email = $("teaEmail").value.trim() || null;
   let profileId = null;
-  if (email) { // Auth user का profile email से जोड़ो (profile admin पहले बनाता है — README देखो)
+  if (email) { // Auth user का profile email से जोड़ो (profile Principal पहले बनाता है — README देखो)
     const { data: profs } = await sb.from("profiles").select("id,name,role");
     // email profiles में नहीं रहता; नाम से मिलान की कोशिश, न मिले तो बाद में जोड़ना होगा
     const match = (profs || []).find(p => p.role === "teacher" && p.name === name);
@@ -893,7 +896,7 @@ window.deleteTeacher = async id => {
 // ---------- Non-Teaching Staff ----------
 const staffName = id => (staff.find(x => x.id === id) || {}).name || "—";
 const staffSalary = id => Number(staffPrivate[id]?.monthly_salary ?? 0);
-const canMarkStaffAtt = () => isAdmin() || (me && me.role === "staff");
+const canMarkStaffAtt = () => !!me; // attendance koi bhi login wala le sakta hai
 
 function renderStaff() {
   if (!me) return;
@@ -911,18 +914,18 @@ function renderStaff() {
     <div class="item"><div>
       <div class="name">${esc(x.name)} <span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>
       ${x.post ? `<span class="badge">${esc(x.post)}</span>` : ""}</div>
-      <div class="sub">${x.mobile ? esc(x.mobile) + " · " : ""}${x.joining_date ? "जुड़ा " + esc(x.joining_date) : ""}${isAdmin() && staffSalary(x.id) ? " · salary ₹" + staffSalary(x.id).toLocaleString("en-IN") + "/महीना" : ""}</div>
+      <div class="sub">${x.mobile ? esc(x.mobile) + " · " : ""}${x.joining_date ? "जुड़ा " + esc(x.joining_date) : ""}${isPrincipal() && staffSalary(x.id) ? " · salary ₹" + staffSalary(x.id).toLocaleString("en-IN") + "/महीना" : ""}</div>
     </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
       ${x.deleted_at
-        ? `<button class="btn small" onclick="restoreStaff('${x.id}')">Restore</button>`
+        ? (isPrincipal() ? `<button class="btn small" onclick="restoreStaff('${x.id}')">Restore</button>` : "")
         : `<button class="btn small ghost" onclick="editStaff('${x.id}')">बदलो</button>
            <button class="btn small ${x.active ? "amber" : ""}" onclick="toggleStaff('${x.id}')">${x.active ? "Inactive" : "Active"}</button>
-           <button class="btn small danger" onclick="deleteStaff('${x.id}')">हटाओ</button>`}
+           ${isPrincipal() ? `<button class="btn small danger" onclick="deleteStaff('${x.id}')">हटाओ</button>` : ""}` }
     </div>` : ""}</div>`).join("")
     : '<p class="muted">कोई staff नहीं मिला।</p>';
   $("staffAddBtn").style.display = isAdmin() ? "" : "none";
-  $("staffSalaryBox").style.display = isAdmin() ? "" : "none";
-  $("staffPayBox").style.display = isAdmin() ? "" : "none";
+  $("staffSalaryBox").style.display = isPrincipal() ? "" : "none";
+  $("staffPayBox").style.display = isPrincipal() ? "" : "none";
   renderStaffPay();
 }
 $("staffSearch").oninput = renderStaff;
@@ -950,7 +953,7 @@ $("staffSave").onclick = async () => {
   if (!name) return $("staffErr").textContent = "नाम ज़रूरी है।";
   const email = $("staffEmail").value.trim() || null;
   let profileId = null;
-  if (email) { // teacher जैसा ही: profile नाम से मिलान (profile admin पहले बनाता है — README देखो)
+  if (email) { // teacher जैसा ही: profile नाम से मिलान (profile Principal पहले बनाता है — README देखो)
     const { data: profs } = await sb.from("profiles").select("id,name,role");
     const match = (profs || []).find(p => p.role === "staff" && p.name === name);
     if (match) profileId = match.id;
@@ -967,10 +970,10 @@ $("staffSave").onclick = async () => {
   if (error) return $("staffErr").textContent = error.message;
   await logAction(id ? "update" : "insert", "staff", after.id,
     (id ? "Staff बदला: " : "Staff जोड़ा: ") + name + (rec.post ? " (" + rec.post + ")" : ""), before, after);
-  // Salary अलग admin-only table में
+  // Salary अलग principal-only table में
   const salary = Number($("staffSalary").value || 0);
   const beforePriv = staffPrivate[after.id] || null;
-  if (isAdmin() && salary !== staffSalary(after.id)) {
+  if (isPrincipal() && salary !== staffSalary(after.id)) {
     const { data: privAfter, error: privErr } = await sb.from("staff_private")
       .upsert({ staff_id: after.id, monthly_salary: salary, deleted_at: null,
                 updated_at: new Date().toISOString() }).select().single();
@@ -1011,7 +1014,7 @@ window.restoreStaff = async id => {
 };
 
 // Combined attendance — Teaching (teacher) + Non-Teaching (staff) एक साथ।
-// Admin या staff login (clerk) लगाएगा; teacher अपनी attendance खुद नहीं लगाएगा, सिर्फ़ देखेगा।
+// Attendance koi bhi login wala (Principal/Admin/Teacher/Staff) le sakta hai.
 const ATT_OPTS = [["present","p","हाज़िर"],["absent","a","ग़ैरहाज़िर"],["leave","l","छुट्टी"],["half_day","h","आधा दिन"]];
 const attDays = rows => {  // id -> हाज़िर दिन, आधा दिन = 0.5
   const m = {};
@@ -1134,7 +1137,7 @@ $("combAttSave").onclick = async () => {
   renderCombinedAttendance(); renderDashboard();
 };
 
-// Salary / advance — सिर्फ़ Admin
+// Salary / advance — सिर्फ़ Principal
 function staffMonthRows(month) {
   return staff.filter(x => x.active && !x.deleted_at).map(x => {
     const pays = staffPayments.filter(p => p.staff_id === x.id && p.month === month);
@@ -1145,7 +1148,7 @@ function staffMonthRows(month) {
   });
 }
 function renderStaffPay() {
-  if (!isAdmin()) return;
+  if (!isPrincipal()) return;
   const active = staff.filter(x => x.active && !x.deleted_at);
   const cur = $("staffPayStaff").value;
   $("staffPayStaff").innerHTML = active.map(x =>
@@ -1262,12 +1265,12 @@ function renderLibrary() {
     <div class="stat"><b>${active.length}</b><span>Active member</span></div>
     <div class="stat"><b>₹${Number(libSettings?.fee_amount ?? 500).toLocaleString("en-IN")}</b><span>महीने की fees</span></div>
     <div class="stat"><b style="font-size:15px;padding-top:6px">${esc(libSettings?.timing || "सुबह 6 – रात 1")}</b><span>Library समय</span></div>`;
-  if (isAdmin()) {
+  if (isPrincipal()) {
     $("libSettingsBox").classList.remove("hidden");
     if (document.activeElement !== $("libTotalSeats")) $("libTotalSeats").value = total ?? "";
     $("libFeeAmt").value = libSettings?.fee_amount ?? 500;
     $("libTiming").value = libSettings?.timing || "सुबह 6 बजे – रात 1 बजे";
-  }
+  } else $("libSettingsBox").classList.add("hidden");
   // Seat map
   if (!total) {
     $("seatMap").innerHTML = '<p class="muted">पहले ऊपर कुल seat कितनी हैं, वह भरकर save करो — फिर seat map दिखेगा।</p>';
@@ -1315,10 +1318,10 @@ function renderLibMembers() {
       <div class="sub">${m.mobile ? esc(m.mobile) + " · " : ""}₹${Number(m.fee_amount).toLocaleString("en-IN")}/महीना · शुरू ${esc(m.start_date || "")}${m.student_id ? " · academy student" : " · बाहर से"}</div>
     </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
       ${m.deleted_at
-        ? `<button class="btn small" onclick="restoreLibMember('${m.id}')">Restore</button>`
+        ? (isPrincipal() ? `<button class="btn small" onclick="restoreLibMember('${m.id}')">Restore</button>` : "")
         : `<button class="btn small ghost" onclick="editLibMember('${m.id}')">बदलो</button>
            <button class="btn small ${m.active ? "amber" : ""}" onclick="toggleLibMember('${m.id}')">${m.active ? "Inactive" : "Active"}</button>
-           <button class="btn small danger" onclick="deleteLibMember('${m.id}')">हटाओ</button>`}
+           ${isPrincipal() ? `<button class="btn small danger" onclick="deleteLibMember('${m.id}')">हटाओ</button>` : ""}` }
     </div>` : ""}</div>`).join("")
     : '<p class="muted">कोई member नहीं मिला।</p>';
   $("libAddBtn").style.display = isAdmin() ? "" : "none";
@@ -1452,7 +1455,7 @@ function renderBooks() {
       <div class="sub">${esc(b.author || "")}${b.category ? " · " + esc(b.category) : ""} · कुल ${b.copies} copy</div></div>
       ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
         <button class="btn small ghost" onclick="editBook('${b.id}')">बदलो</button>
-        <button class="btn small danger" onclick="deleteBook('${b.id}')">हटाओ</button></div>` : ""}
+        ${isPrincipal() ? `<button class="btn small danger" onclick="deleteBook('${b.id}')">हटाओ</button>` : ""}</div>` : ""}
     </div>`;
   }).join("") : '<p class="muted">कोई किताब नहीं है — पहली किताब जोड़ो।</p>';
   $("bookAddBtn").style.display = isAdmin() ? "" : "none";
@@ -1552,12 +1555,12 @@ async function renderHistory() {
     <div class="item"><div>
       <div class="name" style="font-size:14px">${esc(r.description || r.action)}</div>
       <div class="sub">${esc(r.actor_name || "")} · ${new Date(r.created_at).toLocaleString("hi-IN")}${r.undone ? " · वापस किया गया" : ""}</div>
-    </div><button class="btn small ghost" onclick="undoFromHistory('${r.id}')">${r.undone ? "Redo" : "Undo"}</button></div>`).join("")
+    </div>${(isPrincipal() || r.actor === me.id) ? `<button class="btn small ghost" onclick="undoFromHistory('${r.id}')">${r.undone ? "Redo" : "Undo"}</button>` : ""}</div>`).join("")
     : '<p class="muted">अभी कोई history नहीं है।</p>';
 }
 window.undoFromHistory = undoFromHistory;
 document.querySelectorAll("[data-csv]").forEach(btn => btn.onclick = async () => {
-  if (!isAdmin()) return toast("Data download सिर्फ़ Admin कर सकता है।");
+  if (!isPrincipal()) return toast("Data download सिर्फ़ Principal कर सकता है।");
   const table = btn.dataset.csv;
   const { data, error } = await sb.from(table).select("*");
   if (error) return toast(error.message);
