@@ -123,3 +123,14 @@ Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent dele
 1. Supabase SQL Editor me `schema_students_extra.sql` Run karo.
 2. Phir `import_students.sql` chalao — file badi hai, isliye 4 hisso me baanti hai (batch wala hissa + Hissa 1/4 se 4/4). Ek-ek hissa paste karke Run kar sakte ho, ya poori file ek saath.
 3. Dobara chalane par admission_no se duplicate nahi hoga.
+
+### 11. Hisab — Session + Income + Expense (16 Dec 2026)
+1. Supabase → SQL Editor → `schema_hisab.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)। पहला current session (April–March, जैसे 2026-27) अपने आप बन जाएगा।
+2. App में **ज़्यादा → 🧾 हिसाब — Income / Expense** सबसे ऊपर है (सिर्फ़ Admin + Principal को दिखता है; Teacher/Staff को बिल्कुल नहीं)।
+3. **Income:** Fees और Library fees की income अपने आप जुड़ती है (जमा की तारीख़ के महीने में)। Admission/पुरानी fees/और आमदनी **Income जोड़ो** से details के साथ डालो — fees/library वाली income दोबारा manual मत डालो, दोहरी गिनती होगी।
+4. **Expense जोड़ो:** तारीख़, category (rent/salary/electricity/internet/printing/other या अपना लिखा), रकम, किसे दिया, तरीका, note। **Expense देखो** में महीने + category से छाँटो, खोजो; category-wise total ऊपर दिखता है।
+5. **Permanent ख़र्चा:** kiraya/bijli/internet जैसा हर महीने का ख़र्चा एक बार लिखो (नाम, रकम, महीने की तारीख़ 1–28)। हर महीने **"इस महीने के permanent ख़र्चे जोड़ो"** एक tap — सबकी entry बन जाएगी, दोबारा tap पर duplicate नहीं होगा। बंद किया हुआ ख़र्चा आगे नहीं जुड़ेगा।
+6. **Salary का ख़र्चा सिर्फ़ Admin को:** staff salary/advance अपने आप ख़र्चे में जुड़ता है, सिर्फ़ Admin की screen पर। Salary category का expense/permanent ख़र्चा भी सिर्फ़ Admin जोड़/देख सकता है; Principal बाकी हिसाब देख और जोड़ सकता है, पर salary नहीं।
+7. **सार:** चुने महीने की income, ख़र्चा, **बचत** ऊपर दिखती है; नीचे **साल का हिसाब** महीने-wise table + पूरे साल का total।
+8. **New Session (सिर्फ़ Admin):** हिसाब card के नीचे नाम + शुरू/ख़त्म तारीख़ देकर नया session शुरू करो — पुराना बंद हो जाएगा, उसका हिसाब वैसा ही रहेगा, नई entry नए session में जाएगी। ऊपर Session चुनकर किसी भी session का हिसाब देख सकते हो। Student promote/batch बदलना session शुरू करते समय का अगला हिस्सा है (plan 12.8 में लिखा है)।
+9. ग़लती हो तो हर entry पर Undo/History; हटाना सिर्फ़ Admin। Income/Expense CSV Settings से download होता है।

@@ -284,6 +284,103 @@ a{color:var(--green2)}
 
   <!-- MORE -->
   <section id="view-more" class="hidden">
+    <div class="card hidden" id="hisabCard">
+      <h2>🧾 हिसाब — Income / Expense</h2>
+      <div id="hisabNotice"></div>
+      <div class="row">
+        <div><label>Session</label><select id="hisabSession"></select></div>
+        <div><label>महीना</label><input id="hisabMonth" type="month"></div>
+      </div>
+      <div class="stats" id="hisabStats" style="margin-top:10px"></div>
+      <div id="hisabBreakdown" class="muted" style="margin-top:6px"></div>
+      <p class="muted">Fees और Library fees की income अपने आप जुड़ती है। नीचे सिर्फ़ वो income जोड़ो जो fees/library से अलग आई हो (admission, पुरानी fees वगैरह) — वरना दोहरी गिनती होगी।</p>
+
+      <h2 style="margin-top:16px">Income जोड़ो</h2>
+      <input type="hidden" id="incId">
+      <div class="row">
+        <div><label>तारीख़</label><input id="incDate" type="date"></div>
+        <div><label>Category</label><select id="incCategory">
+          <option value="admission">Admission</option>
+          <option value="fees">Fees (manual)</option>
+          <option value="library">Library (manual)</option>
+          <option value="other" selected>और आमदनी</option></select></div>
+        <div><label>रकम (₹)</label><input id="incAmt" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label>तरीका</label><select id="incMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select></div>
+        <div><label>Note</label><input id="incNote" placeholder="जैसे admission fees, किताब बिक्री…"></div>
+      </div>
+      <div class="row"><button class="btn" id="incSave">Income Save करो</button>
+      <button class="btn ghost hidden" id="incCancel">रद्द</button></div>
+      <div class="err" id="incErr"></div>
+      <div id="incList" style="margin-top:8px"></div>
+
+      <h2 style="margin-top:16px">Expense जोड़ो</h2>
+      <input type="hidden" id="expId">
+      <div class="row">
+        <div><label>तारीख़</label><input id="expDate" type="date"></div>
+        <div><label>Category</label><input id="expCategory" list="expCatList" placeholder="जैसे rent, bijli…">
+          <datalist id="expCatList">
+            <option value="rent">Kiraya</option><option value="salary">Salary</option>
+            <option value="electricity">Bijli</option><option value="internet">Internet</option>
+            <option value="printing">Printing</option><option value="other">और</option>
+          </datalist></div>
+        <div><label>रकम (₹)</label><input id="expAmt" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label>किसे दिया</label><input id="expPaidTo"></div>
+        <div><label>तरीका</label><select id="expMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select></div>
+        <div><label>Note</label><input id="expNote"></div>
+      </div>
+      <div class="row"><button class="btn" id="expSave">Expense Save करो</button>
+      <button class="btn ghost hidden" id="expCancel">रद्द</button></div>
+      <div class="err" id="expErr"></div>
+
+      <h2 style="margin-top:16px">Expense देखो</h2>
+      <div class="row">
+        <div><label>Category से छाँटो</label><select id="expFilterCat"><option value="">सब category</option></select></div>
+        <div><label>खोजो</label><input id="expSearch" placeholder="नाम / note / category…"></div>
+      </div>
+      <div id="expCatSummary" class="muted" style="margin-top:6px"></div>
+      <div id="expList" style="margin-top:8px"></div>
+
+      <h2 style="margin-top:16px">Permanent ख़र्चा (हर महीने वाला)</h2>
+      <p class="muted">Kiraya, bijli, internet जैसा हर महीने का ख़र्चा यहाँ एक बार लिख दो। फिर हर महीने एक tap से सबकी entry बन जाएगी — duplicate नहीं होगा।</p>
+      <input type="hidden" id="recId">
+      <div class="row">
+        <div><label>नाम *</label><input id="recName" placeholder="जैसे Academy का kiraya"></div>
+        <div><label>Category</label><input id="recCategory" list="expCatList" placeholder="rent"></div>
+      </div>
+      <div class="row">
+        <div><label>रकम (₹)</label><input id="recAmt" inputmode="numeric"></div>
+        <div><label>महीने की तारीख़ (1–28)</label><input id="recDay" inputmode="numeric" placeholder="1"></div>
+        <div><label>किसे दिया</label><input id="recPaidTo"></div>
+      </div>
+      <div class="row"><button class="btn" id="recSave">Permanent ख़र्चा Save करो</button>
+      <button class="btn ghost hidden" id="recCancel">रद्द</button></div>
+      <div class="err" id="recErr"></div>
+      <div id="recList" style="margin-top:8px"></div>
+      <button class="btn" id="recGenerate" style="width:100%">इस महीने के permanent ख़र्चे जोड़ो</button>
+
+      <h2 style="margin-top:16px">साल / Session का हिसाब</h2>
+      <div class="row">
+        <div><label>साल</label><input id="hisabYear" inputmode="numeric" placeholder="2026"></div>
+      </div>
+      <div id="hisabYearly" style="margin-top:8px"></div>
+
+      <div id="sessionAdminBox" class="hidden">
+        <h2 style="margin-top:16px">New Session (सिर्फ़ Admin)</h2>
+        <p class="muted">नया session शुरू करने पर पुराना session बंद हो जाएगा, उसका हिसाब वैसा ही रहेगा। नई entry नए session में जाएगी।</p>
+        <div class="row">
+          <div><label>Session का नाम</label><input id="sesName" placeholder="जैसे 2027-28"></div>
+          <div><label>शुरू तारीख़</label><input id="sesStart" type="date"></div>
+          <div><label>ख़त्म तारीख़</label><input id="sesEnd" type="date"></div>
+        </div>
+        <button class="btn" id="sesSave">नया Session शुरू करो</button>
+        <div class="err" id="sesErr"></div>
+        <div id="sesList" style="margin-top:8px"></div>
+      </div>
+    </div>
     <div class="card">
       <h2>👥 Staff Attendance — Teaching + Non-Teaching</h2>
       <div id="combAttNotice"></div>
@@ -412,6 +509,8 @@ a{color:var(--green2)}
         <button class="btn ghost small" data-csv="staff_payments">Salary CSV</button>
         <button class="btn ghost small" data-csv="teacher_attendance">Teacher Attendance CSV</button>
         <button class="btn ghost small" data-csv="staff_attendance">Staff Attendance CSV</button>
+        <button class="btn ghost small" data-csv="income_entries">Income CSV</button>
+        <button class="btn ghost small" data-csv="expenses">Expense CSV</button>
       </div>
     </div>
     <div class="card"><h2>History (किसने, कब, क्या)</h2><div id="historyList"></div></div>
@@ -438,7 +537,8 @@ let me = null;             // profile {id,name,role,active}
 let batches = [], students = [], teachers = [];
 let libMembers = [], libPayments = [], books = [], bookIssues = [], libSettings = null, libReady = false;
 let staff = [], staffPrivate = {}, staffPayments = [], staffReady = false;
-let profiles = [];         // user management (sirf Admin ko dikhta hai)
+let profiles = [];
+let sessions = [], incomeEntries = [], expenses = [], recurringExpenses = [], hisabFees = [], hisabReady = false;         // user management (sirf Admin ko dikhta hai)
 let staffFilterVal = "active";
 let staffAttState = {};    // staff_id -> status
 let teacherAttState = {};  // teacher_id -> status
@@ -478,6 +578,11 @@ async function applyReverse(row, redo) {
         else await sb.from(t).upsert(rec);
       }
     }
+    return;
+  }
+  if (Array.isArray(from) && !to) {  // bulk insert का undo = सब soft-delete
+    for (const rec of from)
+      await sb.from(tbl).update({deleted_at: new Date().toISOString()}).eq("id", rec.id);
     return;
   }
   if (Array.isArray(to)) {           // attendance batch-save जैसा bulk
@@ -597,6 +702,8 @@ async function afterLogin(user) {
   $("libPayDate").value = today(); $("libPayMonth").value = thisMonth();
   $("combAttDate").value = today(); $("staffPayDate").value = today(); $("staffPayMonth").value = thisMonth();
   $("issueDate").value = today();
+  $("hisabMonth").value = thisMonth(); $("hisabYear").value = today().slice(0,4);
+  $("incDate").value = today(); $("expDate").value = today();
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
   $("settingsCard").classList.toggle("hidden", !isSuperAdmin());
   $("userCard").classList.toggle("hidden", !isSuperAdmin());
@@ -610,7 +717,7 @@ function showView(v) {
     b.classList.toggle("on", b.dataset.view === v));
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
-  if (v === "more") { renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); }
+  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); }
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
@@ -649,9 +756,22 @@ async function refreshAll() {
     const pr = await sb.from("profiles").select("*").order("name");
     profiles = pr.data || [];
   } else profiles = [];
+  if (isAdmin()) {   // hisab sirf Admin + Principal; salary expense RLS se sirf Admin ko
+    const [ses, inc, exp, rec, hf] = await Promise.all([
+      sb.from("sessions").select("*").is("deleted_at", null).order("start_date", {ascending:false}),
+      sb.from("income_entries").select("*").order("date", {ascending:false}).limit(500),
+      sb.from("expenses").select("*").order("date", {ascending:false}).limit(500),
+      sb.from("recurring_expenses").select("*").order("name"),
+      sb.from("fees_payments").select("amount_paid,paid_on,month").is("deleted_at", null).limit(2000),
+    ]);
+    hisabReady = !ses.error && !inc.error && !exp.error && !rec.error;
+    sessions = ses.data || []; incomeEntries = inc.data || [];
+    expenses = exp.data || []; recurringExpenses = rec.data || [];
+    hisabFees = hf.data || [];
+  } else { hisabReady = false; sessions = []; incomeEntries = []; expenses = []; recurringExpenses = []; hisabFees = []; }
   fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches(); renderStaff(); renderUsers();
   renderCombinedAttendance();
-  renderAttendance(); renderFeeForm(); renderLibrary(); renderDashboard();
+  renderAttendance(); renderFeeForm(); renderLibrary(); renderHisab(); renderDashboard();
 }
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
 const isSuperAdmin = () => me && me.role === "admin"; // Admin sabse upar: salary, settings, delete, user/role rights
@@ -1706,6 +1826,316 @@ window.saveUser = async id => {
     u, after);
   await refreshAll(); toast("Rights save हो गए", true);
 };
+
+// ---------- Hisab: Session + Income + Expense ----------
+const inr = n => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
+const expCatLabel = c => ({rent:"Kiraya", salary:"Salary", electricity:"Bijli",
+  internet:"Internet", printing:"Printing", other:"और"}[c] || c);
+const incCatLabel = c => ({fees:"Fees (manual)", library:"Library (manual)",
+  admission:"Admission", other:"और आमदनी"}[c] || c);
+const currentSession = () => sessions.find(s => s.is_current && !s.deleted_at) || null;
+const selSession = () => sessions.find(s => s.id === $("hisabSession").value) || currentSession();
+function inSession(dateStr, ses) {
+  if (!ses || !dateStr) return true;
+  if (ses.start_date && dateStr < ses.start_date) return false;
+  if (ses.end_date && dateStr > ses.end_date) return false;
+  return true;
+}
+// Ek mahine ka poora hisab: auto fees + auto library + manual income,
+// kharcha = expenses + staff salary (salary sirf Admin ke paas load hoti hai)
+function hisabMonth(month, ses) {
+  const feesInc = hisabFees.filter(f => (f.paid_on || "").slice(0,7) === month && inSession(f.paid_on, ses))
+    .reduce((a,f) => a + Number(f.amount_paid), 0);
+  const libInc = libPayments.filter(p => (p.paid_on || "").slice(0,7) === month && inSession(p.paid_on, ses))
+    .reduce((a,p) => a + Number(p.amount), 0);
+  const manualInc = incomeEntries.filter(e => !e.deleted_at && (e.date || "").slice(0,7) === month
+      && (!ses || !e.session_id || e.session_id === ses.id))
+    .reduce((a,e) => a + Number(e.amount), 0);
+  const expRows = expenses.filter(e => !e.deleted_at && (e.date || "").slice(0,7) === month
+      && (!ses || !e.session_id || e.session_id === ses.id));
+  const expTotal = expRows.reduce((a,e) => a + Number(e.amount), 0);
+  const salaryExp = isSuperAdmin()
+    ? staffPayments.filter(p => (p.paid_on || "").slice(0,7) === month && inSession(p.paid_on, ses))
+        .reduce((a,p) => a + Number(p.amount), 0)
+    : 0;
+  const income = feesInc + libInc + manualInc;
+  const kharcha = expTotal + salaryExp;
+  return { feesInc, libInc, manualInc, income, expRows, expTotal, salaryExp, kharcha, bachat: income - kharcha };
+}
+function renderHisab() {
+  const card = $("hisabCard");
+  if (!card) return;
+  card.classList.toggle("hidden", !isAdmin());   // Teacher/Staff ko hisab nahi
+  if (!isAdmin()) return;
+  $("sessionAdminBox").classList.toggle("hidden", !isSuperAdmin());
+  if (!hisabReady) {
+    $("hisabNotice").innerHTML = '<p class="muted">⚠️ Hisab चालू नहीं हुआ है — Supabase SQL Editor में <b>schema_hisab.sql</b> Run करना बाकी है।</p>';
+    return;
+  }
+  $("hisabNotice").innerHTML = "";
+  // Session select
+  const curSesVal = $("hisabSession").value;
+  $("hisabSession").innerHTML = sessions.filter(s => !s.deleted_at)
+    .map(s => `<option value="${s.id}">${esc(s.name)}${s.is_current ? " (चल रहा है)" : ""}</option>`).join("")
+    || '<option value="">कोई session नहीं</option>';
+  if (sessions.some(s => s.id === curSesVal)) $("hisabSession").value = curSesVal;
+  else if (currentSession()) $("hisabSession").value = currentSession().id;
+  const ses = selSession();
+  const month = $("hisabMonth").value || thisMonth();
+  const h = hisabMonth(month, ses);
+  $("hisabStats").innerHTML = `
+    <div class="stat"><b>${inr(h.income)}</b><span>इस महीने income</span></div>
+    <div class="stat"><b>${inr(h.kharcha)}</b><span>इस महीने ख़र्चा</span></div>
+    <div class="stat"><b>${inr(h.bachat)}</b><span>बचत</span></div>`;
+  $("hisabBreakdown").innerHTML =
+    `Income: Fees ${inr(h.feesInc)} · Library ${inr(h.libInc)} · Manual ${inr(h.manualInc)}<br>` +
+    `ख़र्चा: Expense ${inr(h.expTotal)}${isSuperAdmin() ? " · Staff salary/advance " + inr(h.salaryExp) : " (salary का ख़र्चा सिर्फ़ Admin को दिखता है)"}` +
+    (ses ? `<br>Session: ${esc(ses.name)}${ses.start_date ? " (" + esc(ses.start_date) + " से" + (ses.end_date ? " " + esc(ses.end_date) + " तक" : "") + ")" : ""}` : "");
+  renderIncomeList(month, ses);
+  renderExpenseList(month, ses, h);
+  renderRecurringList(month);
+  renderYearly(ses);
+  renderSessionList();
+}
+function renderIncomeList(month, ses) {
+  const rows = incomeEntries.filter(e => !e.deleted_at && (e.date || "").slice(0,7) === month
+    && (!ses || !e.session_id || e.session_id === ses.id));
+  $("incList").innerHTML = rows.length ? rows.map(e => `
+    <div class="item"><div>
+      <div class="name">${esc(incCatLabel(e.category))} · ${inr(e.amount)}</div>
+      <div class="sub">${esc(e.date)} · ${esc(e.method)}${e.note ? " · " + esc(e.note) : ""}</div>
+    </div><div class="row" style="flex:0 0 auto">
+      <button class="btn small ghost" onclick="editIncome('${e.id}')">बदलो</button>
+      ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteHisabEntry('income_entries','${e.id}')">हटाओ</button>` : ""}
+    </div></div>`).join("")
+    : '<p class="muted">इस महीने कोई manual income नहीं है। Fees/Library की income ऊपर अपने आप जुड़ी है।</p>';
+}
+function renderExpenseList(month, ses, h) {
+  // Category filter ke option
+  const cats = [...new Set(expenses.filter(e => !e.deleted_at).map(e => e.category))].sort();
+  const curCat = $("expFilterCat").value;
+  $("expFilterCat").innerHTML = '<option value="">सब category</option>' +
+    cats.map(c => `<option value="${esc(c)}">${esc(expCatLabel(c))}</option>`).join("");
+  if (cats.includes(curCat)) $("expFilterCat").value = curCat;
+  // Category-wise total (chune hue mahine ka)
+  const byCat = {};
+  h.expRows.forEach(e => byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount));
+  $("expCatSummary").innerHTML = Object.keys(byCat).length
+    ? "Category-wise ख़र्चा: " + Object.entries(byCat).sort((a,b) => b[1]-a[1])
+        .map(([c,v]) => `${esc(expCatLabel(c))} ${inr(v)}`).join(" · ")
+    : "";
+  const q = $("expSearch").value.trim().toLowerCase();
+  const rows = h.expRows.filter(e =>
+    (!$("expFilterCat").value || e.category === $("expFilterCat").value) &&
+    (!q || (e.paid_to || "").toLowerCase().includes(q) || (e.note || "").toLowerCase().includes(q)
+      || expCatLabel(e.category).toLowerCase().includes(q) || e.category.toLowerCase().includes(q)));
+  $("expList").innerHTML = rows.length ? rows.map(e => `
+    <div class="item"><div>
+      <div class="name">${esc(expCatLabel(e.category))} · ${inr(e.amount)}${e.recurring_id ? ' <span class="badge">permanent</span>' : ""}</div>
+      <div class="sub">${esc(e.date)}${e.paid_to ? " · " + esc(e.paid_to) : ""} · ${esc(e.method)}${e.note ? " · " + esc(e.note) : ""}</div>
+    </div><div class="row" style="flex:0 0 auto">
+      <button class="btn small ghost" onclick="editExpense('${e.id}')">बदलो</button>
+      ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteHisabEntry('expenses','${e.id}')">हटाओ</button>` : ""}
+    </div></div>`).join("")
+    : '<p class="muted">इस महीने कोई expense नहीं मिला।</p>';
+}
+function renderRecurringList(month) {
+  const rows = recurringExpenses.filter(r => !r.deleted_at);
+  $("recList").innerHTML = rows.length ? rows.map(r => {
+    const added = expenses.some(e => !e.deleted_at && e.recurring_id === r.id && e.month === month);
+    return `
+    <div class="item"><div>
+      <div class="name">${esc(r.name)} <span class="badge ${r.active ? "" : "off"}">${r.active ? "चालू" : "बंद"}</span>
+      ${added ? '<span class="badge">इस महीने जुड़ गया</span>' : ""}</div>
+      <div class="sub">${esc(expCatLabel(r.category))} · ${inr(r.amount)} · हर महीने की ${r.day_of_month} तारीख़${r.paid_to ? " · " + esc(r.paid_to) : ""}</div>
+    </div><div class="row" style="flex:0 0 auto">
+      <button class="btn small ghost" onclick="editRecurring('${r.id}')">बदलो</button>
+      <button class="btn small ${r.active ? "amber" : ""}" onclick="toggleRecurring('${r.id}')">${r.active ? "बंद करो" : "चालू करो"}</button>
+      ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteHisabEntry('recurring_expenses','${r.id}')">हटाओ</button>` : ""}
+    </div></div>`;
+  }).join("") : '<p class="muted">अभी कोई permanent ख़र्चा नहीं लिखा है।</p>';
+}
+function renderYearly(ses) {
+  const year = ($("hisabYear").value || today().slice(0,4)).trim();
+  if (!/^\d{4}$/.test(year)) { $("hisabYearly").innerHTML = '<p class="muted">साल लिखो, जैसे 2026।</p>'; return; }
+  const monthNames = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+  let ti = 0, te = 0;
+  const rows = monthNames.map((mn, i) => {
+    const m = year + "-" + String(i + 1).padStart(2, "0");
+    const h = hisabMonth(m, ses);
+    ti += h.income; te += h.kharcha;
+    return `<div class="item"><div><div class="name">${mn} ${year}</div>
+      <div class="sub">Income ${inr(h.income)} · ख़र्चा ${inr(h.kharcha)}</div></div>
+      <span class="badge ${h.bachat < 0 ? "due" : ""}">बचत ${inr(h.bachat)}</span></div>`;
+  }).join("");
+  $("hisabYearly").innerHTML = rows + `
+    <div class="item"><div><div class="name">पूरे साल का total (${year})</div>
+    <div class="sub">Income ${inr(ti)} · ख़र्चा ${inr(te)}</div></div>
+    <span class="badge ${ti - te < 0 ? "due" : ""}">बचत ${inr(ti - te)}</span></div>`;
+}
+function renderSessionList() {
+  if (!isSuperAdmin()) return;
+  $("sesList").innerHTML = sessions.filter(s => !s.deleted_at).map(s => `
+    <div class="item"><div>
+      <div class="name">${esc(s.name)} ${s.is_current ? '<span class="badge">चल रहा है</span>' : '<span class="badge off">बंद</span>'}</div>
+      <div class="sub">${esc(s.start_date || "")}${s.end_date ? " से " + esc(s.end_date) + " तक" : ""}</div>
+    </div></div>`).join("") || '<p class="muted">कोई session नहीं है।</p>';
+}
+$("hisabSession").onchange = renderHisab;
+$("hisabMonth").onchange = renderHisab;
+$("hisabYear").oninput = () => renderYearly(selSession());
+$("expFilterCat").onchange = renderHisab;
+$("expSearch").oninput = renderHisab;
+
+async function saveHisabEntry(table, id, rec, desc, errEl, after) {
+  let before = null, row = null, error = null;
+  if (id) {
+    before = {income_entries: incomeEntries, expenses, recurring_expenses: recurringExpenses}[table]
+      .find(x => x.id === id) || null;
+    ({ data: row, error } = await sb.from(table).update({...rec, updated_at: new Date().toISOString()})
+      .eq("id", id).select().single());
+  } else {
+    ({ data: row, error } = await sb.from(table).insert(rec).select().single());
+  }
+  if (error) { errEl.textContent = error.message; return false; }
+  await logAction(id ? "update" : "insert", table, row.id, desc, before, row);
+  await refreshAll();
+  toast("Save हो गया", true);
+  if (after) after();
+  return true;
+}
+window.deleteHisabEntry = async (table, id) => {
+  if (!isSuperAdmin()) return toast("हटाना सिर्फ़ Admin कर सकता है।");
+  const src = {income_entries: incomeEntries, expenses, recurring_expenses: recurringExpenses}[table];
+  const before = src.find(x => x.id === id);
+  if (!before || !confirm("यह entry हटाऊँ? Trash में जाएगी, Undo से वापस आएगी।")) return;
+  const { data: after, error } = await sb.from(table)
+    .update({deleted_at: new Date().toISOString()}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", table, id, "Hisab entry हटाई: " + inr(before.amount), before, after);
+  await refreshAll(); toast("हट गया", true);
+};
+// Income add/edit
+window.editIncome = id => {
+  const e = incomeEntries.find(x => x.id === id); if (!e) return;
+  $("incId").value = e.id; $("incDate").value = e.date; $("incCategory").value = e.category;
+  $("incAmt").value = e.amount; $("incMethod").value = e.method; $("incNote").value = e.note || "";
+  $("incCancel").classList.remove("hidden"); $("incAmt").focus();
+};
+$("incCancel").onclick = () => { $("incId").value = ""; $("incAmt").value = ""; $("incNote").value = "";
+  $("incCancel").classList.add("hidden"); };
+$("incSave").onclick = async () => {
+  const amt = Number($("incAmt").value || 0);
+  if (amt <= 0) return $("incErr").textContent = "रकम लिखो।";
+  $("incErr").textContent = "";
+  const rec = { date: $("incDate").value || today(), category: $("incCategory").value,
+    amount: amt, method: $("incMethod").value, note: $("incNote").value.trim() || null,
+    session_id: selSession()?.id || null, created_by: me.id };
+  if (await saveHisabEntry("income_entries", $("incId").value, rec,
+      `Income जोड़ी: ${incCatLabel(rec.category)} ${inr(amt)}`, $("incErr")))
+    $("incCancel").onclick();
+};
+// Expense add/edit
+window.editExpense = id => {
+  const e = expenses.find(x => x.id === id); if (!e) return;
+  $("expId").value = e.id; $("expDate").value = e.date; $("expCategory").value = e.category;
+  $("expAmt").value = e.amount; $("expPaidTo").value = e.paid_to || "";
+  $("expMethod").value = e.method; $("expNote").value = e.note || "";
+  $("expCancel").classList.remove("hidden"); $("expAmt").focus();
+};
+$("expCancel").onclick = () => { $("expId").value = ""; $("expAmt").value = ""; $("expNote").value = "";
+  $("expPaidTo").value = ""; $("expCancel").classList.add("hidden"); };
+$("expSave").onclick = async () => {
+  const amt = Number($("expAmt").value || 0);
+  const cat = ($("expCategory").value.trim() || "other").toLowerCase();
+  if (amt <= 0) return $("expErr").textContent = "रकम लिखो।";
+  if (cat === "salary" && !isSuperAdmin())
+    return $("expErr").textContent = "Salary का ख़र्चा सिर्फ़ Admin जोड़ सकता है।";
+  $("expErr").textContent = "";
+  const date = $("expDate").value || today();
+  const rec = { date, category: cat, amount: amt,
+    paid_to: $("expPaidTo").value.trim() || null, method: $("expMethod").value,
+    note: $("expNote").value.trim() || null, session_id: selSession()?.id || null,
+    month: date.slice(0,7), created_by: me.id };
+  if (await saveHisabEntry("expenses", $("expId").value, rec,
+      `Expense जोड़ा: ${expCatLabel(cat)} ${inr(amt)}`, $("expErr")))
+    $("expCancel").onclick();
+};
+// Permanent kharcha add/edit/band-chalu
+window.editRecurring = id => {
+  const r = recurringExpenses.find(x => x.id === id); if (!r) return;
+  $("recId").value = r.id; $("recName").value = r.name; $("recCategory").value = r.category;
+  $("recAmt").value = r.amount; $("recDay").value = r.day_of_month; $("recPaidTo").value = r.paid_to || "";
+  $("recCancel").classList.remove("hidden"); $("recName").focus();
+};
+$("recCancel").onclick = () => { $("recId").value = ""; $("recName").value = ""; $("recAmt").value = "";
+  $("recCancel").classList.add("hidden"); };
+$("recSave").onclick = async () => {
+  const name = $("recName").value.trim(), amt = Number($("recAmt").value || 0);
+  const cat = ($("recCategory").value.trim() || "other").toLowerCase();
+  if (!name) return $("recErr").textContent = "Permanent ख़र्चे का नाम लिखो।";
+  if (amt <= 0) return $("recErr").textContent = "रकम लिखो।";
+  if (cat === "salary" && !isSuperAdmin())
+    return $("recErr").textContent = "Salary का permanent ख़र्चा सिर्फ़ Admin लिख सकता है।";
+  $("recErr").textContent = "";
+  const rec = { name, category: cat, amount: amt,
+    day_of_month: Math.min(Math.max(Number($("recDay").value || 1), 1), 28),
+    paid_to: $("recPaidTo").value.trim() || null };
+  if (await saveHisabEntry("recurring_expenses", $("recId").value, rec,
+      `Permanent ख़र्चा: ${name} ${inr(amt)}`, $("recErr")))
+    $("recCancel").onclick();
+};
+window.toggleRecurring = async id => {
+  const r = recurringExpenses.find(x => x.id === id); if (!r) return;
+  const { data: after, error } = await sb.from("recurring_expenses")
+    .update({active: !r.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("update", "recurring_expenses", id,
+    `Permanent ख़र्चा ${after.active ? "चालू" : "बंद"}: ${r.name}`, r, after);
+  await refreshAll(); toast(after.active ? "चालू हो गया" : "बंद हो गया", true);
+};
+// Is mahine ke permanent kharche ek tap se add (duplicate nahi)
+$("recGenerate").onclick = async () => {
+  const month = $("hisabMonth").value || thisMonth();
+  const active = recurringExpenses.filter(r => r.active && !r.deleted_at);
+  if (!active.length) return toast("कोई चालू permanent ख़र्चा नहीं है।");
+  const rows = active
+    .filter(r => !expenses.some(e => !e.deleted_at && e.recurring_id === r.id && e.month === month))
+    .map(r => ({ date: month + "-" + String(r.day_of_month).padStart(2, "0"),
+      category: r.category, amount: r.amount, paid_to: r.paid_to, method: r.method,
+      note: r.name, session_id: selSession()?.id || null,
+      recurring_id: r.id, month, created_by: me.id }));
+  if (!rows.length) return toast("इस महीने के permanent ख़र्चे पहले से जुड़े हैं।");
+  const { data: after, error } = await sb.from("expenses").insert(rows).select();
+  if (error) return toast("नहीं जुड़ा: " + error.message);
+  await logAction("insert", "expenses", null,
+    `${month} के permanent ख़र्चे जोड़े (${rows.length})`, null, after);
+  await refreshAll();
+  toast(`${rows.length} permanent ख़र्चे जुड़ गए`, true);
+};
+// Naya session (sirf Admin) — purana band, naya current
+$("sesSave").onclick = async () => {
+  if (!isSuperAdmin()) return;
+  const name = $("sesName").value.trim(), start = $("sesStart").value;
+  if (!name || !start) return $("sesErr").textContent = "Session का नाम और शुरू तारीख़ लिखो।";
+  if (!confirm(`नया session "${name}" शुरू करूँ? पुराना session बंद हो जाएगा, उसका हिसाब वैसा ही रहेगा।`)) return;
+  $("sesErr").textContent = "";
+  const old = currentSession();
+  if (old) {
+    const { error } = await sb.from("sessions")
+      .update({is_current: false, active: false, updated_at: new Date().toISOString()}).eq("id", old.id);
+    if (error) return $("sesErr").textContent = error.message;
+  }
+  const { data: after, error } = await sb.from("sessions").insert({
+    name, start_date: start, end_date: $("sesEnd").value || null, is_current: true, active: true
+  }).select().single();
+  if (error) return $("sesErr").textContent = error.message;
+  await logAction("insert", "sessions", after.id, `नया session शुरू: ${name}`, null, after);
+  $("sesName").value = "";
+  await refreshAll();
+  toast("नया session शुरू हो गया: " + name, true);
+};
+
 
 // ---------- History + CSV ----------
 async function renderHistory() {
