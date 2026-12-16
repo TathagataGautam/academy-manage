@@ -147,12 +147,14 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .menu-sub.on{background:var(--accent-soft);color:var(--accent-dark)}
 .menu-sub:disabled{opacity:.45;cursor:default}
 #sideMenu{display:none}
-/* har main tab ke upar sub-tab strip (eSkooly-jaisa, mobile compact) */
-.subtabs{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.subtabs::-webkit-scrollbar{display:none}
-.subtab{flex:0 0 auto;background:#fff;border:1px solid var(--border);border-radius:99px;padding:7px 15px;font-size:13.5px;font-weight:650;color:var(--muted);cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
-.subtab:hover{color:var(--accent-dark);border-color:#bfe3cc}
-.subtab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* koi swipe strip nahi: har tab me More jaisa clean menu, ek samay ek screen */
+.page-hidden{display:none!important}
+.show-more-btn{width:100%;margin-top:10px}
+.att-sec-head{cursor:pointer}
+.att-sec .att-body{display:none}
+.att-sec.open .att-body{display:block}
+.att-sec-head .chev{color:var(--muted);transition:transform .25s;font-size:13px}
+.att-sec.open .att-sec-head .chev{transform:rotate(180deg)}
 /* ek samay ek section: baaki section band (role wali .hidden se alag,
    taaki render ke hidden toggle se band section khul na jaye) */
 .sec-hidden{display:none!important}
@@ -230,14 +232,14 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- DASHBOARD -->
   <section id="view-dashboard" class="hidden">
-    <div class="subtabs" id="subtabs-dashboard"></div>
-    <div class="backbar hidden" id="back-dashboard"><button class="btn small ghost" onclick="resetFocus('dashboard')">← सब section</button><span class="back-title" id="backTitle-dashboard"></span></div>
+    <div class="card menu-card" id="tabMenuCard-dashboard"><div id="tabMenu-dashboard"></div></div>
+    <div class="backbar hidden" id="back-dashboard"><button class="btn small ghost" onclick="resetFocus('dashboard')">← Menu</button><span class="back-title" id="backTitle-dashboard"></span></div>
     <div class="card" id="dashOverviewCard"><h2>Dashboard</h2><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="shortcuts" style="margin-top:14px">
       <button class="btn" onclick="goCollectFees()">💰 Fees जमा करो</button>
-      <button class="btn" onclick="showView('attendance')">✅ Attendance लगाओ</button>
+      <button class="btn" onclick="goAttendance()">✅ Attendance लगाओ</button>
       <button class="btn ghost" onclick="goAddStudent()">🎒 नया Student</button>
-      <button class="btn ghost" onclick="showView('library')">📚 Library</button>
+      <button class="btn ghost" onclick="goLibrary()">📚 Library</button>
     </div></div>
     <div class="two-col" id="dashCharts">
       <div class="card"><h2>Fees collection — पिछले 6 महीने</h2><div id="dashFeesChart"><div class="skel"></div></div></div>
@@ -256,8 +258,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- STUDENTS -->
   <section id="view-students" class="hidden">
-    <div class="subtabs" id="subtabs-students"></div>
-    <div class="backbar hidden" id="back-students"><button class="btn small ghost" onclick="resetFocus('students')">← सब section</button><span class="back-title" id="backTitle-students"></span></div>
+    <div class="card menu-card" id="tabMenuCard-students"><div id="tabMenu-students"></div></div>
+    <div class="backbar hidden" id="back-students"><button class="btn small ghost" onclick="resetFocus('students')">← Menu</button><span class="back-title" id="backTitle-students"></span></div>
     <div class="card" id="stuListCard">
       <h2>Student</h2>
       <input id="stuSearch" placeholder="नाम या Admission No. से खोजो…">
@@ -299,8 +301,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- ATTENDANCE -->
   <section id="view-attendance" class="hidden">
-    <div class="subtabs" id="subtabs-attendance"></div>
-    <div class="backbar hidden" id="back-attendance"><button class="btn small ghost" onclick="resetFocus('attendance')">← सब section</button><span class="back-title" id="backTitle-attendance"></span></div>
+    <div class="card menu-card" id="tabMenuCard-attendance"><div id="tabMenu-attendance"></div></div>
+    <div class="backbar hidden" id="back-attendance"><button class="btn small ghost" onclick="resetFocus('attendance')">← Menu</button><span class="back-title" id="backTitle-attendance"></span></div>
     <div class="card" id="attCard">
       <h2>Student Attendance</h2>
       <p class="muted">सारे batch एक ही page पर हैं — तारीख़ चुनो, हर batch में हाज़िरी लगाओ, एक ही Save से सब save होगा।</p>
@@ -316,8 +318,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- FEES -->
   <section id="view-fees" class="hidden">
-    <div class="subtabs" id="subtabs-fees"></div>
-    <div class="backbar hidden" id="back-fees"><button class="btn small ghost" onclick="resetFocus('fees')">← सब section</button><span class="back-title" id="backTitle-fees"></span></div>
+    <div class="card menu-card" id="tabMenuCard-fees"><div id="tabMenu-fees"></div></div>
+    <div class="backbar hidden" id="back-fees"><button class="btn small ghost" onclick="resetFocus('fees')">← Menu</button><span class="back-title" id="backTitle-fees"></span></div>
     <div class="card" id="feeCollectCard">
       <h2>Fees जमा करो</h2>
       <label>Student — नाम के 3 अक्षर लिखो</label>
@@ -361,8 +363,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 
   <!-- LIBRARY -->
   <section id="view-library" class="hidden">
-    <div class="subtabs" id="subtabs-library"></div>
-    <div class="backbar hidden" id="back-library"><button class="btn small ghost" onclick="resetFocus('library')">← सब section</button><span class="back-title" id="backTitle-library"></span></div>
+    <div class="card menu-card" id="tabMenuCard-library"><div id="tabMenu-library"></div></div>
+    <div class="backbar hidden" id="back-library"><button class="btn small ghost" onclick="resetFocus('library')">← Menu</button><span class="back-title" id="backTitle-library"></span></div>
     <div class="card" id="libMainCard">
       <h2>📚 तथागत Library</h2>
       <div id="libNotice"></div>
@@ -475,6 +477,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       </div></div></div>
     </div>
     <div class="card hidden" id="hisabCard">
+      <div class="inner-part" id="part-hisab">
       <h2>🧾 हिसाब — Income / Expense</h2>
       <div id="hisabNotice"></div>
       <div class="row">
@@ -485,6 +488,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div id="hisabBreakdown" class="muted" style="margin-top:6px"></div>
       <p class="muted">Fees और Library fees की income अपने आप जुड़ती है। नीचे सिर्फ़ वो income जोड़ो जो fees/library से अलग आई हो (admission, पुरानी fees वगैरह) — वरना दोहरी गिनती होगी।</p>
 
+      </div>
+      <div class="inner-part" id="part-inc">
       <h2 style="margin-top:16px" id="incHead">Income जोड़ो</h2>
       <input type="hidden" id="incId">
       <div class="row">
@@ -505,6 +510,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div class="err" id="incErr"></div>
       <div id="incList" style="margin-top:8px"></div>
 
+      </div>
+      <div class="inner-part" id="part-exp">
       <h2 style="margin-top:16px" id="expHead">Expense जोड़ो</h2>
       <input type="hidden" id="expId">
       <div class="row">
@@ -534,6 +541,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div id="expCatSummary" class="muted" style="margin-top:6px"></div>
       <div id="expList" style="margin-top:8px"></div>
 
+      </div>
+      <div class="inner-part" id="part-rec">
       <h2 style="margin-top:16px" id="recHead">Permanent ख़र्चा (हर महीने वाला)</h2>
       <p class="muted">Kiraya, bijli, internet जैसा हर महीने का ख़र्चा यहाँ एक बार लिख दो। फिर हर महीने एक tap से सबकी entry बन जाएगी — duplicate नहीं होगा।</p>
       <input type="hidden" id="recId">
@@ -552,6 +561,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       <div id="recList" style="margin-top:8px"></div>
       <button class="btn" id="recGenerate" style="width:100%">इस महीने के permanent ख़र्चे जोड़ो</button>
 
+      </div>
+      <div class="inner-part" id="part-yearly">
       <h2 style="margin-top:16px" id="yearlyHead">साल / Session का हिसाब</h2>
       <div class="row">
         <div><label>साल</label><input id="hisabYear" inputmode="numeric" placeholder="2026"></div>
@@ -569,6 +580,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <button class="btn" id="sesSave">नया Session शुरू करो</button>
         <div class="err" id="sesErr"></div>
         <div id="sesList" style="margin-top:8px"></div>
+      </div>
       </div>
     </div>
     <div class="card" id="combAttCard">
@@ -599,6 +611,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
       </div>
     </div>
     <div class="card" id="staffCard">
+      <div class="inner-part" id="part-staff">
       <h2>🧹 Non-Teaching Staff</h2>
       <div id="staffNotice"></div>
       <input id="staffSearch" placeholder="नाम / पद से खोजो…">
@@ -634,7 +647,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
         <div class="err" id="staffErr"></div>
       </div>
 
-      <div id="staffPayBox">
+      </div>
+      <div class="inner-part" id="staffPayBox">
         <h2 style="margin-top:18px">Salary / Advance दो</h2>
         <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं।</p>
         <label>Staff — नाम के 3 अक्षर लिखो</label><div class="pick"><input id="staffPayStaffSearch" placeholder="नाम के 3 अक्षर लिखो…" autocomplete="off"><input type="hidden" id="staffPayStaff"><div class="pick-list hidden" id="staffPayStaffList"></div><div class="pick-chosen hidden" id="staffPayStaffChosen"></div></div>
@@ -1503,7 +1517,7 @@ const I18N = [
 ["Visitor CSV", "Visitor CSV"],
 ["Stock CSV", "Stock CSV"],
 [" महीने", " months"],
-["← सब section", "← All sections"],
+["← Menu", "← Menu"],["और दिखाओ — ", "Show more — "],[" बाकी", " remaining"],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1758,12 +1772,11 @@ async function afterLogin(user) {
   showView("dashboard");
   await refreshAll();
 }
-// ---------- Ek samay ek section (eSkooly-jaisa saaf page) ----------
-// More tab me default sirf menu dikhta hai, koi card open nahi. Sub-tab
-// click par sirf usi ka card khulta hai, menu upar band haal me rehta hai
-// aur "← Menu" button se wapas menu par aa sakte hain. Baaki tab me bhi
-// ek samay ek section; Dashboard par default sab dikhta hai (Overview),
-// sub-tab click par sirf wahi section focus hota hai.
+// ---------- Ek samay ek screen (More jaisa clean menu har tab me) ----------
+// Koi swipe strip nahi, page scroll nahi: har tab (Dashboard, Student,
+// Attendance, Fees, Library, More) me pehle sirf heading list dikhti hai.
+// Heading click = subheading expand (ek samay ek group), subheading click =
+// sirf woh ek screen, menu band, upar "← Menu" se wapas. Neeche clean.
 const SECTIONS = {
   dashboard: ["dashOverviewCard","dashCharts","dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashBirthCard","dashDueCard","dashRecentCard"],
   students: ["stuListCard","stuFormCard"],
@@ -1773,28 +1786,26 @@ const SECTIONS = {
   more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","settingsCard","historyCard"],
 };
 const DASH_WIDGETS = ["dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashBirthCard"];
-const DEFAULT_FOCUS = { dashboard: null, students: "stuListCard", attendance: "attCard",
-  fees: "feeCollectCard", library: "libMainCard", more: null };
-const DEFAULT_SUBLABEL = { dashboard: "Overview", students: "सब Student",
-  attendance: "Student Attendance", fees: "Fees जमा करो", library: "Seat Map" };
-let focusSel = { ...DEFAULT_FOCUS }, focusLabel = {};
+let focusSel = { dashboard: null, students: null, attendance: null, fees: null, library: null, more: null };
+let focusLabel = {};
 function applyFocus(view) {
   const sel = focusSel[view];
   (SECTIONS[view] || []).forEach(id => {
     const el = $(id); if (!el) return;
-    // Dashboard default (sel null) = sab; More default (sel null) = koi card nahi
-    el.classList.toggle("sec-hidden", view === "dashboard" && !sel ? false : id !== sel);
+    el.classList.toggle("sec-hidden", id !== sel);   // sel null = sirf menu
   });
   if (view === "dashboard" && $("dashWidgets"))
-    $("dashWidgets").classList.toggle("sec-hidden", !!sel && !DASH_WIDGETS.includes(sel));
+    $("dashWidgets").classList.toggle("sec-hidden", !DASH_WIDGETS.includes(sel));
+  const menuCard = $(view === "more" ? "moreMenuCard" : "tabMenuCard-" + view);
+  if (menuCard) menuCard.classList.toggle("sec-hidden", !!sel);
   const bar = $("back-" + view);
   if (bar) {
-    bar.classList.toggle("hidden", sel === DEFAULT_FOCUS[view]);
+    bar.classList.toggle("hidden", !sel);
     const t = $("backTitle-" + view);
     if (t) t.textContent = focusLabel[view] || "";
   }
 }
-// Target (card ya uske andar ka hissa) wala section hi kholo, baaki band.
+// Target (card ya uske andar ka hissa) wali ek screen hi kholo, baaki band.
 function focusSection(view, targetId, label) {
   const el = targetId && $(targetId);
   if (!el) return;
@@ -1802,40 +1813,50 @@ function focusSection(view, targetId, label) {
   if (!secId) return;
   focusSel[view] = secId;
   focusLabel[view] = label || "";
+  // card ke andar bhi ek hi hissa (Hisab: Income/Expense/... Salary alag)
+  const cardEl = $(secId);
+  const parts = cardEl ? cardEl.querySelectorAll(":scope > .inner-part") : [];
+  if (parts.length) {
+    let part = el.closest(".inner-part");
+    if (!part || part.parentElement !== cardEl) part = parts[0];
+    parts.forEach(x => x.classList.toggle("sec-hidden", x !== part));
+  }
   applyFocus(view);
+  window.scrollTo(0, 0);
 }
 function resetFocus(view) {
-  focusSel[view] = DEFAULT_FOCUS[view];
+  focusSel[view] = null;
   focusLabel[view] = "";
-  if (typeof subActive !== "undefined" && DEFAULT_SUBLABEL[view]) subActive[view] = DEFAULT_SUBLABEL[view];
-  if (view === "more") { menuActive = ""; menuOpen = -1; buildMenu(); }
-  if (typeof buildSubtabs === "function") buildSubtabs();
+  ctxOpen[view] = -1;
+  if (view === "more") ctxOpen.side = -1;
+  buildMenus();
   applyFocus(view);
   window.scrollTo(0, 0);
 }
 function showView(v, keepFocus) {
-  if (!keepFocus) {   // neeche wale tab se aana = us tab ka saaf default page
-    focusSel[v] = DEFAULT_FOCUS[v]; focusLabel[v] = "";
-    if (typeof subActive !== "undefined" && DEFAULT_SUBLABEL[v]) subActive[v] = DEFAULT_SUBLABEL[v];
-    if (v === "more") { menuActive = ""; menuOpen = -1; }
+  if (!keepFocus) {   // neeche wale tab se aana = sirf us tab ka clean menu
+    focusSel[v] = null; focusLabel[v] = "";
+    ctxOpen[v] = -1;
+    if (v === "more") ctxOpen.side = -1;
   }
   ["dashboard","students","attendance","fees","library","more"].forEach(x =>
     $("view-" + x).classList.toggle("hidden", x !== v));
   document.querySelectorAll("#bottomNav button").forEach(b =>
     b.classList.toggle("on", b.dataset.view === v));
-  if (typeof buildSubtabs === "function") buildSubtabs();
+  buildMenus();
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
-  if (v === "more") { buildMenu(); renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); }
-  applyFocus(v);   // render ke baad bhi sirf chuna section khula rahe
+  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); }
+  applyFocus(v);   // render ke baad bhi sirf chuni screen / menu khula rahe
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
-window.goCollectFees = () => { showView("fees"); setTimeout(() => $("feeStudentSearch").focus(), 60); };
-window.goAddStudent = () => { showView("students"); if (isAdmin()) $("stuAddBtn").click(); };
+window.goCollectFees = () => { showView("fees", true); focusSection("fees", "feeCollectCard", "Fees जमा करो"); buildMenus(); setTimeout(() => $("feeStudentSearch").focus(), 60); };
+window.goAddStudent = () => { showView("students", true); if (isAdmin()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };
+window.goAttendance = () => { showView("attendance", true); focusSection("attendance", "attCard", "Student Attendance"); buildMenus(); };
+window.goLibrary = () => { showView("library", true); focusSection("library", "libMainCard", "Seat Map"); buildMenus(); };
 
-// ---------- eSkooly-jaisa expandable menu (More tab + desktop sidebar) ----------
-// Bade item par click = sub-tab expand (ek samay ek group), sub-tab par click = screen.
+// ---------- Heading / subheading menu (har tab + desktop sidebar) ----------
 const MENU = [
   { g: "Student", ic: "🎒", subs: [
     ["सब Student", "students", "stuListCard"],
@@ -1880,7 +1901,40 @@ const MENU = [
     ["Settings / Data (CSV)", "more", "settingsCard", null, "super"],
     ["History", "more", "historyCard"] ] },
 ];
-let menuOpen = -1, menuActive = "";
+// Har tab ka apna menu: wahi heading/subheading, wahi screen
+const TABMENUS = {
+  dashboard: [
+    { g: "Dashboard", ic: "🏠", subs: [
+      ["Overview", "dashboard", "dashOverviewCard"],
+      ["Charts", "dashboard", "dashCharts"] ] },
+    { g: "आज", ic: "📅", subs: [
+      ["आज ग़ैरहाज़िर student", "dashboard", "dashAbsentCard"],
+      ["आज हाज़िर teacher / staff", "dashboard", "dashStaffCard"],
+      ["जन्मदिन — आज / कल", "dashboard", "dashBirthCard"] ] },
+    { g: "Fees", ic: "💰", subs: [
+      ["इस महीने fees — अंदाज़ा / जमा / बाकी", "dashboard", "dashFeeEstCard"],
+      ["इस महीने fees बाकी", "dashboard", "dashDueCard"] ] },
+    { g: "Academy", ic: "🏫", subs: [
+      ["Batch-wise student (लड़के / लड़कियाँ)", "dashboard", "batchCard"],
+      ["हाल की activity", "dashboard", "dashRecentCard"] ] },
+  ],
+  students: [MENU[0]],
+  attendance: [
+    { g: "Attendance", ic: "✅", subs: [
+      ["Student Attendance", "attendance", "attCard"],
+      ["Staff Attendance", "more", "combAttCard", null, "admin"],
+      ["Report", "dashboard", "dashCharts"] ] },
+  ],
+  fees: [MENU[1]],
+  library: [MENU[3]],
+};
+const MENU_CONTEXTS = { dashboard: TABMENUS.dashboard, students: TABMENUS.students,
+  attendance: TABMENUS.attendance, fees: TABMENUS.fees, library: TABMENUS.library,
+  more: MENU, side: MENU };
+const MENU_BOX = { dashboard: "tabMenu-dashboard", students: "tabMenu-students",
+  attendance: "tabMenu-attendance", fees: "tabMenu-fees", library: "tabMenu-library",
+  more: "moreMenu", side: "sideMenu" };
+let ctxOpen = {}, ctxActive = {};   // context -> khula group / chuna subheading
 // Accordion: header par click = expand, phir click = collapse
 window.toggleAcc = btn => {
   const box = btn.closest(".acc, .acc-sec");
@@ -1899,115 +1953,94 @@ function openAccFor(el) {
   }
 }
 const menuAllowed = need => !need || (need === "admin" ? isAdmin() : isSuperAdmin());
-function menuHTML() {
-  return MENU.map((grp, gi) => {
+function menuHTMLFor(ctx) {
+  return MENU_CONTEXTS[ctx].map((grp, gi) => {
     if (!menuAllowed(grp.need)) return "";
     const subs = grp.subs.filter(su => menuAllowed(su[4]));
     if (!subs.length) return "";
-    return `<div class="menu-group${menuOpen === gi ? " open" : ""}">
-      <button class="menu-head" data-group="${gi}"><span class="ic">${grp.ic}</span>${esc(grp.g)}<span class="chev">▾</span></button>
+    return `<div class="menu-group${ctxOpen[ctx] === gi ? " open" : ""}">
+      <button class="menu-head" data-ctx="${ctx}" data-group="${gi}"><span class="ic">${grp.ic}</span>${esc(grp.g)}<span class="chev">▾</span></button>
       <div class="menu-subs">${subs.map(su => {
         const key = gi + ":" + su[0];
-        return `<button class="menu-sub${menuActive === key ? " on" : ""}" data-menu="${key}"${su[3] === "soon" ? " disabled" : ""}>${esc(su[0])}</button>`;
+        return `<button class="menu-sub${ctxActive[ctx] === key ? " on" : ""}" data-ctx="${ctx}" data-menu="${key}"${su[3] === "soon" ? " disabled" : ""}>${esc(su[0])}</button>`;
       }).join("")}</div></div>`;
   }).join("");
 }
-function buildMenu() {
+function buildMenus() {
   if (!me) return;
-  const html = menuHTML();
-  $("moreMenu").innerHTML = html;
-  $("sideMenu").innerHTML = html;
-  document.querySelectorAll(".menu-group").forEach(el => {
-    const subs = el.querySelector(".menu-subs");
-    subs.style.maxHeight = el.classList.contains("open") ? subs.scrollHeight + "px" : "0px";
-  });
-  document.querySelectorAll("[data-group]").forEach(b => b.onclick = () => {
-    const gi = +b.dataset.group;
-    menuOpen = menuOpen === gi ? -1 : gi;   // ek samay ek hi group khula
-    buildMenu();
-  });
-  document.querySelectorAll("[data-menu]").forEach(b => b.onclick = () => {
-    const [gi, label] = b.dataset.menu.split(/:(.+)/).filter(Boolean);
-    const su = MENU[+gi].subs.find(x => x[0] === label);
-    if (su) goMenu(b.dataset.menu, su);
+  Object.keys(MENU_CONTEXTS).forEach(ctx => {
+    const box = $(MENU_BOX[ctx]);
+    if (!box) return;
+    box.innerHTML = menuHTMLFor(ctx);
+    box.querySelectorAll(".menu-group").forEach(el => {
+      const subs = el.querySelector(".menu-subs");
+      subs.style.maxHeight = el.classList.contains("open") ? subs.scrollHeight + "px" : "0px";
+    });
+    box.querySelectorAll("[data-group]").forEach(b => b.onclick = () => {
+      const gi = +b.dataset.group;
+      ctxOpen[ctx] = ctxOpen[ctx] === gi ? -1 : gi;   // ek samay ek hi group khula
+      buildMenus();
+    });
+    box.querySelectorAll("[data-menu]").forEach(b => b.onclick = () => {
+      const [gi, label] = b.dataset.menu.split(/:(.+)/).filter(Boolean);
+      const su = MENU_CONTEXTS[ctx][+gi].subs.find(x => x[0] === label);
+      if (su) goMenu(b.dataset.menu, su);
+    });
   });
 }
+const buildMenu = buildMenus;   // purane call ke liye
 function goMenu(key, su) {
-  menuActive = key;
-  Object.keys(SUBTABS).forEach(v => { if (SUBTABS[v].some(x => x[0] === su[0] && x[2] === su[2])) subActive[v] = su[0]; });
+  // jahan-jahan wahi subheading hai, wahan highlight saath rakho
+  Object.keys(MENU_CONTEXTS).forEach(ctx =>
+    MENU_CONTEXTS[ctx].forEach((grp, gi) => {
+      if (grp.subs.some(x => x[0] === su[0] && x[2] === su[2])) ctxActive[ctx] = gi + ":" + su[0];
+    }));
   const [, view, target, action] = su;
-  if (action === "addStudent") { buildMenu(); goAddStudent(); return; }
-  menuOpen = -1;   // menu upar band haal me rahe, neeche sirf chuna card
+  if (action === "addStudent") { buildMenus(); goAddStudent(); return; }
+  Object.keys(ctxOpen).forEach(ctx => ctxOpen[ctx] = -1);   // menu band, sirf screen
   showView(view, true);
   focusSection(view, target, su[0]);
   if (action === "advance") { $("feeType").value = "advance"; $("feeType").onchange(); }
-  buildMenu();
+  buildMenus();
+  window.scrollTo(0, 0);
   setTimeout(() => {
     const el = target && $(target);
     if (!el) return;
     openAccFor(el);
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
     const card = el.classList.contains("card") ? el : el.closest(".card");
     if (card) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
   }, 80);
 }
-// ---------- Har main tab ke upar sub-tab strip ----------
-// Jis tab me possible hai wahan: sub-tab par click = usi tab ka section
-// (ya doosre tab ki screen) smooth scroll + highlight ke saath khulta hai.
-const SUBTABS = {
-  dashboard: [
-    ["Overview", "dashboard", "dashOverviewCard"],
-    ["Charts", "dashboard", "dashCharts"],
-    ["आज ग़ैरहाज़िर student", "dashboard", "dashAbsentCard"],
-    ["इस महीने fees बाकी", "dashboard", "dashDueCard"],
-    ["जन्मदिन — आज / कल", "dashboard", "dashBirthCard"],
-    ["हाल की activity", "dashboard", "dashRecentCard"] ],
-  students: MENU[0].subs,
-  attendance: [
-    ["Student Attendance", "attendance", "attCard"],
-    ["Staff Attendance", "more", "combAttCard", null, "admin"],
-    ["Report", "dashboard", "dashCharts"] ],
-  fees: MENU[1].subs,
-  library: MENU[3].subs,
-};
-let subActive = {};   // view -> chuna hua sub-tab label
-function buildSubtabs() {
-  if (!me) return;
-  Object.keys(SUBTABS).forEach(view => {
-    const box = $("subtabs-" + view);
-    if (!box) return;
-    const subs = SUBTABS[view].filter(su => menuAllowed(su[4]));
-    if (!subActive[view] && subs.length) subActive[view] = subs.some(x => x[0] === DEFAULT_SUBLABEL[view]) ? DEFAULT_SUBLABEL[view] : subs[0][0];
-    box.innerHTML = subs.map(su =>
-      `<button class="subtab${subActive[view] === su[0] ? " on" : ""}" data-subtab="${view}" data-label="${esc(su[0])}"${su[3] === "soon" ? " disabled" : ""}>${esc(su[0])}</button>`).join("");
-  });
-  document.querySelectorAll("[data-subtab]").forEach(b => b.onclick = () => {
-    const view = b.dataset.subtab;
-    const su = SUBTABS[view].find(x => x[0] === b.dataset.label);
-    if (su) goSubtab(view, su);
-  });
+// ---------- Lambhi list: 20-20 karke "और दिखाओ" (page scroll na ho) ----------
+const PAGE_LISTS = ["stuList","feeDueList","dashDue","feeRecent","libMemberList","bookList",
+  "issuedList","overdueList","libDueList","libPayRecent","activeStudents","activeTeachers",
+  "activeStaff","alumniList","historyList","dashRecent","dashAbsent","dashStaffPresent",
+  "teaList","staffList","batchList","enqList","leaveList","noticeList","visList","invList",
+  "invMoveList","incList","expList","userList","staffDueList","staffPayRecent"];
+const PAGE_SIZE = 20;
+let pageShown = {};
+function applyPaging(id) {
+  const el = $(id);
+  if (!el) return;
+  const items = [...el.children].filter(c => c.classList && c.classList.contains("item"));
+  const shown = pageShown[id] || PAGE_SIZE;
+  items.forEach((it, i) => it.classList.toggle("page-hidden", i >= shown));
+  let btn = el.querySelector(":scope > .show-more-btn");
+  if (items.length <= shown) { if (btn) btn.remove(); return; }
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn small ghost show-more-btn";
+    btn.onclick = () => { pageShown[id] = (pageShown[id] || PAGE_SIZE) + PAGE_SIZE; applyPaging(id); };
+    el.appendChild(btn);
+  }
+  const txt = "और दिखाओ — " + (items.length - shown) + " बाकी";
+  if (btn.textContent !== txt) btn.textContent = txt;
 }
-function goSubtab(view, su) {
-  subActive[view] = su[0];
-  // More/sidebar menu ka highlight bhi saath rakho jahan wahi item hai
-  MENU.forEach((grp, gi) => { if (grp.subs.some(x => x[0] === su[0] && x[2] === su[2])) menuActive = gi + ":" + su[0]; });
-  if (su[3] === "addStudent") { buildSubtabs(); buildMenu(); goAddStudent(); return; }
-  if (view === "dashboard" && su[0] === "Overview") { showView("dashboard"); return; }
-  if (su[1] === "dashboard") subActive.dashboard = su[0];
-  menuOpen = -1;
-  showView(su[1], true);
-  focusSection(su[1], su[2], su[0]);
-  if (su[3] === "advance") { $("feeType").value = "advance"; $("feeType").onchange(); }
-  buildSubtabs(); buildMenu();
-  setTimeout(() => {
-    const el = su[2] && $(su[2]);
-    if (!el) return;
-    openAccFor(el);
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-    const card = el.classList.contains("card") ? el : el.closest(".card");
-    if (card) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
-  }, 80);
-}
+PAGE_LISTS.forEach(id => {
+  const el = $(id);
+  if (el) new MutationObserver(() => applyPaging(id)).observe(el, { childList: true });
+});
 // Search-select picker चालू करो (student/member/book/staff — सब जगह)
 setupPicker("feeStudent", studentPickItems, () => feeStudentChanged());
 setupPicker("libStudent", studentPickItems, null);
@@ -2302,7 +2335,9 @@ window.carryForward = (sid, month) => {
   toast("बाकी अगले महीने में जुड़ गया — Previous Balance में दिखेगा।");
 };
 window.collectFromDefaulter = (sid, month) => {
-  showView("fees");
+  showView("fees", true);
+  focusSection("fees", "feeCollectCard", "Fees जमा करो");
+  buildMenus();
   $("feeMonth").value = month || thisMonth();
   setPickerValue("feeStudent", sid);
   feeStudentChanged();
@@ -2539,11 +2574,13 @@ async function renderAttendance() {
     const done = attMarked.has(b.id);
     const present = list.filter(x => attState[x.id] === "present").length;
     return `<div class="att-sec ${done ? "done" : ""}" id="attSec-${b.id}">
-      <div class="att-sec-head">
+      <div class="att-sec-head" onclick="toggleAttSec(this,event)">
         <div class="t">${esc(b.name)} <span class="badge ${done ? "" : "due"}">${done ? "लग चुकी ✓" : "अभी नहीं लगी"}</span>
         <span class="sub muted">${present}/${list.length} हाज़िर</span></div>
         ${list.length ? `<button class="btn small ghost" onclick="markAllPresent('${b.id}')">सब हाज़िर</button>` : ""}
+        <span class="chev">▾</span>
       </div>
+      <div class="att-body">
       ${list.length ? list.map(x => `
       <div class="att-stu" data-name="${esc(x.name.toLowerCase())}">
       <div class="item att-item"><div class="name">${esc(x.name)}</div>
@@ -2557,6 +2594,7 @@ async function renderAttendance() {
           oninput="attRemark['${x.id}']=this.value">
       </div></div>`).join("")
       : '<p class="muted">इस batch में कोई Active student नहीं है।</p>'}
+      </div>
     </div>`;
   }).join("");
   renderAttSummary();
@@ -2576,6 +2614,13 @@ window.setAtt = (sid, status, btn) => {
   const r = $("attRemark-" + sid);
   if (r) r.classList.toggle("hidden", status !== "leave");
   renderAttSummary();
+};
+window.toggleAttSec = (head, ev) => {
+  if (ev && ev.target.closest("button")) return;
+  const sec = head.closest(".att-sec");
+  const was = sec.classList.contains("open");
+  document.querySelectorAll(".att-sec.open").forEach(x => x.classList.remove("open"));
+  if (!was) sec.classList.add("open");   // ek samay ek hi batch khula
 };
 window.markAllPresent = batchId => {
   students.filter(x => x.active && !x.deleted_at && x.batch_id === batchId)
@@ -2598,6 +2643,7 @@ $("attSearch").oninput = () => {
       if (show) any = true;
     });
     sec.style.display = any || !q ? "" : "none";
+    sec.classList.toggle("open", !!q && any);   // khoj par match wala batch khul jaye
   });
 };
 $("attSave").onclick = async () => {
@@ -4309,7 +4355,9 @@ window.enquiryToAdmission = async id => {
   await proSave("enquiries", id, { status: "admitted", student_id: stu.id },
     "Enquiry से admission हुआ: " + e.name, "enqErr");
   toast("Admission हो गया 🎉", true);
-  showView("students");
+  showView("students", true);
+  focusSection("students", "stuListCard", "सब Student");
+  buildMenus();
 };
 
 // Leave
