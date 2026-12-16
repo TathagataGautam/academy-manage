@@ -212,6 +212,16 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .batch-check input{flex:0 0 auto;width:18px;height:18px;margin:0;padding:0;accent-color:var(--accent)}
 .batch-check span{flex:1;min-width:0;overflow-wrap:normal;word-break:normal}
 .batch-check:has(input:checked){background:var(--accent-soft);border-color:var(--accent);font-weight:750}
+/* batch form: time picker + din tick button, edit usi batch ke neeche inline */
+.day-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.day-btn{flex:1 1 auto;min-width:44px;padding:9px 4px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:13.5px;font-weight:700}
+.day-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.day-preset{margin-top:8px}
+#batchForm{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fbfdfb}
+#batchForm>label:first-of-type{margin-top:0}
+.batch-form-slot:empty{display:none}
+.batch-form-slot #batchForm{margin-top:4px}
+input[type="time"]{min-height:44px}
 /* photo: profile/list me gol photo, na ho to initials */
 .avatar{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;overflow:hidden}
 .avatar img,.prof-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
@@ -902,13 +912,26 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
     <div class="card" id="batchManageCard">
       <h2>Batch</h2><div id="batchList"></div>
       <button class="btn" id="batchAddBtn">+ नया Batch</button>
+      <div id="batchFormHome"></div>
       <div class="hidden" id="batchForm">
         <input type="hidden" id="batchId">
         <label>Batch का नाम *</label><input id="batchName">
         <div class="row">
-          <div><label>समय</label><input id="batchTiming" placeholder="4:00–6:00 PM"></div>
-          <div><label>दिन</label><input id="batchDays" placeholder="सोम–शनि"></div>
+          <div><label>शुरू समय</label><input id="batchStart" type="time"></div>
+          <div><label>ख़त्म समय</label><input id="batchEnd" type="time"></div>
         </div>
+        <label>दिन</label>
+        <div class="day-pick" id="batchDayPick">
+          <button type="button" class="day-btn" data-day="0">सोम</button>
+          <button type="button" class="day-btn" data-day="1">मंगल</button>
+          <button type="button" class="day-btn" data-day="2">बुध</button>
+          <button type="button" class="day-btn" data-day="3">गुरु</button>
+          <button type="button" class="day-btn" data-day="4">शुक्र</button>
+          <button type="button" class="day-btn" data-day="5">शनि</button>
+          <button type="button" class="day-btn" data-day="6">रवि</button>
+        </div>
+        <button type="button" class="btn small ghost day-preset" id="batchDaysMonSat">सोम–शनि</button>
+        <div class="muted" id="batchWhenPreview" style="margin-top:8px"></div>
         <div class="row">
           <div><label>महीने की fees (₹)</label><input id="batchFee" inputmode="numeric" placeholder="जैसे 1500"></div>
           <div class="muted" style="align-self:end;padding-bottom:10px">यह fees हर महीने अपने आप student चुनते ही आ जाएगी।</div>
@@ -1747,11 +1770,14 @@ const I18N = [
 ["Staff चुनो।","Select a staff member."],
 [" दी: "," paid: "],["Payment save हो गया · Receipt ","Payment saved · Receipt "],
 ["+ नया Batch","+ New Batch"],["Batch का नाम *","Batch name *"],
-["दिन","Days"],["सोम–शनि","Mon–Sat"],["Fees का समय","Fee cycle"],
+["दिन","Days"],["सोम–शनि","Mon–Sat"],["हर दिन","Every day"],
+["सोम","Mon"],["मंगल","Tue"],["बुध","Wed"],["गुरु","Thu"],["शुक्र","Fri"],["शनि","Sat"],["रवि","Sun"],
+["Fees का समय","Fee cycle"],
 ["हर महीने","Monthly"],["साल की","Yearly"],
 ["चल रहा है","Running"],["बंद","Closed"],["/साल","/year"],["/महीना","/month"],
 ["चालू करो","Start"],["कोई batch नहीं है — पहला batch बनाओ।","No batch yet — create the first batch."],
 ["Batch का नाम ज़रूरी है।","Batch name is required."],
+["शुरू और ख़त्म, दोनों समय चुनो — या दोनों खाली छोड़ो।","Pick both the start and end time — or leave both empty."],
 ["Batch बदला: ","Batch updated: "],["Batch बनाया: ","Batch created: "],
 ["Batch save हो गया","Batch saved"],[" चालू"," started"],[" बंद"," closed"],
 ["Batch चालू","Batch started"],["Batch बंद","Batch closed"],
@@ -7230,7 +7256,142 @@ $("staffPaySave").onclick = async () => {
 };
 
 // ---------- Batches ----------
+// Samay/din select se bharte hain: time-picker (AM/PM saaf dikhta hai) +
+// din tick button. Database me purane text column hi rehte hain
+// (timing="4:00–6:00 PM", days="सोम–शनि") — purana text parse karke
+// picker me bhar jata hai, save par wahi saaf text banta hai.
+const BATCH_DAY_SHORT = ["सोम","मंगल","बुध","गुरु","शुक्र","शनि","रवि"]; // 0=Mon .. 6=Sun
+let batchEditOpenId = null; // kis batch ke neeche form khula hai (null = naya batch / home)
+
+function fmtTime12(hhmm) {
+  if (!hhmm) return "";
+  let [h, m] = hhmm.split(":").map(Number);
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${h}:${String(m).padStart(2, "0")} ${ap}`;
+}
+function batchTimingText() {
+  const st = fmtTime12($("batchStart").value), en = fmtTime12($("batchEnd").value);
+  if (!st && !en) return null;
+  if (!st || !en) return st || en;
+  // ek hi AM/PM ho to "4:00–6:00 PM", alag ho to dono saaf "11:00 AM–1:00 PM"
+  return st.slice(-2) === en.slice(-2) ? `${st.slice(0, -3)}–${en}` : `${st}–${en}`;
+}
+function batchDaysText() {
+  const sel = [...document.querySelectorAll("#batchDayPick .day-btn.on")]
+    .map(b => Number(b.dataset.day)).sort((a, b) => a - b);
+  if (!sel.length) return null;
+  if (sel.length === 7) return "हर दिन";
+  const contiguous = sel.every((d, i) => i === 0 || d === sel[i - 1] + 1);
+  if (contiguous && sel.length > 1)
+    return `${BATCH_DAY_SHORT[sel[0]]}–${BATCH_DAY_SHORT[sel[sel.length - 1]]}`;
+  return sel.map(d => BATCH_DAY_SHORT[d]).join(", ");
+}
+function batchWhenPreview() {
+  const t = batchTimingText(), d = batchDaysText();
+  $("batchWhenPreview").textContent =
+    [t ? "समय: " + t : "", d ? "दिन: " + d : ""].filter(Boolean).join(" · ");
+}
+// Purana timing text -> [start, end] "HH:MM" (picker ke liye)
+function parseBatchTiming(txt) {
+  const s = String(txt || "");
+  const re = /(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/gi;
+  const found = [];
+  let m;
+  while ((m = re.exec(s)) && found.length < 2) {
+    const h = Number(m[1]), min = Number(m[2] || 0);
+    if (h > 24 || min > 59) continue;
+    // aas-paas ka Hindi samay shabd (सुबह/दोपहर/शाम/रात)
+    const around = s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 12);
+    let ap = m[3] ? m[3].toLowerCase().replace(/\./g, "") : null;
+    if (!ap) {
+      if (/सुबह|morning/i.test(around)) ap = "am";
+      else if (/दोपहर|शाम|afternoon|evening/i.test(around)) ap = "pm";
+      else if (/रात|night/i.test(around)) ap = (h >= 12 || h <= 4) ? "am" : "pm"; // रात 1 = 1 AM, रात 8 = 8 PM
+    }
+    found.push({ h, min, ap });
+  }
+  if (!found.length) return ["", ""];
+  const to24 = t => {
+    let h = t.h;
+    if (t.ap === "pm" && h < 12) h += 12;
+    if (t.ap === "am" && h === 12) h = 0;
+    return h;
+  };
+  let [a, b] = found;
+  if (b && !a.ap && b.ap && a.h <= 12) {
+    // sirf khaTm par AM/PM hai: "11:00–1:00 PM" me shuru AM hoga, "4:00–6:00 PM" me PM
+    a = { ...a, ap: b.ap };
+    if (to24(a) >= to24(b)) a.ap = a.ap === "pm" ? "am" : "pm";
+  }
+  const hhmm = t => `${String(to24(t)).padStart(2, "0")}:${String(t.min).padStart(2, "0")}`;
+  return [hhmm(a), b ? hhmm(b) : ""];
+}
+// Purana days text -> tick hue din [0=Mon .. 6=Sun]
+function parseBatchDays(txt) {
+  const s = String(txt || "").trim();
+  if (!s) return [];
+  if (/हर\s*दिन|रोज़|रोज|daily|every\s*day|all\s*days/i.test(s)) return [0, 1, 2, 3, 4, 5, 6];
+  const names = [
+    ["सोमवार", "सोम", "monday", "mon"], ["मंगलवार", "मंगल", "tuesday", "tues", "tue"],
+    ["बुधवार", "बुध", "wednesday", "wed"], ["गुरुवार", "गुरु", "thursday", "thurs", "thur", "thu"],
+    ["शुक्रवार", "शुक्र", "friday", "fri"], ["शनिवार", "शनि", "saturday", "sat"],
+    ["रविवार", "रवि", "sunday", "sun"]];
+  const hits = [];
+  names.forEach((aliases, day) => {
+    for (const a of aliases) {
+      const idx = /[a-z]/i.test(a) ? s.search(new RegExp(`\\b${a}\\b`, "i")) : s.indexOf(a);
+      if (idx >= 0) { hits.push({ day, idx }); break; }
+    }
+  });
+  if (!hits.length) return [];
+  hits.sort((x, y) => x.idx - y.idx);
+  const isRange = hits.length === 2 && /[–—-]|\bto\b|से/.test(s.slice(hits[0].idx, hits[1].idx));
+  if (isRange) {
+    const out = [];
+    let d = hits[0].day;
+    for (let i = 0; i < 7; i++) { out.push(d); if (d === hits[1].day) break; d = (d + 1) % 7; }
+    return out.sort((a, b) => a - b);
+  }
+  return [...new Set(hits.map(h => h.day))].sort((a, b) => a - b);
+}
+function setBatchWhen(timing, days) {
+  const [st, en] = parseBatchTiming(timing);
+  $("batchStart").value = st; $("batchEnd").value = en;
+  const sel = new Set(parseBatchDays(days));
+  document.querySelectorAll("#batchDayPick .day-btn").forEach(b =>
+    b.classList.toggle("on", sel.has(Number(b.dataset.day))));
+  batchWhenPreview();
+}
+// Form ek hi hai: edit par usi batch ke neeche inline khulta hai, naya
+// batch par "+ नया Batch" button ke neeche. Band hone par home par wapas,
+// taaki list re-render ho to form (aur bhari hui jaankari) na ude.
+function closeBatchForm() {
+  batchEditOpenId = null;
+  $("batchForm").classList.add("hidden");
+  $("batchFormHome").appendChild($("batchForm"));
+}
+function openBatchForm(slot) {
+  (slot || $("batchFormHome")).appendChild($("batchForm"));
+  $("batchForm").classList.remove("hidden");
+  $("batchErr").textContent = "";
+  batchWhenPreview();
+  $("batchForm").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+document.querySelectorAll("#batchDayPick .day-btn").forEach(b => b.onclick = () => {
+  b.classList.toggle("on"); batchWhenPreview();
+});
+$("batchDaysMonSat").onclick = () => { // ek tap me सोम–शनि
+  document.querySelectorAll("#batchDayPick .day-btn").forEach(b =>
+    b.classList.toggle("on", Number(b.dataset.day) <= 5));
+  batchWhenPreview();
+};
+["batchStart", "batchEnd"].forEach(id => $(id).onchange = batchWhenPreview);
+
 function renderBatches() {
+  const form = $("batchForm");
+  const formWasOpen = form && !form.classList.contains("hidden");
+  if (form && $("batchList").contains(form)) $("batchFormHome").appendChild(form);
   $("batchList").innerHTML = batches.length ? batches.map(b => `
     <div class="item"><div>
       <div class="name">${esc(b.name)} <span class="badge ${b.active ? "" : "off"}">${b.active ? "चल रहा है" : "बंद"}</span></div>
@@ -7238,28 +7399,42 @@ function renderBatches() {
     </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
       <button class="btn small ghost" onclick="editBatch('${b.id}')">बदलो</button>
       <button class="btn small ${b.active ? "amber" : ""}" onclick="toggleBatch('${b.id}')">${b.active ? "बंद करो" : "चालू करो"}</button></div>` : ""}
+    <div class="batch-form-slot" id="batchFormSlot-${b.id}"></div>
     </div>`).join("") : '<p class="muted">कोई batch नहीं है — पहला batch बनाओ।</p>';
   $("batchAddBtn").style.display = isAdmin() ? "" : "none";
+  if (formWasOpen && batchEditOpenId) { // re-render ke baad form wahi batch ke neeche
+    const slot = $("batchFormSlot-" + batchEditOpenId);
+    if (slot) slot.appendChild(form); else closeBatchForm();
+  }
 }
 $("batchAddBtn").onclick = () => {
+  batchEditOpenId = null;
   $("batchId").value = "";
-  ["batchName","batchTiming","batchDays","batchFee"].forEach(i => $(i).value = "");
-  $("batchForm").classList.remove("hidden");
+  ["batchName", "batchFee"].forEach(i => $(i).value = "");
+  setBatchWhen("", "सोम–शनि"); // naya batch: din pehle se सोम–शनि tick
+  openBatchForm(null);
 };
-$("batchCancel").onclick = () => $("batchForm").classList.add("hidden");
+$("batchCancel").onclick = closeBatchForm;
 window.editBatch = id => {
   const b = batches.find(x => x.id === id); if (!b) return;
+  if (batchEditOpenId === id && !$("batchForm").classList.contains("hidden"))
+    return closeBatchForm(); // usi batch par dobara बदलो = form band
+  batchEditOpenId = id;
   $("batchId").value = b.id; $("batchName").value = b.name;
-  $("batchTiming").value = b.timing || ""; $("batchDays").value = b.days || "";
+  setBatchWhen(b.timing, b.days);
   $("batchFee").value = batchMonthlyFee(b) || "";
-  $("batchForm").classList.remove("hidden");
+  openBatchForm($("batchFormSlot-" + id)); // just usi batch ke neeche
 };
 $("batchSave").onclick = async () => {
   const name = $("batchName").value.trim();
   if (!name) return $("batchErr").textContent = "Batch का नाम ज़रूरी है।";
+  const start = $("batchStart").value, end = $("batchEnd").value;
+  if (!!start !== !!end)
+    return $("batchErr").textContent = "शुरू और ख़त्म, दोनों समय चुनो — या दोनों खाली छोड़ो।";
+  if (start && end && end <= start)
+    return $("batchErr").textContent = "ख़त्म समय शुरू समय से बाद का रखो।";
   const monthlyFee = Number($("batchFee").value || 0);
-  const rec = { name, timing: $("batchTiming").value.trim() || null,
-    days: $("batchDays").value.trim() || null,
+  const rec = { name, timing: batchTimingText(), days: batchDaysText(),
     monthly_fee: monthlyFee,
     fee_amount: monthlyFee, fee_cycle: "monthly",
     updated_at: new Date().toISOString() };
@@ -7278,7 +7453,7 @@ $("batchSave").onclick = async () => {
   if (error) return $("batchErr").textContent = error.message;
   await logAction(id ? "update" : "insert", "batches", after.id,
     (id ? "Batch बदला: " : "Batch बनाया: ") + name, before, after);
-  $("batchForm").classList.add("hidden");
+  closeBatchForm();
   await refreshAll(); toast("Batch save हो गया", true);
 };
 window.toggleBatch = async id => {
