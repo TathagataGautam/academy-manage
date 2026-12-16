@@ -3,9 +3,10 @@
 manage.tathagatapsc.in पर चलेगा। Page GitHub से, data Supabase (project: tathagata-academy, Mumbai) में।
 Phase 1: Login, Student, Teacher, Batch, Attendance, Fees (7 तारीख़ + ₹100 late fee), Active/Inactive, Trash/Restore, Undo/Redo, History, CSV download.
 Phase 1.5: Library — seat map, member (बाहर के student भी), ₹500/महीना fees, किताबें, issue/return, overdue list।
-Phase 1.6: Non-Teaching Staff — चपरासी/सफ़ाई/clerk/librarian/guard/driver, salary + advance का हिसाब। Salary सिर्फ़ Principal को दिखती है, Admin/teacher को नहीं।
+Phase 1.6: Non-Teaching Staff — चपरासी/सफ़ाई/clerk/librarian/guard/driver, salary + advance का हिसाब। Salary सिर्फ़ Admin को दिखती है, Principal/teacher को नहीं।
 Phase 1.7: Teaching + Non-Teaching attendance एक ही screen पर, एक ही Save से — हाज़िर/ग़ैरहाज़िर/छुट्टी/आधा दिन, महीने के हाज़िर दिन साथ में।
-Phase 1.8: Principal और Admin अलग-अलग — Principal को ज़्यादा rights (salary, settings, user, permanent delete, किसी का भी Undo), Admin रोज़ का काम। Attendance कोई भी login वाला ले सकता है।
+Phase 1.8: Principal और Admin अलग-अलग (यह Phase 1.9 से उलट गया है, नीचे देखो)।
+Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent delete, किसी का भी Undo, और बाकी सबको rights देना (Principal/Admin/Teacher/Staff) सिर्फ़ Admin। Principal रोज़ का बड़ा काम करता है। Attendance कोई भी login वाला ले सकता है।
 
 ## Setup — क्रम से (एक बार)
 
@@ -15,7 +16,7 @@ Phase 1.8: Principal और Admin अलग-अलग — Principal को ज�
 3. `schema.sql` का पूरा content paste करो → **Run**
 4. "Success" आए तो तालिकाएँ, नियम (RLS) सब बन गए।
 
-### 2. अपना Principal login बनाओ
+### 2. अपना Admin login बनाओ (सबसे ऊपर वाला)
 1. Supabase → **Authentication → Users → Add user → Create new user**
 2. Email: अपना email, Password: मज़बूत password (note में रख लो, किसी को मत भेजो)
 3. "Auto Confirm User" चालू रखो → Create
@@ -23,7 +24,7 @@ Phase 1.8: Principal और Admin अलग-अलग — Principal को ज�
 5. SQL Editor में यह चलाओ (UID और नाम बदलकर):
    ```sql
    insert into public.profiles (id, name, role)
-   values ('यहाँ-UID-paste-करो', 'Tathagata', 'principal');
+   values ('यहाँ-UID-paste-करो', 'Tathagata', 'admin');
    ```
 
 ### 3. Teacher का login (जब teacher जोड़ना हो)
@@ -49,12 +50,12 @@ Phase 1.8: Principal और Admin अलग-अलग — Principal को ज�
 2. App में नीचे **Library** tab खोलो → सबसे ऊपर **कुल seat कितनी हैं** भरो → setting save करो (fees ₹500 और समय सुबह 6 – रात 1 पहले से भरा है, बदल सकते हो)
 3. Seat map में खाली (हरी) seat tap करके member जोड़ो, या "+ नया Member" से। Academy का student हो तो चुन लो, बाहर का हो तो खाली छोड़ दो।
 4. किताबें जोड़ो, फिर "किताब दो / वापस लो" से issue करो — वापस की तारीख़ 14 दिन बाद अपने आप आती है, बदल सकते हो। देर वाली किताबें overdue list में लाल दिखेंगी।
-5. Teacher library member/किताब देख सकता है, fees जमा और किताब issue/return कर सकता है; member/किताब जोड़ना Admin भी कर सकता है, हटाना और setting सिर्फ़ Principal।
+5. Teacher library member/किताब देख सकता है, fees जमा और किताब issue/return कर सकता है; member/किताब जोड़ना Principal भी कर सकता है, हटाना और setting सिर्फ़ Admin।
 
 ### 6. Non-Teaching Staff चालू करो (Phase 1.6)
 1. Supabase → SQL Editor → `schema_staff.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
 2. App में **ज़्यादा → Non-Teaching Staff** → "+ नया Staff": नाम, पद (चपरासी/सफ़ाई/clerk/librarian/guard/driver — अपना पद भी लिख सकते हो), mobile, जुड़ने की तारीख़, महीने की salary।
-3. **Salary सिर्फ़ Principal को दिखेगी** — salary अलग तालिका में है, Admin/teacher/staff login को staff की list दिखेगी पर salary और salary payment बिल्कुल नहीं।
+3. **Salary सिर्फ़ Admin को दिखेगी** — salary अलग तालिका में है, Principal/teacher/staff login को staff की list दिखेगी पर salary और salary payment बिल्कुल नहीं।
 4. रोज़ की attendance नीचे Phase 1.7 वाले combined screen से लगती है।
 5. Salary/advance देते समय "Salary / Advance दो" से entry करो — receipt number अपने आप बनेगा, advance इस महीने की salary से घटकर बाकी रकम दिखेगी।
 6. Clerk/Librarian को login देना हो तो teacher जैसा ही: Authentication में user बनाओ, फिर SQL Editor में role `'staff'` रखकर profile बनाओ —
@@ -81,23 +82,33 @@ Phase 1.8: Principal और Admin अलग-अलग — Principal को ज�
 1. Supabase → SQL Editor → `schema_teacher_attendance.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
 2. App में **ज़्यादा** tab सबसे ऊपर **Staff Attendance — Teaching + Non-Teaching** card है: तारीख़ चुनो, ऊपर Teacher, नीचे non-teaching staff — हाज़िर/ग़ैरहाज़िर/छुट्टी/**आधा दिन** tap करो, **एक ही Save** से दोनों save होंगे।
 3. हर नाम के नीचे इस महीने के हाज़िर दिन दिखते हैं (आधा दिन = 0.5)। Dashboard पर आज teacher+staff हाज़िर गिनती भी दिखती है।
-4. Attendance **कोई भी login वाला** लगा सकता है — Principal, Admin, Teacher या Staff। ग़लती हो तो Undo से दोनों एक साथ वापस होंगे।
+4. Attendance **कोई भी login वाला** लगा सकता है — Admin, Principal, Teacher या Staff। ग़लती हो तो Undo से दोनों एक साथ वापस होंगे।
 
-### 8. Principal / Admin अलग-अलग (Phase 1.8)
-1. Supabase → SQL Editor → `schema_principal.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
-2. **अपने आप को Principal बनाओ** — यह न किया तो salary/settings दिखना बंद हो जाएगा, क्योंकि Admin के पास वह rights नहीं हैं:
+### 8. Principal / Admin अलग-अलग (Phase 1.8) — अब उलट गया है
+यह हिस्सा Phase 1.9 से बदल गया है: पहले Principal ऊपर था, अब **Admin सबसे ऊपर** है। पुराना `schema_principal.sql` चल चुका हो तो भी कोई बात नहीं, Phase 1.9 वाला migration उसे ठीक कर देगा।
+
+### 9. Admin सबसे ऊपर, rights Admin देगा (Phase 1.9)
+1. Supabase → SQL Editor → `schema_admin_super.sql` का पूरा content paste → **Run** (सिर्फ़ एक बार; पूरा `schema.sql` दोबारा मत चलाना)
+2. **अपने आप को Admin बनाओ** — यह न किया तो salary/settings/user management दिखना बंद हो जाएगा, क्योंकि Principal के पास वह rights नहीं हैं:
    ```sql
-   update public.profiles set role = 'principal' where name = 'Tathagata';
+   update public.profiles set role = 'admin' where name = 'Tathagata';
    ```
-3. Admin का login बनाना हो तो teacher जैसा ही: Authentication में user बनाओ, फिर role `'admin'` रखकर profile बनाओ।
+3. किसी को right देना हो तो app में **ज़्यादा → 👑 User / Rights** (सिर्फ़ Admin को दिखता है): नाम के सामने role चुनो — Principal / Admin / Teacher / Staff — Active/Inactive करो, Save। ग़लती हो तो Undo से वापस होगा, History में भी दिखेगा।
+4. **नया login यहाँ से नहीं बनता** — email/password वाला नया user Supabase **Authentication → Users → Add user** में बनता है, फिर SQL Editor में उसकी UID से profile बनाओ (role कुछ भी रख दो, बाद में app से बदल दोगे):
+   ```sql
+   insert into public.profiles (id, name, role)
+   values ('नए-user-की-UID', 'नाम', 'teacher');
+   ```
+   उसके बाद app के User / Rights से उसे सही role दे दो। किसी को Admin बनाते समय app पहले पक्का पूछेगा, क्योंकि Admin सबसे ऊपर होता है।
+5. अपना role/active तुम खुद app से नहीं बदल पाओगे — यह जान-बूझकर है, ताकि तुम खुद lock न हो जाओ।
 
-| काम | Principal | Admin | Teacher | Staff |
+| काम | Admin (सबसे ऊपर) | Principal | Teacher | Staff |
 |---|---|---|---|---|
 | Student/Teacher/Staff/Batch जोड़ना-बदलना, Active/Inactive | ✅ | ✅ | — | — |
 | Fees जमा, Library member/किताब, किताब issue/return | ✅ | ✅ | अपने batch की fees, library fees/issue | library fees/issue |
 | Attendance (student + teacher + staff) | ✅ | ✅ | ✅ | ✅ |
 | Salary देखना/देना, advance | ✅ | — | — | — |
 | Settings (library seat/fees, fees नियम), CSV download | ✅ | — | — | — |
-| Login/user बनाना, role बदलना | ✅ | — (सिर्फ़ Active/Inactive) | — | — |
+| Rights देना — role बदलना, login Active/Inactive | ✅ किसी को भी | — (सिर्फ़ teacher/staff login बंद/चालू) | — | — |
 | हटाओ (Trash) / Restore / permanent delete | ✅ | — (सिर्फ़ Inactive) | — | — |
 | Undo/Redo | किसी का भी | सिर्फ़ अपना | सिर्फ़ अपना | सिर्फ़ अपना |
