@@ -514,3 +514,34 @@ darj hue hogi, baaki system chalega.
   parent_view me medha soochi). Na chala ho to medha soochi,
   image, print, share chalega; sirf SMS nahi banega aur parent
   link par soochi nahi dikhegi.
+
+## Section 39 — Poori prati, pravesh soochi, majboot kootshabd, kul jama (17 Dec 2026)
+
+- Zyada -> Poori prati (sirf Admin): ek sparsh me sari jankari ek
+  sheet wali file (.xlsx) me utarti hai — har table ki alag sheet,
+  pehli sheet me tariq aur har table ke record ki sankhya. File
+  kholkar aasani se dekhi ja sakti hai; "Sajha kijiye" se Drive /
+  WhatsApp me rakhi ja sakti hai. Har maheene yaad: aakhiri prati
+  ko 30 din se zyada ho jaye to dashboard par Admin ko suchna aur
+  "Abhi utariye" button. Aakhiri prati ki tariq app_settings
+  (last_backup_at) me rehti hai.
+- Vaapas chadhana: wahi file chun kar "Vaapas chadhaiye" — do baar
+  pushti, phir har table ke record upsert (wahi record badal
+  jayega, naya jud jayega, abhi ka kuchh hatega nahi). Profiles
+  file se nahi bante (pravesh khaata alag hai). SMS kataar aur
+  abhibhavak link jaanboojh kar prati me nahi liye gaye, taaki
+  purane sandesh dobara na jayein. Photo/dastavej ki filein prati
+  me nahi hain, sirf unki jankari hai.
+- Kisne kab pravesh kiya: har login par login_history me ek panti
+  (naam, email, bhoomika, upkaran, samay); soochi sirf Admin ko
+  Poori prati wali screen par. Migration: schema_login_history.sql.
+  Na chala ho to soochi par "abhi chalu nahi hai" aayega.
+- Majboot kootshabd: naya khaata aur kootshabd badlaav par kam se
+  kam 8 akshar aur ank bhi zaroori.
+- Kul jama sirf Admin ko: dashboard ka "is maheene fees aayi",
+  fees chart aur andaza/jama/baki, fees report ke kul yog, fee
+  collection report ke din ka kul aur kul jama, hisab ke kul yog
+  (mahina, saal, shreni-wise kharcha) Principal ko nahi dikhte.
+  Principal fees jama kar sakta hai; haal ki jama fees aur fee
+  collection report me use sirf apni jama ki hui pravishti dikhti
+  hai. Baki (due) soochi Principal ko pehle jaise dikhti hai.

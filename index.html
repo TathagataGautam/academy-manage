@@ -305,7 +305,7 @@ input[type="time"]{min-height:44px}
       <label>Email *</label><input id="signupEmail" type="email" autocomplete="username">
       <label>मैं कौन हूँ</label>
       <select id="signupRole"><option value="teacher">Teacher</option><option value="staff">Staff</option><option value="student">Student / Parent</option></select>
-      <label>Password बनाइए (कम से कम 6 अक्षर) *</label>
+      <label>Password बनाइए (कम से कम 8 अक्षर, अंक भी) *</label>
       <input id="signupPass" type="password" autocomplete="new-password">
       <label>फिर से वही Password *</label>
       <input id="signupPass2" type="password" autocomplete="new-password">
@@ -323,7 +323,7 @@ input[type="time"]{min-height:44px}
   <!-- NAYA PASSWORD (reset link se aane par) -->
   <section id="view-reset" class="card hidden">
     <h2>नया Password बनाइए</h2>
-    <label>नया Password (कम से कम 6 अक्षर)</label>
+    <label>नया Password (कम से कम 8 अक्षर, अंक भी)</label>
     <input id="resetPass" type="password" autocomplete="new-password">
     <label>फिर से वही Password</label>
     <input id="resetPass2" type="password" autocomplete="new-password">
@@ -335,7 +335,7 @@ input[type="time"]{min-height:44px}
   <section id="view-dashboard" class="hidden">
     <div class="card menu-card" id="tabMenuCard-dashboard"><div id="tabMenu-dashboard"></div></div>
     <div class="backbar hidden" id="back-dashboard"><button class="btn small ghost" onclick="resetFocus('dashboard')">← Menu</button><span class="back-title" id="backTitle-dashboard"></span></div>
-    <div class="card" id="dashOverviewCard"><h2>Dashboard</h2><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="card" id="dashOverviewCard"><h2>Dashboard</h2><div id="backupRemind"></div><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="shortcuts" style="margin-top:14px">
       <button class="btn" onclick="goCollectFees()">💰 Fees जमा कीजिए</button>
       <button class="btn" onclick="goAttendance()">✅ Attendance लगाइए</button>
@@ -1342,6 +1342,23 @@ input[type="time"]{min-height:44px}
     <div class="card hidden" id="settingsCard">
       <h2>Settings / Data</h2>
       <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है। Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।</p>
+      <h2 style="margin-top:16px">💾 पूरी प्रति</h2>
+      <p class="muted">एक स्पर्श में सारी जानकारी एक शीट वाली फ़ाइल में उतर जाएगी — हर तालिका की अलग शीट, खोलकर आसानी से देख सकते हैं। फ़ाइल को अपने फ़ोन में रखिए या साझा करके ड्राइव में रख दीजिए। कुछ गड़बड़ हो जाए तो यही फ़ाइल यहाँ वापस चढ़ाकर जानकारी बहाल हो जाएगी। यह फ़ाइल किसी और को मत भेजिए — इसमें विद्यार्थियों और वेतन की जानकारी भी है।</p>
+      <div class="muted" id="backupStatus"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="backupDownload">पूरी प्रति उतारिए</button>
+        <button class="btn small ghost" id="backupShare">साझा कीजिए</button>
+      </div>
+      <div style="margin-top:12px">
+        <label>प्रति वापस चढ़ाइए (पहले उतारी हुई फ़ाइल चुनिए)</label>
+        <input id="backupRestoreFile" type="file" accept=".xlsx">
+        <div class="row" style="margin-top:6px"><button class="btn small danger" id="backupRestore">वापस चढ़ाइए</button></div>
+        <p class="muted">वापस चढ़ाने पर फ़ाइल वाली जानकारी जुड़ जाएगी और वही अभिलेख बदल जाएगा; अभी की कोई जानकारी हटेगी नहीं।</p>
+      </div>
+      <div class="err" id="backupErr"></div>
+      <h2 style="margin-top:16px">🔐 किसने कब प्रवेश किया</h2>
+      <p class="muted">हाल के प्रवेश की सूची — सिर्फ़ आपको दिखती है। कोई अजनबी नाम दिखे तो तुरंत कूटशब्द बदलिए।</p>
+      <div id="loginHistoryList"><p class="muted">सूची आ रही है…</p></div>
       <div class="row">
         <button class="btn ghost small" data-csv="students">Student CSV</button>
         <button class="btn ghost small" data-csv="fees_payments">Fees CSV</button>
@@ -1684,6 +1701,7 @@ let academyDocs = [], docsReady = false, memberDocOwnerId = null;
 let behaviourNotes = [], behaviourReady = false, behaviourEditId = null;
 let smsSending = false;                        // app se ek samay ek SMS ja raha hai
 let academyUpiId = "", academyUpiName = "", academyUpiMobile = "";
+let lastBackupAt = "";   // app_settings last_backup_at
 const effectiveUpiId = () => academyUpiId || (academyUpiMobile ? academyUpiMobile + "@upi" : "");           // app_settings se (Admin Settings me bhare)
 let portalStudentId = null, portalSection = null;     // portal me chuna student / khuli screen
 let portalAttendance = [];                            // portal student ki is mahine attendance
@@ -1796,18 +1814,45 @@ const I18N = [
 ["Timetable (जल्द आएगा)","Timetable (coming soon)"],
 ["Settings","Settings"],["User / Rights","Users / Rights"],
 ["Settings / Data (CSV)","Settings / Data (CSV)"],["History","History"],
+["पूरी प्रति","Full backup"],["💾 पूरी प्रति","💾 Full backup"],
+["पूरी प्रति उतारिए","Download full backup"],["वापस चढ़ाइए","Restore"],
+["प्रति वापस चढ़ाइए (पहले उतारी हुई फ़ाइल चुनिए)","Restore a backup (choose the file downloaded earlier)"],
+["एक स्पर्श में सारी जानकारी एक शीट वाली फ़ाइल में उतर जाएगी — हर तालिका की अलग शीट, खोलकर आसानी से देख सकते हैं। फ़ाइल को अपने फ़ोन में रखिए या साझा करके ड्राइव में रख दीजिए। कुछ गड़बड़ हो जाए तो यही फ़ाइल यहाँ वापस चढ़ाकर जानकारी बहाल हो जाएगी। यह फ़ाइल किसी और को मत भेजिए — इसमें विद्यार्थियों और वेतन की जानकारी भी है।","One tap downloads all the information into one sheet file — a separate sheet for every table, easy to open and view. Keep the file on your phone or share it to your Drive. If anything goes wrong, upload the same file here to restore the information. Do not send this file to anyone else — it also contains student and salary information."],
+["वापस चढ़ाने पर फ़ाइल वाली जानकारी जुड़ जाएगी और वही अभिलेख बदल जाएगा; अभी की कोई जानकारी हटेगी नहीं।","Restoring adds the information from the file and updates matching records; nothing current will be deleted."],
+["🔐 किसने कब प्रवेश किया","🔐 Who signed in and when"],
+["हाल के प्रवेश की सूची — सिर्फ़ आपको दिखती है। कोई अजनबी नाम दिखे तो तुरंत कूटशब्द बदलिए।","Recent sign-ins — visible only to you. If you see an unknown name, change the password at once."],
+["सूची आ रही है…","Loading the list…"],
+["अभी उतारिए","Download now"],
+["💾 पूरी प्रति उतारे एक महीने से ज़्यादा हो गया है। ","💾 It has been over a month since the last full backup. "],
+["अभी तक पूरी प्रति नहीं उतारी है। हर महीने एक बार उतारकर ड्राइव में रख दीजिए।","No full backup downloaded yet. Download one every month and keep it in your Drive."],
+["पूरी प्रति सिर्फ़ Admin उतार सकता है।","Only the Admin can download the full backup."],
+["प्रति बन रही है…","Preparing the backup…"],
+["पूरी प्रति उतर गई — फ़ाइल संभालकर रखिए।","Full backup downloaded — keep the file safe."],
+["इस फ़ोन पर साझा नहीं हो पाया — प्रति उतारकर ड्राइव में रख दीजिए।","Sharing is not available on this phone — download the backup and keep it in your Drive."],
+["पहले प्रति वाली फ़ाइल चुनिए।","First choose the backup file."],
+["यह प्रति वाली फ़ाइल नहीं लग रही है।","This does not look like a backup file."],
+["जानकारी वापस चढ़ रही है…","Restoring the information…"],
+["जानकारी वापस चढ़ गई।","Information restored."],
+["अभी कोई प्रवेश दर्ज नहीं है।","No sign-in recorded yet."],
+["प्रवेश सूची अभी चालू नहीं है।","The sign-in list is not active yet."],
+["कुल जमा सिर्फ़ Admin को दिखता है।","Total collection is visible only to the Admin."],
+["कुल जमा सिर्फ़ Admin को दिखता है। बाकी विद्यार्थियों की सूची नीचे है।","Total collection is visible only to the Admin. The list of students with dues is below."],
+["यहाँ सिर्फ़ आपकी जमा की हुई प्रविष्टियाँ दिखती हैं। कुल जमा सिर्फ़ Admin को दिखता है।","Only the entries you collected are shown here. Total collection is visible only to the Admin."],
+["कुल जमा सिर्फ़ Admin को दिखता है। आप fees जमा कर सकते हैं और अपनी जमा की हुई प्रविष्टियाँ हाल की जमा fees में देख सकते हैं।","Total collection is visible only to the Admin. You can collect fees and see the entries you collected under recent fee collections."],
+["कुल जमा और कुल हिसाब सिर्फ़ Admin को दिखता है। नीचे प्रविष्टियाँ देख सकते हैं।","Total collection and total accounts are visible only to the Admin. You can see the entries below."],
+["कुल जमा और कुल हिसाब सिर्फ़ Admin को दिखता है।","Total collection and total accounts are visible only to the Admin."],
 ["Login कीजिए","Log in"],["Password भूल गए?","Forgot password?"],
 ["अपना Email डालिए — password बदलने का link email पर जाएगा","Enter your email — a password reset link will be sent to it"],
 ["Reset link भेजिए","Send reset link"],
 ["नया Password बनाइए","Create a new password"],
-["नया Password (कम से कम 6 अक्षर)","New password (at least 6 characters)"],
+["नया Password (कम से कम 8 अक्षर, अंक भी)","New password (at least 8 characters, with a number)"],
 ["फिर से वही Password","Repeat the same password"],
 ["Password बदलिए","Change password"],
 ["सही email डालिए।","Enter a valid email."],
 ["Link नहीं गया: ","The link could not be sent: "],
 [" — थोड़ी देर बाद फिर कोशिश कीजिए, या Admin से कहिए।"," — try again after a while, or ask the Admin."],
 ["अगर यह email system में है तो password बदलने का link भेज दिया गया है। अपना email check कीजिए — spam/junk folder भी देख लीजिए। Link खोलकर नया password बना लीजिए।","If this email is in the system, a password reset link has been sent. Check your email — including the spam/junk folder. Open the link to create a new password."],
-["Password कम से कम 6 अक्षर का रखिए।","Keep the password at least 6 characters long."],
+["कूटशब्द कम से कम 8 अक्षर का रखिए और उसमें अंक भी हो।","Keep the password at least 8 characters long and include a number."],
 ["दोनों password एक जैसे नहीं हैं — फिर से डालिए।","The two passwords do not match — enter them again."],
 ["Password नहीं बदला: ","The password was not changed: "],
 [" — link पुराना हो गया हो तो login page से नया link मँगाइए।"," — if the link has expired, request a new one from the login page."],
@@ -1819,7 +1864,7 @@ const I18N = [
 ["Teacher/Staff? नया account बनाइए","Teacher/Staff? Create a new account"],
 ["पहले Admin आपको Teacher/Staff में email के साथ add करेगा — वही असली entry है। फिर यहाँ उसी email से अपना password बनाइए; system email मिलाकर आपको उसी record से जोड़ देगा और Admin के दिए batch के rights मिल जाएँगे। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।","First the Admin adds you as Teacher/Staff with your email — that is the real entry. Then create your password here with the same email; the system will match the email, link you to that record and give you the batch rights the Admin assigned. An email the Admin has not added gets no access."],
 ["पूरा नाम *","Full name *"],["मैं कौन हूँ","I am a"],
-["Password बनाइए (कम से कम 6 अक्षर) *","Create a password (at least 6 characters) *"],
+["Password बनाइए (कम से कम 8 अक्षर, अंक भी) *","Create a password (at least 8 characters, with a number) *"],
 ["फिर से वही Password *","Repeat the same password *"],
 ["Account बनाइए","Create account"],
 ["नाम और सही email डालिए।","Enter your name and a valid email."],
@@ -3543,6 +3588,7 @@ async function applyPhotoAfterSave(prefix, table, kind, record) {
   return { record, photoErr: "" };
 }
 
+const strongPass = p => String(p || "").length >= 8 && /\d/.test(p) && /[A-Za-z]/.test(p);
 // ---------- Login / session ----------
 // Password reset link se aaye ho to seedha naya-password screen dikhao, dashboard nahi.
 let recoveryMode = /type=recovery/.test(location.hash);
@@ -3587,7 +3633,7 @@ $("forgotBtn").onclick = async () => {
 $("resetBtn").onclick = async () => {
   const p1 = $("resetPass").value, p2 = $("resetPass2").value;
   $("resetErr").style.color = "";
-  if (p1.length < 6) return $("resetErr").textContent = "Password कम से कम 6 अक्षर का रखिए।";
+  if (!strongPass(p1)) return $("resetErr").textContent = "कूटशब्द कम से कम 8 अक्षर का रखिए और उसमें अंक भी हो।";
   if (p1 !== p2) return $("resetErr").textContent = "दोनों password एक जैसे नहीं हैं — फिर से डालिए।";
   $("resetBtn").disabled = true;
   const { error } = await sb.auth.updateUser({ password: p1 });
@@ -3619,7 +3665,7 @@ $("signupBtn").onclick = async () => {
   const msg = $("signupMsg");
   msg.style.color = "";
   if (!name || !email.includes("@")) return msg.textContent = "नाम और सही email डालिए।";
-  if (p1.length < 6) return msg.textContent = "Password कम से कम 6 अक्षर का रखिए।";
+  if (!strongPass(p1)) return msg.textContent = "कूटशब्द कम से कम 8 अक्षर का रखिए और उसमें अंक भी हो।";
   if (p1 !== p2) return msg.textContent = "दोनों password एक जैसे नहीं हैं — फिर से डालिए।";
   $("signupBtn").disabled = true;
   const { data, error } = await sb.auth.signUp({
@@ -3693,6 +3739,7 @@ async function afterLogin(user) {
     await sb.auth.signOut(); return;
   }
   me = prof;
+  recordLogin();
   document.body.classList.add("logged-in");
   $("whoName").textContent = me.name + " (" + roleLabel(me.role) + ")";
   $("logoutBtn").classList.remove("hidden");
@@ -4887,6 +4934,7 @@ const MENU = [
   { g: "Settings", ic: "⚙️", subs: [
     ["User / Rights", "more", "userCard", null, "super"],
     ["SMS / Parent Link", "more", "smsCard"],
+    ["पूरी प्रति", "more", "settingsCard", null, "super"],
     ["Settings / Data (CSV)", "more", "settingsCard", null, "super"],
     ["History", "more", "historyCard"] ] },
 ];
@@ -4903,7 +4951,7 @@ const TABMENUS = {
       ["आज हाज़िर teacher / staff", "dashboard", "dashStaffCard"],
       ["जन्मदिन — आज / कल", "dashboard", "dashBirthCard"] ] },
     { g: "Fees", ic: "💰", need: "admin", subs: [
-      ["इस महीने fees — अंदाज़ा / जमा / बाकी", "dashboard", "dashFeeEstCard"],
+      ["इस महीने fees — अंदाज़ा / जमा / बाकी", "dashboard", "dashFeeEstCard", null, "super"],
       ["इस महीने fees बाकी", "dashboard", "dashDueCard"] ] },
     { g: "Academy", ic: "🏫", subs: [
       ["Batch-wise student (लड़के / लड़कियाँ)", "dashboard", "batchCard"],
@@ -5234,7 +5282,7 @@ async function refreshAllInner() {
         .is("deleted_at", null).order("created_at", { ascending: false }).limit(200)
         : Promise.resolve({ data: [], error: null }),
       sb.from("app_settings").select("*")
-        .in("key", ["academy_upi_id", "academy_upi_name", "academy_upi_mobile"]),
+        .in("key", ["academy_upi_id", "academy_upi_name", "academy_upi_mobile", "last_backup_at"]),
     ]);
     portalReady = !fam.error && !pay.error;
     families = fam.data || []; onlinePayments = pay.data || [];
@@ -5243,6 +5291,8 @@ async function refreshAllInner() {
     academyUpiName = upiRows.find(r => r.key === "academy_upi_name")?.value || "";
   academyUpiMobile = upiRows.find(r => r.key === "academy_upi_mobile")?.value || "";
     academyUpiMobile = upiRows.find(r => r.key === "academy_upi_mobile")?.value || "";
+    lastBackupAt = upiRows.find(r => r.key === "last_backup_at")?.value || lastBackupAt;
+    renderBackupStatus();
     if ($("academyUpiId") && document.activeElement !== $("academyUpiId"))
       $("academyUpiId").value = academyUpiId;
     if ($("academyUpiName") && document.activeElement !== $("academyUpiName"))
@@ -5337,7 +5387,7 @@ async function renderDashboard() {
   $("dashStats").innerHTML = `
     <div class="stat big"><b>${activeStu}</b><span>Active student</span></div>
     <div class="stat big"><b>${activeTeachers}</b><span>Teacher</span></div>
-    <div class="stat big"><b>₹${collected.toLocaleString("en-IN")}</b><span>इस महीने fees आई</span></div>
+    ${isSuperAdmin() ? `<div class="stat big"><b>₹${collected.toLocaleString("en-IN")}</b><span>इस महीने fees आई</span></div>` : ""}
     <div class="stat big"><b>₹${dueTotal.toLocaleString("en-IN")}</b><span>इस महीने fees बाकी</span></div>
     <div class="stat"><b>${attCount ?? 0}</b><span>आज student हाज़िर</span></div>
     <div class="stat"><b>${staffPresentToday}</b><span>आज teacher+staff हाज़िर</span></div>
@@ -5345,6 +5395,8 @@ async function renderDashboard() {
     <div class="stat"><b>${libMembers.filter(m=>m.active&&!m.deleted_at).length}</b><span>Library member</span></div>
     <div class="stat"><b>${libSettings?.total_seats ? Math.max(libSettings.total_seats - libMembers.filter(m=>m.active&&!m.deleted_at&&m.seat_no).length,0) : "—"}</b><span>Library खाली seat</span></div>
     <div class="stat"><b>${staff.filter(x=>x.active&&!x.deleted_at).length}</b><span>Non-teaching staff</span></div>`;
+  if ($("backupRemind")) $("backupRemind").innerHTML = backupDue() && isSuperAdmin()
+    ? '<div class="notice">💾 पूरी प्रति उतारे एक महीने से ज़्यादा हो गया है। <button class="btn small" onclick="goBackup()">अभी उतारिए</button></div>' : "";
   renderDueList($("dashDue"), fees);
   // Fees chart — pichhle 6 mahine
   const monthNames = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
@@ -5357,7 +5409,9 @@ async function renderDashboard() {
     feeCols.push({ label: monthNames[d.getMonth()].slice(0,4), val });
   }
   const feeMax = Math.max(...feeCols.map(c => c.val), 1);
-  $("dashFeesChart").innerHTML = '<div class="chart">' + feeCols.map(c => `
+  $("dashFeesChart").innerHTML = !isSuperAdmin()
+    ? '<p class="muted">कुल जमा सिर्फ़ Admin को दिखता है।</p>'
+    : '<div class="chart">' + feeCols.map(c => `
     <div class="col"><div class="val">₹${Math.round(c.val).toLocaleString("en-IN")}</div>
     <div class="bar" style="height:${Math.max(Math.round(c.val / feeMax * 78), 3)}%"></div>
     <div class="lab">${esc(c.label)}</div></div>`).join("") + "</div>";
@@ -5426,7 +5480,9 @@ async function renderDashboard() {
     }, 0);
   const remaining = Math.max(expected - collected, 0);
   const pct = expected ? Math.min(Math.round(collected / expected * 100), 100) : 0;
-  $("dashFeeEst").innerHTML = `
+  $("dashFeeEst").innerHTML = !isSuperAdmin()
+    ? '<p class="muted">कुल जमा सिर्फ़ Admin को दिखता है। बाकी विद्यार्थियों की सूची नीचे है।</p>'
+    : `
     <div class="item"><span>कुल आना चाहिए (अंदाज़ा)</span><b>₹${expected.toLocaleString("en-IN")}</b></div>
     <div class="item"><span>जमा हो गई</span><b>₹${collected.toLocaleString("en-IN")} (${pct}%)</b></div>
     <div class="item"><span>बाकी है</span><b>₹${remaining.toLocaleString("en-IN")}</b></div>
@@ -6875,12 +6931,15 @@ async function renderFeesLists() {
   feePaymentsCache = all;
   const defMonth = $("defMonth").value || thisMonth();
   renderDueList($("feeDueList"), all, defMonth); // poori fees: pichhla baki sahi aaye
-  $("feeRecent").innerHTML = all.length ? all.slice(0, 15).map(f => {
+  const recentRows = isSuperAdmin() ? all : all.filter(f => f.collected_by === me.id);
+  $("feeRecent").innerHTML = recentRows.length ? recentRows.slice(0, 15).map(f => {
     const s = students.find(x => x.id === f.student_id);
     return `<div class="item"><div><div class="name">${esc(s?.name || "—")} · ₹${Number(f.amount_paid).toLocaleString("en-IN")}</div>
       <div class="sub">${esc(f.month)} · ${esc(f.paid_on)} · ${esc(f.method)} · Receipt ${esc(f.receipt_no || "")}${f.late_fee ? " · late fee ₹" + f.late_fee : ""}${f.family_group ? " · Family payment के साथ जमा" : ""}${f.payment_request_id ? " · Online UPI" : ""}</div></div>
       <button class="btn small ghost" onclick="showFeeReceipt('${f.id}')">Receipt</button></div>`;
   }).join("") : '<p class="muted">अभी कोई fees जमा नहीं हुई।</p>';
+  if (!isSuperAdmin()) $("feeRecent").innerHTML =
+    '<p class="muted">यहाँ सिर्फ़ आपकी जमा की हुई प्रविष्टियाँ दिखती हैं। कुल जमा सिर्फ़ Admin को दिखता है।</p>' + $("feeRecent").innerHTML;
   if ($("feeStudent").value) feeBreakdown();
 }
 
@@ -7476,6 +7535,10 @@ function computeFeeReport(fees, libFees) {
 async function renderFeeReport() {
   const box = $("feeReportBody"); if (!box || !me) return;
   if (!isAdmin()) { box.innerHTML = ""; return; }
+  if (!isSuperAdmin()) {
+    box.innerHTML = '<p class="muted">कुल जमा सिर्फ़ Admin को दिखता है। आप fees जमा कर सकते हैं और अपनी जमा की हुई प्रविष्टियाँ हाल की जमा fees में देख सकते हैं।</p>';
+    return;
+  }
   box.innerHTML = '<p class="muted">Report आ रही है…</p>';
   const [fr, lr] = await Promise.all([
     fetchAllRows(() => sb.from("fees_payments").select("*").is("deleted_at", null).order("paid_on").order("id")),
@@ -7520,6 +7583,7 @@ async function renderFeeReport() {
   };
 });
 if ($("feeRepDoc")) $("feeRepDoc").onclick = async () => {
+  if (!isSuperAdmin()) return toast("कुल जमा सिर्फ़ Admin को दिखता है।");
   if (!feeReportCache) await renderFeeReport();
   const r = computeFeeReport(feeReportCache.fees, feeReportCache.libFees);
   const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -7889,7 +7953,7 @@ async function repFeeCollection(box) {
   const batchId = $("repFeeBatch").value;
   const [fees, lib] = await Promise.all([
     fetchAllRows(() => sb.from("fees_payments")
-      .select("student_id,month,amount_paid,paid_on,method,receipt_no")
+      .select("student_id,month,amount_paid,paid_on,method,receipt_no,collected_by")
       .gte("paid_on", from).lte("paid_on", to)
       .is("deleted_at", null).order("paid_on", { ascending: true })
       .order("created_at", { ascending: true }).order("id")),
@@ -7902,7 +7966,9 @@ async function repFeeCollection(box) {
   if (fees.error) throw fees.error;
   const stuById = {}; students.forEach(s => stuById[s.id] = s);
   const rows = (fees.data || []).slice().sort((a, b) =>
-    String(a.paid_on).localeCompare(String(b.paid_on))).filter(r => !batchId ||
+    String(a.paid_on).localeCompare(String(b.paid_on)))
+    .filter(r => isSuperAdmin() || r.collected_by === me.id)
+    .filter(r => !batchId ||
     (stuById[r.student_id] &&
      batchForFeeMonth(stuById[r.student_id], r.month) === batchId));
   const lines = ["समय: " + repDateLabel(from) + " से " + repDateLabel(to) +
@@ -7912,7 +7978,7 @@ async function repFeeCollection(box) {
   const byMethod = {};
   let curDate = null, dayTotal = 0;
   const flushDay = () => {
-    if (curDate === null) return;
+    if (curDate === null || !isSuperAdmin()) return;
     lines.push("  दिन का कुल: " + repInr(dayTotal));
     html += `<div class="item"><div class="name">दिन का कुल — ${repInr(dayTotal)}</div></div>`;
   };
@@ -7940,10 +8006,15 @@ async function repFeeCollection(box) {
   if (!rows.length) html += '<p class="muted">इस समय में कोई fees जमा नहीं हुई।</p>';
   const methodTxt = Object.entries(byMethod)
     .map(([m, v]) => m.toUpperCase() + " " + repInr(v)).join(" · ");
-  lines.push("", "Fees कुल जमा: " + repInr(grand) +
-    (methodTxt ? " (" + methodTxt + ")" : ""));
-  html += `<div class="item"><div class="name">Fees कुल जमा — ${repInr(grand)}</div>
-    ${methodTxt ? `<div class="sub">${esc(methodTxt)}</div>` : ""}</div>`;
+  if (isSuperAdmin()) {
+    lines.push("", "Fees कुल जमा: " + repInr(grand) +
+      (methodTxt ? " (" + methodTxt + ")" : ""));
+    html += `<div class="item"><div class="name">Fees कुल जमा — ${repInr(grand)}</div>
+      ${methodTxt ? `<div class="sub">${esc(methodTxt)}</div>` : ""}</div>`;
+  } else {
+    lines.push("", "कुल जमा सिर्फ़ Admin को दिखता है।");
+    html += '<p class="muted">कुल जमा सिर्फ़ Admin को दिखता है।</p>';
+  }
   // Library fees alag section, wahi date-wise tareeka
   if (!lib.error && (lib.data || []).length && !batchId) {
     const memById = {}; libMembers.forEach(m => memById[m.id] = m);
@@ -7953,7 +8024,7 @@ async function repFeeCollection(box) {
     lib.data.slice().sort((a, b) =>
       String(a.paid_on).localeCompare(String(b.paid_on))).forEach(r => {
       if (r.paid_on !== curDate) {
-        if (curDate !== null) {
+        if (curDate !== null && isSuperAdmin()) {
           lines.push("  दिन का कुल: " + repInr(dayTotal));
           html += `<div class="item"><div class="name">दिन का कुल — ${repInr(dayTotal)}</div></div>`;
         }
@@ -7972,12 +8043,14 @@ async function repFeeCollection(box) {
       csv.push([r.paid_on, name, "Library", r.month, amt,
         r.method || "cash", r.receipt_no || ""]);
     });
-    lines.push("  दिन का कुल: " + repInr(dayTotal));
-    html += `<div class="item"><div class="name">दिन का कुल — ${repInr(dayTotal)}</div></div>`;
-    lines.push("", "Library fees कुल जमा: " + repInr(libGrand));
-    html += `<div class="item"><div class="name">Library fees कुल जमा — ${repInr(libGrand)}</div></div>`;
-    lines.push("दोनों मिलाकर कुल: " + repInr(grand + libGrand));
-    html += `<div class="item"><div class="name">दोनों मिलाकर कुल — ${repInr(grand + libGrand)}</div></div>`;
+    if (isSuperAdmin()) {
+      lines.push("  दिन का कुल: " + repInr(dayTotal));
+      html += `<div class="item"><div class="name">दिन का कुल — ${repInr(dayTotal)}</div></div>`;
+      lines.push("", "Library fees कुल जमा: " + repInr(libGrand));
+      html += `<div class="item"><div class="name">Library fees कुल जमा — ${repInr(libGrand)}</div></div>`;
+      lines.push("दोनों मिलाकर कुल: " + repInr(grand + libGrand));
+      html += `<div class="item"><div class="name">दोनों मिलाकर कुल — ${repInr(grand + libGrand)}</div></div>`;
+    }
   }
   box.innerHTML = html;
   repSet("feecol", "Fee Collection Report", lines, csv);
@@ -10656,13 +10729,14 @@ function renderHisab() {
   const ses = selSession();
   const month = $("hisabMonth").value || thisMonth();
   const h = hisabMonth(month, ses);
-  $("hisabStats").innerHTML = `
+  $("hisabStats").innerHTML = isSuperAdmin() ? `
     <div class="stat"><b>${inr(h.income)}</b><span>इस महीने income</span></div>
     <div class="stat"><b>${inr(h.kharcha)}</b><span>इस महीने ख़र्चा</span></div>
-    <div class="stat"><b>${inr(h.bachat)}</b><span>बचत</span></div>`;
-  $("hisabBreakdown").innerHTML =
+    <div class="stat"><b>${inr(h.bachat)}</b><span>बचत</span></div>`
+    : '<p class="muted">कुल जमा और कुल हिसाब सिर्फ़ Admin को दिखता है। नीचे प्रविष्टियाँ देख सकते हैं।</p>';
+  $("hisabBreakdown").innerHTML = (!isSuperAdmin() ? "" :
     `Income: Fees ${inr(h.feesInc)} · Library ${inr(h.libInc)} · Manual ${inr(h.manualInc)}<br>` +
-    `ख़र्चा: Expense ${inr(h.expTotal)}${isSuperAdmin() ? " · Staff salary/advance " + inr(h.salaryExp) : " (salary का ख़र्चा सिर्फ़ Admin को दिखता है)"}` +
+    `ख़र्चा: Expense ${inr(h.expTotal)} · Staff salary/advance ${inr(h.salaryExp)}`) +
     (ses ? `<br>Session: ${esc(ses.name)}${ses.start_date ? " (" + esc(ses.start_date) + " से" + (ses.end_date ? " " + esc(ses.end_date) + " तक" : "") + ")" : ""}` : "");
   renderIncomeList(month, ses);
   renderExpenseList(month, ses, h);
@@ -10693,7 +10767,7 @@ function renderExpenseList(month, ses, h) {
   // Category-wise total (chune hue mahine ka)
   const byCat = {};
   h.expRows.forEach(e => byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount));
-  $("expCatSummary").innerHTML = Object.keys(byCat).length
+  $("expCatSummary").innerHTML = isSuperAdmin() && Object.keys(byCat).length
     ? "Category-wise ख़र्चा: " + Object.entries(byCat).sort((a,b) => b[1]-a[1])
         .map(([c,v]) => `${esc(expCatLabel(c))} ${inr(v)}`).join(" · ")
     : "";
@@ -10729,6 +10803,8 @@ function renderRecurringList(month) {
   }).join("") : '<p class="muted">अभी कोई permanent ख़र्चा नहीं लिखा है।</p>';
 }
 function renderYearly(ses) {
+  if (!isSuperAdmin()) { $("hisabYearly").innerHTML =
+    '<p class="muted">कुल जमा और कुल हिसाब सिर्फ़ Admin को दिखता है।</p>'; return; }
   const year = ($("hisabYear").value || today().slice(0,4)).trim();
   if (!/^\d{4}$/.test(year)) { $("hisabYearly").innerHTML = '<p class="muted">साल लिखिए, जैसे 2026।</p>'; return; }
   const monthNames = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
@@ -13812,6 +13888,388 @@ document.querySelectorAll("[data-csv]").forEach(btn => btn.onclick = async () =>
   a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type:"text/csv"}));
   a.download = table + "-" + today() + ".csv"; a.click();
 });
+
+
+// ---------- Poori prati (backup) + vaapas chadhana + pravesh soochi ----------
+// Sirf Admin. File sheet wali (.xlsx) hai: har table ki alag sheet,
+// kholkar aasani se dekhi ja sakti hai, Drive me bhi rakhi ja sakti
+// hai. Vaapas chadhane par wahi file padhkar record upsert hote hain.
+const BACKUP_TABLES = [
+  ["app_settings","key"],["sessions","id"],["batches","id"],["families","id"],
+  ["teachers","id"],["staff","id"],["students","id"],["library_settings","id"],
+  ["fee_heads","id"],["payroll_heads","id"],["inventory_items","id"],
+  ["batch_teachers","batch_id,teacher_id"],["teacher_private","teacher_id"],
+  ["staff_private","staff_id"],["employee_advances","id"],["fee_structures","id"],
+  ["fees_payments","id"],["fee_installments","id"],["attendance","id"],
+  ["teacher_attendance","id"],["staff_attendance","id"],["library_members","id"],
+  ["library_payments","id"],["books","id"],["book_issues","id"],
+  ["library_attendance","id"],["income_entries","id"],["expenses","id"],
+  ["recurring_expenses","id"],["staff_payments","id"],["enquiries","id"],
+  ["leave_requests","id"],["notices","id"],["visitors","id"],
+  ["inventory_moves","id"],["student_gaps","id"],["student_batch_changes","id"],
+  ["tests","id"],["test_marks","id"],["timetable","id"],["exam_sheets","id"],
+  ["online_payment_requests","id"],["academy_documents","id"],
+  ["student_behaviour_notes","id"],["profiles","id"],
+  ["profile_batches","profile_id,batch_id"],["profile_rights","profile_id,right_name"],
+  ["login_history","id"],["activity_log","id"],
+];
+const backupDue = () => !lastBackupAt ||
+  (Date.now() - new Date(lastBackupAt).getTime()) > 30 * 24 * 3600 * 1000;
+window.goBackup = () => focusSection("more", "settingsCard", "पूरी प्रति");
+function renderBackupStatus() {
+  const el = $("backupStatus"); if (!el) return;
+  el.textContent = lastBackupAt
+    ? "आख़िरी प्रति: " + new Date(lastBackupAt).toLocaleString(LANG === "hi" ? "hi-IN" : "en-IN")
+    : "अभी तक पूरी प्रति नहीं उतारी है। हर महीने एक बार उतारकर ड्राइव में रख दीजिए।";
+  if (isSuperAdmin()) renderLoginHistory();
+}
+// Kisne kab pravesh kiya: har browser session me ek baar darj
+async function recordLogin() {
+  try {
+    const key = "login-recorded-" + me.id;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    const ua = navigator.userAgent || "";
+    const device = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iPhone"
+      : /Windows/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "Mac" : "अन्य";
+    await sb.from("login_history").insert({ profile_id: me.id, name: me.name,
+      email: me.email || "", role: me.role, device });
+  } catch (e) { /* migration na chala ho to chup raho */ }
+}
+async function renderLoginHistory() {
+  const box = $("loginHistoryList"); if (!box || !isSuperAdmin()) return;
+  const { data, error } = await sb.from("login_history").select("*")
+    .order("created_at", { ascending: false }).limit(50);
+  if (error) { box.innerHTML = '<p class="muted">प्रवेश सूची अभी चालू नहीं है।</p>'; return; }
+  box.innerHTML = (data || []).length ? data.map(r => `
+    <div class="item"><div><div class="name">${esc(r.name || "—")} <span class="badge">${esc(roleLabel(r.role))}</span></div>
+    <div class="sub">${esc(r.email || "")}${r.device ? " · " + esc(r.device) : ""} · ${new Date(r.created_at).toLocaleString(LANG === "hi" ? "hi-IN" : "en-IN")}</div></div></div>`).join("")
+    : '<p class="muted">अभी कोई प्रवेश दर्ज नहीं है।</p>';
+}
+// --- Sheet file (.xlsx) banana: bina kisi bahari library ke ---
+const xmlEsc = s => String(s).replace(/[<>&"']/g, c =>
+  ({ "<":"&lt;", ">":"&gt;", "&":"&amp;", '"':"&quot;", "'":"&apos;" }[c]));
+const colName = i => { let n = i + 1, s = ""; while (n) { const m = (n - 1) % 26;
+  s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+const CRC_TABLE = (() => { const t = []; for (let n = 0; n < 256; n++) {
+  let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+  t[n] = c >>> 0; } return t; })();
+const crc32 = bytes => { let c = 0xFFFFFFFF;
+  for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(); const parts = []; const central = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name); const data = enc.encode(f.data);
+    const crc = crc32(data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true);
+    head.setUint16(8, 0, true); head.setUint32(14, crc, true);
+    head.setUint32(18, data.length, true); head.setUint32(22, data.length, true);
+    head.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(head.buffer), name, data);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true);
+    cen.setUint16(6, 20, true); cen.setUint32(16, crc, true);
+    cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true);
+    cen.setUint16(28, name.length, true); cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cenSize = central.reduce((a, p) => a + p.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cenSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)],
+    { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function sheetXml(rows) {
+  const body = rows.map((row, ri) => "<row r=\"" + (ri + 1) + "\">" + row.map((v, ci) => {
+    if (v === null || v === undefined || v === "") return "";
+    const ref = colName(ci) + (ri + 1);
+    const style = ri === 0 ? ' s="1"' : "";
+    if (typeof v === "number" && isFinite(v))
+      return `<c r="${ref}"${style}><v>${v}</v></c>`;
+    if (typeof v === "boolean")
+      return `<c r="${ref}" t="b"${style}><v>${v ? 1 : 0}</v></c>`;
+    const txt = typeof v === "object" ? JSON.stringify(v) : String(v);
+    return `<c r="${ref}" t="inlineStr"${style}><is><t xml:space="preserve">${xmlEsc(txt)}</t></is></c>`;
+  }).join("") + "</row>").join("");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+    `<sheetData>${body}</sheetData></worksheet>`;
+}
+function makeXlsx(sheets) {   // sheets: [{name, rows}]
+  const files = [
+    { name: "[Content_Types].xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") +
+      "</Types>" },
+    { name: "_rels/.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name: "xl/workbook.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+      sheets.map((s, i) => `<sheet name="${xmlEsc(s.name.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("") +
+      "</sheets></workbook>" },
+    { name: "xl/_rels/workbook.xml.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") +
+      `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: "xl/styles.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="3"><fill><patternFill patternType="none"/></fill>' +
+      '<fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF14532D"/></patternFill></fill></fills>' +
+      '<borders count="1"><border/></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows) })),
+  ];
+  return zipStore(files);
+}
+// Lambi likhawat sheet ke khane me na samaye to tukdon me baanto
+function rowsForTable(rows) {
+  if (!rows.length) return [["(खाली)"]];
+  const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
+  const cellText = v => v === null || v === undefined ? "" :
+    typeof v === "object" ? JSON.stringify(v) : String(v);
+  const parts = {};   // col -> kitne tukde
+  cols.forEach(c => { parts[c] = Math.max(1,
+    ...rows.map(r => Math.ceil(cellText(r[c]).length / 30000))); });
+  const head = cols.flatMap(c => parts[c] === 1 ? [c] :
+    Array.from({ length: parts[c] }, (_, i) => i === 0 ? c : c + "__part" + (i + 1)));
+  const body = rows.map(r => cols.flatMap(c => {
+    const v = r[c];
+    if (parts[c] === 1) return [v === undefined ? null : v];
+    const txt = cellText(v);
+    return Array.from({ length: parts[c] }, (_, i) =>
+      txt.slice(i * 30000, (i + 1) * 30000) || null);
+  }));
+  return [head, ...body];
+}
+async function buildBackupFile() {
+  const sheets = []; const summary = [["तथागत PSC Academy — पूरी प्रति"],
+    ["तारीख़", new Date().toLocaleString("hi-IN")],
+    ["यह फ़ाइल किसी और को मत भेजिए — इसमें विद्यार्थियों और वेतन की जानकारी है।"],
+    ["वापस चढ़ाना हो तो व्यवस्था में ज़्यादा → पूरी प्रति → प्रति वापस चढ़ाइए।"],
+    [], ["तालिका", "अभिलेख"]];
+  const skipped = [];
+  for (const [table, pk] of BACKUP_TABLES) {
+    const orderCol = pk.split(",")[0];
+    const { data, error } = await fetchAllRows(() =>
+      sb.from(table).select("*").order(orderCol));
+    if (error) {
+      if (isMissingTable(error)) { skipped.push(table); continue; }
+      throw new Error(table + ": " + error.message);
+    }
+    summary.push([table, (data || []).length]);
+    sheets.push({ name: table, rows: rowsForTable(data || []) });
+  }
+  if (skipped.length) summary.push([], ["अभी चालू नहीं, इसलिए नहीं आई:", skipped.join(", ")]);
+  summary.push([], ["संदेश कतार और अभिभावक लिंक जानबूझकर नहीं लिए गए — पुराने संदेश दोबारा न जाएँ।"],
+    ["फ़ोटो और दस्तावेज़ की फ़ाइलें इसमें नहीं हैं, सिर्फ़ उनकी जानकारी है।"]);
+  return { blob: makeXlsx([{ name: "जानकारी", rows: summary }, ...sheets]),
+    name: "Tathagata-PSC-Academy-Poori-Prati-" + today() + ".xlsx" };
+}
+async function markBackupDone() {
+  lastBackupAt = new Date().toISOString();
+  try { await sb.from("app_settings").upsert({ key: "last_backup_at",
+    value: lastBackupAt, updated_at: lastBackupAt }); } catch (e) {}
+  renderBackupStatus(); renderDashboard();
+}
+async function doBackup(share) {
+  if (!isSuperAdmin()) return toast("पूरी प्रति सिर्फ़ Admin उतार सकता है।");
+  const err = $("backupErr"); err.textContent = "प्रति बन रही है…";
+  try {
+    const { blob, name } = await buildBackupFile();
+    if (share) {
+      const file = new File([blob], name, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: name });
+      } else {
+        downloadNamed(blob, name);
+        toast("इस फ़ोन पर साझा नहीं हो पाया — प्रति उतारकर ड्राइव में रख दीजिए।");
+      }
+    } else downloadNamed(blob, name);
+    err.textContent = "";
+    await markBackupDone();
+    toast("पूरी प्रति उतर गई — फ़ाइल संभालकर रखिए।", true);
+  } catch (e) {
+    err.textContent = e && e.name === "AbortError" ? "" :
+      "प्रति नहीं बनी: " + (e.message || e);
+  }
+}
+function downloadNamed(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+// --- Sheet file vaapas padhna ---
+async function unzipXlsx(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const dv = new DataView(buf.buffer);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= 0; i--)
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("file");
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder(); const out = {};
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const compSize = dv.getUint32(off + 20, true);
+    const nameLen = dv.getUint16(off + 28, true);
+    const extraLen = dv.getUint16(off + 30, true);
+    const commentLen = dv.getUint16(off + 32, true);
+    const localOff = dv.getUint32(off + 42, true);
+    const name = dec.decode(buf.slice(off + 46, off + 46 + nameLen));
+    const lNameLen = dv.getUint16(localOff + 26, true);
+    const lExtraLen = dv.getUint16(localOff + 28, true);
+    const start = localOff + 30 + lNameLen + lExtraLen;
+    const comp = buf.slice(start, start + compSize);
+    if (method === 0) out[name] = dec.decode(comp);
+    else if (method === 8) {
+      const stream = new Blob([comp]).stream()
+        .pipeThrough(new DecompressionStream("deflate-raw"));
+      out[name] = await new Response(stream).text();
+    }
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
+function parseSheetRows(xml, shared) {
+  const doc = new DOMParser().parseFromString(xml, "text/xml");
+  return [...doc.getElementsByTagName("row")].map(row => {
+    const cells = [];
+    [...row.getElementsByTagName("c")].forEach(c => {
+      const ref = c.getAttribute("r") || "";
+      const col = ref.replace(/[0-9]/g, "").split("")
+        .reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      const t = c.getAttribute("t");
+      let v = null;
+      if (t === "inlineStr" || t === "str")
+        v = [...c.getElementsByTagName("t")].map(x => x.textContent).join("");
+      else {
+        const raw = c.getElementsByTagName("v")[0]?.textContent;
+        if (raw !== undefined && raw !== "")
+          v = t === "s" ? shared[Number(raw)] ?? "" :
+            t === "b" ? raw === "1" : Number(raw);
+      }
+      if (col >= 0) cells[col] = v;
+    });
+    return cells;
+  });
+}
+async function readBackupFile(file) {
+  const parts = await unzipXlsx(file);
+  if (!parts["xl/workbook.xml"]) throw new Error("file");
+  const wb = new DOMParser().parseFromString(parts["xl/workbook.xml"], "text/xml");
+  const rels = new DOMParser().parseFromString(
+    parts["xl/_rels/workbook.xml.rels"] || "", "text/xml");
+  const relMap = {};
+  [...rels.getElementsByTagName("Relationship")].forEach(r =>
+    relMap[r.getAttribute("Id")] = r.getAttribute("Target"));
+  let shared = [];
+  if (parts["xl/sharedStrings.xml"]) {
+    const ss = new DOMParser().parseFromString(parts["xl/sharedStrings.xml"], "text/xml");
+    shared = [...ss.getElementsByTagName("si")].map(si =>
+      [...si.getElementsByTagName("t")].map(x => x.textContent).join(""));
+  }
+  const tables = {};
+  for (const sh of wb.getElementsByTagName("sheet")) {
+    const name = sh.getAttribute("name");
+    if (!BACKUP_TABLES.some(([t]) => t === name)) continue;
+    const rid = sh.getAttribute("r:id") ||
+      sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+    let target = relMap[rid] || "";
+    if (!target.startsWith("xl/")) target = "xl/" + target.replace(/^\//, "");
+    if (!parts[target]) continue;
+    const rows = parseSheetRows(parts[target], shared);
+    if (rows.length < 2) { tables[name] = []; continue; }
+    const head = rows[0].map(h => String(h ?? ""));
+    tables[name] = rows.slice(1).filter(r => r.some(v => v !== null && v !== undefined && v !== ""))
+      .map(r => {
+        const obj = {}; const chunks = {};
+        head.forEach((h, i) => {
+          if (!h || h === "(खाली)") return;
+          const m = h.match(/^(.*)__part(\d+)$/);
+          if (m) (chunks[m[1]] = chunks[m[1]] || {})[Number(m[2])] = r[i] ?? "";
+          else obj[h] = r[i] === undefined ? null : r[i];
+        });
+        Object.entries(chunks).forEach(([col, ps]) => {
+          obj[col] = String(obj[col] ?? "") +
+            Object.keys(ps).sort((a, b) => a - b).map(k => ps[k]).join("");
+        });
+        Object.keys(obj).forEach(k => {
+          const v = obj[k];
+          if (typeof v === "string" && /^[[{]/.test(v.trim())) {
+            try { obj[k] = JSON.parse(v); } catch (e) {}
+          }
+          if (obj[k] === "") obj[k] = null;
+        });
+        return obj;
+      });
+  }
+  return tables;
+}
+async function doRestore() {
+  if (!isSuperAdmin()) return toast("पूरी प्रति सिर्फ़ Admin उतार सकता है।");
+  const file = $("backupRestoreFile").files[0];
+  const err = $("backupErr");
+  if (!file) return err.textContent = "पहले प्रति वाली फ़ाइल चुनिए।";
+  err.textContent = "";
+  let tables;
+  try { tables = await readBackupFile(file); }
+  catch (e) { return err.textContent = "यह प्रति वाली फ़ाइल नहीं लग रही है।"; }
+  const total = Object.values(tables).reduce((a, r) => a + r.length, 0);
+  if (!total) return err.textContent = "यह प्रति वाली फ़ाइल नहीं लग रही है।";
+  if (!confirm("फ़ाइल में " + total + " अभिलेख हैं। वापस चढ़ाने पर यही जानकारी जुड़ जाएगी और वही अभिलेख बदल जाएगा; अभी की कोई जानकारी हटेगी नहीं। आगे बढ़ूँ?"))
+    return;
+  if (!confirm("पक्का? पहले अभी की पूरी प्रति उतार ली हो तो ही आगे बढ़िए।")) return;
+  err.textContent = "जानकारी वापस चढ़ रही है…";
+  const failed = [];
+  for (const [table, pk] of BACKUP_TABLES) {
+    const rows = tables[table];
+    if (!rows || !rows.length) continue;
+    if (table === "profiles") continue;   // pravesh khaata file se nahi banta
+    for (let i = 0; i < rows.length; i += 200) {
+      const chunk = rows.slice(i, i + 200).map(r => {
+        const clean = { ...r };
+        if (table === "app_settings" && clean.key === "last_backup_at")
+          clean.value = lastBackupAt || clean.value;
+        return clean;
+      });
+      const { error } = await sb.from(table).upsert(chunk, { onConflict: pk });
+      if (error) { failed.push(table + ": " + error.message); break; }
+    }
+  }
+  await logAction("update", "backup_restore", null,
+    "पूरी प्रति वापस चढ़ाई (" + total + " अभिलेख)", null, null);
+  err.textContent = failed.length
+    ? "कुछ तालिकाएँ नहीं चढ़ीं: " + failed.join(" · ")
+    : "";
+  toast("जानकारी वापस चढ़ गई।", true);
+  await refreshAll();
+}
+if ($("backupDownload")) $("backupDownload").onclick = () => doBackup(false);
+if ($("backupShare")) $("backupShare").onclick = () => doBackup(true);
+if ($("backupRestore")) $("backupRestore").onclick = doRestore;
+
 
 init();
 </script>
