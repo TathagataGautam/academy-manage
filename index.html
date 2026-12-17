@@ -2296,7 +2296,7 @@ const I18N = [
 ["सबके Marks Save कीजिए","Save all marks"],["← Test list","Back to test list"],
 ["Result","Result"],["Marks भरिए / बदलिए","Enter / change marks"],
 ["अभी कोई test नहीं बना है — पहला test बनाइए।","No test yet — create the first one."],
-["Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।","Tests are not switched on yet — schema_marks_report_timetable.sql still needs to be run in the Supabase SQL Editor. Tests/marks will not save until then."],
+["कृपया पहले test add करें।","Please add a test first."],
 ["इस batch का test बनाने का right नहीं है — Admin से User / Rights में इस batch का tick करवाइए।","You do not have the right to create a test for this batch — ask the Admin to tick this batch for you in Users / Rights."],
 ["Test का नाम लिखिए।","Enter the test name."],["Batch चुनिए।","Choose a batch."],
 ["कम से कम एक subject का नाम और उसके पूरे नंबर (MM) लिखिए।","Enter at least one subject name with its full marks (MM)."],
@@ -2339,7 +2339,7 @@ const I18N = [
 ["Room / Note (चाहें तो)","Room / note (optional)"],
 ["सोमवार","Monday"],["मंगलवार","Tuesday"],["बुधवार","Wednesday"],
 ["गुरुवार","Thursday"],["शुक्रवार","Friday"],["शनिवार","Saturday"],["रविवार","Sunday"],
-["Timetable चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।","Timetable is not switched on yet — schema_marks_report_timetable.sql still needs to be run in the Supabase SQL Editor."],
+["कृपया पहले timetable add करें।","Please add the timetable first."],
 ["अभी timetable में कोई class नहीं है — पहली class जोड़िए।","No class in the timetable yet — add the first one."],
 ["आज कोई class नहीं है।","No class today."],
 ["आज की class — ","Today's classes — "],
@@ -6007,7 +6007,7 @@ async function renderFeesLists() {
 // Marks ek screen par student-wise, absent tick, total/percentage/rank
 // apne aap. Teacher sirf apne batch (profile_batches tick) ka test
 // bana/marks bhar sakta hai — RLS bhi yahi rokta hai.
-const testNoticeHtml = () => loadErrorNotice("Test", "schema_marks_report_timetable.sql", testsError);
+const testNoticeHtml = () => '<div class="notice">कृपया पहले test add करें।</div>';
 const testSubjectsOf = t => Array.isArray(t?.subjects) ? t.subjects : [];
 const testMaxTotal = t => testSubjectsOf(t).reduce((a, x) => a + Number(x.max || 0), 0);
 const marksOfTest = testId => testMarks.filter(m => m.test_id === testId && !m.deleted_at);
@@ -6098,7 +6098,7 @@ if ($("testSubjAdd")) $("testSubjAdd").onclick = () =>
 if ($("testCancel")) $("testCancel").onclick = () => showTestPart("part-testList");
 if ($("testSave")) $("testSave").onclick = async () => {
   const err = m => $("testErr").textContent = m;
-  if (!testsReady) return err("Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।");
+  if (!testsReady) return err("कृपया पहले test add करें।");
   const title = $("testTitle").value.trim();
   if (!title) return err("Test का नाम लिखिए।");
   const batchId = $("testBatch").value;
@@ -6188,7 +6188,7 @@ if ($("resultMarksBtn")) $("resultMarksBtn").onclick = () => {
 if ($("marksSave")) $("marksSave").onclick = async () => {
   const t = tests.find(x => x.id === currentTestId); if (!t) return;
   const err = m => $("marksErr").textContent = m;
-  if (!testsReady) return err("Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।");
+  if (!testsReady) return err("कृपया पहले test add करें।");
   if (!canManageBatch(t.batch_id))
     return err("इस batch का test बनाने का right नहीं है — Admin से User / Rights में इस batch का tick करवाइए।");
   const subs = testSubjectsOf(t), max = testMaxTotal(t);
@@ -6513,7 +6513,7 @@ if ($("feeRepDoc")) $("feeRepDoc").onclick = async () => {
 // ---------- Batch Timetable ----------
 const DAY_NAMES = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];   // Somvaar pehle, Ravivaar aakhir
-const ttNoticeHtml = () => loadErrorNotice("Timetable", "schema_marks_report_timetable.sql", timetableError);
+const ttNoticeHtml = () => '<div class="notice">कृपया पहले timetable add करें।</div>';
 const ttTime = t => t ? String(t).slice(0, 5) : "";
 const teacherName = id => (teachers.find(x => x.id === id) || {}).name || "";
 function showTtPart(id) {
@@ -6602,7 +6602,7 @@ if ($("ttAddBtn")) $("ttAddBtn").onclick = () => window.openTtForm();
 if ($("ttCancel")) $("ttCancel").onclick = () => showTtPart("part-ttList");
 if ($("ttSave")) $("ttSave").onclick = async () => {
   const err = m => $("ttErr").textContent = m;
-  if (!timetableReady) return err("Timetable चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।");
+  if (!timetableReady) return err("कृपया पहले timetable add करें।");
   if (!isAdmin()) return err("Timetable सिर्फ़ Admin/Principal set कर सकते हैं।");
   const batchId = $("ttBatch").value;
   if (!batchId) return err("Batch चुनिए।");
