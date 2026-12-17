@@ -431,3 +431,46 @@ bhejna chalega) aur naye SMS nahi banenge; baaki system chalega.
 - Migration: `schema_certificate_admit.sql` (SMS prakar admit_card).
   Na chala ho to praman-patra/pravesh-patra/print/image chalega,
   sirf pravesh-patra SMS nahi banega.
+
+## Section 36 — Fees kisht, library jurmana, dastavej (17 Dec 2026)
+
+1. **Fees ki kisht** (Fees menu): student, rakam, tariq, note se ek
+   kisht, ya kul rakam + kishton ki sankhya + pehli tariq se poori
+   yojana (har mahine wahi tariq, bachi rakam aakhiri kisht me).
+   Baki / poori jama / maaf ki gayi alag-alag dikhti hain, tariq
+   beeti kisht laal. "Jama kijiye" fees jama screen par baki rakam
+   bhar deta hai — normal fees entry aur receipt banti hai, kisht me
+   jama jud jata hai, hisab dohra nahi hota. Tariq se 2 din pehle aur
+   tariq beetne par hafte me ek baar smaran SMS apne aap (app me seedha,
+   website par pehle poochhkar); haath se bhi smaran bhej sakte hain.
+   Student profile me bhi kishten dikhti hain. Badalna, maaf karna,
+   hatana — sab yahin se, Undo/History ke saath.
+2. **Library jurmana**: library setting me "deri ka jurmana (₹ prati
+   din)" (default ₹5, 0 = band) aur "chhoot ke din". Der wali kitab
+   par aaj tak ka jurmana dikhta hai. Wapsi par rakam badal sakte
+   hain aur teen vikalp: jurmana lekar wapsi, baki rakhkar wapsi,
+   maaf karke wapsi. Baki jurmana Library Fees screen par alag list
+   me — wahan se jama (receipt ke saath) ya maaf. Jurmana jama
+   library_payments me kind='fine' se aata hai: hisab me aay ginega,
+   par library fees ke baki/report me nahi ginega. Pustak vapsi
+   smaran SMS me jurmana bhi jata hai (ek SMS ke andar).
+3. **Dastavej** (student profile aur library member dono ke):
+   Aadhaar, photo, praman-patra, ank-soochi, anya — tasveer ya PDF.
+   Har file adhiktam 300KB: tasveer browser me hi chhoti ho jati hai
+   (1600px tak, quality ghata-ghata kar), PDF 300KB se badi ho to
+   upload nahi hogi aur saaf sandesh aayega. Isse Supabase ki jagah
+   nahi bharegi; kul dastavejon ki jagah screen par dikhti bhi hai.
+   Har dastavej par Dekhiye / Utariye / Hataiye — hatane par pushti
+   ke baad file storage se bhi hat ti hai, jagah khaali ho jati hai,
+   aur woh wapas nahi aata. Student ke dastavej sirf Admin/Principal
+   ko; library member ke dastavej library-manage tick wale ko bhi.
+   File private bucket 'documents' me rehti hai (300KB ki seema
+   database taraf se bhi), sirf signed link se khulti hai.
+
+Migration: `schema_installment_fine_documents.sql`
+(fee_installments, academy_documents, library_settings me
+fine_per_day/fine_grace_days, book_issues me fine wale column,
+library_payments me kind/book_issue_id, 'documents' bucket,
+SMS prakar installment_reminder). Na chala ho to kisht/dastavej
+screen par "abhi chalu nahi hai" aayega, kitab wapsi bina jurmana
+darj hue hogi, baaki system chalega.

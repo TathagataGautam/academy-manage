@@ -484,6 +484,39 @@ input[type="time"]{min-height:44px}
       <label>महीना</label><input id="defMonth" type="month">
       <button class="btn small" id="feeReminderAll" style="margin-top:10px">📩 सबको SMS reminder भेजिए</button>
       <div id="feeDueList" style="margin-top:10px"></div></div>
+    <div class="card" id="instCard">
+      <h2>🧾 फीस की किश्त</h2>
+      <p class="muted">किस विद्यार्थी से कब कितना लेना है, यहाँ तय कीजिए। तारीख़ आने पर स्मरण संदेश जाएगा। किश्त जमा करने पर सामान्य फीस की प्रविष्टि और रसीद बनेगी, इसलिए हिसाब दोहरा नहीं होगा।</p>
+      <div id="instNotice"></div>
+      <input type="hidden" id="instId">
+      <label>विद्यार्थी — नाम के 3 अक्षर लिखिए</label>
+      <div class="pick"><input id="instStudentSearch" placeholder="नाम के 3 अक्षर लिखिए…" autocomplete="off"><input type="hidden" id="instStudent"><div class="pick-list hidden" id="instStudentList"></div><div class="pick-chosen hidden" id="instStudentChosen"></div></div>
+      <div class="row">
+        <div><label>किश्त की रकम (₹)</label><input id="instAmount" inputmode="numeric"></div>
+        <div><label>जमा करने की तारीख़</label><input id="instDate" type="date"></div>
+      </div>
+      <label>टिप्पणी (चाहें तो)</label><input id="instNote" placeholder="जैसे पहली किश्त">
+      <div class="row">
+        <button class="btn" id="instSave">किश्त तय कीजिए</button>
+        <button class="btn ghost hidden" id="instCancel">रद्द</button>
+      </div>
+      <details style="margin-top:12px"><summary style="cursor:pointer">एक साथ पूरी किश्त-योजना बनाइए</summary>
+        <div class="row">
+          <div><label>कुल रकम (₹)</label><input id="instPlanTotal" inputmode="numeric"></div>
+          <div><label>कितनी किश्तें</label><input id="instPlanCount" inputmode="numeric" value="3"></div>
+          <div><label>पहली किश्त की तारीख़</label><input id="instPlanDate" type="date"></div>
+        </div>
+        <p class="muted">ऊपर चुने विद्यार्थी के लिए हर महीने उसी तारीख़ की किश्तें बनेंगी। कुल रकम बराबर बँटेगी, बची रकम आख़िरी किश्त में जुड़ेगी।</p>
+        <button class="btn small" id="instPlanSave">पूरी योजना बनाइए</button>
+      </details>
+      <div class="err" id="instErr"></div>
+      <div class="row" style="margin-top:14px;align-items:end">
+        <div><label>कौन-सी किश्तें दिखाएँ</label>
+        <select id="instFilter"><option value="due">बाकी किश्तें</option><option value="all">सब किश्तें</option><option value="paid">पूरी जमा</option><option value="waived">माफ़ की गई</option></select></div>
+      </div>
+      <div id="instSummary" style="margin-top:8px"></div>
+      <div id="instList" style="margin-top:8px"></div>
+    </div>
     <div class="card" id="feeHeadsCard"><h2>Fee Heads (Particulars) तय कीजिए</h2>
       <p class="muted">Admission, Registration, Books, Notes, Test Series, Fine, Other — सब batch के लिए या किसी एक batch के लिए रकम तय कीजिए। किसी एक batch को चुनिए तो उसकी महीने की fees भी यहीं से भरकर save कर सकते हैं। Fees जमा करते समय ये अपने आप आएँगे, वहाँ बदल भी सकते हैं। जो head इस महीने नहीं लेना, जमा करते समय 0 कर दीजिए।</p>
       <div id="feeHeadsNotice"></div>
@@ -521,6 +554,11 @@ input[type="time"]{min-height:44px}
           <div><label>महीने की fees (₹)</label><input id="libFeeAmt" inputmode="numeric"></div>
         </div>
         <label>समय</label><input id="libTiming">
+        <div class="row">
+          <div><label>देरी का जुर्माना (₹ प्रति दिन)</label><input id="libFinePerDay" inputmode="numeric" placeholder="जैसे 5"></div>
+          <div><label>छूट के दिन (इतने दिन देरी पर जुर्माना नहीं)</label><input id="libFineGrace" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <p class="muted">जुर्माना बंद करना हो तो प्रति दिन 0 लिखिए।</p>
         <button class="btn small" id="libSettingsSave">Library setting save कीजिए</button>
       </div>
       <h2 style="margin-top:16px">Seat map</h2>
@@ -553,6 +591,7 @@ input[type="time"]{min-height:44px}
         <button class="btn ghost" id="libCancel">रद्द</button></div>
         <div class="err" id="libErr"></div>
       </div>
+      <div id="memberDocPanel" style="margin-top:14px"></div>
     </div>
 
     <div class="card" id="libFeesCard">
@@ -570,6 +609,8 @@ input[type="time"]{min-height:44px}
       <h2 style="margin-top:16px">इस महीने library fees बाकी</h2>
       <button class="btn small" id="libReminderAll">📩 सबको SMS reminder भेजिए</button>
       <div id="libDueList"></div>
+      <h2 style="margin-top:16px">⚠️ पुस्तकालय जुर्माना बाकी</h2>
+      <div id="fineDueList"></div>
       <h2 style="margin-top:16px">हाल की जमा</h2><div id="libPayRecent"></div>
     </div>
 
@@ -617,6 +658,7 @@ input[type="time"]{min-height:44px}
       </div>
       <button class="btn" id="issueSave" style="width:100%">किताब दे दीजिए</button>
       <div class="err" id="issueErr"></div>
+      <div id="fineReturnBox" class="hidden" style="margin-top:12px"></div>
       <h2 style="margin-top:16px">⚠️ देर से वापस (overdue)</h2><div id="overdueList"></div>
       <h2 style="margin-top:16px">बाहर गई किताबें</h2><div id="issuedList"></div>
     </div>
@@ -1636,6 +1678,8 @@ let timetable = [], timetableReady = false, timetableError = "";
 let examSheets = [], examSheetsReady = false; // परीक्षा तिथि-पत्रक           // batch timetable
 let families = [], onlinePayments = [], portalReady = false; // family + online UPI payment
 let smsQueue = [], parentLinks = [], smsReady = false; // SIM SMS queue + parent slip link
+let installments = [], instReady = false, pendingInstallmentId = null;
+let academyDocs = [], docsReady = false, memberDocOwnerId = null;
 let smsSending = false;                        // app se ek samay ek SMS ja raha hai
 let academyUpiId = "", academyUpiName = "", academyUpiMobile = "";
 const effectiveUpiId = () => academyUpiId || (academyUpiMobile ? academyUpiMobile + "@upi" : "");           // app_settings se (Admin Settings me bhare)
@@ -2977,6 +3021,78 @@ const I18N = [
 ["📩 वापसी स्मरण","📩 Return reminder"],
 ["ग़ैरहाज़िरी सूचना","Absence notice"],["परीक्षा तिथि-पत्रक","Exam date sheet"],
 ["छुट्टी की सूचना","Holiday notice"],["पुस्तक वापसी स्मरण","Book return reminder"],
+["फीस की किश्त","Fee instalments"],["🧾 फीस की किश्त","🧾 Fee instalments"],
+["किस विद्यार्थी से कब कितना लेना है, यहाँ तय कीजिए। तारीख़ आने पर स्मरण संदेश जाएगा। किश्त जमा करने पर सामान्य फीस की प्रविष्टि और रसीद बनेगी, इसलिए हिसाब दोहरा नहीं होगा।","Decide here how much to take from which student and when. A reminder message will go when the date comes. Collecting an instalment creates a normal fees entry and receipt, so the accounts are not counted twice."],
+["विद्यार्थी — नाम के 3 अक्षर लिखिए","Student — type 3 letters of the name"],
+["किश्त की रकम (₹)","Instalment amount (₹)"],["जमा करने की तारीख़","Date to pay by"],
+["टिप्पणी (चाहें तो)","Note (optional)"],["जैसे पहली किश्त","For example first instalment"],
+["किश्त तय कीजिए","Set the instalment"],["एक साथ पूरी किश्त-योजना बनाइए","Make a full instalment plan at once"],
+["कुल रकम (₹)","Total amount (₹)"],["कितनी किश्तें","How many instalments"],
+["पहली किश्त की तारीख़","First instalment date"],
+["ऊपर चुने विद्यार्थी के लिए हर महीने उसी तारीख़ की किश्तें बनेंगी। कुल रकम बराबर बँटेगी, बची रकम आख़िरी किश्त में जुड़ेगी।","Instalments will be made for the student chosen above on the same date every month. The total will be divided equally, and the remaining amount will be added to the last instalment."],
+["पूरी योजना बनाइए","Make the full plan"],["कौन-सी किश्तें दिखाएँ","Which instalments to show"],
+["बाकी किश्तें","Instalments due"],["सब किश्तें","All instalments"],["पूरी जमा","Fully paid"],
+["माफ़ की गई","Waived"],["किश्त की व्यवस्था अभी चालू नहीं है। बाकी व्यवस्था चलती रहेगी।","The instalment facility is not active yet. The rest of the system will keep working."],
+["कुल किश्त बाकी","Total instalments due"],["तारीख़ बीती किश्तें:","Overdue instalments:"],
+["कोई किश्त बाकी नहीं है","No instalment is due"],["यहाँ कोई किश्त नहीं है।","There is no instalment here."],
+["माफ़","Waived"],["तारीख़ बीत गई","Date has passed"],["तारीख़","Date"],["किश्त","Instalment"],
+["जमा","Paid"],["बाकी","Due"],["रसीद","Receipt"],["📩 स्मरण भेजिए","📩 Send reminder"],
+["माफ़ी हटाइए","Remove waiver"],["माफ़ कीजिए","Waive"],
+["यह काम केवल एडमिन या प्राचार्य कर सकते हैं।","Only the Admin or Principal can do this."],
+["किश्त की व्यवस्था अभी चालू नहीं है।","The instalment facility is not active yet."],
+["पहले विद्यार्थी चुनिए।","Choose the student first."],["किश्त की रकम लिखिए।","Write the instalment amount."],
+["जमा करने की तारीख़ चुनिए।","Choose the date to pay by."],["किश्त सहेज गई","Instalment saved"],
+["कुल रकम और किश्तों की संख्या लिखिए।","Write the total amount and the number of instalments."],
+["पहली किश्त की तारीख़ चुनिए।","Choose the first instalment date."],
+["किश्तें बन गईं","instalments created"],["किश्त हट गई","Instalment deleted"],
+["किश्त माफ़ हो गई","Instalment waived"],["माफ़ी हट गई","Waiver removed"],
+["किश्त की बाकी रकम भर दी है — जाँचकर जमा कीजिए।","The instalment balance has been filled in — check it and collect."],
+["किश्त स्मरण चला गया","Instalment reminder sent"],
+["किश्त स्मरण बन गया — ऐप से जाएगा या संदेश सूची से भेजिए","Instalment reminder created — it will go from the app, or send it from the message list"],
+["आज का स्मरण पहले से गया है या स्वतः संदेश बंद है।","Today's reminder has already gone, or automatic messages are off."],
+["संदेश अभी चालू नहीं है।","Messages are not active yet."],
+["किश्तों की तारीख़ आ गई है या बीत गई है — अभिभावकों को स्मरण संदेश भेजूँ?","instalments are due or overdue — send a reminder message to the parents?"],
+["किश्त स्मरण संदेश बन गए","instalment reminder messages created"],["किश्त स्मरण","Instalment reminder"],
+["फीस की किश्तें","Fee instalments"],
+["देरी का जुर्माना (₹ प्रति दिन)","Late fine (₹ per day)"],
+["छूट के दिन (इतने दिन देरी पर जुर्माना नहीं)","Grace days (no fine for this many days late)"],
+["जुर्माना बंद करना हो तो प्रति दिन 0 लिखिए।","Write 0 per day to switch the fine off."],
+["जुर्माने की व्यवस्था अभी चालू नहीं है — बाकी व्यवस्था सहेज गई।","The fine facility is not active yet — the rest of the settings were saved."],
+["⚠️ पुस्तकालय जुर्माना बाकी","⚠️ Library fine due"],["जुर्माना बाकी","Fine due"],
+["कोई जुर्माना बाकी नहीं है।","No fine is due."],["कुल जुर्माना","Total fine"],
+["जुर्माना जमा कीजिए","Collect the fine"],["आज तक जुर्माना","Fine so far"],
+["दिन देर से आई है। जुर्माना","days late. Fine"],["प्रति दिन","per day"],
+["दिन छूट के बाद","days of grace"],["जुर्माने की रकम (₹) — चाहें तो बदलिए","Fine amount (₹) — change it if you wish"],
+["जुर्माना लेकर वापस लीजिए","Take the fine and accept the return"],
+["बाकी रखकर वापस लीजिए","Accept the return and keep the fine due"],
+["माफ़ करके वापस लीजिए","Waive the fine and accept the return"],
+["जुर्माने की व्यवस्था अभी चालू नहीं है — किताब वापस हो गई, जुर्माना दर्ज नहीं हुआ।","The fine facility is not active yet — the book was returned, but the fine was not recorded."],
+["किताब वापस हो गई, पर जुर्माने की प्रविष्टि नहीं बनी:","The book was returned, but the fine entry could not be made:"],
+["किताब वापस आ गई, जुर्माना जमा हो गया","Book returned, fine collected"],
+["किताब वापस आ गई, जुर्माना माफ़ हो गया","Book returned, fine waived"],
+["किताब वापस आ गई, जुर्माना बाकी रहेगा","Book returned, fine will remain due"],
+["जुर्माना बाकी नहीं है।","No fine is due."],["रकम सही लिखिए।","Write the correct amount."],
+["जुर्माना जमा हो गया · रसीद","Fine collected · Receipt"],["जुर्माना जमा नहीं हुआ:","Fine could not be collected:"],
+["जुर्माना माफ़ हो गया","Fine waived"],["पुस्तकालय जुर्माना रसीद","Library fine receipt"],
+["कुल जुर्माना:","Total fine:"],["जुर्माना पूरा जमा है","Fine fully paid"],["जुर्माना","Fine"],
+["दस्तावेज़","Documents"],["सदस्य दस्तावेज़","Member documents"],["बंद कीजिए","Close"],
+["दस्तावेज़ की व्यवस्था अभी चालू नहीं है। बाकी व्यवस्था चलती रहेगी।","The documents facility is not active yet. The rest of the system will keep working."],
+["हर फ़ाइल अधिकतम 300KB रहेगी — तस्वीर अपने आप छोटी हो जाएगी, ताकि जगह न भरे। सब दस्तावेज़ों की कुल जगह:","Every file will be at most 300KB — a photo will be made smaller automatically, so space does not fill up. Total space of all documents:"],
+["फ़ाइलें","files"],["अभी कोई दस्तावेज़ नहीं है।","There is no document yet."],
+["देखिए","View"],["उतारिए","Download"],["आधार कार्ड","Aadhaar card"],["फ़ोटो","Photo"],
+["अंक-सूची","Marksheet"],["अन्य दस्तावेज़","Other document"],["दस्तावेज़ का प्रकार","Document type"],
+["नाम (चाहें तो)","Name (optional)"],["जैसे आधार आगे का भाग","For example front side of Aadhaar"],
+["फ़ाइल चुनिए (तस्वीर या पीडीएफ़)","Choose a file (photo or PDF)"],
+["दस्तावेज़ अपलोड कीजिए","Upload the document"],["पहले फ़ाइल चुनिए।","Choose a file first."],
+["केवल तस्वीर या पीडीएफ़ अपलोड कीजिए।","Upload only a photo or a PDF."],
+["तस्वीर 300KB के अंदर छोटी नहीं हो पाई — दूसरी तस्वीर कोशिश कीजिए।","The photo could not be made smaller than 300KB — try another photo."],
+["दस्तावेज़ अपलोड हो गया","Document uploaded"],["दस्तावेज़ अपलोड नहीं हुआ:","Document could not be uploaded:"],
+["दस्तावेज़ नहीं खुला — फिर कोशिश कीजिए।","The document did not open — try again."],
+["दस्तावेज़ नहीं उतरा — फिर कोशिश कीजिए।","The document could not be downloaded — try again."],
+["फ़ाइल नहीं हटी, इसलिए दस्तावेज़ भी नहीं हटाया:","The file was not removed, so the document was not deleted either:"],
+["फ़ाइल हट गई, पर अभिलेख नहीं हटा:","The file was removed, but the record was not deleted:"],
+["दस्तावेज़ हट गया —","Document deleted —"],["जगह खाली हो गई","space freed"],
+["दस्तावेज़ वापस नहीं आएगा — ज़रूरत हो तो फिर अपलोड कीजिए।","The document will not come back — upload it again if needed."],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -3181,6 +3297,16 @@ async function applyReverse(row, redo) {
       if (error) throw error; }
     else if (from?.change?.id)
       await sb.from("student_batch_changes").update({deleted_at: new Date().toISOString()}).eq("id", from.change.id);
+    return;
+  }
+  if (tbl === "academy_documents") {
+    // Dastavej hataya gaya tha to file bhi storage se gayi — wapas
+    // nahi aayega. Upload ka undo = file + record dono hatao.
+    if (redo || (to && !from))
+      throw new Error("दस्तावेज़ वापस नहीं आएगा — ज़रूरत हो तो फिर अपलोड कीजिए।");
+    const path = from?.storage_path;
+    if (path) await sb.storage.from("documents").remove([path]);
+    if (from?.id) await sb.from(tbl).delete().eq("id", from.id);
     return;
   }
   if (tbl === "app_settings") {  // logo/terms/UPI: key se upsert ya delete
@@ -3580,7 +3706,7 @@ const SECTIONS = {
   dashboard: ["dashOverviewCard","dashCharts","dashAbsentCard","dashAbsent5Card","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard","dashDueCard","dashRecentCard"],
   students: ["stuListCard","stuFormCard"],
   attendance: ["attCard"],
-  fees: ["feeCollectCard","familyFeeCard","onlinePayCard","feeDueCard","feeHeadsCard","feeRecentCard","feeReportCard"],
+  fees: ["feeCollectCard","familyFeeCard","onlinePayCard","feeDueCard","instCard","feeHeadsCard","feeRecentCard","feeReportCard"],
   library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
   more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","promoteCard","bulkCard","examSheetCard","certCard","holidayCard","myCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","historyCard"],
 };
@@ -4482,7 +4608,9 @@ window.showStudentProfile = async id => {
     ${s.family_id ? `<button class="btn small ghost" onclick="goFamilyFees('${s.family_id}')">Family fees जमा कीजिए</button>` : ""}` : ""}
   </div>`;
   openProfile("student", id, "Student Profile",
-    head + inactiveNote + details + `<div class="prof-sec" id="profFeesAtt"><p class="muted">जानकारी आ रही है…</p></div>` + actions);
+    head + inactiveNote + details +
+    (isAdmin() ? `<div class="prof-sec" id="profDocs">${docSectionHtml("student", s.id, "stu")}</div>` : "") +
+    `<div class="prof-sec" id="profFeesAtt"><p class="muted">जानकारी आ रही है…</p></div>` + actions);
   // Fees + is mahine ki attendance maujooda tables se
   const month = thisMonth();
   const mStart = month + "-01";
@@ -4529,6 +4657,7 @@ window.showStudentProfile = async id => {
     <h3 style="margin-top:12px">कुल attendance (पूरा record)</h3>
     ${profRow("कुल हाज़िर", cntAll("present"))}${profRow("कुल ग़ैरहाज़िर", cntAll("absent"))}${profRow("कुल छुट्टी", cntAll("leave"))}
     ${lastAtt ? profRow("आख़िरी attendance", esc(lastAtt)) : ""}
+    ${installmentProfileHtml(id)}
     ${studentTestHistoryHtml(id)}`;
 };
 window.editStudentFromProfile = id => {
@@ -4645,7 +4774,7 @@ function showView(v, keepFocus) {
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
   if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); renderTests(); renderTimetable(); renderSmsCard(); renderPromote(); renderExamSheets(); renderMyCard(); renderCertCard(); }
-  if (v === "fees") renderFeeReport();
+  if (v === "fees") { renderFeeReport(); renderInstallments(); }
   applyFocus(v);   // render ke baad bhi sirf chuni screen / menu khula rahe
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
@@ -4681,6 +4810,7 @@ const MENU = [
     ["Online Payment Confirm", "fees", "onlinePayCard"],
     ["Advance Fees", "fees", "feeCollectCard", "advance"],
     ["Fees बाकी वाले (Defaulters)", "fees", "feeDueCard"],
+    ["फीस की किश्त", "fees", "instCard"],
     ["Fee Heads (Particulars) तय कीजिए", "fees", "feeHeadsCard", null, "admin"],
     ["हाल की जमा fees", "fees", "feeRecentCard"],
     ["Fees Report", "fees", "feeReportCard"],
@@ -4696,6 +4826,7 @@ const MENU = [
     ["Members", "library", "libMemberCard", null, "library"],
     ["Seat Map", "library", "libMainCard", null, "library"],
     ["Library Fees", "library", "libFeesCard", null, "library"],
+    ["जुर्माना बाकी", "library", "libFeesCard", null, "library"],
     ["किताबें", "library", "bookCard", null, "library"],
     ["किताब दीजिए / वापस लीजिए", "library", "issueCard", null, "library"],
     ["Library Attendance", "library", "libAttCard", null, "libraryAtt"] ] },
@@ -4864,7 +4995,7 @@ function goMenu(key, su, ctx) {
 }
 // ---------- Lambhi list: 20-20 karke "और दिखाइए" (page scroll na ho) ----------
 const PAGE_LISTS = ["stuList","feeDueList","dashDue","feeRecent","libMemberList","bookList",
-  "issuedList","overdueList","libDueList","libPayRecent","activeStudents","activeTeachers",
+  "issuedList","overdueList","libDueList","libPayRecent","instList","fineDueList","activeStudents","activeTeachers",
   "activeStaff","alumniList","historyList","dashRecent","dashAbsent","dashStaffPresent",
   "teaList","staffList","batchList","enqList","leaveList","noticeList","visList","invList",
   "invMoveList","incList","expList","userList","staffDueList","staffPayRecent","testList","resultList","ttList"];
@@ -4911,6 +5042,7 @@ setupPicker("staffPayStaff", () => [
     search: "staff non-teaching " + (x.post || "") + " " + (x.mobile || "") })),
 ], () => staffPayChanged());
 setupPicker("familyFee", () => familyPickItems(), () => renderFamilyFeeRows(false));
+setupPicker("instStudent", feeStudentPickItems, null);
 setupPicker("familySibling", () => siblingPickItems(), null);
 
 async function refreshAll() {
@@ -5099,6 +5231,15 @@ async function refreshAllInner() {
     smsReady = !sq.error;
     smsQueue = sq.data || []; parentLinks = pl.data || [];
   }
+  { const [inst, docs] = await Promise.all([
+      sb.from("fee_installments").select("*").is("deleted_at", null)
+        .order("due_date", { ascending: true }).limit(2000),
+      sb.from("academy_documents").select("*").is("deleted_at", null)
+        .order("created_at", { ascending: false }).limit(2000),
+    ]);
+    instReady = !inst.error; installments = inst.data || [];
+    docsReady = !docs.error; academyDocs = docs.data || [];
+  }
   await resolvePhotoUrls();
   fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches(); renderStaff(); renderUsers();
   renderActiveScreen(); renderPro();
@@ -5106,7 +5247,7 @@ async function refreshAllInner() {
   renderAttendance(); renderFeeForm(); renderLibrary(); renderHisab(); renderDashboard();
   renderTests(); renderTimetable(); renderFeeReport();
   renderPromote(); renderExamSheets(); renderMyCard(); renderCertCard();
-  checkFeeAutoReminder(); checkBookReturnReminder();
+  checkFeeAutoReminder(); checkBookReturnReminder(); checkInstallmentReminder(); renderInstallments();
   renderFamilyFees(); renderOnlinePayments(); renderSmsCard();
   processSmsQueue();   // app me ho to pending SMS SIM se apne aap jayenge
   checkBirthdaySms();  // aaj ke janmdin SMS apne aap (dedupe: din me ek baar)
@@ -6553,6 +6694,25 @@ $("feeSave").onclick = async () => {
         .reduce((a, f) => a + Number(f.amount_paid || 0), 0),
       receipt_no: after.map(r => r.receipt_no).filter(Boolean).join(", ") }, s);
   } else showReceipt("fees", after[0], s);
+  if (pendingInstallmentId) {
+    const inst = installments.find(x => x.id === pendingInstallmentId);
+    pendingInstallmentId = null;
+    if (inst && inst.student_id === sid) {
+      const newPaid = Math.min(Number(inst.amount || 0),
+        Number(inst.paid_amount || 0) + paidTotal);
+      const { data: instAfter } = await sb.from("fee_installments")
+        .update({ paid_amount: newPaid, paid_on: paidOn,
+          receipt_no: after[0]?.receipt_no || inst.receipt_no || null,
+          updated_at: new Date().toISOString() })
+        .eq("id", inst.id).select().single();
+      if (instAfter) {
+        installments = installments.map(x => x.id === inst.id ? instAfter : x);
+        await logAction("update", "fee_installments", inst.id,
+          "किश्त जमा: " + (s?.name || "") + " ₹" + paidTotal, inst, instAfter);
+      }
+    }
+    renderInstallments();
+  }
   setPickerValue("feeStudent", ""); $("feeStudentSearch").value = "";
   $("feeDue").value = ""; $("feePaid").value = ""; $("feeBreak").classList.add("hidden");
   $("feeType").value = "normal"; $("feeType").onchange();
@@ -6583,11 +6743,13 @@ function receiptText(kind, r, person) {
   }
   const lines = [
     "तथागत PSC Academy, Ramanujganj",
-    kind === "library" ? "Library Fees Receipt" : "Fees Receipt",
+    kind === "library" ? (r.kind === "fine" ? "पुस्तकालय जुर्माना रसीद" : "Library Fees Receipt") : "Fees Receipt",
     (kind === "library" ? "Member का नाम" : "Student का नाम") + ": " + (person?.name || "—"),
   ];
   if (kind !== "library" && person) lines.push("Batch: " + batchName(person.batch_id));
-  lines.push("महीना: " + r.month);
+  if (kind === "library" && r.kind === "fine") {
+    if (r.book_title) lines.push("किताब: " + r.book_title);
+  } else lines.push("महीना: " + r.month);
   if (kind !== "library" && r.family_group)
     lines.push("Family payment के साथ जमा — यह इस student का अपना हिस्सा है");
   if (kind !== "library" && r.payment_request_id)
@@ -6601,10 +6763,13 @@ function receiptText(kind, r, person) {
   // Kul fees, jama aur baki Due — saaf alag line me (image me bhi yahi)
   const paid = Number(kind === "library" ? r.amount : r.amount_paid) || 0;
   let kul = 0, paidBefore = Number(r.paid_before || 0);
-  if (kind === "library") {
+  if (kind === "library" && r.kind === "fine") {
+    kul = Number(r.fine_total || r.amount || 0);
+    paidBefore = Number(r.fine_paid_before || 0);
+  } else if (kind === "library") {
     kul = Number(person?.fee_amount || 0);
     if (!paidBefore) {
-      const rows = libPayments.filter(f => f.member_id === r.member_id && f.month === r.month
+      const rows = libPayments.filter(f => f.member_id === r.member_id && f.month === r.month && f.kind !== "fine"
         && f.id !== r.id && (!f.created_at || !r.created_at || f.created_at < r.created_at));
       paidBefore = rows.reduce((a, f) => a + Number(f.amount || 0), 0);
     }
@@ -6621,12 +6786,13 @@ function receiptText(kind, r, person) {
       paidBefore = rows.reduce((a, f) => a + Number(f.amount_paid || 0), 0);
     }
   }
-  if (kul > 0) lines.push("कुल fees: " + inr(kul));
+  if (kul > 0) lines.push((kind === "library" && r.kind === "fine" ? "कुल जुर्माना: " : "कुल fees: ") + inr(kul));
   lines.push("जमा रकम: " + inr(paid));
   if (paidBefore > 0) lines.push("पहले जमा: " + inr(paidBefore));
   if (kul > 0) {
     const baki = Math.max(kul - paidBefore - paid, 0);
-    lines.push("बाकी Due: " + (baki > 0 ? inr(baki) : "Fees पूरी जमा है"));
+    lines.push("बाकी Due: " + (baki > 0 ? inr(baki)
+      : (kind === "library" && r.kind === "fine" ? "जुर्माना पूरा जमा है" : "Fees पूरी जमा है")));
   }
   lines.push("तारीख़: " + r.paid_on, "तरीका: " + r.method,
     "Receipt नंबर: " + (r.receipt_no || ""), "धन्यवाद!");
@@ -6636,9 +6802,9 @@ function showReceipt(kind, r, person) {
   const txt = receiptText(kind, r, person);
   const sendMobile = person?.mobile || person?.father_mobile || person?.mother_mobile || "";
   window._lastReceiptText = txt;
-  openDoc(kind === "library" ? "Library Fees Receipt" : "Fees Receipt",
+  openDoc(kind === "library" ? (r.kind === "fine" ? "पुस्तकालय जुर्माना रसीद" : "Library Fees Receipt") : "Fees Receipt",
     `<div class="receipt">${docHeadHtml()}
-    <div class="muted">${kind === "library" ? "Library Fees Receipt" : "Fees Receipt"}</div>
+    <div class="muted">${kind === "library" ? (r.kind === "fine" ? "पुस्तकालय जुर्माना रसीद" : "Library Fees Receipt") : "Fees Receipt"}</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
@@ -7156,7 +7322,7 @@ function computeFeeReport(fees, libFees) {
   let libExpected = 0, libBaki = 0;
   for (const m of libMembers.filter(x => !x.deleted_at)) {
     const startMonth = String(m.start_date || "").slice(0, 7);
-    const paidMonths = libFees.filter(p => p.member_id === m.id)
+    const paidMonths = libFees.filter(p => p.member_id === m.id && p.kind !== "fine")
       .map(p => p.month).sort();
     const lastPaid = paidMonths[paidMonths.length - 1] || "";
     const memberMonths = months.filter(mo =>
@@ -7164,12 +7330,12 @@ function computeFeeReport(fees, libFees) {
       (m.active || (lastPaid && mo <= lastPaid)));
     if (!memberMonths.length) continue;
     const exp = Number(m.fee_amount || 0) * memberMonths.length;
-    const paid = libFees.filter(p => p.member_id === m.id && inPeriod(p.month))
+    const paid = libFees.filter(p => p.member_id === m.id && inPeriod(p.month) && p.kind !== "fine")
       .reduce((a, p) => a + Number(p.amount || 0), 0);
     libExpected += exp;
     libBaki += Math.max(exp - paid, 0);
   }
-  const libCollected = libFees.filter(p => inPeriod(p.month))
+  const libCollected = libFees.filter(p => inPeriod(p.month) && p.kind !== "fine")
     .reduce((a, p) => a + Number(p.amount || 0), 0);
   const chart = type === "year"
     ? months.map(m => ({ label: MONTH_NAMES_HI[Number(m.slice(5, 7)) - 1].slice(0, 4),
@@ -9000,6 +9166,8 @@ function renderLibrary() {
     if (document.activeElement !== $("libTotalSeats")) $("libTotalSeats").value = total ?? "";
     $("libFeeAmt").value = libSettings?.fee_amount ?? 500;
     $("libTiming").value = libSettings?.timing || "सुबह 6 बजे – रात 1 बजे";
+    if ($("libFinePerDay")) $("libFinePerDay").value = libSettings?.fine_per_day ?? 5;
+    if ($("libFineGrace")) $("libFineGrace").value = libSettings?.fine_grace_days ?? 0;
   } else $("libSettingsBox").classList.add("hidden");
   // Seat map
   if (!total) {
@@ -9012,7 +9180,7 @@ function renderLibrary() {
       return `<div class="seat ${m ? "full" : "free"}" onclick="seatTap(${n})">${n}<small>${m ? esc(m.name) : "खाली"}</small></div>`;
     }).join("");
   }
-  renderLibMembers(); renderLibFees(); renderBooks(); renderIssues();
+  renderLibMembers(); renderLibFees(); renderBooks(); renderIssues(); renderFineDue();
   renderLibAttendance();
 }
 window.seatTap = n => {
@@ -9026,8 +9194,15 @@ $("libSettingsSave").onclick = async () => {
     total_seats: $("libTotalSeats").value ? Number($("libTotalSeats").value) : null,
     fee_amount: Number($("libFeeAmt").value || 500),
     timing: $("libTiming").value.trim() || "सुबह 6 बजे – रात 1 बजे",
+    fine_per_day: Math.max(Number($("libFinePerDay")?.value || 0), 0),
+    fine_grace_days: Math.max(parseInt($("libFineGrace")?.value || "0", 10) || 0, 0),
     updated_at: new Date().toISOString() };
-  const { data: after, error } = await sb.from("library_settings").upsert(rec).select().single();
+  let { data: after, error } = await sb.from("library_settings").upsert(rec).select().single();
+  if (error && /(fine_per_day|fine_grace_days)/.test(error.message || "")) {
+    const { fine_per_day: _f, fine_grace_days: _g, ...oldRec } = rec;
+    ({ data: after, error } = await sb.from("library_settings").upsert(oldRec).select().single());
+    if (!error) toast("जुर्माने की व्यवस्था अभी चालू नहीं है — बाकी व्यवस्था सहेज गई।");
+  }
   if (error) return toast(error.message);
   await logAction("update", "library_settings", null, "Library setting बदली: कुल seat " + (rec.total_seats ?? "—"), libSettings, after);
   await refreshAll(); toast("Library setting save हो गई", true);
@@ -9050,7 +9225,8 @@ function renderLibMembers() {
     </div>${canLibraryManage() ? `<div class="row" style="flex:0 0 auto">
       ${m.deleted_at
         ? (isSuperAdmin() ? `<button class="btn small" onclick="restoreLibMember('${m.id}')">Restore</button>` : "")
-        : `<button class="btn small ghost" onclick="editLibMember('${m.id}')">बदलिए</button>
+        : `<button class="btn small ghost" onclick="openMemberDocs('${m.id}')">दस्तावेज़</button>
+           <button class="btn small ghost" onclick="editLibMember('${m.id}')">बदलिए</button>
            <button class="btn small ${m.active ? "amber" : ""}" onclick="toggleLibMember('${m.id}')">${m.active ? "Inactive" : "Active"}</button>
            ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteLibMember('${m.id}')">हटाइए</button>` : ""}` }
     </div>` : ""}</div>`).join("")
@@ -9154,7 +9330,7 @@ $("libPaySave").onclick = async () => {
   await logAction("insert", "library_payments", after.id,
     `Library fees जमा: ${libMemberName(mid)} ₹${rec.amount} (${after.receipt_no})`, null, after);
   const mem = libMembers.find(x => x.id === mid);
-  const libPaidBefore = libPayments.filter(f => f.member_id === mid && f.month === rec.month)
+  const libPaidBefore = libPayments.filter(f => f.member_id === mid && f.month === rec.month && f.kind !== "fine")
     .reduce((a, f) => a + Number(f.amount || 0), 0);
   await refreshAll();
   await smsLibraryPaid(mem, rec, libPaidBefore, after.receipt_no);
@@ -9164,11 +9340,17 @@ $("libPaySave").onclick = async () => {
 };
 window.showLibReceipt = id => {
   const r = libPayments.find(p => p.id === id); if (!r) return;
-  showReceipt("library", r, libMembers.find(m => m.id === r.member_id));
+  const issue = r.book_issue_id ? bookIssues.find(i => i.id === r.book_issue_id) : null;
+  showReceipt("library", { ...r,
+    book_title: issue ? bookTitle(issue.book_id) : "",
+    fine_total: issue ? Number(issue.fine_amount || 0) : Number(r.amount || 0),
+    fine_paid_before: issue
+      ? Math.max(Number(issue.fine_paid || 0) - Number(r.amount || 0), 0) : 0 },
+    libMembers.find(m => m.id === r.member_id));
 };
 function renderLibFees() {
   const paidBy = {};
-  libPayments.filter(p => p.month === thisMonth())
+  libPayments.filter(p => p.month === thisMonth() && p.kind !== "fine")
     .forEach(p => paidBy[p.member_id] = (paidBy[p.member_id] || 0) + Number(p.amount));
   const due = libMembers.filter(m => m.active && !m.deleted_at)
     .map(m => ({ m, balance: Number(m.fee_amount) - (paidBy[m.id] || 0) }))
@@ -9181,7 +9363,7 @@ function renderLibFees() {
     : '<p class="muted">सबकी library fees आ गई है 🎉</p>';
   $("libPayRecent").innerHTML = libPayments.length ? libPayments.slice(0, 15).map(p => `
     <div class="item"><div><div class="name">${esc(libMemberName(p.member_id))} · ₹${Number(p.amount).toLocaleString("en-IN")}</div>
-    <div class="sub">${esc(p.month)} · ${esc(p.paid_on)} · ${esc(p.method)} · Receipt ${esc(p.receipt_no || "")}</div></div>
+    <div class="sub">${p.kind === "fine" ? "जुर्माना · " : ""}${esc(p.month)} · ${esc(p.paid_on)} · ${esc(p.method)} · Receipt ${esc(p.receipt_no || "")}</div></div>
     <button class="btn small ghost" onclick="showLibReceipt('${p.id}')">Receipt</button></div>`).join("")
     : '<p class="muted">अभी कोई library fees जमा नहीं हुई।</p>';
 }
@@ -9394,12 +9576,9 @@ $("issueSave").onclick = async () => {
 };
 window.returnBook = async id => {
   const i = bookIssues.find(x => x.id === id); if (!i) return;
-  const { data: after, error } = await sb.from("book_issues")
-    .update({status: "returned", return_date: today()}).eq("id", id).select().single();
-  if (error) return toast(error.message);
-  await logAction("update", "book_issues", id,
-    `किताब वापस: ${bookTitle(i.book_id)} ← ${libMemberName(i.member_id)}`, i, after);
-  await refreshAll(); toast("किताब वापस आ गई", true);
+  const f = issueFine(i, today());
+  if (f.amount > 0 && canLibraryManage()) { showFineReturn(i, f); return; }
+  await doReturnBook(id, 0, "none");
 };
 function renderIssues() {
   const open = bookIssues.filter(i => i.status === "issued");
@@ -9407,7 +9586,7 @@ function renderIssues() {
   const row = i => `
     <div class="item"><div>
       <div class="name">${esc(bookTitle(i.book_id))}</div>
-      <div class="sub">${esc(libMemberName(i.member_id))} · दी ${esc(i.issue_date)} · वापस ${esc(i.due_date)}${i.due_date < today() ? ' <span class="badge off">देर हो गई</span>' : ""}</div>
+      <div class="sub">${esc(libMemberName(i.member_id))} · दी ${esc(i.issue_date)} · वापस ${esc(i.due_date)}${i.due_date < today() ? ' <span class="badge off">देर हो गई</span>' : ""}${issueFine(i, today()).amount > 0 ? ` <span class="badge due">आज तक जुर्माना ₹${issueFine(i, today()).amount.toLocaleString("en-IN")}</span>` : ""}</div>
     </div>${canLibraryManage() ? `<div class="row">${i.due_date < today() ? `<button class="btn small ghost" onclick="smsBookReturn('${i.id}')">📩 वापसी स्मरण</button>` : ""}<button class="btn small" onclick="returnBook('${i.id}')">वापस लीजिए</button></div>` : ""}</div>`;
   $("overdueList").innerHTML = overdue.length ? overdue.map(row).join("")
     : '<p class="muted">कोई किताब देर से नहीं है।</p>';
@@ -9415,6 +9594,524 @@ function renderIssues() {
     : '<p class="muted">कोई किताब बाहर नहीं गई है।</p>';
 }
 
+
+
+
+// ---------- फीस की किश्त + पुस्तकालय जुर्माना + दस्तावेज़ (17 Dec 2026) ----------
+// किश्त: कब कितना लेना है तय, स्मरण संदेश, जमा सामान्य फीस प्रविष्टि से
+// (हिसाब दोहरा नहीं)। जुर्माना: देरी के दिन × प्रति दिन दर, वापसी पर
+// लेना / बाकी रखना / माफ़ करना; जमा पुस्तकालय प्रविष्टि (प्रकार जुर्माना)
+// से हिसाब में आय, पर पुस्तकालय फीस के बाकी में नहीं गिनेगा।
+// दस्तावेज़: विद्यार्थी और पुस्तकालय सदस्य दोनों के; हर फ़ाइल अधिकतम
+// 300KB (तस्वीर अपने आप छोटी), हटाने पर फ़ाइल भी हटती है — जगह खाली।
+const instBalance = x => Math.max(Number(x.amount || 0) - Number(x.paid_amount || 0), 0);
+const instDone = x => x.status !== "waived" && instBalance(x) <= 0;
+function installmentProfileHtml(sid) {
+  const rows = installments.filter(x => x.student_id === sid && !x.deleted_at)
+    .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+  if (!rows.length) return "";
+  return `<h3 style="margin-top:12px">फीस की किश्तें</h3>` + rows.map(x =>
+    `<div class="prof-row"><span>${esc(x.due_date)}${x.note ? " · " + esc(x.note) : ""}</span>
+     <b>₹${Number(x.amount).toLocaleString("en-IN")} · ${x.status === "waived" ? "माफ़"
+       : instDone(x) ? "पूरी जमा" : "बाकी ₹" + instBalance(x).toLocaleString("en-IN")}</b></div>`).join("");
+}
+function renderInstallments() {
+  const box = $("instList"); if (!box || !me) return;
+  $("instNotice").innerHTML = instReady ? "" :
+    '<div class="notice">किश्त की व्यवस्था अभी चालू नहीं है। बाकी व्यवस्था चलती रहेगी।</div>';
+  const filter = $("instFilter")?.value || "due";
+  const rows = installments.filter(x => !x.deleted_at)
+    .filter(x => filter === "all" ? true
+      : filter === "paid" ? instDone(x)
+      : filter === "waived" ? x.status === "waived"
+      : x.status !== "waived" && instBalance(x) > 0)
+    .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+  const dueRows = installments.filter(x => !x.deleted_at && x.status !== "waived" && instBalance(x) > 0);
+  const overdue = dueRows.filter(x => x.due_date < today());
+  $("instSummary").innerHTML = dueRows.length
+    ? `<span class="badge due">कुल किश्त बाकी ₹${dueRows.reduce((a, x) => a + instBalance(x), 0).toLocaleString("en-IN")}</span> ` +
+      (overdue.length ? `<span class="badge off">तारीख़ बीती किश्तें: ${overdue.length}</span>` : "")
+    : '<span class="badge">कोई किश्त बाकी नहीं है</span>';
+  box.innerHTML = rows.length ? rows.map(x => {
+    const stu = students.find(v => v.id === x.student_id);
+    const late = x.status !== "waived" && instBalance(x) > 0 && x.due_date < today();
+    return `<div class="item"><div>
+      <div class="name"><span class="name-link" onclick="showStudentProfile('${x.student_id}')">${esc(stu?.name || "—")}</span>
+      ${x.status === "waived" ? '<span class="badge off">माफ़</span>'
+        : instDone(x) ? '<span class="badge">पूरी जमा</span>'
+        : late ? '<span class="badge off">तारीख़ बीत गई</span>'
+        : '<span class="badge due">बाकी</span>'}</div>
+      <div class="sub">${esc(batchName(stu?.batch_id))} · तारीख़ ${esc(x.due_date)} · किश्त ₹${Number(x.amount).toLocaleString("en-IN")}` +
+      `${Number(x.paid_amount) ? " · जमा ₹" + Number(x.paid_amount).toLocaleString("en-IN") : ""}` +
+      `${instBalance(x) > 0 && x.status !== "waived" ? " · बाकी ₹" + instBalance(x).toLocaleString("en-IN") : ""}` +
+      `${x.note ? " · " + esc(x.note) : ""}${x.receipt_no ? " · रसीद " + esc(x.receipt_no) : ""}</div>
+    </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
+      ${x.status !== "waived" && instBalance(x) > 0 ? `<button class="btn small" onclick="collectInstallment('${x.id}')">जमा कीजिए</button>
+      <button class="btn small ghost" onclick="smsInstallmentReminder('${x.id}')">📩 स्मरण भेजिए</button>` : ""}
+      <button class="btn small ghost" onclick="editInstallment('${x.id}')">बदलिए</button>
+      ${x.status === "waived"
+        ? `<button class="btn small ghost" onclick="waiveInstallment('${x.id}',false)">माफ़ी हटाइए</button>`
+        : instBalance(x) > 0 ? `<button class="btn small ghost" onclick="waiveInstallment('${x.id}',true)">माफ़ कीजिए</button>` : ""}
+      <button class="btn small danger" onclick="deleteInstallment('${x.id}')">हटाइए</button>
+    </div>` : ""}</div>`;
+  }).join("") : '<p class="muted">यहाँ कोई किश्त नहीं है।</p>';
+  refreshPicker("instStudent");
+}
+function instFormClear() {
+  $("instId").value = ""; $("instAmount").value = ""; $("instNote").value = "";
+  $("instDate").value = today(); $("instCancel").classList.add("hidden");
+  setPickerValue("instStudent", ""); $("instStudentSearch").value = "";
+}
+if ($("instFilter")) $("instFilter").onchange = renderInstallments;
+if ($("instCancel")) $("instCancel").onclick = instFormClear;
+if ($("instSave")) $("instSave").onclick = async () => {
+  const err = m => $("instErr").textContent = m;
+  if (!isAdmin()) return err("यह काम केवल एडमिन या प्राचार्य कर सकते हैं।");
+  if (!instReady) return err("किश्त की व्यवस्था अभी चालू नहीं है।");
+  const sid = $("instStudent").value;
+  const amount = Number($("instAmount").value || 0);
+  const due = $("instDate").value;
+  if (!sid) return err("पहले विद्यार्थी चुनिए।");
+  if (!(amount > 0)) return err("किश्त की रकम लिखिए।");
+  if (!due) return err("जमा करने की तारीख़ चुनिए।");
+  err("");
+  const id = $("instId").value;
+  const rec = { student_id: sid, amount, due_date: due,
+    note: $("instNote").value.trim() || null,
+    updated_at: new Date().toISOString() };
+  let before = null, after, error;
+  if (id) { before = installments.find(x => x.id === id);
+    ({ data: after, error } = await sb.from("fee_installments").update(rec).eq("id", id).select().single());
+  } else ({ data: after, error } = await sb.from("fee_installments").insert(rec).select().single());
+  if (error) return err(error.message);
+  const stu = students.find(v => v.id === sid);
+  await logAction(id ? "update" : "insert", "fee_installments", after.id,
+    (id ? "किश्त बदली: " : "किश्त तय: ") + (stu?.name || "") + " ₹" + amount + " (" + due + ")", before, after);
+  instFormClear();
+  await refreshAll(); toast("किश्त सहेज गई", true);
+};
+if ($("instPlanSave")) $("instPlanSave").onclick = async () => {
+  const err = m => $("instErr").textContent = m;
+  if (!isAdmin()) return err("यह काम केवल एडमिन या प्राचार्य कर सकते हैं।");
+  if (!instReady) return err("किश्त की व्यवस्था अभी चालू नहीं है।");
+  const sid = $("instStudent").value;
+  const total = Number($("instPlanTotal").value || 0);
+  const count = Math.min(Math.max(parseInt($("instPlanCount").value || "0", 10) || 0, 0), 36);
+  const first = $("instPlanDate").value;
+  if (!sid) return err("पहले विद्यार्थी चुनिए।");
+  if (!(total > 0) || !count) return err("कुल रकम और किश्तों की संख्या लिखिए।");
+  if (!first) return err("पहली किश्त की तारीख़ चुनिए।");
+  const stu = students.find(v => v.id === sid);
+  if (!confirm((stu?.name || "") + " के लिए ₹" + total.toLocaleString("en-IN") +
+      " की " + count + " किश्तें बनाऊँ?")) return;
+  err("");
+  const each = Math.floor(total / count);
+  const rows = Array.from({ length: count }, (_, i) => {
+    const d = new Date(first + "T00:00:00");
+    d.setMonth(d.getMonth() + i);
+    return { student_id: sid,
+      amount: i === count - 1 ? total - each * (count - 1) : each,
+      due_date: d.toLocaleDateString("en-CA"),
+      note: "किश्त " + (i + 1) + "/" + count };
+  });
+  const { data: after, error } = await sb.from("fee_installments").insert(rows).select();
+  if (error) return err(error.message);
+  await logAction("insert", "fee_installments", after?.[0]?.id || null,
+    "किश्त-योजना बनी: " + (stu?.name || "") + " ₹" + total + " · " + count + " किश्तें", null, after);
+  instFormClear(); $("instPlanTotal").value = "";
+  await refreshAll(); toast(count + " किश्तें बन गईं", true);
+};
+window.editInstallment = id => {
+  const x = installments.find(v => v.id === id); if (!x) return;
+  $("instId").value = x.id; setPickerValue("instStudent", x.student_id);
+  $("instAmount").value = x.amount; $("instDate").value = x.due_date;
+  $("instNote").value = x.note || "";
+  $("instCancel").classList.remove("hidden");
+  showView("fees", true); focusSection("fees", "instCard", "फीस की किश्त"); buildMenus();
+  window.scrollTo(0, 0);
+};
+window.deleteInstallment = async id => {
+  const x = installments.find(v => v.id === id); if (!x) return;
+  const stu = students.find(v => v.id === x.student_id);
+  if (!confirm((stu?.name || "") + " की ₹" + Number(x.amount).toLocaleString("en-IN") +
+      " वाली किश्त हटाऊँ?")) return;
+  const { data: after, error } = await sb.from("fee_installments")
+    .update({ deleted_at: new Date().toISOString() }).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", "fee_installments", id,
+    "किश्त हटाई: " + (stu?.name || "") + " ₹" + x.amount, x, after);
+  await refreshAll(); toast("किश्त हट गई", true);
+};
+window.waiveInstallment = async (id, waive) => {
+  const x = installments.find(v => v.id === id); if (!x) return;
+  const stu = students.find(v => v.id === x.student_id);
+  if (waive && !confirm((stu?.name || "") + " की बाकी किश्त ₹" +
+      instBalance(x).toLocaleString("en-IN") + " माफ़ करूँ?")) return;
+  const { data: after, error } = await sb.from("fee_installments")
+    .update({ status: waive ? "waived" : "pending",
+      updated_at: new Date().toISOString() }).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("update", "fee_installments", id,
+    (waive ? "किश्त माफ़: " : "किश्त की माफ़ी हटाई: ") + (stu?.name || ""), x, after);
+  await refreshAll(); toast(waive ? "किश्त माफ़ हो गई" : "माफ़ी हट गई", true);
+};
+window.collectInstallment = id => {
+  const x = installments.find(v => v.id === id); if (!x) return;
+  pendingInstallmentId = id;
+  $("view-profile").classList.add("hidden"); profileReturn = null; currentProfile = null;
+  showView("fees", true);
+  focusSection("fees", "feeCollectCard", "Fees जमा कीजिए");
+  buildMenus();
+  $("feeMonth").value = String(x.due_date).slice(0, 7);
+  setPickerValue("feeStudent", x.student_id);
+  feeStudentChanged();
+  $("feePaid").value = instBalance(x); feePaidDirty = true;
+  toast("किश्त की बाकी रकम भर दी है — जाँचकर जमा कीजिए।");
+  window.scrollTo(0, 0);
+};
+async function queueInstallmentSms(x, dedupe) {
+  const stu = students.find(v => v.id === x.student_id);
+  if (!stu || !smsMobileOf(stu) || instBalance(x) <= 0 || x.status === "waived") return null;
+  return queueSms({ kind: "installment_reminder", student: stu,
+    mobile: smsMobileOf(stu), month: String(x.due_date).slice(0, 7), dedupe,
+    build: link => smsText([
+      `${smsFirst(stu.name)} किश्त ${smsAmt(instBalance(x))} ${smsDateShort(x.due_date)} तक जमा करें`,
+      `${smsFirst(stu.name)} किश्त ${smsAmt(instBalance(x))} बाकी है।`,
+    ], link) });
+}
+window.smsInstallmentReminder = async id => {
+  const x = installments.find(v => v.id === id); if (!x) return;
+  const stu = students.find(v => v.id === x.student_id);
+  if (!smsMobileOf(stu || {}))
+    return toast((stu?.name || "") + " का मोबाइल नंबर नहीं है — पहले नंबर डालिए।");
+  const row = await queueInstallmentSms(x, `inst:${x.id}:${today()}`);
+  toast(row ? (row.status === "sent" ? "किश्त स्मरण चला गया"
+      : "किश्त स्मरण बन गया — ऐप से जाएगा या संदेश सूची से भेजिए")
+    : smsReady ? "आज का स्मरण पहले से गया है या स्वतः संदेश बंद है।"
+               : "संदेश अभी चालू नहीं है।");
+};
+let instAutoCheckedOn = "";
+async function checkInstallmentReminder() {
+  if (!isAdmin() || !instReady || !smsReady || !smsAutoOn()) return;
+  if (instAutoCheckedOn === today()) return;
+  instAutoCheckedOn = today();
+  const soon = new Date(Date.now() + 2 * 24 * 3600 * 1000).toLocaleDateString("en-CA");
+  const week = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
+  const rows = installments.filter(x => !x.deleted_at && x.status !== "waived" &&
+    instBalance(x) > 0 && x.due_date <= soon)
+    .map(x => ({ x, dedupe: x.due_date < today()
+      ? `inst-over:${x.id}:${week}` : `inst-due:${x.id}:${x.due_date}` }))
+    .filter(r => smsMobileOf(students.find(v => v.id === r.x.student_id) || {}) &&
+      !smsQueue.some(q => q.dedupe_key === r.dedupe));
+  if (!rows.length) return;
+  if (!inSmsApp()) {
+    const key = "inst-auto-asked-" + today();
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+    if (!confirm(rows.length + " किश्तों की तारीख़ आ गई है या बीत गई है — अभिभावकों को स्मरण संदेश भेजूँ?"))
+      return;
+  }
+  let made = 0;
+  for (const r of rows) if (await queueInstallmentSms(r.x, r.dedupe)) made++;
+  if (made) toast(made + " किश्त स्मरण संदेश बन गए" +
+    (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे"));
+}
+
+// ---------- पुस्तकालय जुर्माना ----------
+const fineRate = () => Math.max(Number(libSettings?.fine_per_day ?? 5) || 0, 0);
+const fineGrace = () => Math.max(parseInt(libSettings?.fine_grace_days ?? 0, 10) || 0, 0);
+function issueFine(i, onDate) {
+  if (!i || !i.due_date) return { days: 0, amount: 0 };
+  const late = Math.round((new Date((onDate || today()) + "T00:00:00") -
+    new Date(i.due_date + "T00:00:00")) / 86400000);
+  const days = Math.max(late - fineGrace(), 0);
+  return { days, amount: Math.round(days * fineRate()) };
+}
+const fineBalance = i => i.fine_waived ? 0
+  : Math.max(Number(i.fine_amount || 0) - Number(i.fine_paid || 0), 0);
+function renderFineDue() {
+  const box = $("fineDueList"); if (!box || !me) return;
+  const rows = bookIssues.filter(i => i.status === "returned" && fineBalance(i) > 0)
+    .sort((a, b) => String(a.return_date || "").localeCompare(String(b.return_date || "")));
+  box.innerHTML = rows.length ? rows.map(i => `
+    <div class="item"><div>
+      <div class="name">${esc(libMemberName(i.member_id))}</div>
+      <div class="sub">${esc(bookTitle(i.book_id))} · वापस ${esc(i.return_date || "")} · कुल जुर्माना ₹${Number(i.fine_amount).toLocaleString("en-IN")}${Number(i.fine_paid) ? " · जमा ₹" + Number(i.fine_paid).toLocaleString("en-IN") : ""}</div>
+    </div><div class="row" style="flex:0 0 auto">
+      <span class="badge due">बाकी ₹${fineBalance(i).toLocaleString("en-IN")}</span>
+      ${canLibraryManage() ? `<button class="btn small" onclick="collectFine('${i.id}')">जुर्माना जमा कीजिए</button>
+      <button class="btn small ghost" onclick="waiveFine('${i.id}')">माफ़ कीजिए</button>` : ""}
+    </div></div>`).join("")
+    : '<p class="muted">कोई जुर्माना बाकी नहीं है।</p>';
+}
+function showFineReturn(i, f) {
+  const box = $("fineReturnBox"); if (!box) return;
+  box.classList.remove("hidden");
+  box.innerHTML = `<div class="notice">⚠️ ${esc(libMemberName(i.member_id))} — “${esc(bookTitle(i.book_id))}”
+    ${f.days} दिन देर से आई है। जुर्माना ₹${f.amount.toLocaleString("en-IN")}
+    (₹${fineRate().toLocaleString("en-IN")} प्रति दिन${fineGrace() ? ", " + fineGrace() + " दिन छूट के बाद" : ""})।</div>
+    <label>जुर्माने की रकम (₹) — चाहें तो बदलिए</label>
+    <input id="fineReturnAmt" inputmode="numeric" value="${f.amount}">
+    <div class="row" style="margin-top:8px">
+      <button class="btn small" onclick="fineReturnDone('${i.id}','paid')">जुर्माना लेकर वापस लीजिए</button>
+      <button class="btn small ghost" onclick="fineReturnDone('${i.id}','due')">बाकी रखकर वापस लीजिए</button>
+      <button class="btn small ghost" onclick="fineReturnDone('${i.id}','waive')">माफ़ करके वापस लीजिए</button>
+      <button class="btn small ghost" onclick="document.getElementById('fineReturnBox').classList.add('hidden')">रद्द</button>
+    </div>`;
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+window.fineReturnDone = async (id, mode) => {
+  const amount = Math.max(Number($("fineReturnAmt")?.value || 0), 0);
+  $("fineReturnBox").classList.add("hidden");
+  await doReturnBook(id, amount, mode);
+};
+async function insertFinePayment(issue, amount) {
+  const rec = { member_id: issue.member_id, month: thisMonth(), amount,
+    paid_on: today(), method: $("libPayMethod")?.value || "cash",
+    collected_by: me.id, kind: "fine", book_issue_id: issue.id };
+  let { data: after, error } = await sb.from("library_payments").insert(rec).select().single();
+  if (error && /(kind|book_issue_id)/.test(error.message || "")) {
+    const { kind: _k, book_issue_id: _b, ...oldRec } = rec;
+    ({ data: after, error } = await sb.from("library_payments").insert(oldRec).select().single());
+  }
+  if (error) throw error;
+  await logAction("insert", "library_payments", after.id,
+    "पुस्तकालय जुर्माना जमा: " + libMemberName(issue.member_id) + " ₹" + amount +
+    " (" + after.receipt_no + ")", null, after);
+  return after;
+}
+async function doReturnBook(id, fineAmount, mode) {
+  const i = bookIssues.find(x => x.id === id); if (!i) return;
+  const rec = { status: "returned", return_date: today(),
+    fine_amount: Math.max(Number(fineAmount || 0), 0),
+    fine_paid: mode === "paid" ? Math.max(Number(fineAmount || 0), 0) : 0,
+    fine_waived: mode === "waive" };
+  let { data: after, error } = await sb.from("book_issues")
+    .update(rec).eq("id", id).select().single();
+  if (error && /(fine_amount|fine_paid|fine_waived)/.test(error.message || "")) {
+    ({ data: after, error } = await sb.from("book_issues")
+      .update({ status: "returned", return_date: today() }).eq("id", id).select().single());
+    if (!error) toast("जुर्माने की व्यवस्था अभी चालू नहीं है — किताब वापस हो गई, जुर्माना दर्ज नहीं हुआ।");
+    mode = "none"; fineAmount = 0;
+  }
+  if (error) return toast(error.message);
+  await logAction("update", "book_issues", id,
+    "किताब वापस: " + bookTitle(i.book_id) + " ← " + libMemberName(i.member_id) +
+    (fineAmount > 0 ? " · जुर्माना ₹" + fineAmount +
+      (mode === "paid" ? " जमा" : mode === "waive" ? " माफ़" : " बाकी") : ""), i, after);
+  let pay = null;
+  if (mode === "paid" && fineAmount > 0) {
+    try { pay = await insertFinePayment(after, fineAmount); }
+    catch (e) { toast("किताब वापस हो गई, पर जुर्माने की प्रविष्टि नहीं बनी: " + e.message); }
+  }
+  await refreshAll();
+  toast(mode === "paid" && fineAmount > 0 ? "किताब वापस आ गई, जुर्माना जमा हो गया"
+    : mode === "waive" && fineAmount > 0 ? "किताब वापस आ गई, जुर्माना माफ़ हो गया"
+    : mode === "due" && fineAmount > 0 ? "किताब वापस आ गई, जुर्माना बाकी रहेगा"
+    : "किताब वापस आ गई");
+  if (pay) showReceipt("library", { ...pay, kind: "fine",
+    book_title: bookTitle(i.book_id), fine_total: fineAmount, fine_paid_before: 0 },
+    libMembers.find(m => m.id === i.member_id));
+}
+window.collectFine = async id => {
+  const i = bookIssues.find(x => x.id === id); if (!i) return;
+  const bal = fineBalance(i);
+  if (bal <= 0) return toast("जुर्माना बाकी नहीं है।");
+  const ans = prompt(libMemberName(i.member_id) + " का जुर्माना बाकी ₹" +
+    bal.toLocaleString("en-IN") + " है। कितना जमा हुआ? (₹)", String(bal));
+  if (ans === null) return;
+  const amount = Math.min(Math.max(Number(ans || 0), 0), bal);
+  if (!(amount > 0)) return toast("रकम सही लिखिए।");
+  try {
+    const pay = await insertFinePayment(i, amount);
+    const { data: after, error } = await sb.from("book_issues")
+      .update({ fine_paid: Number(i.fine_paid || 0) + amount })
+      .eq("id", id).select().single();
+    if (error) throw error;
+    await logAction("update", "book_issues", id,
+      "जुर्माना जमा: " + libMemberName(i.member_id) + " ₹" + amount, i, after);
+    await refreshAll();
+    toast("जुर्माना जमा हो गया · रसीद " + pay.receipt_no);
+    showReceipt("library", { ...pay, kind: "fine", book_title: bookTitle(i.book_id),
+      fine_total: Number(i.fine_amount || 0),
+      fine_paid_before: Number(i.fine_paid || 0) },
+      libMembers.find(m => m.id === i.member_id));
+  } catch (e) { toast("जुर्माना जमा नहीं हुआ: " + e.message); }
+};
+window.waiveFine = async id => {
+  const i = bookIssues.find(x => x.id === id); if (!i) return;
+  if (!confirm(libMemberName(i.member_id) + " का बाकी जुर्माना ₹" +
+      fineBalance(i).toLocaleString("en-IN") + " माफ़ करूँ?")) return;
+  const { data: after, error } = await sb.from("book_issues")
+    .update({ fine_waived: true }).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("update", "book_issues", id,
+    "जुर्माना माफ़: " + libMemberName(i.member_id) + " ₹" + fineBalance(i), i, after);
+  await refreshAll(); toast("जुर्माना माफ़ हो गया", true);
+};
+
+// ---------- दस्तावेज़ (विद्यार्थी + पुस्तकालय सदस्य, अधिकतम 300KB) ----------
+const DOC_TYPES = { aadhaar: "आधार कार्ड", photo: "फ़ोटो", certificate: "प्रमाण-पत्र",
+  marksheet: "अंक-सूची", other: "अन्य दस्तावेज़" };
+const DOC_MAX = 300 * 1024;
+const docSizeLabel = n => n >= 1024 * 1024
+  ? (n / 1024 / 1024).toFixed(2) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+const docsOf = (kind, ownerId) => academyDocs.filter(d => !d.deleted_at &&
+  (kind === "student" ? d.student_id === ownerId : d.library_member_id === ownerId));
+function docSectionHtml(kind, ownerId, prefix) {
+  const rows = docsOf(kind, ownerId);
+  const totalSize = academyDocs.filter(d => !d.deleted_at)
+    .reduce((a, d) => a + Number(d.file_size || 0), 0);
+  const canManage = kind === "student" ? isAdmin() : canLibraryManage();
+  return `<h3>दस्तावेज़</h3>
+    ${docsReady ? "" : '<div class="notice">दस्तावेज़ की व्यवस्था अभी चालू नहीं है। बाकी व्यवस्था चलती रहेगी।</div>'}
+    <p class="muted">हर फ़ाइल अधिकतम 300KB रहेगी — तस्वीर अपने आप छोटी हो जाएगी, ताकि जगह न भरे। सब दस्तावेज़ों की कुल जगह: ${docSizeLabel(totalSize)} (${academyDocs.filter(d => !d.deleted_at).length} फ़ाइलें)।</p>
+    ${rows.length ? rows.map(d => `<div class="prof-row">
+      <span>${esc(DOC_TYPES[d.doc_type] || d.doc_type)}${d.title ? " · " + esc(d.title) : ""}<br>
+      <small>${docSizeLabel(Number(d.file_size || 0))} · ${esc(String(d.created_at || "").slice(0, 10))}</small></span>
+      <span class="row" style="justify-content:flex-end">
+        <button class="btn small ghost" onclick="viewDocument('${d.id}')">देखिए</button>
+        <button class="btn small ghost" onclick="downloadDocument('${d.id}')">उतारिए</button>
+        ${canManage ? `<button class="btn small danger" onclick="deleteDocument('${d.id}')">हटाइए</button>` : ""}
+      </span></div>`).join("")
+      : '<p class="muted">अभी कोई दस्तावेज़ नहीं है।</p>'}
+    ${canManage && docsReady ? `<div style="margin-top:10px">
+      <div class="row">
+        <div><label>दस्तावेज़ का प्रकार</label>
+          <select id="${prefix}DocType">${Object.entries(DOC_TYPES)
+            .map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
+        <div><label>नाम (चाहें तो)</label><input id="${prefix}DocTitle" placeholder="जैसे आधार आगे का भाग"></div>
+      </div>
+      <label>फ़ाइल चुनिए (तस्वीर या पीडीएफ़)</label>
+      <input id="${prefix}DocFile" type="file" accept="image/*,application/pdf">
+      <button class="btn small" style="margin-top:8px" onclick="uploadDocument('${kind}','${ownerId}','${prefix}')">दस्तावेज़ अपलोड कीजिए</button>
+      <div class="err" id="${prefix}DocErr"></div>
+    </div>` : ""}`;
+}
+function refreshDocSections() {
+  if (currentProfile?.kind === "student" && $("profDocs"))
+    $("profDocs").innerHTML = docSectionHtml("student", currentProfile.id, "stu");
+  if (memberDocOwnerId && $("memberDocPanel")) openMemberDocs(memberDocOwnerId, true);
+}
+window.openMemberDocs = (id, keep) => {
+  const m = libMembers.find(x => x.id === id); if (!m) return;
+  memberDocOwnerId = id;
+  const panel = $("memberDocPanel"); if (!panel) return;
+  panel.innerHTML = `<div class="prof-sec"><h3>${esc(m.name)} — सदस्य दस्तावेज़</h3>` +
+    docSectionHtml("member", id, "mem") +
+    `<div class="row" style="margin-top:8px"><button class="btn small ghost" onclick="closeMemberDocs()">बंद कीजिए</button></div></div>`;
+  if (!keep) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+window.closeMemberDocs = () => {
+  memberDocOwnerId = null;
+  if ($("memberDocPanel")) $("memberDocPanel").innerHTML = "";
+};
+async function compressDocument(file) {
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+  if (isPdf) {
+    if (file.size > DOC_MAX)
+      throw new Error("पीडीएफ़ " + docSizeLabel(file.size) + " की है — 300KB से छोटी करके लाइए, या तस्वीर अपलोड कीजिए (वह अपने आप छोटी हो जाएगी)।");
+    return { blob: file, ext: "pdf", mime: "application/pdf" };
+  }
+  if (!/^image\//.test(file.type || ""))
+    throw new Error("केवल तस्वीर या पीडीएफ़ अपलोड कीजिए।");
+  const bmp = window.createImageBitmap ? await createImageBitmap(file) : null;
+  const img = bmp || await new Promise((res, rej) => {
+    const i = new Image(), url = URL.createObjectURL(file);
+    i.onload = () => { URL.revokeObjectURL(url); res(i); };
+    i.onerror = rej; i.src = url;
+  });
+  for (const maxDim of [1600, 1280, 1024, 800, 640]) {
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.width * scale));
+    c.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    for (let q = 0.85; q >= 0.4; q -= 0.09) {
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+      if (blob && blob.size <= DOC_MAX)
+        return { blob, ext: "jpg", mime: "image/jpeg" };
+    }
+  }
+  throw new Error("तस्वीर 300KB के अंदर छोटी नहीं हो पाई — दूसरी तस्वीर कोशिश कीजिए।");
+}
+window.uploadDocument = async (kind, ownerId, prefix) => {
+  const err = m => { const e = $(prefix + "DocErr"); if (e) e.textContent = m; };
+  err("");
+  const fileEl = $(prefix + "DocFile");
+  const file = fileEl?.files?.[0];
+  if (!file) return err("पहले फ़ाइल चुनिए।");
+  try {
+    const { blob, ext, mime } = await compressDocument(file);
+    const path = (kind === "student" ? "students/" : "members/") + ownerId + "/" +
+      Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    const { error: upErr } = await sb.storage.from("documents")
+      .upload(path, blob, { contentType: mime, upsert: false });
+    if (upErr) throw upErr;
+    const rec = { student_id: kind === "student" ? ownerId : null,
+      library_member_id: kind === "member" ? ownerId : null,
+      doc_type: $(prefix + "DocType").value,
+      title: $(prefix + "DocTitle").value.trim() || null,
+      storage_path: path, file_size: blob.size, mime_type: mime,
+      uploaded_by: me.id };
+    const { data: after, error } = await sb.from("academy_documents")
+      .insert(rec).select().single();
+    if (error) {
+      await sb.storage.from("documents").remove([path]);
+      throw error;
+    }
+    academyDocs = [after, ...academyDocs];
+    const ownerName = kind === "student"
+      ? students.find(v => v.id === ownerId)?.name
+      : libMembers.find(v => v.id === ownerId)?.name;
+    await logAction("insert", "academy_documents", after.id,
+      "दस्तावेज़ अपलोड: " + (ownerName || "") + " · " +
+      (DOC_TYPES[after.doc_type] || after.doc_type) + " (" + docSizeLabel(blob.size) + ")",
+      null, after);
+    refreshDocSections();
+    toast("दस्तावेज़ अपलोड हो गया · " + docSizeLabel(blob.size), true);
+  } catch (e) { err("दस्तावेज़ अपलोड नहीं हुआ: " + e.message); }
+};
+window.viewDocument = async id => {
+  const d = academyDocs.find(x => x.id === id); if (!d) return;
+  const { data, error } = await sb.storage.from("documents")
+    .createSignedUrl(d.storage_path, 3600);
+  if (error || !data?.signedUrl) return toast("दस्तावेज़ नहीं खुला — फिर कोशिश कीजिए।");
+  window.open(data.signedUrl, "_blank", "noopener");
+};
+window.downloadDocument = async id => {
+  const d = academyDocs.find(x => x.id === id); if (!d) return;
+  const name = (DOC_TYPES[d.doc_type] || "दस्तावेज़") +
+    (d.title ? "-" + d.title : "") + "." +
+    (d.mime_type === "application/pdf" ? "pdf" : "jpg");
+  const { data, error } = await sb.storage.from("documents")
+    .createSignedUrl(d.storage_path, 3600, { download: name });
+  if (error || !data?.signedUrl) return toast("दस्तावेज़ नहीं उतरा — फिर कोशिश कीजिए।");
+  const a = document.createElement("a");
+  a.href = data.signedUrl; a.download = name; a.click();
+};
+window.deleteDocument = async id => {
+  const d = academyDocs.find(x => x.id === id); if (!d) return;
+  const ownerName = d.student_id
+    ? students.find(v => v.id === d.student_id)?.name
+    : libMembers.find(v => v.id === d.library_member_id)?.name;
+  if (!confirm((ownerName || "") + " का दस्तावेज़ “" +
+      (DOC_TYPES[d.doc_type] || d.doc_type) + (d.title ? " · " + d.title : "") +
+      "” हटाऊँ? फ़ाइल भी हट जाएगी और जगह खाली हो जाएगी। यह वापस नहीं आएगा।")) return;
+  const { error: rmErr } = await sb.storage.from("documents").remove([d.storage_path]);
+  if (rmErr) return toast("फ़ाइल नहीं हटी, इसलिए दस्तावेज़ भी नहीं हटाया: " + rmErr.message);
+  const { error } = await sb.from("academy_documents").delete().eq("id", id);
+  if (error) return toast("फ़ाइल हट गई, पर अभिलेख नहीं हटा: " + error.message);
+  academyDocs = academyDocs.filter(x => x.id !== id);
+  await logAction("delete", "academy_documents", id,
+    "दस्तावेज़ हटाया: " + (ownerName || "") + " · " +
+    (DOC_TYPES[d.doc_type] || d.doc_type) + " (" + docSizeLabel(Number(d.file_size || 0)) + " जगह खाली)",
+    d, null);
+  refreshDocSections();
+  toast("दस्तावेज़ हट गया — " + docSizeLabel(Number(d.file_size || 0)) + " जगह खाली हो गई");
+};
 
 
 // ---------- Library Attendance (tick wala teacher) ----------
@@ -11271,7 +11968,7 @@ window.smsFeeReminder = async (sid, month) => {
 window.smsLibraryReminder = async (mid) => {
   const m = libMembers.find(x => x.id === mid); if (!m) return;
   const month = thisMonth();
-  const paid = libPayments.filter(p => p.member_id === mid && p.month === month)
+  const paid = libPayments.filter(p => p.member_id === mid && p.month === month && p.kind !== "fine")
     .reduce((a, p) => a + Number(p.amount || 0), 0);
   const balance = Number(m.fee_amount || 0) - paid;
   if (balance <= 0) return toast("इस member की library fees बाकी नहीं है।");
@@ -11310,7 +12007,7 @@ $("feeReminderAll").onclick = async () => {
 $("libReminderAll").onclick = async () => {
   const month = thisMonth();
   const paidBy = {};
-  libPayments.filter(p => p.month === month)
+  libPayments.filter(p => p.month === month && p.kind !== "fine")
     .forEach(p => paidBy[p.member_id] = (paidBy[p.member_id] || 0) + Number(p.amount || 0));
   const due = libMembers.filter(m => m.active && !m.deleted_at)
     .map(m => ({ m, paid: paidBy[m.id] || 0,
@@ -11342,7 +12039,8 @@ const SMS_KIND_LABEL = { admission: "Admission", fees_paid: "Fees जमा",
   salary_paid: "Salary दी", salary_partial: "Salary partial दी",
   advance_paid: "Advance दिया", birthday: "जन्मदिन शुभकामना",
   absent_alert: "ग़ैरहाज़िरी सूचना", exam_sheet: "परीक्षा तिथि-पत्रक",
-  holiday: "छुट्टी की सूचना", book_return: "पुस्तक वापसी स्मरण" };
+  holiday: "छुट्टी की सूचना", book_return: "पुस्तक वापसी स्मरण",
+  installment_reminder: "किश्त स्मरण" };
 function smsWho(row) {
   return students.find(x => x.id === row.student_id)?.name
     || libMembers.find(x => x.id === row.library_member_id)?.name
@@ -11822,7 +12520,7 @@ function portalLibraryHtml(s) {
     return `<h2>📚 Library Seat — ${esc(s.name)}</h2>
       <p class="muted">Library member नहीं है — seat चाहिए तो academy में बात कीजिए।</p>`;
   const paid = libPayments.filter(p => p.member_id === lib.id &&
-      p.month === thisMonth() && !p.deleted_at)
+      p.month === thisMonth() && !p.deleted_at && p.kind !== "fine")
     .reduce((a, p) => a + Number(p.amount || 0), 0);
   const due = Math.max(Number(lib.fee_amount || 0) - paid, 0);
   return `<h2>📚 Library Seat — ${esc(s.name)}</h2>
@@ -12708,10 +13406,16 @@ async function checkFeeAutoReminder() {
 }
 
 // ---------- Library pustak vapsi smaran ----------
-const bookReturnText = (m, i) => smsFit([
-  `${smsFirst(m.name)}, किताब "${String(bookTitle(i.book_id) || "").slice(0, 14)}" लौटाने का समय बीत गया। -लाइब्रेरी`,
-  `${smsFirst(m.name)}, किताब लौटाने का समय बीत गया है। -तथागत लाइब्रेरी`,
-]);
+const bookReturnText = (m, i) => {
+  const fine = issueFine(i, today()).amount;
+  return smsFit(fine > 0 ? [
+    `${smsFirst(m.name)}, किताब लौटाइए। जुर्माना ${smsAmt(fine)} हो गया है। -लाइब्रेरी`,
+    `${smsFirst(m.name)}, किताब लौटाने का समय बीत गया है। -तथागत लाइब्रेरी`,
+  ] : [
+    `${smsFirst(m.name)}, किताब "${String(bookTitle(i.book_id) || "").slice(0, 14)}" लौटाने का समय बीत गया। -लाइब्रेरी`,
+    `${smsFirst(m.name)}, किताब लौटाने का समय बीत गया है। -तथागत लाइब्रेरी`,
+  ]);
+};
 window.smsBookReturn = async issueId => {
   const i = bookIssues.find(x => x.id === issueId); if (!i) return;
   const m = libMembers.find(x => x.id === i.member_id); if (!m) return;
