@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
-:root{--accent:#166534;--accent-dark:#14532d;--accent-soft:#e8f5ec;--bg:#f5f7f5;--card:#fff;--text:#1c2b1e;--muted:#66766a;--red:#b91c1c;--amber:#b45309;--border:#e2eae3;--shadow:0 1px 3px rgba(20,60,35,.06),0 4px 14px rgba(20,60,35,.05);--radius:16px}
+:root{--accent:#166534;--accent-dark:#14532d;--accent-soft:#e8f5ec;--bg:#f5f7f5;--card:#fff;--text:#1c2b1e;--muted:#66766a;--red:#b91c1c;--amber:#b45309;--border:#e2eae3;--shadow:0 1px 3px rgba(20,60,35,.06),0 4px 14px rgba(20,60,35,.05);--radius:16px;--green:#166534}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;padding-bottom:76px}
 header{background:#fff;color:var(--text);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
@@ -1820,7 +1820,7 @@ function showPickerList(id) {
   const hits = starts.concat(rest).slice(0, 8);
   list.innerHTML = hits.length ? hits.map(x =>
     `<div class="pick-item" onclick="pickChoose('${id}','${x.id}')"><div class="n">${esc(x.label)}</div>${x.sub ? `<div class="s">${esc(x.sub)}</div>` : ""}</div>`).join("")
-    : '<div class="pick-empty">कोई नाम नहीं मिला — अक्षर जाँचो।</div>';
+    : '<div class="pick-empty">कोई नाम नहीं मिला — अक्षर जाँचिए।</div>';
   list.classList.remove("hidden");
 }
 window.pickChoose = (id, value) => {
@@ -2316,7 +2316,7 @@ const I18N = [
 ["किताब (जो उपलब्ध है) — नाम के 3 अक्षर लिखिए","Book (available) — type 3 letters of the title"],
 ["Academy का student है तो चुनिए (बाहर का हो तो खाली छोड़िए) — नाम के 3 अक्षर लिखिए","If an academy student, pick them (leave empty if outside) — type 3 letters"],
 ["Student खोजिए","Search student"],["Batch से छाँटिए","Filter by batch"],["सब batch","All batches"],
-["चुना गया: ","Selected: "],["बदलिए ✕","Change ✕"],["कोई नाम नहीं मिला — अक्षर जाँचो।","No name found — check the letters."],
+["चुना गया: ","Selected: "],["बदलिए ✕","Change ✕"],["कोई नाम नहीं मिला — अक्षर जाँचिए।","No name found — check the letters."],
 ["पहले नाम के अक्षर लिखकर student चुनिए।","First type letters of the name and pick a student."],
 ["Fees बाकी वाले (Defaulters)","Fees defaulters"],
 ["Attendance लगाइए","Take attendance"],["जैसे 1500","e.g. 1500"],
@@ -2585,7 +2585,7 @@ const I18N = [
 ["Advance / Loan बाकी ₹", "Advance / Loan balance ₹"],[" को ₹", " — ₹"],[" दिया", " given"],
 [", हर महीने ₹", ", monthly recovery ₹"],[" कटना तय", " fixed"],[" — बाकी ₹", " — balance ₹"],
 ["Teacher / Staff चुनिए।", "Choose a teacher / staff."],
-["कटौती के बाद Net 0 या कम हो रहा है — रकम जाँचो।", "Net is 0 or less after deductions — check the amount."],
+["कटौती के बाद Net 0 या कम हो रहा है — रकम जाँचिए।", "Net is 0 or less after deductions — check the amount."],
 ["Advance बाकी सिर्फ़ ₹", "Advance balance is only ₹"],
 [" है — कटौती उससे ज़्यादा नहीं हो सकती।", " — recovery cannot be more than that."],
 ["Advance ledger नहीं बना: ", "Advance ledger was not created: "],
@@ -2667,7 +2667,7 @@ const I18N = [
 ["फिर शुरू होने की date लिखिए।", "Enter the restart date."],
 ["Band होने की date आज से आगे नहीं हो सकती।", "The stopped-from date cannot be in the future."],
 ["फिर शुरू होने की date band होने की date के बाद की होनी चाहिए।", "The restart date must be after the stopped-from date."],
-["इस समय का gap पहले से record है — date जाँचो।", "A gap is already recorded for this period — check the dates."],
+["इस समय का gap पहले से record है — date जाँचिए।", "A gap is already recorded for this period — check the dates."],
 ["Gap record अभी चालू नहीं है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।", "Gap records are not active yet. Until then inactive/active works the old way and stopped-period fees must be checked by hand."],
 ["Gap (बीच में band)", "Gap (stopped in between)"],
 ["अभी band है", "Currently stopped"],
@@ -2712,7 +2712,7 @@ const I18N = [
 ["नया batch चुनिए।", "Choose the new batch."],
 ["नया batch अभी वाले batch से अलग होना चाहिए।", "The new batch must be different from the current batch."],
 ["Batch बदलने की date लिखिए।", "Enter the batch change date."],
-["इस date पर batch बदलने का record पहले से है — date जाँचो।", "A batch change is already recorded on this date — check the date."],
+["इस date पर batch बदलने का record पहले से है — date जाँचिए।", "A batch change is already recorded on this date — check the date."],
 ["Batch-change record अभी चालू नहीं है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।", "Batch-change records are not active yet. Until then only the batch will change; history and the fees month must be checked by hand."],
 ["Batch बदलने के लिए student list या profile में \"Batch बदलिए\" button use कीजिए — वहाँ date और fees कब से लगेगी, यह भी तय होगा।", "To change the batch, use the \"Change batch\" button in the student list or profile — there you also decide the date and from when fees apply."],
 ["यह batch-change record हटाऊँ? Fees और attendance का हिसाब फिर पुराने तरीके से होगा।", "Delete this batch-change record? Fees and attendance will be calculated the old way again."],
@@ -2768,7 +2768,7 @@ const I18N = [
 ["Test save हो गया","Test saved"],["Test बदल गया","Test updated"],
 ["Test हट गया","Test deleted"],["Marks save हो गए","Marks saved"],
 ["Marks save नहीं हुए: ","Marks could not be saved: "],
-["के नंबर पूरे नंबर (MM) से ज़्यादा हैं — जाँचो।","marks are more than the full marks (MM) — please check."],
+["के नंबर पूरे नंबर (MM) से ज़्यादा हैं — जाँचिए।","marks are more than the full marks (MM) — please check."],
 ["के नंबर ग़लत हैं — 0 या उससे ज़्यादा लिखिए।","marks are wrong — enter 0 or more."],
 ["Marks भरे","Marks filled"],["Result देखिए","View result"],
 ["मेधा सूची","Merit list"],["🏆 मेधा सूची","🏆 Merit list"],
@@ -3303,8 +3303,8 @@ function i18nDir(fromIdx) {
   }
   const keys = [...map.keys()].sort((a, b) => b.length - a.length);
   const re = new RegExp(keys.map(k =>
-    (/^[A-Za-z0-9]/.test(k) ? "(?<![A-Za-z0-9])" : "") + escRe(k) +
-    (/[A-Za-z0-9]$/.test(k) ? "(?![A-Za-z0-9])" : "")).join("|"), "g");
+    (/^[A-Za-z0-9\u0900-\u097F]/.test(k) ? "(?<![A-Za-z0-9\u0900-\u097F])" : "") + escRe(k) +
+    (/[A-Za-z0-9\u0900-\u097F]$/.test(k) ? "(?![A-Za-z0-9\u0900-\u097F])" : "")).join("|"), "g");
   return { map, trimmedMap, re };
 }
 const I18N_TO_EN = i18nDir(0); // Hindi -> English
@@ -3446,7 +3446,7 @@ async function applyReverse(row, redo) {
   const to   = redo ? row.after_data  : row.before_data;
   const tbl = row.table_name;
   if (tbl === "profile_batches") {  // batch rights: purane hatao, chune hue lagao
-    await sb.from(tbl).delete().eq("profile_id", row.record_id);
+    { const { error } = await sb.from(tbl).delete().eq("profile_id", row.record_id); if (error) throw error; }
     const rows = (to || []).map(r => ({ profile_id: r.profile_id, batch_id: r.batch_id }));
     if (rows.length) await sb.from(tbl).insert(rows);
     return;
@@ -3522,7 +3522,7 @@ async function applyReverse(row, redo) {
     return;
   }
   if (tbl === "profile_rights") {  // library rights: purane hatao, chune hue lagao
-    await sb.from(tbl).delete().eq("profile_id", row.record_id);
+    { const { error } = await sb.from(tbl).delete().eq("profile_id", row.record_id); if (error) throw error; }
     const rows = (to || []).map(r => ({ profile_id: r.profile_id, right_name: r.right_name }));
     if (rows.length) await sb.from(tbl).insert(rows);
     return;
@@ -3536,9 +3536,15 @@ async function applyReverse(row, redo) {
     }
     return;
   }
-  if (Array.isArray(from) && !to) {  // bulk insert का undo = सब soft-delete
-    for (const rec of from)
-      await sb.from(tbl).update({deleted_at: new Date().toISOString()}).eq("id", rec.id);
+  if (Array.isArray(from) && !to) {
+    // Bulk insert: log me before=inserted, after=null.
+    // Undo = sab soft-delete; Redo = wahi record wapas (deleted_at null).
+    for (const rec of from) {
+      const { error } = await sb.from(tbl)
+        .update({ deleted_at: redo ? null : new Date().toISOString() })
+        .eq("id", rec.id);
+      if (error) throw error;
+    }
     return;
   }
   if (Array.isArray(to)) {           // attendance batch-save जैसा bulk
@@ -3834,20 +3840,28 @@ async function verifiedFactor() {
   } catch { return null; }
 }
 async function gateMfa(user) {
-  try {
-    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
-      const f = await verifiedFactor();
-      if (f) {
-        mfaPendingUser = user; mfaFactorId = f.id;
-        $("view-login").classList.add("hidden");
-        $("view-mfa").classList.remove("hidden");
-        $("mfaErr").textContent = ""; $("mfaCode").value = "";
-        $("mfaCode").focus();
-        return;
-      }
+  // Dohari pushti chalu ho to galti par bhi andar nahi — band darwaza.
+  const { data: aal, error: aalErr } =
+    await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aalErr || !aal) {
+    await sb.auth.signOut();
+    $("loginErr").textContent = "प्रवेश नहीं हुआ — कृपया फिर प्रयास कीजिए।";
+    return;
+  }
+  if (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    const f = await verifiedFactor();
+    if (!f) {
+      await sb.auth.signOut();
+      $("loginErr").textContent = "प्रवेश नहीं हुआ — कृपया फिर प्रयास कीजिए।";
+      return;
     }
-  } catch {}
+    mfaPendingUser = user; mfaFactorId = f.id;
+    $("view-login").classList.add("hidden");
+    $("view-mfa").classList.remove("hidden");
+    $("mfaErr").textContent = ""; $("mfaCode").value = "";
+    $("mfaCode").focus();
+    return;
+  }
   await afterLogin(user);
 }
 $("mfaBtn").onclick = async () => {
@@ -3923,6 +3937,14 @@ $("mfaDisable").onclick = async () => {
   if (!confirm("दोहरी पुष्टि बंद कर दें? फिर प्रवेश पर सिर्फ़ कूटशब्द लगेगा।")) return;
   const f = await verifiedFactor();
   if (!f) return refreshMfaStatus();
+  const code = prompt("बंद करने के लिए फ़ोन के ऐप का 6 अंकों का कोड डालिए:");
+  if (!code || !/^\d{6}$/.test(code.trim()))
+    return $("mfaSetupErr").textContent = "कोड सही नहीं है — दोहरी पुष्टि चालू रहेगी।";
+  const ch = await sb.auth.mfa.challenge({ factorId: f.id });
+  const v = ch.error ? ch : await sb.auth.mfa.verify({
+    factorId: f.id, challengeId: ch.data.id, code: code.trim() });
+  if (v.error)
+    return $("mfaSetupErr").textContent = "कोड सही नहीं है — दोहरी पुष्टि चालू रहेगी।";
   const { error } = await sb.auth.mfa.unenroll({ factorId: f.id });
   if (error) return $("mfaSetupErr").textContent = "बंद नहीं हुई: " + error.message;
   $("mfaSetupErr").style.color = "var(--green)";
@@ -4877,6 +4899,7 @@ function batchHistoryHtml(s) {
   </div>`;
 }
 window.showStudentProfile = async id => {
+  behaviourEditId = null;
   const s = students.find(x => x.id === id); if (!s) return;
   const badge = `<span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span>`;
   const parentRow = (label, name, mob, occ) => (name || mob)
@@ -5354,6 +5377,7 @@ setupPicker("instStudent", feeStudentPickItems, null);
 setupPicker("familySibling", () => siblingPickItems(), null);
 
 async function refreshAll() {
+  empAttCache = {};
   const bar = $("loadBar");
   if (bar) { bar.style.opacity = "1"; bar.style.width = "70%"; }
   try { await refreshAllInner(); }
@@ -5878,24 +5902,40 @@ function studentInMonth(s, month) {
 // din-hisab (poore mahine ki fees nahi).
 function monthGapInfo(s, month) {
   const pres = monthPresenceInfo(s, month);
-  let gapDays = 0, waived = false, allFull = true, anyGap = false;
+  // Gap din jod-jod kar nahi, mila kar (union) gino — do gap overlap
+  // hon to wahi din do baar na ghate. "full" wale din fees me rahenge,
+  // "waived"/"days" wale din ghateinge; poora mahina band = fees 0.
+  const mergeDays = ivs => {
+    const sorted = ivs.filter(([a, b]) => a < b).sort();
+    let total = 0, curA = null, curB = null;
+    for (const [a, b] of sorted) {
+      if (curA === null) { curA = a; curB = b; }
+      else if (a <= curB) { if (b > curB) curB = b; }
+      else { total += gapDaysBetween(curA, curB); curA = a; curB = b; }
+    }
+    if (curA !== null) total += gapDaysBetween(curA, curB);
+    return total;
+  };
+  let gapDays = 0, deducted = 0, waived = false, anyGap = false;
   if (s && pres.enrolledDays > 0) {
+    const all = [], nonFull = [], full = [];
     for (const g of studentGapsOf(s.id)) {
       const from = g.from_date > pres.enrolledFrom ? g.from_date : pres.enrolledFrom;
       const to = (g.to_date && g.to_date < pres.enrolledTo) ? g.to_date : pres.enrolledTo;
       if (from >= to) continue;
-      anyGap = true;
-      gapDays += gapDaysBetween(from, to);
-      if (g.fee_mode === "waived") waived = true;
-      if (g.fee_mode !== "full") allFull = false;
+      anyGap = true; all.push([from, to]);
+      if (g.fee_mode === "full") full.push([from, to]);
+      else { nonFull.push([from, to]); if (g.fee_mode === "waived") waived = true; }
     }
+    gapDays = Math.min(mergeDays(all), pres.enrolledDays);
+    // full wale dinon se overlap ghata kar hi katauti wale din
+    deducted = Math.max(0, Math.min(pres.enrolledDays,
+      mergeDays(nonFull) - Math.max(0, mergeDays(all) - mergeDays(full) - 0) * 0
+      - Math.max(0, mergeDays(nonFull) + mergeDays(full) - mergeDays(all))));
   }
-  gapDays = Math.min(gapDays, pres.enrolledDays);
   let chargeableDays;
   if (!pres.enrolledDays || gapDays >= pres.enrolledDays) chargeableDays = 0;
-  else if (waived) chargeableDays = 0;
-  else if (allFull && anyGap) chargeableDays = pres.enrolledDays;
-  else chargeableDays = pres.enrolledDays - gapDays;
+  else chargeableDays = pres.enrolledDays - deducted;
   return { ...pres, gapDays, anyGap, waived,
     activeDays: chargeableDays, chargeableDays,
     fullGap: pres.enrolledDays > 0 && gapDays >= pres.enrolledDays,
@@ -5945,7 +5985,7 @@ function studentFeeCalc(s, month) {
   const batch = s && batches.find(b => b.id === bid);
   const own = s && s.fee_amount != null && Number(s.fee_amount) > 0;
   const base = s ? (own ? Number(s.fee_amount) : batchMonthlyFee(batch)) : 0;
-  const discount = s ? Math.min(Number(s.discount || 0), base) : 0;
+  const discount = s ? Math.min(Math.max(Number(s.discount || 0), 0), base) : 0;
   return { batch, batchId: bid, own, base, discount, due: Math.max(base - discount, 0) };
 }
 // Pichhle mahine ka baki, usi mahine ke student ke hisab se:
@@ -5959,35 +5999,46 @@ function studentFeeCalc(s, month) {
 //   fees entry shuru hone ke mahine se pehle ka andaza nahi lagate
 //   (import hue student par purana bada baki nahi dikhega).
 function previousBalance(studentId, month, fees) {
+  // Mahina-dar-mahina khata: har purane mahine ki apni fees
+  // (entry ke amount_due me se usme juda pichhla baki ghata kar)
+  // + late fee - us mahine jama. Advance ke beech wale mahine bhi
+  // gine jayenge, zyada jama (credit) aage ke mahine me ghatega.
+  // Entry na bani ho to us mahine ki din-hisab wali fees lagegi —
+  // par admission se pehle / system shuru hone se pehle ka andaza nahi.
   const all = (fees || feePaymentsCache).filter(f => !f.deleted_at);
   const stu = students.find(x => x.id === studentId);
   const prior = all.filter(f => f.student_id === studentId && f.month < month);
-  let balance = 0, fromMonth = null;
-  if (prior.length) {
-    const lastMonth = prior.map(f => f.month).sort().pop();
-    const rows = prior.filter(f => f.month === lastMonth);
-    let due = Math.max(...rows.map(f => Number(f.amount_due || 0) + Number(f.late_fee || 0)));
-    if (stu && feeDueForMonth(stu, lastMonth).factor < 1) {
-      const headsSum = Math.max(...rows.map(f =>
-        (Array.isArray(f.heads) ? f.heads.reduce((a, h) => a + Number(h.amount || 0), 0) : 0)));
-      const prevIn = Math.max(...rows.map(f => Number(f.previous_balance || 0)));
-      const lateIn = Math.max(...rows.map(f => Number(f.late_fee || 0)));
-      due = Math.min(due, feeDueForMonth(stu, lastMonth).due + headsSum + prevIn + lateIn);
-    }
-    const paid = rows.reduce((a, f) => a + Number(f.amount_paid || 0), 0);
-    balance = Math.max(due - paid, 0);
-    fromMonth = addMonths(lastMonth, 1);
-  } else if (stu && all.length) {
+  let startMonth = null;
+  if (prior.length) startMonth = prior.map(f => f.month).sort()[0];
+  if (stu && stu.admission_date) {
+    const admMonth = stu.admission_date.slice(0, 7);
+    if (!startMonth || admMonth < startMonth) startMonth = admMonth;
+  }
+  if (!startMonth && stu && all.length) {
     const systemStart = all.map(f => f.month).sort()[0];
-    const admMonth = stu.admission_date ? stu.admission_date.slice(0, 7) : systemStart;
-    fromMonth = admMonth > systemStart ? admMonth : systemStart;
+    startMonth = systemStart;
   }
-  if (stu && fromMonth) {
-    let m = fromMonth;
-    for (let i = 0; i < 60 && m < month; i++, m = addMonths(m, 1))
+  if (!startMonth || startMonth >= month) return 0;
+  let balance = 0;
+  for (let i = 0, m = startMonth; i < 120 && m < month; i++, m = addMonths(m, 1)) {
+    const rows = prior.filter(f => f.month === m);
+    if (rows.length) {
+      let ownDue = Math.max(...rows.map(f =>
+        Number(f.amount_due || 0) - Number(f.previous_balance || 0)));
+      if (stu && feeDueForMonth(stu, m).factor < 1) {
+        const headsSum = Math.max(...rows.map(f =>
+          (Array.isArray(f.heads)
+            ? f.heads.reduce((a, h) => a + Number(h.amount || 0), 0) : 0)));
+        ownDue = Math.min(ownDue, feeDueForMonth(stu, m).due + headsSum);
+      }
+      const late = Math.max(...rows.map(f => Number(f.late_fee || 0)));
+      const paid = rows.reduce((a, f) => a + Number(f.amount_paid || 0), 0);
+      balance += Math.max(ownDue, 0) + late - paid;
+    } else if (stu) {
       balance += feeDueForMonth(stu, m).due;
+    }
   }
-  return balance;
+  return balance;   // negative = aage ka credit, agle mahine ghatega
 }
 function dueRows(fees, month) {
   month = month || thisMonth();
@@ -6002,7 +6053,13 @@ function dueRows(fees, month) {
     const due = g.due;
     const prev = previousBalance(s.id, month, fees);
     const paid = paidBy[s.id] || 0;
-    const late = (isThisMonth && new Date().getDate() > 7 && due > 0 && paid < due + prev) ? 100 : 0;
+    const recLate = Math.max(0, ...fees.filter(f =>
+      f.student_id === s.id && f.month === month && !f.deleted_at)
+      .map(f => Number(f.late_fee || 0)));
+    const late = recLate
+      ? Math.max(recLate - Math.max(paid - due - prev, 0), 0)
+      : ((month < thisMonth() || (isThisMonth && new Date().getDate() > 7))
+          && due > 0 && paid < due + prev ? 100 : 0);
     // Inactive student bhi defaulter me rahega: chhodne ke baad bhi
     // baki fees usi se aani hai. Band date pata na ho (purana record)
     // aur koi entry bhi na ho, to ek mahine ki tay fees baki dikhao —
@@ -6292,7 +6349,7 @@ $("gapSave").onclick = async () => {
     if (!date) return err("Band होने की date लिखिए।");
     if (date > today()) return err("Band होने की date आज से आगे नहीं हो सकती।");
     if (studentGapsOf(id).some(g => !g.to_date || date < g.to_date))
-      return err("इस समय का gap पहले से record है — date जाँचो।");
+      return err("इस समय का gap पहले से record है — date जाँचिए।");
     const { data: gap, error: gErr } = await sb.from("student_gaps").insert({
       student_id: id, from_date: date, to_date: null,
       reason: $("gapReason").value.trim() || null, fee_mode: "days",
@@ -6459,7 +6516,7 @@ $("bcSave").onclick = async () => {
   if (toId === s.batch_id) return err("नया batch अभी वाले batch से अलग होना चाहिए।");
   if (!date) return err("Batch बदलने की date लिखिए।");
   if (batchChangesOf(s.id).some(c => c.change_date === date))
-    return err("इस date पर batch बदलने का record पहले से है — date जाँचो।");
+    return err("इस date पर batch बदलने का record पहले से है — date जाँचिए।");
   const feeFrom = bcFeeFromMonth();
   let change = null;
   if (batchChangeReady) {
@@ -6851,11 +6908,19 @@ function renderFeeForm() {
   renderFeesLists();
 }
 function feeLateAmount() {
-  const d = $("feeDate").value ? new Date($("feeDate").value) : new Date();
-  return d.getDate() > 7 && !$("feeWaive").checked ? 100 : 0;
+  // Late fee us mahine ki hai jiski fees hai: us mahine ki 7 tariq
+  // ke baad jama ho tabhi. Aage ke mahine ki fees pehle dene par nahi.
+  const month = $("feeMonth").value || thisMonth();
+  const paidOn = $("feeDate").value || today();
+  return paidOn > month + "-07" && !$("feeWaive").checked ? 100 : 0;
 }
 function feeStudentChanged() {
   feePaidDirty = false; feeDueDirty = false;
+  if (pendingInstallmentId) {
+    const inst = installments.find(x => x.id === pendingInstallmentId);
+    if (!inst || inst.student_id !== $("feeStudent").value)
+      pendingInstallmentId = null;
+  }
   const s = students.find(x => x.id === $("feeStudent").value);
   if (!s) {
     $("feeDue").value = ""; $("feePaid").value = "";
@@ -6919,8 +6984,8 @@ window.goFillBatchFee = batchId => {
   setTimeout(() => $("batchFee").focus(), 80);
 };
 function feeLateChanged() {
-  const d = $("feeDate").value ? new Date($("feeDate").value) : new Date();
-  const late = d.getDate() > 7;
+  const late = feeLateAmount() > 0 || $("feeWaive").checked &&
+    (($("feeDate").value || today()) > ($("feeMonth").value || thisMonth()) + "-07");
   $("feeLateInfo").textContent = late
     ? "⚠️ 7 तारीख़ के बाद जमा हो रही है — ₹100 late fee लगेगा" + ($("feeWaive").checked ? " (माफ़ किया गया)" : "")
     : "7 तारीख़ तक है — late fee नहीं लगेगा।";
@@ -7445,7 +7510,7 @@ if ($("marksSave")) $("marksSave").onclick = async () => {
         if (!(v >= 0)) return err((s?.name || "") + " के नंबर ग़लत हैं — 0 या उससे ज़्यादा लिखिए।");
         if (v > Number(inp.dataset.max))
           return err((s?.name || "") + " के " + inp.dataset.subject +
-            " के नंबर पूरे नंबर (MM) से ज़्यादा हैं — जाँचो।");
+            " के नंबर पूरे नंबर (MM) से ज़्यादा हैं — जाँचिए।");
         marks[inp.dataset.subject] = v; total += v; any = true;
       }
     }
@@ -7745,7 +7810,7 @@ function computeFeeReport(fees, libFees) {
   const libCollected = libFees.filter(p => inPeriod(p.month) && p.kind !== "fine")
     .reduce((a, p) => a + Number(p.amount || 0), 0);
   const chart = type === "year"
-    ? months.map(m => ({ label: MONTH_NAMES_HI[Number(m.slice(5, 7)) - 1].slice(0, 4),
+    ? months.map(m => ({ label: ["जन","फर","मार्च","अप्रै","मई","जून","जुला","अग","सितं","अक्टू","नवं","दिसं"][Number(m.slice(5, 7)) - 1],
         value: periodFees.filter(f => f.month === m)
           .reduce((a, f) => a + Number(f.amount_paid || 0), 0) }))
     : Object.values(byBatch).filter(r => r.collected || r.expected)
@@ -7898,7 +7963,7 @@ window.reportCsv = async kind => {
   if (!repData[kind]) await renderReport(kind);
   const d = repData[kind]; if (!d) return;
   const csv = d.csvRows.map(r => r.map(c =>
-    '"' + String(c ?? "").replace(/"/g, '""') + '"').join(",")).join("\n");
+    '"' + String(c ?? "").replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""') + '"').join(",")).join("\n");
   const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -7922,7 +7987,7 @@ window.reportDoc = async kind => {
     </div>${docImageNote()}</div>`);
 };
 const repAttMark = st => st === "present" ? "P" : st === "absent" ? "A"
-  : st === "leave" ? "L" : st === "half" ? "H" : "·";
+  : st === "leave" ? "L" : st === "half_day" ? "H" : "·";
 function repGridHtml(head, rows) {
   return `<div style="overflow-x:auto"><table class="rep-table"><thead><tr>${
     head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${
@@ -8155,7 +8220,7 @@ async function repStaffAttendance(box) {
       const cells = Array.from({ length: days }, (_, i) => {
         const st = marks[i + 1];
         if (st === "present") p++; else if (st === "absent") a++;
-        else if (st === "leave") l++; else if (st === "half") h++;
+        else if (st === "leave") l++; else if (st === "half_day") h++;
         return repAttMark(st);
       });
       const presentDays = p + h * 0.5;
@@ -8881,14 +8946,21 @@ const payBase = p => p.base_amount != null ? Number(p.base_amount)
     + Number(p.absent_deduction || 0) + Number(p.advance_recovery || 0);
 // Advance/loan ledger: baki = diya gaya − salary se kata hua
 function advanceRows(kind, id) {
-  return employeeAdvances
+  // Kul katauti sabse purane advance se pehle ghategi — ek payment
+  // ki katauti do advance me baanti gayi ho to bhi hisab sahi rahe.
+  const advs = employeeAdvances
     .filter(a => !a.deleted_at && (kind === "teacher" ? a.teacher_id === id : a.staff_id === id))
-    .map(a => {
-      const recovered = staffPayments
-        .filter(p => p.advance_id === a.id && p.type === "salary")
-        .reduce((s, p) => s + Number(p.advance_recovery || 0), 0);
-      return { ...a, recovered, balance: Math.max(Number(a.amount) - recovered, 0) };
-    }).filter(a => a.balance > 0);
+    .sort((a, b) => String(a.given_on || a.created_at || "")
+      .localeCompare(String(b.given_on || b.created_at || "")));
+  let recoveredTotal = staffPayments
+    .filter(p => p.type === "salary" && !p.deleted_at &&
+      (kind === "teacher" ? p.teacher_id === id : p.staff_id === id))
+    .reduce((s, p) => s + Number(p.advance_recovery || 0), 0);
+  return advs.map(a => {
+    const recovered = Math.min(Number(a.amount), Math.max(recoveredTotal, 0));
+    recoveredTotal -= recovered;
+    return { ...a, recovered, balance: Math.max(Number(a.amount) - recovered, 0) };
+  }).filter(a => a.balance > 0);
 }
 const advanceBalance = (kind, id) =>
   advanceRows(kind, id).reduce((s, a) => s + a.balance, 0);
@@ -9226,7 +9298,7 @@ async function staffPayChanged() {
   const att = await empMonthAttendance(row.kind, row.x.id, month);
   if (!payPerson() || payPerson().x.id !== row.x.id) return;  // beech me badal gaya
   const perDay = att.daysInMonth ? row.salary / att.daysInMonth : 0;
-  const suggestion = Math.round((att.absent + att.half * 0.5) * perDay);
+  const suggestion = Math.round(Math.max(att.absent - Math.min(att.leaveDays, att.absent), 0) * perDay + att.half * 0.5 * perDay);
   const box = $("staffAttInfo");
   box.classList.remove("hidden");
   box.innerHTML = `इस महीने की attendance: हाज़िर ${att.present} · ग़ैरहाज़िर ${att.absent}` +
@@ -9276,7 +9348,7 @@ $("staffPaySave").onclick = async () => {
   const recovery = isAdvance ? 0 : Number($("staffPayRecovery").value || 0);
   const amt = base + bonus - deduction - absentDed - recovery;
   if (base <= 0) return $("staffPayErr").textContent = "रकम लिखिए।";
-  if (amt <= 0) return $("staffPayErr").textContent = "कटौती के बाद Net 0 या कम हो रहा है — रकम जाँचो।";
+  if (amt <= 0) return $("staffPayErr").textContent = "कटौती के बाद Net 0 या कम हो रहा है — रकम जाँचिए।";
   if (recovery > row.advBalance)
     return $("staffPayErr").textContent =
       `Advance बाकी सिर्फ़ ₹${row.advBalance.toLocaleString("en-IN")} है — कटौती उससे ज़्यादा नहीं हो सकती।`;
@@ -9743,6 +9815,8 @@ $("libPaySave").onclick = async () => {
   if (!canLibraryManage()) return $("libPayErr").textContent = "Library fees collect करने का right नहीं है — Admin से User / Rights में Library manage tick करवाइए।";
   const mid = $("libPayMember").value;
   if (!mid) return $("libPayErr").textContent = "Member चुनिए।";
+  if (!(Number($("libPayAmt").value || 0) > 0))
+    return $("libPayErr").textContent = "रकम लिखिए — 0 से ज़्यादा होनी चाहिए।";
   const rec = { member_id: mid, month: $("libPayMonth").value || thisMonth(),
     amount: Number($("libPayAmt").value || 0), paid_on: $("libPayDate").value || today(),
     method: $("libPayMethod").value, collected_by: me.id };
@@ -9769,15 +9843,25 @@ window.showLibReceipt = id => {
       ? Math.max(Number(issue.fine_paid || 0) - Number(r.amount || 0), 0) : 0 },
     libMembers.find(m => m.id === r.member_id));
 };
+function libBalanceOf(m) {
+  // Shuru ke mahine se ab tak: har mahine ki fees - jama (fine alag).
+  // Purana baki dikhega, zyada jama aage ghatega.
+  const startMonth = String(m.start_date || thisMonth()).slice(0, 7);
+  let months = 0;
+  for (let i = 0, mo = startMonth; i < 240 && mo <= thisMonth();
+       i++, mo = addMonths(mo, 1)) months++;
+  const paid = libPayments
+    .filter(p => p.member_id === m.id && p.kind !== "fine" && !p.deleted_at)
+    .reduce((a, p) => a + Number(p.amount || 0), 0);
+  return months * Number(m.fee_amount || 0) - paid;
+}
 function renderLibFees() {
-  const paidBy = {};
-  libPayments.filter(p => p.month === thisMonth() && p.kind !== "fine")
-    .forEach(p => paidBy[p.member_id] = (paidBy[p.member_id] || 0) + Number(p.amount));
-  const due = libMembers.filter(m => m.active && !m.deleted_at)
-    .map(m => ({ m, balance: Number(m.fee_amount) - (paidBy[m.id] || 0) }))
-    .filter(r => r.balance > 0);
+  const due = libMembers.filter(m => !m.deleted_at)
+    .map(m => ({ m, balance: libBalanceOf(m) }))
+    .filter(r => r.balance > 0)
+    .sort((a, b) => b.balance - a.balance);
   $("libDueList").innerHTML = due.length ? due.map(r => `
-    <div class="item"><div><div class="name">${esc(r.m.name)}</div>
+    <div class="item"><div><div class="name">${esc(r.m.name)}${r.m.active ? "" : ' <span class="badge off">Inactive</span>'}</div>
     <div class="sub">${r.m.seat_no ? "Seat " + r.m.seat_no + " · " : ""}${r.m.mobile ? esc(r.m.mobile) : ""}</div></div>
     <span class="badge due">बाकी ₹${r.balance}</span>
     <button class="btn small ghost" onclick="smsLibraryReminder('${r.m.id}')">📩 SMS reminder</button></div>`).join("")
@@ -10256,10 +10340,13 @@ if ($("instPlanSave")) $("instPlanSave").onclick = async () => {
   if (!confirm((stu?.name || "") + " के लिए ₹" + total.toLocaleString("en-IN") +
       " की " + count + " किश्तें बनाऊँ?")) return;
   err("");
+  if (total < count) return err("कुल रकम किश्तों की संख्या से कम है।");
   const each = Math.floor(total / count);
   const rows = Array.from({ length: count }, (_, i) => {
     const d = new Date(first + "T00:00:00");
-    d.setMonth(d.getMonth() + i);
+    const day = d.getDate();
+    d.setDate(1); d.setMonth(d.getMonth() + i);
+    d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
     return { student_id: sid,
       amount: i === count - 1 ? total - each * (count - 1) : each,
       due_date: d.toLocaleDateString("en-CA"),
@@ -10831,18 +10918,22 @@ window.saveUser = async id => {
   const roleChanged = role !== u.role || active !== u.active;
   // Batch ticks (sirf Teacher/Staff ke liye; Admin/Principal ko sab apne aap)
   const chkEls = document.querySelectorAll(".userBatchChk-" + id);
-  const chosen = (role === "teacher" || role === "staff") && chkEls.length
-    ? [...document.querySelectorAll(".userBatchChk-" + id + ":checked")].map(c => c.value)
-    : null;
+  const chosen = (role === "teacher" || role === "staff")
+    ? (chkEls.length
+        ? [...document.querySelectorAll(".userBatchChk-" + id + ":checked")].map(c => c.value)
+        : null)
+    : [];   // teacher/staff na rahe to batch adhikaar saaf ho jayein
   const beforeBatches = profileBatches.filter(r => r.profile_id === id);
   const batchesChanged = chosen !== null && rightsReady &&
     (chosen.length !== beforeBatches.length ||
      chosen.some(b => !beforeBatches.some(r => r.batch_id === b)));
   // Library rights ticks (library_manage / library_attendance)
   const rightEls = document.querySelectorAll(".userRightChk-" + id);
-  const chosenRights = (role === "teacher" || role === "staff") && rightEls.length
-    ? [...document.querySelectorAll(".userRightChk-" + id + ":checked")].map(c => c.value)
-    : null;
+  const chosenRights = (role === "teacher" || role === "staff")
+    ? (rightEls.length
+        ? [...document.querySelectorAll(".userRightChk-" + id + ":checked")].map(c => c.value)
+        : null)
+    : [];   // library adhikaar bhi saaf
   const beforeRights = profileRights.filter(r => r.profile_id === id);
   const rightsChanged = chosenRights !== null && staffPlusReady &&
     (chosenRights.length !== beforeRights.length ||
@@ -10921,10 +11012,10 @@ function hisabMonth(month, ses) {
   const libInc = libPayments.filter(p => (p.paid_on || "").slice(0,7) === month && inSession(p.paid_on, ses))
     .reduce((a,p) => a + Number(p.amount), 0);
   const manualInc = incomeEntries.filter(e => !e.deleted_at && (e.date || "").slice(0,7) === month
-      && (!ses || !e.session_id || e.session_id === ses.id))
+      && inSession(e.date, ses) && (!e.session_id || !ses || e.session_id === ses.id))
     .reduce((a,e) => a + Number(e.amount), 0);
   const expRows = expenses.filter(e => !e.deleted_at && (e.date || "").slice(0,7) === month
-      && (!ses || !e.session_id || e.session_id === ses.id));
+      && inSession(e.date, ses) && (!e.session_id || !ses || e.session_id === ses.id));
   const expTotal = expRows.reduce((a,e) => a + Number(e.amount), 0);
   const salaryExp = isSuperAdmin()
     ? staffPayments.filter(p => (p.paid_on || "").slice(0,7) === month && inSession(p.paid_on, ses))
@@ -10972,7 +11063,7 @@ function renderHisab() {
 }
 function renderIncomeList(month, ses) {
   const rows = incomeEntries.filter(e => !e.deleted_at && (e.date || "").slice(0,7) === month
-    && (!ses || !e.session_id || e.session_id === ses.id));
+    && inSession(e.date, ses) && (!e.session_id || !ses || e.session_id === ses.id));
   $("incList").innerHTML = rows.length ? rows.map(e => `
     <div class="item"><div>
       <div class="name">${esc(incCatLabel(e.category))} · ${inr(e.amount)}</div>
@@ -11703,8 +11794,14 @@ function feeBalanceForStudent(s, month, fees) {
   const paid = fees.filter(f => f.student_id === s.id && f.month === month &&
       !f.deleted_at)
     .reduce((a, f) => a + Number(f.amount_paid || 0), 0);
-  const late = (month === thisMonth() && new Date().getDate() > 7 &&
-      gap.due > 0 && paid < gap.due + prev) ? 100 : 0;
+  const recLate = Math.max(0, ...fees.filter(f =>
+    f.student_id === s.id && f.month === month && !f.deleted_at)
+    .map(f => Number(f.late_fee || 0)));
+  const late = recLate
+    ? Math.max(recLate - Math.max(paid - gap.due - prev, 0), 0)
+    : ((month < thisMonth() ||
+        (month === thisMonth() && new Date().getDate() > 7))
+        && gap.due > 0 && paid < gap.due + prev ? 100 : 0);
   return { s, month, due: gap.due, prev, paid, late, gap,
     totalDue: gap.due + prev + late,
     balance: Math.max(gap.due + prev + late - paid, 0) };
@@ -12064,7 +12161,14 @@ const smsRs = n => "₹" + Number(n || 0).toLocaleString("en-IN");
 // sirf pehla naam, chhota mahina, bina comma rakam, bina https link,
 // 10 akshar ka token. Naam jaisa likha hai waisa hi jata hai.
 const smsAmt = n => "₹" + Math.round(Number(n || 0));
-const smsFirst = name => String(name || "").trim().split(/\s+/)[0].slice(0, 10);
+const smsFirst = name => {
+  const first = String(name || "").trim().split(/\s+/)[0];
+  try {
+    const seg = [...new Intl.Segmenter("hi", { granularity: "grapheme" })
+      .segment(first)].map(x => x.segment);
+    return seg.slice(0, 10).join("");
+  } catch { return first.slice(0, 10); }
+};
 const SMS_MON = ["जन","फर","मार्च","अप्रै","मई","जून","जुला","अग","सितं","अक्टू","नवं","दिसं"];
 const smsMon = month => SMS_MON[Number(String(month || thisMonth()).slice(5, 7)) - 1] || "";
 const smsDateShort = d => { const [, mo, da] = String(d || "").split("-");
@@ -12095,12 +12199,14 @@ function smsText(variants, link, library) {
     if (base.length + sign.length <= 70) return base + sign;
     if (base.length <= 70) return base;
   }
-  return list[list.length - 1] + " " + link;
+  const last = list[list.length - 1];
+  const room = 70 - link.length - 1;
+  return (room > 0 ? last.slice(0, room).trimEnd() : "") + " " + link;
 }
 // Bina link wala SMS: pehla variant jo 70 ke andar aaye.
 function smsFit(variants) {
   const list = (Array.isArray(variants) ? variants : [variants]).filter(Boolean);
-  return list.find(v => v.length <= 70) || list[list.length - 1];
+  return list.find(v => v.length <= 70) || list[list.length - 1].slice(0, 70);
 }
 async function makeParentLink({ studentId, memberId, familyId, teacherId, staffId, month, label }) {
   // Teacher/staff salary link alag RPC se banta hai (sirf Admin) —
@@ -12165,12 +12271,19 @@ function appSendSms(row) {
 }
 async function processSmsQueue() {
   if (smsSending || !smsReady || !smsFromThisPhone()) return;
-  const pending = smsQueue.filter(r => r.status === "pending")
-    .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
-  if (!pending.length) return;
   smsSending = true;
   try {
+   while (true) {
+    const pending = smsQueue.filter(r => r.status === "pending")
+      .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    if (!pending.length) break;
     for (const row of pending) {
+      // Pehle daava karo: dusra phone/tab wahi SMS dobara na bheje.
+      const claim = await sb.from("sms_queue")
+        .update({ status: "sending", updated_at: new Date().toISOString() })
+        .eq("id", row.id).eq("status", "pending").select().single();
+      if (claim.error && !/check|constraint|status/i.test(claim.error.message || ""))
+        continue;   // kisi aur ne le liya
       const r = await appSendSms(row);
       const patch = r.ok
         ? { status: "sent", sent_at: new Date().toISOString(), sent_via: "app", error: null }
@@ -12180,8 +12293,9 @@ async function processSmsQueue() {
         .eq("id", row.id).select().single();
       if (data) smsQueue = smsQueue.map(x => x.id === row.id ? data : x);
       renderSmsCard();
-      if (!r.ok && /permission/i.test(r.err || "")) break;  // permission na ho to baaki roko
+      if (!r.ok && /permission/i.test(r.err || "")) return;  // permission na ho to baaki roko
     }
+   }
   } finally { smsSending = false; renderSmsCard(); }
 }
 // ---------- Events ----------
@@ -12956,7 +13070,7 @@ function dashDonut(p, l, a) {
 }
 const dashStatusChip = (label, status) => {
   const map = { present: ["ok", "हाज़िर ✓"], absent: ["bad", "ग़ैरहाज़िर"],
-    leave: ["leave", "छुट्टी"], half: ["leave", "आधा दिन"] };
+    leave: ["leave", "छुट्टी"], half_day: ["leave", "आधा दिन"] };
   const m = map[status];
   return `<span class="dash-chip ${m ? m[0] : ""}">${esc(label)}: ${m ? m[1] : "नहीं लगी"}</span>`;
 };
@@ -13007,8 +13121,9 @@ function portalFeesDashHtml(s, bal) {
   const byMonth = {};
   for (const f of feePaymentsCache) {
     if (f.student_id !== s.id || Number(f.amount_paid) <= 0) continue;
-    const e = byMonth[f.month] ||= { paid: 0, last: "" };
+    const e = byMonth[f.month] ||= { paid: 0, last: "", due: 0 };
     e.paid += Number(f.amount_paid);
+    e.due = Math.max(e.due, Number(f.amount_due || 0) + Number(f.late_fee || 0));
     if (String(f.paid_on || "") > e.last) e.last = f.paid_on;
   }
   const months = Object.keys(byMonth).sort().reverse().slice(0, 8);
@@ -13019,7 +13134,9 @@ function portalFeesDashHtml(s, bal) {
   const rows = months.map(mo => `<div class="dash-row"><div class="ic">💰</div>
     <div class="grow"><div class="amt">₹${byMonth[mo].paid.toLocaleString("en-IN")}</div>
     <div class="when">${esc(dashMonthLabel(mo))} की फीस${byMonth[mo].last ? " · " + esc(dashDateLabel(byMonth[mo].last)) : ""}</div></div>
-    <span class="dash-pill">जमा ✓</span></div>`).join("");
+    ${byMonth[mo].due > byMonth[mo].paid
+      ? '<span class="dash-pill due">आंशिक जमा</span>'
+      : '<span class="dash-pill">जमा ✓</span>'}</div>`).join("");
   return `<div class="dash-sec"><h3><span class="num">3</span>फीस रिपोर्ट</h3>
     ${dueRow}${rows || (dueRow ? "" : '<p class="muted">अभी कोई फीस जमा नहीं हुई है।</p>')}</div>`;
 }
@@ -13980,7 +14097,7 @@ window.holidayTypeChanged = () => {
   $("holidayTimeRow").classList.toggle("hidden", !extra);
   $("holidayToWrap").classList.toggle("hidden", extra);
 };
-function fmtTime12(t) {
+function fmtTimeHindi(t) {
   if (!t) return "";
   let [h, m] = t.split(":").map(Number);
   const ap = h >= 12 ? "दोपहर बाद" : "सुबह";
@@ -14042,8 +14159,8 @@ window.sendHolidaySms = async () => {
       title: (type === "extra" ? "अतिरिक्त कक्षा की सूचना — " : "छुट्टी की सूचना — ") +
         repDateLabel(from) + (to !== from ? " से " + repDateLabel(to) + " तक" : "") +
         (batchId ? " (" + batchName(batchId) + ")" : ""),
-      body: text, notice_date: from,
-      audience: "students", created_by: me.id }).select().single();
+      body: text, event_date: from,
+      audience: "students" }).select().single();
     if (data) await logAction("insert", "notices", data.id,
       "सूचना लगाई: " + repDateLabel(from), null, data);
   }
@@ -14160,7 +14277,7 @@ async function loadMySalary() {
   ]);
   myAttendance = att.data || [];
   mySalary = { payments: pay.data || [], advances: adv.data || [],
-    base: priv.data?.salary ?? null, ready: !pay.error };
+    base: priv.data?.monthly_salary ?? null, ready: !pay.error };
 }
 function renderMyCard() {
   const box = $("myBox"); if (!box) return;
@@ -14261,7 +14378,7 @@ document.querySelectorAll("[data-csv]").forEach(btn => btn.onclick = async () =>
   if (!data.length) return toast("Data खाली है।");
   const cols = Object.keys(data[0]);
   const csv = [cols.join(",")].concat(data.map(r =>
-    cols.map(c => `"${String(r[c] ?? "").replace(/"/g,'""')}"`).join(","))).join("\n");
+    cols.map(c => `"${String(r[c] ?? "").replace(/^[=+\-@\t]/, "'$&").replace(/"/g,'""')}"`).join(","))).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type:"text/csv"}));
   a.download = table + "-" + today() + ".csv"; a.click();
@@ -14614,7 +14731,9 @@ async function doRestore() {
   let tables;
   try { tables = await readBackupFile(file); }
   catch (e) { return err.textContent = "यह प्रति वाली फ़ाइल नहीं लग रही है।"; }
-  const total = Object.values(tables).reduce((a, r) => a + r.length, 0);
+  const total = Object.entries(tables)
+    .filter(([t]) => t !== "profiles")
+    .reduce((a, [, r]) => a + r.length, 0);
   if (!total) return err.textContent = "यह प्रति वाली फ़ाइल नहीं लग रही है।";
   if (!confirm("फ़ाइल में " + total + " अभिलेख हैं। वापस चढ़ाने पर यही जानकारी जुड़ जाएगी और वही अभिलेख बदल जाएगा; अभी की कोई जानकारी हटेगी नहीं। आगे बढ़ूँ?"))
     return;
@@ -14641,7 +14760,9 @@ async function doRestore() {
   err.textContent = failed.length
     ? "कुछ तालिकाएँ नहीं चढ़ीं: " + failed.join(" · ")
     : "";
-  toast("जानकारी वापस चढ़ गई।", true);
+  toast(failed.length
+    ? "कुछ जानकारी नहीं चढ़ी — ऊपर देखिए।"
+    : "जानकारी वापस चढ़ गई।", !failed.length);
   await refreshAll();
 }
 if ($("backupDownload")) $("backupDownload").onclick = () => doBackup(false);

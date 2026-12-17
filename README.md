@@ -581,3 +581,37 @@ darj hue hogi, baaki system chalega.
   Sirf apna vetan; dusre ka nahi.
 - Rang academy ke hare rang me, mobile par saaf. Paath poori
   Devanagari, English anuvaad jode gaye. Koi migration nahi.
+
+## Section 42 — Poori jaanch ke sudhaar (17 Dec 2026)
+- Tathagata ne kaha: ek baar check kar lo galat sahi sab. Chaar
+  hisso me jaanch hui (screen/button/bhasha, paisa hisab,
+  upasthiti/library/SMS, suraksha/RLS). Mile sudhaar:
+- Batch samay: ek hi naam ke do function the, samay galat text
+  me save ho raha tha ("4:00 dopehar") — theek.
+- Aadha din report me H nahi ginta tha; teacher ke apne dashboard
+  me mahine ka vetan khali dikhta tha — dono theek.
+- Fees khata mahina-dar-mahina: advance ke beech wale mahine ka
+  baki gayab ho jata tha, zyada jama credit aage nahi ghatta tha,
+  late fee mahine ke hisab se (aage ki fees pehle dene par nahi,
+  purane mahine par lagega), gap overlap do baar nahi ghatega.
+- Library baki shuru se ab tak (purana mahina + inactive bhi),
+  hisab me dusre session ki pravishti nahi ghusegi, advance
+  katauti purane se pehle ghategi, manzoor chhutti ki katauti
+  nahi lagegi, kisht ki tariq mahine ke ant par sahi, portal me
+  aanshik jama alag dikhega.
+- Dohari pushti galti par band darwaza (pehle khul jata tha),
+  band karne par bhi code lagega. Bulk jodne ka undo/redo theek.
+  Role student karne par batch/library adhikaar saaf.
+  Vyavhaar tippani dusre student par nahi chali jayegi.
+  Chhutti suchna ab notice board/portal par bhi aayegi.
+- SMS: bhejने se pehle daava (do phone ek SMS dobara nahi),
+  naye SMS atke nahi rahenge, har SMS 70 akshar ke andar pakka.
+- Bhasha: English me Hindi shabd ke beech me ghuskar bigadna band,
+  mahine ke chhote naam sahi, safalta sandesh hara.
+- Migration schema_audit_fixes.sql: SMS 'sending' status,
+  logo/UPI (mobile samet)/terms sab login ko, profile link aur
+  parent link pehchan sirf Admin badle, batch/library adhikaar
+  sirf teacher/staff role par.
+- Baki jaanch me mile kuchh aur mudde report me diye gaye hain
+  (kul jama RLS se bhi band karna, badi list ki seema, aadi) —
+  ve agle charan ke hain, vyavastha chalti rahegi.
