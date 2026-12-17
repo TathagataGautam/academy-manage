@@ -1022,6 +1022,41 @@ input[type="time"]{min-height:44px}
       <h2 style="margin-top:16px">सहेजे हुए तिथि-पत्रक</h2>
       <div id="examSheetList"></div>
     </div>
+    <div class="card" id="certCard">
+      <h2>🏆 प्रमाण-पत्र</h2>
+      <p class="muted">विद्यार्थी चुनिए, प्रमाण-पत्र का प्रकार चुनिए, फिर छवि, छपाई या व्हाट्सऐप से भेजिए।</p>
+      <label>विद्यार्थी खोजिए (नाम के पहले अक्षर लिखिए)</label>
+      <input id="certStudentSearch" placeholder="जैसे राहुल">
+      <div id="certStudentPick"></div>
+      <div class="row">
+        <div><label>प्रमाण-पत्र का प्रकार</label><select id="certType">
+          <option value="merit">योग्यता प्रमाण-पत्र</option>
+          <option value="participation">भागीदारी प्रमाण-पत्र</option>
+          <option value="completion">पाठ्यक्रम पूर्ण प्रमाण-पत्र</option>
+          <option value="character">चरित्र प्रमाण-पत्र</option>
+          <option value="other">अन्य</option>
+        </select></div>
+        <div><label>तारीख़</label><input id="certDate" type="date"></div>
+      </div>
+      <label>कारण / उपलब्धि (चाहें तो)</label><input id="certReason" placeholder="जैसे दिसंबर टेस्ट में प्रथम स्थान">
+      <button class="btn" onclick="showCertificate()">प्रमाण-पत्र बनाइए</button>
+      <div class="err" id="certErr"></div>
+      <h2 style="margin-top:16px">🪪 प्रवेश-पत्र</h2>
+      <p class="muted">टेस्ट या तिथि-पत्रक चुनिए — बैच के सब विद्यार्थियों के प्रवेश-पत्र बनेंगे। एक-एक करके या सब एक साथ छापिए, संदेश से कड़ी भेजिए।</p>
+      <div class="row">
+        <div><label>किसके लिए</label><select id="admitSource" onchange="renderAdmitList()">
+          <option value="sheet">परीक्षा तिथि-पत्रक</option>
+          <option value="test">टेस्ट</option>
+        </select></div>
+        <div><label>चुनिए</label><select id="admitPick" onchange="renderAdmitList()"></select></div>
+      </div>
+      <div class="row">
+        <button class="btn small" onclick="printAllAdmitCards()">सब प्रवेश-पत्र छापिए</button>
+        <button class="btn small ghost" onclick="sendAdmitSms()">📩 सबको संदेश भेजिए</button>
+      </div>
+      <div class="err" id="admitErr"></div>
+      <div id="admitList" style="margin-top:8px"></div>
+    </div>
     <div class="card" id="holidayCard">
       <h2>🏖️ छुट्टी / अतिरिक्त कक्षा की सूचना</h2>
       <p class="muted">छुट्टी हो या किसी बैच की अतिरिक्त कक्षा, चुनकर तारीख़ लिखिए और अभिभावकों को संदेश भेजिए। एक ही नंबर पर एक ही संदेश जाएगा। सूचना पट्ट पर भी लग जाएगी।</p>
@@ -2865,6 +2900,29 @@ const I18N = [
 ["इस बैच में मोबाइल नंबर वाला विद्यार्थी नहीं है।","No student in this batch has a mobile number."],
 ["अभिभावकों को तिथि-पत्रक का संदेश भेजूँ?","Send the date sheet message to these parents?"],
 ["तिथि-पत्रक संदेश बन गए","date sheet messages created"],
+["🏆 प्रमाण-पत्र","🏆 Certificate"],["प्रमाण-पत्र","Certificate"],["प्रवेश-पत्र","Admit card"],
+["प्रमाण-पत्र / प्रवेश-पत्र","Certificate / Admit card"],
+["विद्यार्थी चुनिए, प्रमाण-पत्र का प्रकार चुनिए, फिर छवि, छपाई या व्हाट्सऐप से भेजिए।","Choose the student and the certificate type, then send it as an image, print it, or send it on WhatsApp."],
+["विद्यार्थी खोजिए (नाम के पहले अक्षर लिखिए)","Search the student (type the first letters of the name)"],
+["प्रमाण-पत्र का प्रकार","Certificate type"],["योग्यता प्रमाण-पत्र","Certificate of Merit"],
+["भागीदारी प्रमाण-पत्र","Certificate of Participation"],["पाठ्यक्रम पूर्ण प्रमाण-पत्र","Course Completion Certificate"],
+["चरित्र प्रमाण-पत्र","Character Certificate"],["अन्य","Other"],
+["कारण / उपलब्धि (चाहें तो)","Reason / achievement (optional)"],
+["जैसे दिसंबर टेस्ट में प्रथम स्थान","For example first place in the December test"],
+["प्रमाण-पत्र बनाइए","Make the certificate"],
+["🪪 प्रवेश-पत्र","🪪 Admit card"],
+["टेस्ट या तिथि-पत्रक चुनिए — बैच के सब विद्यार्थियों के प्रवेश-पत्र बनेंगे। एक-एक करके या सब एक साथ छापिए, संदेश से कड़ी भेजिए।","Choose a test or a date sheet — admit cards will be made for every student in the batch. Print them one by one or all together, and send the link by message."],
+["किसके लिए","For what"],["परीक्षा तिथि-पत्रक","Exam date sheet"],["टेस्ट","Test"],["चुनिए","Choose"],
+["सब प्रवेश-पत्र छापिए","Print all admit cards"],["📩 सबको संदेश भेजिए","📩 Send a message to all"],
+["प्रमाण-पत्र छापिए","Print the certificate"],["प्रमाण-पत्र साझा कीजिए","Share the certificate"],
+["प्रवेश-पत्र छापिए","Print the admit card"],["प्रवेश-पत्र साझा कीजिए","Share the admit card"],
+["कृपया पहले विद्यार्थी चुनिए।","Please choose a student first."],
+["पहले टेस्ट या तिथि-पत्रक चुनिए।","Choose a test or a date sheet first."],
+["इस बैच में सक्रिय विद्यार्थी नहीं हैं।","There are no active students in this batch."],
+["प्रवेश-पत्र संदेश बन गए","admit card messages created"],
+["यह प्रमाणित किया जाता है कि","This is to certify that"],
+["को","is awarded"],["दिया जाता है।","this certificate."],
+["हस्ताक्षर: तथागत PSC Academy","Signature: Tathagata PSC Academy"],
 ["— सिम से जा रहे हैं","— going from the SIM"],["— ऐप खोलते ही जाएँगे","— they will go when the app opens"],
 ["कोई नया संदेश नहीं बना — आज के पहले से गए हैं, या संदेश बंद है।","No new message was created — today's have already gone, or messages are off."],
 ["छुट्टी की तारीख़ लिखिए।","Write the holiday date."],
@@ -3502,7 +3560,7 @@ const SECTIONS = {
   attendance: ["attCard"],
   fees: ["feeCollectCard","familyFeeCard","onlinePayCard","feeDueCard","feeHeadsCard","feeRecentCard","feeReportCard"],
   library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
-  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","promoteCard","bulkCard","examSheetCard","holidayCard","myCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","historyCard"],
+  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","promoteCard","bulkCard","examSheetCard","certCard","holidayCard","myCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","historyCard"],
 };
 const DASH_WIDGETS = ["dashAbsentCard","dashAbsent5Card","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard"];
 let focusSel = { dashboard: null, students: null, attendance: null, fees: null, library: null, more: null };
@@ -4396,6 +4454,7 @@ window.showStudentProfile = async id => {
     <button class="btn small ghost" onclick="openBatchChange('${s.id}')">Batch बदलिए</button>` : ""}
     <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
     <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
+    ${isAdmin() ? `<button class="btn small ghost" onclick="goCertificate('${s.id}')">प्रमाण-पत्र</button>` : ""}
     ${isAdmin() ? `<button class="btn small ghost" onclick="collectFromDefaulter('${s.id}','${thisMonth()}')">Fees जमा कीजिए</button>
     <button class="btn small ghost" onclick="openFamilyLink('${s.id}')">भाई-बहन / Family जोड़िए</button>
     ${s.family_id ? `<button class="btn small ghost" onclick="goFamilyFees('${s.family_id}')">Family fees जमा कीजिए</button>` : ""}` : ""}
@@ -4563,7 +4622,7 @@ function showView(v, keepFocus) {
   buildMenus();
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
-  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); renderTests(); renderTimetable(); renderSmsCard(); renderPromote(); renderExamSheets(); renderMyCard(); }
+  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); renderTests(); renderTimetable(); renderSmsCard(); renderPromote(); renderExamSheets(); renderMyCard(); renderCertCard(); }
   if (v === "fees") renderFeeReport();
   applyFocus(v);   // render ke baad bhi sirf chuni screen / menu khula rahe
 }
@@ -4591,6 +4650,7 @@ const MENU = [
     ["Test / Result", "more", "testCard", "testList"],
     ["नया Test बनाइए", "more", "testCard", "newTest"],
     ["परीक्षा तिथि-पत्रक", "more", "examSheetCard"],
+    ["प्रमाण-पत्र / प्रवेश-पत्र", "more", "certCard", null, "admin"],
     ["छुट्टी / अतिरिक्त कक्षा की सूचना", "more", "holidayCard", null, "admin"],
     ["मेरा समय-सारणी और वेतन", "more", "myCard", null, "emp"] ] },
   { g: "Fees", ic: "💰", need: "admin", subs: [
@@ -5023,7 +5083,7 @@ async function refreshAllInner() {
   renderCombinedAttendance();
   renderAttendance(); renderFeeForm(); renderLibrary(); renderHisab(); renderDashboard();
   renderTests(); renderTimetable(); renderFeeReport();
-  renderPromote(); renderExamSheets(); renderMyCard();
+  renderPromote(); renderExamSheets(); renderMyCard(); renderCertCard();
   checkFeeAutoReminder(); checkBookReturnReminder();
   renderFamilyFees(); renderOnlinePayments(); renderSmsCard();
   processSmsQueue();   // app me ho to pending SMS SIM se apne aap jayenge
@@ -12205,6 +12265,181 @@ window.sendExamSheetSms = async id => {
     if (row) made++;
   }
   toast(made ? made + " तिथि-पत्रक संदेश बन गए" +
+    (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे")
+    : "कोई नया संदेश नहीं बना — आज के पहले से गए हैं, या संदेश बंद है।");
+};
+
+
+// ---------- Praman-patra / Pravesh-patra (17 Dec 2026) ----------
+let certStudentId = "";
+const CERT_TYPES = { merit: "योग्यता प्रमाण-पत्र", participation: "भागीदारी प्रमाण-पत्र",
+  completion: "पाठ्यक्रम पूर्ण प्रमाण-पत्र", character: "चरित्र प्रमाण-पत्र", other: "प्रमाण-पत्र" };
+window.goCertificate = id => {
+  certStudentId = id;
+  pendingOrigin = currentView; showView("more", true);
+  focusSection("more", "certCard", "प्रमाण-पत्र / प्रवेश-पत्र"); buildMenus();
+  renderCertCard();
+};
+function renderCertCard() {
+  if (!$("certCard")) return;
+  if (!$("certDate").value) $("certDate").value = today();
+  const sel = certStudentId ? students.find(x => x.id === certStudentId) : null;
+  $("certStudentPick").innerHTML = sel
+    ? `<div class="notice">चुना गया: <b>${esc(sel.name)}</b> · ${esc(batchName(sel.batch_id))}</div>` : "";
+  renderAdmitPick();
+}
+if ($("certStudentSearch")) $("certStudentSearch").oninput = () => {
+  const q = $("certStudentSearch").value.trim().toLowerCase();
+  if (q.length < 2) { renderCertCard(); return; }
+  const hits = students.filter(x => !x.deleted_at &&
+    (x.name.toLowerCase().includes(q) || String(x.admission_no || "").includes(q))).slice(0, 8);
+  $("certStudentPick").innerHTML = hits.length ? hits.map(x =>
+    `<div class="item"><div><div class="name">${esc(x.name)}</div>
+     <div class="sub">${esc(batchName(x.batch_id))}${x.active ? "" : " · Inactive"}</div></div>
+     <button class="btn small" onclick="certStudentId='${x.id}';renderCertCard()">चुनिए</button></div>`).join("")
+    : '<p class="muted">कोई विद्यार्थी नहीं मिला।</p>';
+};
+function certificateText(s, type, reason, date) {
+  return ["तथागत PSC Academy, Ramanujganj", CERT_TYPES[type] || "प्रमाण-पत्र", "",
+    "यह प्रमाणित किया जाता है कि",
+    "नाम: " + s.name,
+    "बैच: " + batchName(s.batch_id),
+    ...(s.class_name ? ["कक्षा: " + s.class_name] : []),
+    "प्रवेश क्रमांक: " + (s.admission_no || "—"),
+    ...(reason ? ["", reason] : []),
+    "", "को " + (CERT_TYPES[type] || "प्रमाण-पत्र") + " दिया जाता है।",
+    "", "तारीख़: " + repDateLabel(date),
+    "हस्ताक्षर: तथागत PSC Academy",
+    "", "धन्यवाद!", "तथागत PSC Academy · संपर्क: 89594 83233"].join("\n");
+}
+window.showCertificate = () => {
+  const s = students.find(x => x.id === certStudentId);
+  if (!s) return $("certErr").textContent = "कृपया पहले विद्यार्थी चुनिए।";
+  $("certErr").textContent = "";
+  const type = $("certType").value, reason = $("certReason").value.trim();
+  const date = $("certDate").value || today();
+  const txt = certificateText(s, type, reason, date);
+  window._lastReceiptText = txt;
+  const mobile = s.mobile || s.father_mobile || s.mother_mobile || "";
+  openDoc(CERT_TYPES[type] || "प्रमाण-पत्र", `<div class="receipt">${docHeadHtml()}
+    <div style="text-align:center"><img src="${logoSrc()}" alt="" style="width:84px;height:84px;border-radius:50%;border:3px solid #ffd98a">
+    <h2 style="margin:8px 0">${esc(CERT_TYPES[type] || "प्रमाण-पत्र")}</h2>
+    <p>यह प्रमाणित किया जाता है कि</p>
+    <h3 style="margin:6px 0">${esc(s.name)}</h3>
+    <p class="muted">${esc(batchName(s.batch_id))}${s.class_name ? " · " + esc(s.class_name) : ""} · प्रवेश क्रमांक: ${esc(s.admission_no || "—")}</p>
+    ${reason ? `<p>${esc(reason)}</p>` : ""}
+    <p>को ${esc(CERT_TYPES[type] || "प्रमाण-पत्र")} दिया जाता है।</p>
+    <p class="muted">तारीख़: ${esc(repDateLabel(date))}</p>
+    <p style="margin-top:26px">हस्ताक्षर: तथागत PSC Academy</p></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn small" onclick="printReceipt()">प्रमाण-पत्र छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">प्रमाण-पत्र साझा कीजिए</button>
+      ${docImageButtons()}
+      ${docSendButtons(mobile, txt)}
+    </div>${docImageNote()}${docSendNotice(mobile)}</div>`);
+};
+// Pravesh-patra: test ya tithi-patrak, batch ke sab vidyarthi
+function admitSource() {
+  const kind = $("admitSource")?.value || "sheet";
+  const id = $("admitPick")?.value || "";
+  if (kind === "test") {
+    const t = tests.find(x => x.id === id); if (!t) return null;
+    return { kind, id: t.id, title: t.title, batch_id: t.batch_id,
+      rows: (t.subjects || []).map(x => ({ subject: x.name || x.subject || "",
+        date: t.test_date || t.date || "", start_time: "", end_time: "" })) };
+  }
+  const sh = examSheets.find(x => x.id === id); if (!sh) return null;
+  return { kind, id: sh.id, title: sh.title, batch_id: sh.batch_id, rows: sh.rows || [] };
+}
+function renderAdmitPick() {
+  const pick = $("admitPick"); if (!pick) return;
+  const kind = $("admitSource").value, cur = pick.value;
+  const list = kind === "test" ? tests : examSheets;
+  pick.innerHTML = list.length
+    ? list.map(x => `<option value="${x.id}">${esc(x.title)} · ${esc(batchName(x.batch_id))}</option>`).join("")
+    : '<option value="">— कोई नहीं है —</option>';
+  if (cur && list.some(x => x.id === cur)) pick.value = cur;
+  renderAdmitList();
+}
+window.renderAdmitList = () => {
+  const box = $("admitList"); if (!box) return;
+  const src = admitSource();
+  if (!src) { box.innerHTML = '<p class="muted">पहले टेस्ट या तिथि-पत्रक चुनिए।</p>'; return; }
+  const kids = students.filter(x => x.active && !x.deleted_at && x.batch_id === src.batch_id);
+  box.innerHTML = kids.length ? kids.map(s =>
+    `<div class="item"><div><div class="name">${esc(s.name)}</div>
+     <div class="sub">प्रवेश क्रमांक: ${esc(s.admission_no || "—")}</div></div>
+     <button class="btn small" onclick="showAdmitCard('${s.id}')">प्रवेश-पत्र</button></div>`).join("")
+    : '<p class="muted">इस बैच में सक्रिय विद्यार्थी नहीं हैं।</p>';
+};
+function admitCardText(s, src) {
+  return ["तथागत PSC Academy, Ramanujganj", "प्रवेश-पत्र", "",
+    src.title,
+    "नाम: " + s.name,
+    "बैच: " + batchName(src.batch_id),
+    ...(s.class_name ? ["कक्षा: " + s.class_name] : []),
+    "प्रवेश क्रमांक: " + (s.admission_no || "—"), "",
+    ...src.rows.map(r => `${r.subject} — ${examDayLabel(r.date)}` +
+      (examTimeLabel(r) ? " · " + examTimeLabel(r) : "")),
+    "", "कृपया समय पर पहुँचिए। प्रवेश-पत्र साथ लाइए।",
+    "धन्यवाद!", "तथागत PSC Academy · संपर्क: 89594 83233"].join("\n");
+}
+function admitCardHtml(s, src) {
+  return `<div class="receipt">${docHeadHtml()}
+    <div style="text-align:center"><h2 style="margin:6px 0">प्रवेश-पत्र</h2>
+    <h3 style="margin:4px 0">${esc(src.title)}</h3></div>
+    ${photoSrc(s) ? `<div style="text-align:center"><img src="${esc(photoSrc(s))}" alt="" style="width:96px;height:118px;object-fit:cover;border-radius:12px;border:2px solid #166534"></div>` : ""}
+    <div class="rrow"><span>नाम</span><b>${esc(s.name)}</b></div>
+    <div class="rrow"><span>बैच</span><b>${esc(batchName(src.batch_id))}</b></div>
+    ${s.class_name ? `<div class="rrow"><span>कक्षा</span><b>${esc(s.class_name)}</b></div>` : ""}
+    <div class="rrow"><span>प्रवेश क्रमांक</span><b>${esc(s.admission_no || "—")}</b></div>
+    ${src.rows.map(r => `<div class="rrow"><span>${esc(r.subject)}</span>
+      <b>${esc(examDayLabel(r.date))}${examTimeLabel(r) ? " · " + esc(examTimeLabel(r)) : ""}</b></div>`).join("")}
+    <p class="muted" style="text-align:center">कृपया समय पर पहुँचिए। प्रवेश-पत्र साथ लाइए।</p></div>`;
+}
+window.showAdmitCard = id => {
+  const src = admitSource(), s = students.find(x => x.id === id);
+  if (!src || !s) return;
+  const txt = admitCardText(s, src);
+  window._lastReceiptText = txt;
+  const mobile = smsMobileOf(s);
+  openDoc("प्रवेश-पत्र", admitCardHtml(s, src) +
+    `<div class="row" style="margin-top:12px">
+      <button class="btn small" onclick="printReceipt()">प्रवेश-पत्र छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">प्रवेश-पत्र साझा कीजिए</button>
+      ${docImageButtons()}
+      ${docSendButtons(mobile, txt)}
+    </div>${docImageNote()}${docSendNotice(mobile)}`);
+};
+window.printAllAdmitCards = () => {
+  const src = admitSource();
+  if (!src) return $("admitErr").textContent = "पहले टेस्ट या तिथि-पत्रक चुनिए।";
+  const kids = students.filter(x => x.active && !x.deleted_at && x.batch_id === src.batch_id);
+  if (!kids.length) return $("admitErr").textContent = "इस बैच में सक्रिय विद्यार्थी नहीं हैं।";
+  $("admitErr").textContent = "";
+  $("printArea").innerHTML = kids.map(s =>
+    `<div style="page-break-after:always;padding:24px">${admitCardHtml(s, src)}</div>`).join("");
+  window.print();
+};
+window.sendAdmitSms = async () => {
+  const src = admitSource();
+  if (!src) return $("admitErr").textContent = "पहले टेस्ट या तिथि-पत्रक चुनिए।";
+  const kids = students.filter(x => x.active && !x.deleted_at &&
+    x.batch_id === src.batch_id && smsMobileOf(x));
+  if (!kids.length) return toast("इस बैच में मोबाइल नंबर वाला विद्यार्थी नहीं है।");
+  if (!confirm(`${kids.length} अभिभावकों को प्रवेश-पत्र का संदेश भेजूँ?`)) return;
+  let made = 0;
+  for (const s of kids) {
+    const row = await queueSms({ kind: "admit_card", student: s,
+      mobile: smsMobileOf(s), month: thisMonth(),
+      dedupe: `admit-card:${src.kind}:${src.id}:${s.id}:${today()}`,
+      build: link => smsText([
+        `${smsFirst(s.name)} प्रवेश-पत्र देखें:`,
+        `${smsFirst(s.name)} ${src.title} प्रवेश-पत्र:`,
+      ], link) });
+    if (row) made++;
+  }
+  toast(made ? made + " प्रवेश-पत्र संदेश बन गए" +
     (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे")
     : "कोई नया संदेश नहीं बना — आज के पहले से गए हैं, या संदेश बंद है।");
 };

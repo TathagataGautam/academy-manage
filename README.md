@@ -415,3 +415,19 @@ bhejna chalega) aur naye SMS nahi banenge; baaki system chalega.
   tithi-patrak jud gaya hai).
 - SMS screen par har SMS ki lambai (akshar) aur sankhya (kitne SMS
   ginega) dikhti hai; 1 se zyada ho to chetaavni ka nishan.
+
+## Section 35 — Praman-patra / Pravesh-patra (17 Dec 2026)
+
+- Zyaada -> Praman-patra / Pravesh-patra (Admin/Principal). Student
+  profile se bhi praman-patra khulta hai.
+- Praman-patra: student khojkar chunein, prakar (yogyata, bhagidari,
+  pathyakram poorn, charitra, anya), karan/upalabdhi, tariq. Logo
+  wali image, print, share, WhatsApp/SMS — maujooda document system se.
+- Pravesh-patra: test ya pariksha tithi-patrak chunein, batch ke sab
+  sakriya vidyarthiyon ke admit card — ek-ek karke ya sab ek sath
+  print (har card alag page), image/share, aur sab abhibhavakon ko
+  ek tap me chhota SMS link (link kholne par parent view me
+  tithi-patrak dikhta hai).
+- Migration: `schema_certificate_admit.sql` (SMS prakar admit_card).
+  Na chala ho to praman-patra/pravesh-patra/print/image chalega,
+  sirf pravesh-patra SMS nahi banega.
