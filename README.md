@@ -474,3 +474,25 @@ library_payments me kind/book_issue_id, 'documents' bucket,
 SMS prakar installment_reminder). Na chala ho to kisht/dastavej
 screen par "abhi chalu nahi hai" aayega, kitab wapsi bina jurmana
 darj hue hogi, baaki system chalega.
+
+## Section 37 — Vyavhaar tippani (17 Dec 2026)
+
+- Student profile me "Vyavhaar tippani": tariq, prakar (achhi baat /
+  buri baat), tippani. Admin/Principal sab student ki; teacher sirf
+  apne batch (profile_batches tick) ke student ki likh/dekh sakta
+  hai. Badalna/hatana Admin/Principal sabki, teacher apni likhi hui;
+  Undo/History ke sath.
+- "Abhibhavak ko dikhe" tick (pehle se tick) ho to tippani parent
+  portal (student/parent login, profile me) aur parent link (SMS
+  wala link) dono par dikhti hai — haal ki 20. Tick hata do to
+  tippani sirf academy ke andar rahegi.
+- SMS vikalp: "sahajate hi abhibhavak ko sandesh bhejiye" tick, ya
+  har tippani par "Abhibhavak ko bhejiye" button. Chhota sandesh:
+  pehla naam + achha vyavhaar/vyavhaar suchna + tariq + link;
+  poori tippani link par dikhti hai. Ek din me ek tippani ka sandesh
+  dobara nahi jata. Sandesh jayega to "abhibhavak ko dikhe" apne aap
+  tick ho jata hai.
+- Migration: `schema_behaviour_notes.sql`
+  (student_behaviour_notes table, can_note_student helper, SMS
+  prakar behaviour_note, parent_view me tippaniyan). Na chala ho to
+  profile me "abhi chalu nahi hai" aayega, baaki system chalega.

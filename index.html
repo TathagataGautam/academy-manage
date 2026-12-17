@@ -1680,6 +1680,7 @@ let families = [], onlinePayments = [], portalReady = false; // family + online 
 let smsQueue = [], parentLinks = [], smsReady = false; // SIM SMS queue + parent slip link
 let installments = [], instReady = false, pendingInstallmentId = null;
 let academyDocs = [], docsReady = false, memberDocOwnerId = null;
+let behaviourNotes = [], behaviourReady = false, behaviourEditId = null;
 let smsSending = false;                        // app se ek samay ek SMS ja raha hai
 let academyUpiId = "", academyUpiName = "", academyUpiMobile = "";
 const effectiveUpiId = () => academyUpiId || (academyUpiMobile ? academyUpiMobile + "@upi" : "");           // app_settings se (Admin Settings me bhare)
@@ -3093,6 +3094,27 @@ const I18N = [
 ["फ़ाइल हट गई, पर अभिलेख नहीं हटा:","The file was removed, but the record was not deleted:"],
 ["दस्तावेज़ हट गया —","Document deleted —"],["जगह खाली हो गई","space freed"],
 ["दस्तावेज़ वापस नहीं आएगा — ज़रूरत हो तो फिर अपलोड कीजिए।","The document will not come back — upload it again if needed."],
+["व्यवहार टिप्पणी","Behaviour notes"],["अच्छी बात","Good note"],["बुरी बात","Bad note"],
+["अच्छी","Good"],["बुरी","Bad"],
+["व्यवहार की टिप्पणी की व्यवस्था अभी चालू नहीं है। बाकी व्यवस्था चलती रहेगी।","The behaviour-notes facility is not active yet. The rest of the system will keep working."],
+["अभी कोई व्यवहार टिप्पणी नहीं है।","There is no behaviour note yet."],
+["टिप्पणी लिखिए","Write the note"],
+["जैसे आज गृहकार्य पूरा करके लाया, या कक्षा में शोर किया","For example brought homework complete today, or made noise in class"],
+["अभिभावक को दिखे","Show to parent"],
+["अभिभावक को दिखती है","Shown to parent"],["अभिभावक को नहीं दिखती","Not shown to parent"],
+["सहेजते ही अभिभावक को संदेश भेजिए","Send a message to the parent as soon as it is saved"],
+["टिप्पणी सहेजिए","Save the note"],["बदलाव सहेजिए","Save the change"],
+["बदलाव रद्द कीजिए","Cancel the change"],["📩 अभिभावक को भेजिए","📩 Send to parent"],
+["पहले टिप्पणी लिखिए।","Write the note first."],
+["व्यवहार टिप्पणी सहेज गई","Behaviour note saved"],
+["व्यवहार टिप्पणी नहीं सहेजी गई:","The behaviour note could not be saved:"],
+["व्यवहार टिप्पणी हट गई","Behaviour note deleted"],
+["यह व्यवहार टिप्पणी हटा दूँ?","Delete this behaviour note?"],
+["अभिभावक का नंबर नहीं है — संदेश नहीं जाएगा।","The parent's number is not there — the message will not go."],
+["अभिभावक को संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए","Message for the parent created — it will go from the app, or send it from the message list"],
+["आज का संदेश पहले से गया है, या स्वतः संदेश बंद है, या संदेश की व्यवस्था चालू नहीं है।","Today's message has already gone, or automatic messages are off, or the message facility is not active."],
+["व्यवहार सूचना","Behaviour note"],["अच्छा व्यवहार","Good behaviour"],
+["द्वारा","by"],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -4610,6 +4632,7 @@ window.showStudentProfile = async id => {
   openProfile("student", id, "Student Profile",
     head + inactiveNote + details +
     (isAdmin() ? `<div class="prof-sec" id="profDocs">${docSectionHtml("student", s.id, "stu")}</div>` : "") +
+    (canManageBatch(s.batch_id) ? `<div class="prof-sec" id="profBehaviour">${behaviourSectionHtml(s)}</div>` : "") +
     `<div class="prof-sec" id="profFeesAtt"><p class="muted">जानकारी आ रही है…</p></div>` + actions);
   // Fees + is mahine ki attendance maujooda tables se
   const month = thisMonth();
@@ -5231,14 +5254,17 @@ async function refreshAllInner() {
     smsReady = !sq.error;
     smsQueue = sq.data || []; parentLinks = pl.data || [];
   }
-  { const [inst, docs] = await Promise.all([
+  { const [inst, docs, beh] = await Promise.all([
       sb.from("fee_installments").select("*").is("deleted_at", null)
         .order("due_date", { ascending: true }).limit(2000),
       sb.from("academy_documents").select("*").is("deleted_at", null)
         .order("created_at", { ascending: false }).limit(2000),
+      sb.from("student_behaviour_notes").select("*").is("deleted_at", null)
+        .order("note_date", { ascending: false }).limit(2000),
     ]);
     instReady = !inst.error; installments = inst.data || [];
     docsReady = !docs.error; academyDocs = docs.data || [];
+    behaviourReady = !beh.error; behaviourNotes = beh.data || [];
   }
   await resolvePhotoUrls();
   fillBatchSelects(); renderStudents(); renderTeachers(); renderBatches(); renderStaff(); renderUsers();
@@ -9597,6 +9623,136 @@ function renderIssues() {
 
 
 
+
+// ---------- व्यवहार टिप्पणी (17 Dec 2026) ----------
+// विद्यार्थी की अच्छी/बुरी बात तारीख़ के साथ profile में। Admin/Principal
+// सबकी, teacher सिर्फ़ अपने batch (profile_batches tick) के विद्यार्थी की।
+// "अभिभावक को दिखे" टिक हो तो parent portal और parent link दोनों पर
+// दिखती है; संदेश भेजने पर छोटा SMS link जाता है, टिप्पणी link पर दिखती है।
+const behaviourOf = sid => behaviourNotes
+  .filter(x => x.student_id === sid && !x.deleted_at)
+  .sort((a, b) => String(b.note_date).localeCompare(String(a.note_date))
+    || String(b.created_at).localeCompare(String(a.created_at)));
+function behaviourSectionHtml(s) {
+  const rows = behaviourOf(s.id);
+  const list = rows.length ? rows.map(n => {
+    const mine = isAdmin() || n.created_by === me?.id;
+    const author = profiles.find(x => x.id === n.created_by)?.name || "";
+    return `<div class="item"><div>
+      <div class="name">${n.kind === "good" ? "🌟 अच्छी बात" : "⚠️ बुरी बात"}
+        <span class="badge ${n.show_to_parent ? "" : "off"}">${n.show_to_parent ? "अभिभावक को दिखती है" : "अभिभावक को नहीं दिखती"}</span></div>
+      <div class="sub">${esc(n.note_date || "")}${author ? " · द्वारा " + esc(author) : ""}</div>
+      <div class="sub">${esc(n.note || "")}</div>
+    </div><div class="row">
+      ${n.show_to_parent ? `<button class="btn small ghost" onclick="smsBehaviourNote('${n.id}')">📩 अभिभावक को भेजिए</button>` : ""}
+      ${mine ? `<button class="btn small ghost" onclick="editBehaviourNote('${n.id}')">बदलिए</button>
+      <button class="btn small danger" onclick="deleteBehaviourNote('${n.id}')">हटाइए</button>` : ""}
+    </div></div>`;
+  }).join("") : '<p class="muted">अभी कोई व्यवहार टिप्पणी नहीं है।</p>';
+  return `<h3>व्यवहार टिप्पणी</h3>
+    ${behaviourReady ? "" : '<div class="notice">व्यवहार की टिप्पणी की व्यवस्था अभी चालू नहीं है। बाकी व्यवस्था चलती रहेगी।</div>'}
+    ${list}
+    <div class="grid2" style="margin-top:10px">
+      <div><label>तारीख़</label><input id="behDate" type="date" value="${today()}"></div>
+      <div><label>प्रकार</label><select id="behKind">
+        <option value="good">🌟 अच्छी बात</option>
+        <option value="bad">⚠️ बुरी बात</option></select></div>
+    </div>
+    <div style="margin-top:8px"><label>टिप्पणी लिखिए</label>
+      <textarea id="behNote" rows="2" placeholder="जैसे आज गृहकार्य पूरा करके लाया, या कक्षा में शोर किया"></textarea></div>
+    <label class="row" style="justify-content:flex-start;gap:8px;margin-top:8px"><input type="checkbox" id="behParent" style="width:auto" checked> अभिभावक को दिखे</label>
+    <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="behSms" style="width:auto"> सहेजते ही अभिभावक को संदेश भेजिए</label>
+    <div class="row" style="margin-top:8px">
+      <button class="btn small" id="behSaveBtn" onclick="saveBehaviourNote('${s.id}')">टिप्पणी सहेजिए</button>
+      <button class="btn small ghost hidden" id="behCancelBtn" onclick="cancelBehaviourEdit('${s.id}')">बदलाव रद्द कीजिए</button>
+    </div>`;
+}
+function refreshBehaviourSection(sid) {
+  const s = students.find(x => x.id === sid);
+  const box = $("profBehaviour");
+  if (s && box) box.innerHTML = behaviourSectionHtml(s);
+}
+window.editBehaviourNote = id => {
+  const n = behaviourNotes.find(x => x.id === id); if (!n) return;
+  behaviourEditId = id;
+  $("behDate").value = n.note_date || today();
+  $("behKind").value = n.kind || "good";
+  $("behNote").value = n.note || "";
+  $("behParent").checked = !!n.show_to_parent;
+  $("behSms").checked = false;
+  $("behSaveBtn").textContent = "बदलाव सहेजिए";
+  $("behCancelBtn").classList.remove("hidden");
+  $("behNote").focus();
+};
+window.cancelBehaviourEdit = sid => { behaviourEditId = null; refreshBehaviourSection(sid); };
+window.saveBehaviourNote = async sid => {
+  if (!behaviourReady)
+    return toast("व्यवहार की टिप्पणी की व्यवस्था अभी चालू नहीं है। बाकी व्यवस्था चलती रहेगी।");
+  const note = $("behNote").value.trim();
+  if (!note) return toast("पहले टिप्पणी लिखिए।");
+  const sendSms = $("behSms").checked;
+  const rec = { student_id: sid, note_date: $("behDate").value || today(),
+    kind: $("behKind").value, note,
+    // संदेश जाएगा तो टिप्पणी link पर दिखनी भी चाहिए
+    show_to_parent: $("behParent").checked || sendSms,
+    updated_at: new Date().toISOString() };
+  let before = null, after = null, error = null;
+  if (behaviourEditId) {
+    before = behaviourNotes.find(x => x.id === behaviourEditId);
+    ({ data: after, error } = await sb.from("student_behaviour_notes")
+      .update(rec).eq("id", behaviourEditId).select().single());
+  } else {
+    ({ data: after, error } = await sb.from("student_behaviour_notes")
+      .insert({ ...rec, created_by: me.id }).select().single());
+  }
+  if (error) return toast("व्यवहार टिप्पणी नहीं सहेजी गई: " + error.message);
+  behaviourNotes = before
+    ? behaviourNotes.map(x => x.id === after.id ? after : x)
+    : [after, ...behaviourNotes];
+  const stu = students.find(x => x.id === sid);
+  await logAction(before ? "update" : "insert", "student_behaviour_notes", after.id,
+    "व्यवहार टिप्पणी: " + (stu?.name || "") + " · " +
+    (after.kind === "good" ? "अच्छी बात" : "बुरी बात") + " · " + after.note,
+    before, after);
+  behaviourEditId = null;
+  refreshBehaviourSection(sid);
+  toast("व्यवहार टिप्पणी सहेज गई", true);
+  if (sendSms) await smsBehaviourNote(after.id, true);
+};
+window.deleteBehaviourNote = async id => {
+  const n = behaviourNotes.find(x => x.id === id); if (!n) return;
+  if (!confirm("यह व्यवहार टिप्पणी हटा दूँ?")) return;
+  const { data: after, error } = await sb.from("student_behaviour_notes")
+    .update({ deleted_at: new Date().toISOString(),
+      updated_at: new Date().toISOString() })
+    .eq("id", id).select().single();
+  if (error) return toast(error.message);
+  behaviourNotes = behaviourNotes.filter(x => x.id !== id);
+  const stu = students.find(x => x.id === n.student_id);
+  await logAction("delete", "student_behaviour_notes", id,
+    "व्यवहार टिप्पणी हटाई: " + (stu?.name || "") + " · " + n.note, n, after);
+  if (behaviourEditId === id) behaviourEditId = null;
+  refreshBehaviourSection(n.student_id);
+  toast("व्यवहार टिप्पणी हट गई", true);
+};
+// छोटा संदेश: नाम + अच्छी/बुरी सूचना + तारीख़ + link (टिप्पणी link पर)।
+// एक दिन में एक ही टिप्पणी का संदेश दोबारा नहीं जाएगा।
+window.smsBehaviourNote = async (id, quiet) => {
+  const n = behaviourNotes.find(x => x.id === id); if (!n) return;
+  const stu = students.find(x => x.id === n.student_id); if (!stu) return;
+  if (!smsMobileOf(stu)) return toast("अभिभावक का नंबर नहीं है — संदेश नहीं जाएगा।");
+  const row = await queueSms({ kind: "behaviour_note", student: stu,
+    mobile: smsMobileOf(stu), dedupe: "behaviour:" + n.id + ":" + today(),
+    build: link => smsText([
+      `${smsFirst(stu.name)} ${n.kind === "good" ? "अच्छा व्यवहार" : "व्यवहार सूचना"} ${smsDateShort(n.note_date)}`,
+      `${smsFirst(stu.name)} व्यवहार सूचना`,
+    ], link) });
+  toast(row
+    ? "अभिभावक को संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए"
+    : "आज का संदेश पहले से गया है, या स्वतः संदेश बंद है, या संदेश की व्यवस्था चालू नहीं है。",
+    !!row);
+};
+
 // ---------- फीस की किश्त + पुस्तकालय जुर्माना + दस्तावेज़ (17 Dec 2026) ----------
 // किश्त: कब कितना लेना है तय, स्मरण संदेश, जमा सामान्य फीस प्रविष्टि से
 // (हिसाब दोहरा नहीं)। जुर्माना: देरी के दिन × प्रति दिन दर, वापसी पर
@@ -12040,7 +12196,7 @@ const SMS_KIND_LABEL = { admission: "Admission", fees_paid: "Fees जमा",
   advance_paid: "Advance दिया", birthday: "जन्मदिन शुभकामना",
   absent_alert: "ग़ैरहाज़िरी सूचना", exam_sheet: "परीक्षा तिथि-पत्रक",
   holiday: "छुट्टी की सूचना", book_return: "पुस्तक वापसी स्मरण",
-  installment_reminder: "किश्त स्मरण" };
+  installment_reminder: "किश्त स्मरण", behaviour_note: "व्यवहार टिप्पणी" };
 function smsWho(row) {
   return students.find(x => x.id === row.student_id)?.name
     || libMembers.find(x => x.id === row.library_member_id)?.name
@@ -12219,6 +12375,10 @@ async function showParentView(token) {
         (sh.rows || []).map(r => `<div class="item"><div class="name">${esc(r.subject)}</div>
           <div class="sub">${esc(r.date || "")}${r.start_time ? " · " + esc(r.start_time) : ""}${r.end_time ? "-" + esc(r.end_time) : ""}</div></div>`).join("") +
         (sh.note ? `<p class="muted">विशेष सूचना: ${esc(sh.note)}</p>` : "")).join("")}
+      ${(s.behaviour_notes || []).length ? `<h2 style="margin-top:14px">📝 व्यवहार टिप्पणी</h2>` +
+        s.behaviour_notes.map(n => `<div class="item"><div>
+          <div class="name">${n.kind === "good" ? "🌟 अच्छी बात" : "⚠️ बुरी बात"} <span class="sub">${esc(n.note_date || "")}</span></div>
+          <div class="sub">${esc(n.note || "")}</div></div></div>`).join("") : ""}
       <h2 style="margin-top:14px">Fees slip (हाल की जमा)</h2>
       ${parentPaymentsHtml(s.payments, false)}
       ${lib ? `<h2 style="margin-top:14px">📚 तथागत लाइब्रेरी</h2>
@@ -12279,7 +12439,7 @@ $("upiSave").onclick = async () => {
 };
 // ---------- Student/Parent portal (sirf apna data, RLS) ----------
 async function refreshPortal() {
-  const [b, s, t, lm, lp, ls, nt, ts, tm, tt, gp, bc, fam, pay, upi, fees] =
+  const [b, s, t, lm, lp, ls, nt, ts, tm, tt, gp, bc, fam, pay, upi, fees, beh] =
     await Promise.all([
       sb.from("batches").select("*").is("deleted_at", null).order("name"),
       sb.from("students").select("*").order("name"),
@@ -12303,6 +12463,8 @@ async function refreshPortal() {
         .in("key", ["academy_upi_id", "academy_upi_name", "academy_upi_mobile"]),
       sb.from("fees_payments").select("*").is("deleted_at", null)
         .order("created_at", { ascending: false }).limit(1000),
+      sb.from("student_behaviour_notes").select("*").is("deleted_at", null)
+        .order("note_date", { ascending: false }).limit(500),
     ]);
   batches = b.data || []; students = s.data || []; teachers = t.data || [];
   libMembers = lm.data || []; libPayments = lp.data || [];
@@ -12320,6 +12482,7 @@ async function refreshPortal() {
   families = fam.data || []; onlinePayments = pay.data || [];
   portalReady = !fam.error && !pay.error;
   feePaymentsCache = fees.data || [];
+  behaviourReady = !beh.error; behaviourNotes = beh.data || [];
   const upiRows = upi.data || [];
   academyUpiId = upiRows.find(r => r.key === "academy_upi_id")?.value || "";
   academyUpiName = upiRows.find(r => r.key === "academy_upi_name")?.value || "";
@@ -12422,7 +12585,14 @@ function portalProfileHtml(s) {
     ${s.mother_name ? profRow("माता", esc(s.mother_name)) : ""}
     ${s.mobile || s.father_mobile ? profRow("Mobile", esc(s.mobile || s.father_mobile)) : ""}
     ${profRow("Library", lib ? "Library member है" + (lib.seat_no ? " · Seat " + lib.seat_no : "") : "Library member नहीं है")}
-  </div>${familyProfileHtml(s)}`;
+  </div>${familyProfileHtml(s)}${portalBehaviourHtml(s)}`;
+}
+function portalBehaviourHtml(s) {
+  const rows = behaviourNotes.filter(x => x.student_id === s.id && !x.deleted_at && x.show_to_parent)
+    .sort((a, b) => String(b.note_date).localeCompare(String(a.note_date)));
+  if (!rows.length) return "";
+  return `<div class="prof-sec"><h3>व्यवहार टिप्पणी</h3>` + rows.map(n =>
+    `<div class="prof-row"><span>${n.kind === "good" ? "🌟 अच्छी बात" : "⚠️ बुरी बात"} · ${esc(n.note_date || "")}<br>${esc(n.note || "")}</span></div>`).join("") + "</div>";
 }
 function portalAttendanceHtml(s) {
   const a = portalAttendanceStats(s.id);
