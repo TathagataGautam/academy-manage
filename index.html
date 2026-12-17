@@ -1126,10 +1126,10 @@ input[type="time"]{min-height:44px}
     </div>
     <div class="card" id="smsCard">
       <h2>📩 SMS / Parent Link</h2>
-      <p class="muted">Admission, fees जमा, fees reminder और teacher/staff salary पर छोटा standard SMS जाता है — नाम, महीना, जमा/दी/बाकी रकम और Details link, जिससे बिना login अपनी slip दिखती है (parent को बच्चे की fees slip, teacher/staff को सिर्फ़ अपनी salary slip)। Android app में यह SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।</p>
+      <p class="muted">Admission, fees जमा, fees reminder, teacher/staff salary और जन्मदिन पर छोटा standard SMS जाता है — नाम, महीना, जमा/दी/बाकी रकम और Details link, जिससे बिना login अपनी slip दिखती है (parent को बच्चे की fees slip, teacher/staff को सिर्फ़ अपनी salary slip)। Android app में यह SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।</p>
       <div id="smsNotice"></div>
       <div id="smsStatus" style="margin-top:8px"></div>
-      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsAutoToggle" style="width:auto"> Auto SMS चालू रखिए (admission / fees / reminder / salary पर)</label>
+      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsAutoToggle" style="width:auto"> Auto SMS चालू रखिए (admission / fees / reminder / salary / जन्मदिन पर)</label>
       <label class="row hidden" id="smsPhoneRow" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsPhoneToggle" style="width:auto"> इस phone के SIM से SMS भेजिए (सिर्फ़ app में)</label>
       <div class="row">
         <div><label>Parent link कितने दिन चले</label><input id="smsLinkDays" inputmode="numeric"></div>
@@ -1942,6 +1942,12 @@ const I18N = [
 ["कुल आना चाहिए (अंदाज़ा)","Expected total"],["जमा हो गई","Collected"],["बाकी है","Remaining"],
 ["लड़के ","Boys "],["लड़कियाँ ","Girls "],["लिंग नहीं लिखा ","Gender not recorded "],
 ["आज/कल किसी का जन्मदिन नहीं है।","No birthdays today or tomorrow."],
+["🎂 शुभकामना भेजिए","🎂 Send wishes"],["शुभकामना गई ✓","Wishes sent ✓"],
+["नंबर नहीं है","No number"],["जन्मदिन शुभकामना","Birthday wishes"],
+["जन्मदिन का संदेश चला गया 🎂","Birthday message sent 🎂"],
+["जन्मदिन का संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए","Birthday message created — it will go from the app, or send it from the message list"],
+["आज का जन्मदिन संदेश पहले से गया है या स्वतः संदेश बंद है।","Today's birthday message has already gone, or auto messages are off."],
+["संदेश अभी चालू नहीं है।","Messages are not active yet."],
 ["आज","Today"],["कल","Tomorrow"],
 ["ID Card","ID card"],["Admission Letter","Admission letter"],
 ["ID Card print कीजिए","Print ID card"],["Letter print कीजिए","Print letter"],["Letter share कीजिए","Share letter"],
@@ -2469,8 +2475,8 @@ const I18N = [
 // SMS (SIM) + parent slip link
 ["📩 SMS / Parent Link","📩 SMS / Parent Link"],
 ["SMS / Parent Link","SMS / Parent Link"],
-["Admission, fees जमा, fees reminder और teacher/staff salary पर छोटा standard SMS जाता है — नाम, महीना, जमा/दी/बाकी रकम और Details link, जिससे बिना login अपनी slip दिखती है (parent को बच्चे की fees slip, teacher/staff को सिर्फ़ अपनी salary slip)। Android app में यह SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।","On admission, fees payment, fees reminder and teacher/staff salary, a short standard SMS goes — name, month, paid/due amount and a Details link to see the slip without login (the parent sees the child's fees slip, the teacher/staff sees only their own salary slip). In the Android app this SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
-["Auto SMS चालू रखिए (admission / fees / reminder / salary पर)","Keep auto SMS on (on admission / fees / reminder / salary)"],
+["Admission, fees जमा, fees reminder, teacher/staff salary और जन्मदिन पर छोटा standard SMS जाता है — नाम, महीना, जमा/दी/बाकी रकम और Details link, जिससे बिना login अपनी slip दिखती है (parent को बच्चे की fees slip, teacher/staff को सिर्फ़ अपनी salary slip)। Android app में यह SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।","On admission, fees payment, fees reminder, teacher/staff salary and birthdays, a short standard SMS goes — name, month, paid/due amount and a Details link to see the slip without login (the parent sees the child's fees slip, the teacher/staff sees only their own salary slip). In the Android app this SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
+["Auto SMS चालू रखिए (admission / fees / reminder / salary / जन्मदिन पर)","Keep auto SMS on (on admission / fees / reminder / salary / birthday)"],
 ["इस phone के SIM से SMS भेजिए (सिर्फ़ app में)","Send SMS from this phone's SIM (app only)"],
 ["Parent link कितने दिन चले","Parent link valid for (days)"],
 ["SMS setting save कीजिए","Save SMS settings"],
@@ -4579,6 +4585,7 @@ async function refreshAllInner() {
   renderTests(); renderTimetable(); renderFeeReport();
   renderFamilyFees(); renderOnlinePayments(); renderSmsCard();
   processSmsQueue();   // app me ho to pending SMS SIM se apne aap jayenge
+  checkBirthdaySms();  // aaj ke janmdin SMS apne aap (dedupe: din me ek baar)
 }
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
 const isSuperAdmin = () => me && me.role === "admin"; // Admin sabse upar: salary, settings, delete, user/role rights
@@ -4707,9 +4714,26 @@ async function renderDashboard() {
   const md = d => d.toLocaleDateString("en-CA").slice(5);
   const tom = new Date(Date.now() + 24*3600*1000);
   const bday = (label, day) => {
-    const list = students.filter(x => x.active && !x.deleted_at && x.dob && x.dob.slice(5) === md(day));
-    return list.map(x => `<div class="item"><div><div class="name">🎂 ${esc(x.name)}</div>
-      <div class="sub">${label} · ${esc(batchName(x.batch_id))}</div></div></div>`).join("");
+    const pick = (list, kind, sub) => list
+      .filter(x => x.active && !x.deleted_at && x.dob && x.dob.slice(5) === md(day))
+      .map(x => ({ kind, x, sub: sub(x) }));
+    const list = [...pick(students, "student", x => batchName(x.batch_id)),
+                  ...pick(teachers, "teacher", () => "शिक्षक"),
+                  ...pick(staff, "staff", x => x.post || "कर्मचारी")];
+    const sentToday = new Set(smsQueue
+      .filter(r => r.kind === "birthday" && r.status !== "cancelled"
+        && (r.dedupe_key || "").endsWith(":" + today()))
+      .map(r => r.dedupe_key));
+    return list.map(({ kind, x, sub }) => {
+      const done = sentToday.has(`birthday:${kind}:${x.id}:${today()}`);
+      const btn = label !== "आज" ? ""
+        : done ? '<span class="badge">शुभकामना गई ✓</span>'
+        : smsMobileOf(x)
+          ? `<button class="btn small ghost" onclick="smsBirthday('${kind}','${x.id}')">🎂 शुभकामना भेजिए</button>`
+          : '<span class="badge off">नंबर नहीं है</span>';
+      return `<div class="item"><div><div class="name">🎂 ${esc(x.name)}</div>
+      <div class="sub">${label} · ${esc(sub)}</div></div>${btn}</div>`;
+    }).join("");
   };
   $("dashBirthdays").innerHTML =
     (bday("आज", new Date()) + bday("कल", tom)) ||
@@ -9599,20 +9623,20 @@ async function makeParentLink({ studentId, memberId, familyId, teacherId, staffI
 }
 // Queue me SMS dalo; app me ho to turant SIM se bhej do.
 // build(linkUrl) -> poora message. Mobile na ho / auto band ho to kuch nahi.
-async function queueSms({ kind, student, member, familyId, teacher, staffPerson, mobile, month, dedupe, build }) {
+async function queueSms({ kind, student, member, familyId, teacher, staffPerson, mobile, month, dedupe, build, noLink }) {
   try {
     if (!smsReady || !smsAutoOn()) return null;
     const mob = smsMobileOf({ mobile }) || mobile;
     if (!mob || String(mob).replace(/\D/g, "").length !== 10) return null;
-    const link = await makeParentLink({
+    const link = noLink ? null : await makeParentLink({
       studentId: student?.id, memberId: member?.id, familyId,
       teacherId: teacher?.id, staffId: staffPerson?.id, month, label: kind });
-    if (!link) return null;
+    if (!noLink && !link) return null;
     const rec = { kind, student_id: student?.id || null,
       library_member_id: member?.id || null, family_id: familyId || null,
       teacher_id: teacher?.id || null, staff_id: staffPerson?.id || null,
-      parent_link_id: link.id, mobile: String(mob).replace(/\D/g, "").slice(-10),
-      message: build(link.url), month: month || null,
+      parent_link_id: link?.id || null, mobile: String(mob).replace(/\D/g, "").slice(-10),
+      message: build(link?.url || ""), month: month || null,
       dedupe_key: dedupe || null, created_by: me?.id || null };
     let { data, error } = await sb.from("sms_queue").insert(rec).select().single();
     if (error && !teacher && !staffPerson
@@ -9776,6 +9800,52 @@ async function smsSalaryPaid(row, payment, baki) {
           : `${row.x.name} की ${smsMonthLabel(payment.month)} salary ${smsRs(payment.amount)} दी गई है।`,
     ], link) });
 }
+// ---------- Janmdin shubhkamna SMS ----------
+// Naam jaisa likha hai waisa hi jayega; baaki shisht Devanagari.
+function birthdaySmsText(name) {
+  return `प्रिय ${name}, आपको जन्मदिन की हार्दिक शुभकामनाएँ! आपका आने वाला वर्ष सुख, स्वास्थ्य और सफलता से भरा रहे।\nसादर: तथागत PSC Academy`;
+}
+async function queueBirthdaySms(kind, x) {
+  if (!x || !smsMobileOf(x)) return null;
+  return queueSms({ kind: "birthday", noLink: true,
+    student: kind === "student" ? x : null,
+    teacher: kind === "teacher" ? x : null,
+    staffPerson: kind === "staff" ? x : null,
+    mobile: smsMobileOf(x), month: thisMonth(),
+    dedupe: `birthday:${kind}:${x.id}:${today()}`,
+    build: () => birthdaySmsText(x.name) });
+}
+function todaysBirthdays() {
+  const md = today().slice(5);
+  const pick = (list, kind) => list
+    .filter(x => x.active && !x.deleted_at && x.dob && x.dob.slice(5) === md)
+    .map(x => ({ kind, x }));
+  return [...pick(students, "student"), ...pick(teachers, "teacher"),
+          ...pick(staff, "staff")];
+}
+// App/website khulne par aaj ke janmdin SMS apne aap banein;
+// dedupe se ek din me dobara nahi jayenge. Sirf Admin/Principal
+// ke kholne par, kyunki SIM unhi ke phone ka hai.
+let birthdayCheckedOn = "";
+async function checkBirthdaySms() {
+  if (!isAdmin() || birthdayCheckedOn === today()) return;
+  birthdayCheckedOn = today();
+  for (const b of todaysBirthdays()) await queueBirthdaySms(b.kind, b.x);
+}
+window.smsBirthday = async (kind, id) => {
+  const list = kind === "student" ? students
+    : kind === "teacher" ? teachers : staff;
+  const x = list.find(v => v.id === id); if (!x) return;
+  if (!smsMobileOf(x))
+    return toast(x.name + " का मोबाइल नंबर नहीं है — पहले नंबर डालिए।");
+  const row = await queueBirthdaySms(kind, x);
+  toast(row ? (row.status === "sent"
+      ? "जन्मदिन का संदेश चला गया 🎂"
+      : "जन्मदिन का संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए")
+    : smsReady ? "आज का जन्मदिन संदेश पहले से गया है या स्वतः संदेश बंद है।"
+               : "संदेश अभी चालू नहीं है।");
+  renderDashboard();
+};
 // ---------- Reminder (button se, ek-ek ya sabko) ----------
 window.smsFeeReminder = async (sid, month) => {
   const s = students.find(x => x.id === sid); if (!s) return;
@@ -9869,7 +9939,7 @@ const SMS_KIND_LABEL = { admission: "Admission", fees_paid: "Fees जमा",
   library_admission: "Library admission", library_paid: "Library fees जमा",
   library_partial: "Library fees partial", library_reminder: "Library reminder",
   salary_paid: "Salary दी", salary_partial: "Salary partial दी",
-  advance_paid: "Advance दिया" };
+  advance_paid: "Advance दिया", birthday: "जन्मदिन शुभकामना" };
 function smsWho(row) {
   return students.find(x => x.id === row.student_id)?.name
     || libMembers.find(x => x.id === row.library_member_id)?.name
