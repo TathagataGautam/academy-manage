@@ -1387,7 +1387,7 @@ const isMissingTable = e => !!e && (e.code === "PGRST205" || e.code === "42P01" 
   /schema cache|does not exist|Could not find the table/i.test(e.message || ""));
 const loadErrorNotice = (what, file, errMsg) => errMsg
   ? '<div class="notice">' + what + ' load नहीं हुआ — असली error: ' + esc(errMsg) + '</div>'
-  : '<div class="notice">' + what + ' चालू नहीं हुआ है — Supabase SQL Editor में ' + file + ' Run करना बाकी है।</div>';
+  : '<div class="notice">' + what + ' अभी चालू नहीं है।</div>';
 let timetable = [], timetableReady = false, timetableError = "";           // batch timetable
 let families = [], onlinePayments = [], portalReady = false; // family + online UPI payment
 let smsQueue = [], parentLinks = [], smsReady = false; // SIM SMS queue + parent slip link
@@ -1548,9 +1548,9 @@ const I18N = [
 ["Photo (अपने आप 20–30 KB में छोटी हो जाएगी)","Photo (auto-compressed to 20–30 KB)"],
 ["Photo हटाइए","Remove photo"],["Photo तैयार है","Photo ready"],
 ["Photo नहीं लगी: ","Photo could not be added: "],
-[" — schema_signup_photo.sql Run करना बाकी है।"," — schema_signup_photo.sql still needs to be run."],
+[" — यह हिस्सा अभी चालू नहीं है।"," — this part is not active yet."],
 ["Photo save हो गई","Photo saved"],
-["नया login (email/password) Supabase Authentication में बनता है; वहाँ user बनाकर profile बनने के बाद यहाँ उसका role चुनिए।","A new Teacher/Staff signs up themselves from the login screen (with their own password) — their profile shows here as Pending; choose their role, tick batches, activate and Save, only then can they log in."],
+["नया login Teacher/Staff स्वयं login screen पर उसी email से password बनाकर बनाएगा; यहाँ उसका role चुनिए।","A new Teacher/Staff signs up themselves from the login screen (with their own password) — their profile shows here as Pending; choose their role, tick batches, activate and Save, only then can they log in."],
 ["Teacher/Staff को पहले आप email के साथ add करते हैं — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को आपने add नहीं किया, वह यहाँ Pending दिखेगा — चाहें तो add करके जोड़ दीजिए, या हटा दीजिए।","You add Teacher/Staff first with their email — that is the real entry. They create their password on the login screen with the same email and get linked automatically. An email you have not added shows here as Pending — add and link it, or remove it."],
 // Dashboard
 ["Fees collection — पिछले 6 महीने","Fees collection — last 6 months"],
@@ -1619,7 +1619,7 @@ const I18N = [
 ["सब हाज़िर","All present"],["लग चुकी ✓","Marked ✓"],["बाकी है","Pending"],
 ["इस batch में कोई Active student नहीं है।","No active student in this batch."],
 ["आपको किसी batch की attendance का right नहीं मिला है — Admin से कहिए कि User / Rights में आपके batch tick करें।","You have not been given attendance rights for any batch — ask the Admin to tick your batches in User / Rights."],
-["Batch-wise attendance rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक सिर्फ़ Admin/Principal attendance लगा सकते हैं।","Batch-wise attendance rights are not active yet — schema_attendance_rights.sql still needs to be run in the Supabase SQL Editor. Until then only the Admin/Principal can mark attendance."],
+["Batch-wise attendance rights अभी चालू नहीं हैं। तब तक सिर्फ़ Admin/Principal attendance लगा सकते हैं।","Batch-wise attendance rights are not active yet. Until then only the Admin/Principal can mark attendance."],
 ["कोई batch नहीं है — पहले batch बनाइए।","There is no batch — create a batch first."],
 ["batch की attendance लग चुकी","batches marked"],["student हाज़िर चुने हैं","students marked present"],
 ["Attendance save हो गई","Attendance saved"],
@@ -1656,7 +1656,7 @@ const I18N = [
 ["किताब (जो उपलब्ध है)","Book (available)"],["देने की तारीख़","Issue date"],
 ["वापस की तारीख़","Return date"],["किताब दे दीजिए","Issue the book"],
 ["⚠️ देर से वापस (overdue)","⚠️ Overdue books"],["बाहर गई किताबें","Books issued out"],
-["Library की तालिकाएँ अभी database में नहीं बनी हैं — Supabase SQL Editor में schema_library.sql चलाना होगा। बाकी system चलता रहेगा।","The library tables are not in the database yet — run schema_library.sql in the Supabase SQL Editor. The rest of the system will keep working."],
+["Library का यह हिस्सा अभी चालू नहीं है। बाकी system चलता रहेगा।","This part of the library is not active yet. The rest of the system will keep working."],
 ["कुल seat","Total seats"],["भरी seat","Occupied seats"],["खाली seat","Free seats"],
 ["Active member","Active members"],["महीने की fees","Monthly fees"],
 ["Library समय","Library timings"],["सुबह 6 – रात 1","6 AM – 1 AM"],
@@ -1729,8 +1729,8 @@ const I18N = [
 ["नया session शुरू करने पर पुराना session बंद हो जाएगा, उसका हिसाब वैसा ही रहेगा। नई entry नए session में जाएगी।","Starting a new session will close the old one; its accounts will stay as they are. New entries will go into the new session."],
 ["Session का नाम","Session name"],["जैसे 2027-28","e.g. 2027-28"],
 ["ख़त्म तारीख़","End date"],["नया Session शुरू कीजिए","Start new session"],
-["⚠️ Hisab चालू नहीं हुआ है — Supabase SQL Editor में ","⚠️ Accounts are not active yet — in the Supabase SQL Editor, "],
-[" Run करना बाकी है।"," still needs to be run."],
+["⚠️ Hisab अभी चालू नहीं है।","⚠️ Accounts are not active yet."],
+["कृपया फिर प्रयास कीजिए।","Please try again."],
 ["चल रहा है","Running"],["कोई session नहीं","No session"],
 ["इस महीने income","Income this month"],["इस महीने ख़र्चा","Expenses this month"],
 ["बचत","Savings"],["ख़र्चा: ","Expenses: "],
@@ -1779,20 +1779,20 @@ const I18N = [
 ["🎓 Teaching Staff (Teacher)","🎓 Teaching Staff (Teachers)"],
 ["🧹 Non-Teaching Staff","🧹 Non-Teaching Staff"],
 ["दोनों की Attendance Save कीजिए","Save attendance for both"],
-["Teacher attendance की तालिका अभी database में नहीं बनी है — Supabase SQL Editor में schema_teacher_attendance.sql चलाना होगा। तब तक सिर्फ़ non-teaching staff की attendance save होगी।","The teacher attendance table is not in the database yet — run schema_teacher_attendance.sql in the Supabase SQL Editor. Until then only non-teaching staff attendance will save."],
+["Teacher attendance अभी चालू नहीं है। तब तक सिर्फ़ non-teaching staff की attendance save होगी।","Teacher attendance is not active yet. Until then only non-teaching staff attendance will save."],
 ["इस महीने हाज़िर ","Present this month: "],[" दिन"," days"],
 ["कोई Active teacher नहीं है।","No active teacher."],
 ["कोई Active non-teaching staff नहीं है।","No active non-teaching staff."],
 ["चुना हुआ: Teacher ","Selected: Teachers "],
 [" हाज़िर · Non-teaching staff "," present · Non-teaching staff "],
 [" हाज़िर (आधा दिन भी हाज़िर में गिना है; महीने के दिन में आधा दिन = 0.5)"," present (half day counts as present; in monthly days, half day = 0.5)"],
-["कोई Active teacher/staff नहीं है, या तालिकाएँ अभी नहीं बनी हैं।","There is no active teacher/staff, or the tables are not created yet."],
+["कोई Active teacher/staff नहीं है।","There is no active teacher/staff."],
 ["Teacher attendance नहीं हुई: ","Teacher attendance failed: "],
 ["Teacher attendance save हो गई, staff की नहीं हुई: ","Teacher attendance saved, but staff attendance failed: "],
 ["Staff attendance save: ","Staff attendance saved: "],
 ["दोनों की attendance save हो गई","Attendance saved for both"],
 // Teachers / staff / batches
-["+ नया Teacher","+ New Teacher"],["Login email (Supabase Auth में बनाया हुआ)","Login email (created in Supabase Auth)"],
+["+ नया Teacher","+ New Teacher"],["Login email","Login email"],
 ["कौन-से batch पढ़ाता है","Which batches they teach"],
 ["कोई batch नहीं","No batch"],["कोई teacher नहीं है।","No teacher yet."],
 ["Teacher बदला: ","Teacher updated: "],["Teacher जोड़ा: ","Teacher added: "],
@@ -1807,7 +1807,7 @@ const I18N = [
 ["चपरासी (Peon)","Peon"],["सफ़ाई कर्मचारी","Cleaning staff"],["अन्य","Other"],
 ["जैसे चपरासी, सफ़ाई, Clerk…","e.g. Peon, Cleaning, Clerk…"],
 ["जुड़ने की तारीख़","Joining date"],
-["Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए, Supabase Auth में बनाया हुआ)","Login email (only for staff like Clerk/Librarian, created in Supabase Auth)"],
+["Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए)","Login email (only for staff like Clerk/Librarian)"],
 ["महीने की salary (₹) — यह सिर्फ़ Admin को दिखेगी","Monthly salary (₹) — visible only to the Admin"],
 ["Salary / Advance दीजिए","Pay salary / advance"],
 ["यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं।","This section is visible only to the Admin, not even the Principal."],
@@ -1816,7 +1816,7 @@ const I18N = [
 ["Payment Save कीजिए","Save payment"],
 ["इस महीने salary का हिसाब","Salary account this month"],
 ["हाल की salary / advance","Recent salary / advance"],
-["Staff की तालिकाएँ अभी database में नहीं बनी हैं — Supabase SQL Editor में schema_staff.sql चलाना होगा। बाकी system चलता रहेगा।","The staff tables are not in the database yet — run schema_staff.sql in the Supabase SQL Editor. The rest of the system will keep working."],
+["Staff का यह हिस्सा अभी चालू नहीं है। बाकी system चलता रहेगा।","This part for staff is not active yet. The rest of the system will keep working."],
 ["जुड़ा ","Joined "],["कोई staff नहीं मिला।","No staff found."],
 ["Staff बदला: ","Staff updated: "],["Staff जोड़ा: ","Staff added: "],
 ["Staff save हो गया, salary नहीं: ","Staff saved, but salary was not: "],
@@ -1843,8 +1843,8 @@ const I18N = [
 ["Batch चालू","Batch started"],["Batch बंद","Batch closed"],
 // Users / rights
 ["👑 User / Rights — सिर्फ़ Admin","👑 User / Rights — Admin only"],
-["Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दीजिए, और login Active/Inactive कीजिए। नया login (email/password) Supabase Authentication में बनता है; वहाँ user बनाकर profile बनने के बाद यहाँ उसका role चुनिए। अपना role/active यहाँ से नहीं बदलेगा, ताकि आप स्वयं lock न हो जाएँ। Teacher/Staff के नीचे batch tick कीजिए — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हैं। Admin और Principal को सब batch अपने आप मिलते हैं।","The Admin is at the top — from here, give anyone the rights of Principal, Admin, Teacher or Staff, and activate/deactivate logins. A new login (email/password) is created in Supabase Authentication; after creating the user and profile there, choose their role here. Your own role/active status will not change from here, so you cannot lock yourself out. Tick batches under a Teacher/Staff member — they can see and mark student attendance only for ticked batches. One teacher can be given several batches. The Admin and Principal get all batches automatically."],
-["Batch rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक batch tick save नहीं होंगे।","Batch rights are not active yet — schema_attendance_rights.sql still needs to be run in the Supabase SQL Editor. Until then batch ticks will not save."],
+["Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दीजिए, और login Active/Inactive कीजिए। नया login Teacher/Staff स्वयं login screen पर उसी email से password बनाकर बनाएगा; यहाँ उसका role चुनिए। अपना role/active यहाँ से नहीं बदलेगा, ताकि आप स्वयं lock न हो जाएँ। Teacher/Staff के नीचे batch tick कीजिए — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हैं। Admin और Principal को सब batch अपने आप मिलते हैं।","The Admin is at the top — from here, give anyone the rights of Principal, Admin, Teacher or Staff, and activate/deactivate logins. A new Teacher/Staff creates their own password on the login screen with the same email; choose their role here. Your own role/active status will not change from here, so you cannot lock yourself out. Tick batches under a Teacher/Staff member — they can see and mark student attendance only for ticked batches. One teacher can be given several batches. The Admin and Principal get all batches automatically."],
+["Batch rights अभी चालू नहीं हैं। तब तक batch tick save नहीं होंगे।","Batch rights are not active yet. Until then batch ticks will not save."],
 ["आप स्वयं","You"],["अपना role/active यहाँ से नहीं बदलेगा","Your own role/active status will not change from here"],
 ["role चुनिए, Active/Inactive कीजिए, फिर Save","Choose the role, set Active/Inactive, then Save"],
 ["सब batch (अपने आप)","All batches (automatic)"],
@@ -1908,8 +1908,8 @@ const I18N = [
 ["Admission, Registration, Books, Notes, Test Series, Fine, Other — सब batch के लिए या किसी एक batch के लिए रकम तय कीजिए। Fees जमा करते समय ये अपने आप आएँगे, वहाँ बदल भी सकते हैं। जो head इस महीने नहीं लेना, जमा करते समय 0 कर दीजिए।","Set amounts for Admission, Registration, Books, Notes, Test Series, Fine and Other — for all batches or one batch. They will come automatically when collecting fees, and can be changed there. Set a head to 0 while collecting if it is not to be taken this month."],
 ["किसके लिए","For whom"],["सब batch के लिए","For all batches"],
 ["Fee Heads Save कीजिए","Save fee heads"],
-["Fee Heads चालू नहीं हुए हैं — Supabase SQL Editor में schema_eskooly_gaps.sql Run करना बाकी है। तब तक heads जमा करते समय हाथ से भर सकते हैं।","Fee heads are not active yet — schema_eskooly_gaps.sql still has to be run in the Supabase SQL Editor. Until then, fill heads by hand while collecting."],
-["पहले Supabase SQL Editor में schema_eskooly_gaps.sql Run कीजिए।","First run schema_eskooly_gaps.sql in the Supabase SQL Editor."],
+["Fee Heads अभी चालू नहीं हैं। तब तक heads जमा करते समय हाथ से भर सकते हैं।","Fee heads are not active yet. Until then, fill heads by hand while collecting."],
+["यह हिस्सा अभी चालू नहीं है।","This part is not active yet."],
 ["Fee Heads save हो गए","Fee heads saved"],["Fee head तय: ","Fee head set: "],
 ["Fee Heads — जो इस महीने नहीं लेना, 0 कर दीजिए","Fee heads — set 0 for a head not to be taken this month"],
 ["पिछला बाकी (Previous Balance) ₹","Previous balance ₹"],["पिछला बाकी ₹","Previous balance ₹"],
@@ -1981,9 +1981,9 @@ const I18N = [
 [" को Alumni (pass-out) बनाऊँ? Record सुरक्षित रहेगा, fees/attendance list में नहीं आएगा।", " — mark as alumni (pass-out)? The record stays safe and will not appear in fees/attendance lists."],
 ["Alumni बना: ", "Marked alumni: "],
 ["Alumni बन गया 🎓", "Marked as alumni 🎓"],
-["Alumni बन गया — left_reason के लिए schema_pro_features.sql Run करना बाकी है।", "Marked alumni — run schema_pro_features.sql for the left reason."],
+["Alumni बन गया।", "Marked as alumni."],
 ["Teacher वापस आया (Inactive): ", "Teacher restored (inactive): "],
-["यह हिस्सा चालू नहीं हुआ है — Supabase SQL Editor में schema_pro_features.sql Run करना बाकी है। बाकी system चलता रहेगा।", "This part is not switched on yet — run schema_pro_features.sql in the Supabase SQL Editor. The rest of the system keeps working."],
+["यह हिस्सा अभी चालू नहीं है। बाकी system चलता रहेगा।", "This part is not active yet. The rest of the system keeps working."],
 ["📞 Admission Enquiry", "📞 Admission Enquiry"],
 ["Batch / Course", "Batch / Course"],
 ["Follow-up तारीख़", "Follow-up date"],
@@ -2134,7 +2134,7 @@ const I18N = [
 ["Advance बाकी सिर्फ़ ₹", "Advance balance is only ₹"],
 [" है — कटौती उससे ज़्यादा नहीं हो सकती।", " — recovery cannot be more than that."],
 ["Advance ledger नहीं बना: ", "Advance ledger was not created: "],
-["Teacher ki salary ke liye pehle Supabase SQL Editor me schema_staff_plus.sql Run karo।", "For teacher salary, first run schema_staff_plus.sql in the Supabase SQL Editor."],
+["Teacher salary का यह हिस्सा अभी चालू नहीं है।", "This part for teacher salary is not active yet."],
 ["महीने की salary (Base): ₹", "Monthly salary (Base): ₹"],["इस बार की रकम: ₹", "Amount this time: ₹"],
 ["ग़ैरहाज़िरी की कटौती: ₹", "Absent deduction: ₹"],["Advance कटौती: ₹", "Advance recovery: ₹"],
 ["Advance बाकी: ₹", "Advance balance: ₹"],["हर महीने कटेगा: ₹", "Monthly recovery: ₹"],
@@ -2171,11 +2171,11 @@ const I18N = [
 ["Logo नहीं लगा: ", "Logo failed: "],
 ["अभी कोई logo upload नहीं है — तय (पुराना) logo लग रहा है।", "No logo uploaded yet — the built-in logo is being used."],
 ["Logo upload किया हुआ है — हर जगह यही लगेगा।", "A logo is uploaded — it will be used everywhere."],
-["Logo चालू करने के लिए Supabase SQL Editor में schema_logo.sql Run करना बाकी है। तब तक तय (पुराना) logo लगेगा।", "schema_logo.sql still has to be run in the Supabase SQL Editor to enable the logo. Until then the built-in logo will be used."],
+["Logo बदलने का यह हिस्सा अभी चालू नहीं है। तब तक तय (पुराना) logo लगेगा।", "Changing the logo is not active yet. Until then the built-in logo will be used."],
 ["Academy logo बदला", "Academy logo changed"],
 ["Academy logo हटाया", "Academy logo removed"],
 ["Upload किया logo हटाऊँ? फिर तय (पुराना) logo लगेगा।", "Remove the uploaded logo? The built-in logo will be used."],
-["Logo save नहीं हुआ — पहले Supabase SQL Editor में schema_logo.sql Run कीजिए।", "Logo could not be saved — first run schema_logo.sql in the Supabase SQL Editor."],
+["Logo save नहीं हुआ। कृपया फिर प्रयास कीजिए।", "The logo could not be saved. Please try again."],
 ["कुल fees", "Total fees"],["बाकी Due", "Balance due"],
 ["Fees पूरी जमा है", "Fees fully paid"],["पहले जमा", "Paid earlier"],
 ["कुल देना है", "Total payable"],["पहले दी", "Paid earlier"],
@@ -2213,7 +2213,7 @@ const I18N = [
 ["Band होने की date आज से आगे नहीं हो सकती।", "The stopped-from date cannot be in the future."],
 ["फिर शुरू होने की date band होने की date के बाद की होनी चाहिए।", "The restart date must be after the stopped-from date."],
 ["इस समय का gap पहले से record है — date जाँचो।", "A gap is already recorded for this period — check the dates."],
-["Gap record चालू नहीं हुआ है — Supabase SQL Editor में schema_student_gap.sql Run करना बाकी है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।", "Gap records are not active yet — schema_student_gap.sql still needs to be run in the Supabase SQL Editor. Until then inactive/active works the old way and stopped-period fees must be checked by hand."],
+["Gap record अभी चालू नहीं है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।", "Gap records are not active yet. Until then inactive/active works the old way and stopped-period fees must be checked by hand."],
 ["Gap (बीच में band)", "Gap (stopped in between)"],
 ["अभी band है", "Currently stopped"],
 ["फिर शुरू हुआ", "Restarted"],
@@ -2258,7 +2258,7 @@ const I18N = [
 ["नया batch अभी वाले batch से अलग होना चाहिए।", "The new batch must be different from the current batch."],
 ["Batch बदलने की date लिखिए।", "Enter the batch change date."],
 ["इस date पर batch बदलने का record पहले से है — date जाँचो।", "A batch change is already recorded on this date — check the date."],
-["Batch-change record चालू नहीं हुआ है — Supabase SQL Editor में schema_batch_change.sql Run करना बाकी है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।", "Batch-change records are not active yet — schema_batch_change.sql still needs to be run in the Supabase SQL Editor. Until then only the batch will change; history and the fees month must be checked by hand."],
+["Batch-change record अभी चालू नहीं है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।", "Batch-change records are not active yet. Until then only the batch will change; history and the fees month must be checked by hand."],
 ["Batch बदलने के लिए student list या profile में \"Batch बदलिए\" button use कीजिए — वहाँ date और fees कब से लगेगी, यह भी तय होगा।", "To change the batch, use the \"Change batch\" button in the student list or profile — there you also decide the date and from when fees apply."],
 ["यह batch-change record हटाऊँ? Fees और attendance का हिसाब फिर पुराने तरीके से होगा।", "Delete this batch-change record? Fees and attendance will be calculated the old way again."],
 ["Batch-change record हट गया", "Batch-change record deleted"],
@@ -2394,7 +2394,7 @@ const I18N = [
 ["सही UPI ID डालिए (जैसे naam@bank) या खाली छोड़कर online payment बंद रखिए।","Enter a valid UPI ID (like name@bank) or leave it empty to keep online payment off."],
 ["UPI save हो गया — portal में online payment दिखेगा","UPI saved — online payment will show in the portal"],
 ["UPI सिर्फ़ Admin बदल सकता है।","Only the Admin can change the UPI."],
-["Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।","Portal / Family / Online payment is not switched on yet — schema_portal_family_payment.sql still needs to be run in the Supabase SQL Editor. The rest of the system will keep working."],
+["Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।","Portal / Family / Online payment is not active yet. The rest of the system will keep working."],
 ["🎒 Student / Parent Portal","🎒 Student / Parent Portal"],
 ["Student / Parent Portal","Student / Parent Portal"],
 ["यहाँ सिर्फ़ आपके बच्चे की जानकारी दिखेगी — attendance, fees, test result, timetable, notice और library seat।","Only your child's information is shown here — attendance, fees, test results, timetable, notices and library seat."],
@@ -2450,9 +2450,9 @@ const I18N = [
 ["📄 Admission Letter — Terms & Conditions","📄 Admission Letter — Terms & Conditions"],
 ["Student के admission letter में इन्हीं terms के साथ उसकी महीने की fees (batch fees − छूट = देना है) भी साफ़ दिखेगी। एक line में एक term लिखिए — बदलकर Save कर दीजिए, save रहेगा।","The student's admission letter will show these terms along with the monthly fees (batch fees − discount = payable). Write one term per line — change and Save, it will stay saved."],
 ["Admission Terms Save कीजिए","Save admission terms"],
-["Admission terms save करने के लिए Supabase SQL Editor में schema_admission_terms.sql Run करना बाकी है। तब तक default terms से admission letter बनेगा।","Run schema_admission_terms.sql in the Supabase SQL Editor to save admission terms. Until then the admission letter will use the default terms."],
+["Admission terms बदलने का यह हिस्सा अभी चालू नहीं है। तब तक default terms से admission letter बनेगा।","Changing admission terms is not active yet. Until then the admission letter will use the default terms."],
 ["Admission terms सिर्फ़ Admin बदल सकता है।","Only Admin can change admission terms."],
-["Admission terms save नहीं हुए — पहले Supabase SQL Editor में schema_admission_terms.sql Run कीजिए।","Admission terms were not saved — first run schema_admission_terms.sql in the Supabase SQL Editor."],
+["Admission terms save नहीं हुए। कृपया फिर प्रयास कीजिए।","Admission terms were not saved. Please try again."],
 ["Admission terms save हो गए — अब हर admission letter इन्हीं terms से बनेगा","Admission terms saved — every admission letter will now use these terms"],
 ["Fees का हिसाब","Fees calculation"],
 ["बीच महीने में admission हुआ","Joined mid-month"],
@@ -2476,7 +2476,7 @@ const I18N = [
 ["हर SMS के साथ नया link बनता है। कोई link ग़लत हाथ में चला जाए तो यहाँ से बंद कर दीजिए — फिर वह link नहीं खुलेगा।","Every SMS creates a new link. If a link reaches the wrong hands, close it here — it will not open after that."],
 ["📩 सबको SMS reminder भेजिए","📩 Send SMS reminder to all"],
 ["📩 SMS reminder","📩 SMS reminder"],
-["SMS / Parent link चालू नहीं हुआ है — Supabase SQL Editor में schema_sms_parent_link.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा, SMS नहीं जाएगा।","SMS / parent link is not on yet — run schema_sms_parent_link.sql in the Supabase SQL Editor. Until then the rest of the system keeps working, SMS will not go."],
+["SMS / Parent link अभी चालू नहीं है। तब तक बाकी system चलता रहेगा, SMS नहीं जाएगा।","SMS / parent link is not active yet. Until then the rest of the system keeps working, SMS will not go."],
 ["📱 App में हो — SMS इस phone के SIM से अपने आप जाएगा","📱 You are in the app — SMS will go automatically from this phone's SIM"],
 ["🌐 Website पर हो — SMS pending रहेगा, app खोलते ही SIM से जाएगा, या नीचे one-tap भेजिए","🌐 You are on the website — SMS stays pending, goes from the SIM when you open the app, or send one-tap below"],
 ["कोई SMS बाकी नहीं है।","No SMS pending."],
@@ -2518,7 +2518,15 @@ const I18N = [
 ["ग़ैरहाज़िर","absent"],
 ["छुट्टी","leave"],
 ["जानकारी नहीं मिली। Academy से संपर्क करें: 89594 83233","Information not found. Contact the academy: 89594 83233"],
-["Link नहीं खुला। Academy से संपर्क करें: 89594 83233","The link did not open. Contact the academy: 89594 83233"],
+["Link नहीं खुला। Academy से संपर्क करें: 89594 83233","The link did not open. Contact the academy: 89594 83233"],["Teacher salary, advance और library rights का यह हिस्सा अभी चालू नहीं है। तब तक non-teaching staff की पुरानी salary चलेगी।","Teacher salary, advance and library rights are not active yet. Until then the old salary for non-teaching staff will continue."],
+["Record save हो गया, पर bank/ID/emergency की जानकारी अभी save नहीं हुई।","The record is saved, but the bank/ID/emergency information is not saved yet."],
+["Teacher save हो गया, पर नई जानकारी अभी save नहीं हुई।","The teacher is saved, but the new information is not saved yet."],
+["Staff save हो गया, पर नई जानकारी अभी save नहीं हुई।","The staff member is saved, but the new information is not saved yet."],
+["Terms बदलने का यह हिस्सा अभी चालू नहीं है। तब तक default terms से letter बनेगा।","Changing the terms is not active yet. Until then the letter will use the default terms."],
+["Terms save नहीं हुए। कृपया फिर प्रयास कीजिए।","The terms were not saved. Please try again."],
+["Library attendance अभी चालू नहीं है।","Library attendance is not active yet."],
+["Library rights अभी चालू नहीं हैं। तब तक Library tick save नहीं होंगे।","Library rights are not active yet. Until then library ticks will not save."],
+["SMS अभी चालू नहीं है।","SMS is not active yet."],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2843,7 +2851,7 @@ async function applyPhotoAfterSave(prefix, table, kind, record) {
     }
   } catch (e) {
     return { record, photoErr: "Photo नहीं लगी: " + e.message +
-      " — schema_signup_photo.sql Run करना बाकी है।" };
+      " — यह हिस्सा अभी चालू नहीं है।" };
   }
   return { record, photoErr: "" };
 }
@@ -3407,7 +3415,7 @@ function applyAcademyLogo() {
     : "अभी कोई logo upload नहीं है — तय (पुराना) logo लग रहा है।";
   const notice = $("logoNotice");
   if (notice) notice.innerHTML = academyLogoErr
-    ? '<div class="notice">Logo चालू करने के लिए Supabase SQL Editor में schema_logo.sql Run करना बाकी है। तब तक तय (पुराना) logo लगेगा।</div>' : "";
+    ? '<div class="notice">Logo बदलने का यह हिस्सा अभी चालू नहीं है। तब तक तय (पुराना) logo लगेगा।</div>' : "";
 }
 async function loadAcademyLogo() {
   try {
@@ -3500,7 +3508,7 @@ if ($("logoSave")) $("logoSave").onclick = async () => {
     toast("Logo save हो गया — अब हर जगह यही logo लगेगा", true);
   } catch (e) {
     $("logoSave").disabled = false;
-    $("logoErr").textContent = "Logo save नहीं हुआ — पहले Supabase SQL Editor में schema_logo.sql Run कीजिए। (" + e.message + ")";
+    $("logoErr").textContent = "Logo save नहीं हुआ। कृपया फिर प्रयास कीजिए। (" + e.message + ")";
   }
 };
 if ($("logoRemove")) $("logoRemove").onclick = async () => {
@@ -3511,7 +3519,7 @@ if ($("logoRemove")) $("logoRemove").onclick = async () => {
   const oldPath = academyLogoPath;
   const { error } = await sb.from("app_settings").delete().eq("key", "academy_logo");
   if (error) return $("logoErr").textContent =
-    "Logo save नहीं हुआ — पहले Supabase SQL Editor में schema_logo.sql Run कीजिए। (" + error.message + ")";
+    "Logo save नहीं हुआ। कृपया फिर प्रयास कीजिए। (" + error.message + ")";
   await sb.storage.from("photos").remove([oldPath]);
   academyLogoPath = null;
   if (academyLogoUrl) { URL.revokeObjectURL(academyLogoUrl); academyLogoUrl = ""; }
@@ -3889,7 +3897,7 @@ function gapHistoryHtml(s) {
     ${s.admission_date ? profRow("Admission तारीख़", esc(s.admission_date)) : ""}
     ${lastRejoin ? profRow("फिर शुरू हुआ", esc(lastRejoin.to_date)) : ""}
     ${gaps.length ? rows : '<p class="muted">कोई gap नहीं है — student लगातार आ रहा है।</p>'}
-    ${gapsReady ? "" : '<div class="notice">Gap record चालू नहीं हुआ है — Supabase SQL Editor में schema_student_gap.sql Run करना बाकी है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।</div>'}
+    ${gapsReady ? "" : '<div class="notice">Gap record अभी चालू नहीं है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।</div>'}
   </div>`;
 }
 function batchHistoryHtml(s) {
@@ -3899,7 +3907,7 @@ function batchHistoryHtml(s) {
         <button class="btn small danger" onclick="deleteBatchChange('${c.id}')">हटाइए</button></span>` : ""}</div>`).join("");
   return `<div class="prof-sec"><h3>Batch बदलने की history</h3>
     ${ch.length ? rows : '<p class="muted">कोई batch नहीं बदला है — student शुरू से इसी batch में है।</p>'}
-    ${batchChangeReady ? "" : '<div class="notice">Batch-change record चालू नहीं हुआ है — Supabase SQL Editor में schema_batch_change.sql Run करना बाकी है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।</div>'}
+    ${batchChangeReady ? "" : '<div class="notice">Batch-change record अभी चालू नहीं है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।</div>'}
   </div>`;
 }
 window.showStudentProfile = async id => {
@@ -4414,9 +4422,9 @@ async function refreshAllInner() {
     if (admTermsEl && document.activeElement !== admTermsEl)
       admTermsEl.value = admissionTermsText || DEFAULT_ADMISSION_TERMS;
     if ($("termsNotice")) $("termsNotice").innerHTML = staffPlusReady ? "" :
-      '<div class="notice">Terms save करने के लिए Supabase SQL Editor में schema_staff_plus.sql Run करना बाकी है। तब तक default terms से letter बनेगा।</div>';
+      '<div class="notice">Terms बदलने का यह हिस्सा अभी चालू नहीं है। तब तक default terms से letter बनेगा।</div>';
     if ($("admTermsNotice")) $("admTermsNotice").innerHTML = staffPlusReady ? "" :
-      '<div class="notice">Admission terms save करने के लिए Supabase SQL Editor में schema_admission_terms.sql Run करना बाकी है। तब तक default terms से admission letter बनेगा।</div>';
+      '<div class="notice">Admission terms बदलने का यह हिस्सा अभी चालू नहीं है। तब तक default terms से admission letter बनेगा।</div>';
   }
   if (isSuperAdmin()) {
     const pr = await sb.from("profiles").select("*").order("name");
@@ -4496,7 +4504,7 @@ async function refreshAllInner() {
     if ($("academyUpiName") && document.activeElement !== $("academyUpiName"))
       $("academyUpiName").value = academyUpiName;
     if ($("upiNotice")) $("upiNotice").innerHTML = portalReady ? "" :
-      '<div class="notice">Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।</div>';
+      '<div class="notice">Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।</div>';
   }
   { // SMS queue + parent link (migration na chala ho to notice, app tootta nahi)
     const [sq, pl] = await Promise.all([
@@ -5088,7 +5096,7 @@ $("stuSave").onclick = async () => {
     (id ? "Student बदला: " : "Student जोड़ा: ") + name, before, after);
   await refreshAll();
   toast(stuPhoto.photoErr || (portalStripped
-    ? "Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।"
+    ? "Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।"
     : "Student save हो गया"), !stuPhoto.photoErr && !portalStripped);
   if (!id) { // naya admission: parent ko SMS + letter turant print/share
     await smsAdmission(after);
@@ -5110,7 +5118,7 @@ window.toggleStudent = async id => {
     await logAction("update", "students", id,
       s.name + (after.active ? " Active हुआ" : " Inactive हुआ"), s, after);
     await refreshAll();
-    toast("Gap record चालू नहीं हुआ है — Supabase SQL Editor में schema_student_gap.sql Run करना बाकी है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।");
+    toast("Gap record अभी चालू नहीं है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।");
     return;
   }
   openGapModal(id, s.active ? "inactive" : "rejoin");
@@ -5337,7 +5345,7 @@ function batchChangePreview() {
         (feeFrom > date.slice(0, 7)
           ? `, ${esc(date.slice(0, 7))} महीने में पुराने batch की fees ₹${oldFee.toLocaleString("en-IN")} ही लगेगी।`
           : ` (पुराने batch की fees ₹${oldFee.toLocaleString("en-IN")} थी)।`)) +
-    (batchChangeReady ? "" : '<br>Batch-change record चालू नहीं हुआ है — Supabase SQL Editor में schema_batch_change.sql Run करना बाकी है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।');
+    (batchChangeReady ? "" : '<br>Batch-change record अभी चालू नहीं है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।');
   box.classList.remove("hidden");
 }
 $("bcSave").onclick = async () => {
@@ -5378,7 +5386,7 @@ $("bcSave").onclick = async () => {
   closeBatchChange();
   await refreshAll();
   toast(batchChangeReady ? "Batch बदल गया" :
-    "Batch-change record चालू नहीं हुआ है — Supabase SQL Editor में schema_batch_change.sql Run करना बाकी है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।", true);
+    "Batch-change record अभी चालू नहीं है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।", true);
   if (currentProfile?.kind === "student" && currentProfile.id === s.id)
     showStudentProfile(s.id);
 };
@@ -5511,7 +5519,7 @@ async function renderAttendance() {
   const vis = visibleAttBatches();
   // Notice: migration baki / koi batch right nahi
   if (!isAdmin() && !rightsReady) {
-    $("attNotice").innerHTML = '<div class="notice">Batch-wise attendance rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक सिर्फ़ Admin/Principal attendance लगा सकते हैं।</div>';
+    $("attNotice").innerHTML = '<div class="notice">Batch-wise attendance rights अभी चालू नहीं हैं। तब तक सिर्फ़ Admin/Principal attendance लगा सकते हैं।</div>';
   } else if (!isAdmin() && !vis.length) {
     $("attNotice").innerHTML = '<div class="notice">आपको किसी batch की attendance का right नहीं मिला है — Admin से कहिए कि User / Rights में आपके batch tick करें।</div>';
   } else $("attNotice").innerHTML = "";
@@ -5660,7 +5668,7 @@ function renderHeadInputs() {
   const box = $("headInputs"); if (!box) return;
   $("feeHeadsCard").style.display = isAdmin() ? "" : "none";
   $("feeHeadsNotice").innerHTML = feeHeadsReady ? "" :
-    '<div class="notice">Fee Heads चालू नहीं हुए हैं — Supabase SQL Editor में schema_eskooly_gaps.sql Run करना बाकी है। तब तक heads जमा करते समय हाथ से भर सकते हैं।</div>';
+    '<div class="notice">Fee Heads अभी चालू नहीं हैं। तब तक heads जमा करते समय हाथ से भर सकते हैं।</div>';
   const batchId = $("headBatch").value || null;
   box.innerHTML = FEE_HEAD_NAMES.map(head => {
     const row = feeHeads.find(h => h.head === head && (h.batch_id || null) === batchId);
@@ -5671,7 +5679,7 @@ function renderHeadInputs() {
 $("headBatch").onchange = renderHeadInputs;
 $("headSave").onclick = async () => {
   if (!feeHeadsReady) return $("headErr").textContent =
-    "पहले Supabase SQL Editor में schema_eskooly_gaps.sql Run कीजिए।";
+    "यह हिस्सा अभी चालू नहीं है।";
   $("headErr").textContent = "";
   const batchId = $("headBatch").value || null;
   for (const inp of $("headInputs").querySelectorAll("input[data-head]")) {
@@ -6692,7 +6700,7 @@ async function empPrivateSave(prefix, table, keyCol, personId, name) {
     const { id_no, upi_id, bank_name, bank_account, bank_ifsc,
             emergency_name, emergency_mobile, ...oldRec } = rec;
     ({ data: after, error } = await sb.from(table).upsert(oldRec).select().single());
-    if (!error) return "Record save ho gaya, par bank/ID/emergency ke liye schema_staff_plus.sql Run karna baki hai।";
+    if (!error) return "Record save हो गया, पर bank/ID/emergency की जानकारी अभी save नहीं हुई।";
   }
   if (error) return "Record save ho gaya, salary/private jaankari nahi: " + error.message;
   await logAction(before ? "update" : "insert", table, personId,
@@ -6798,7 +6806,7 @@ $("teaSave").onclick = async () => {
   $("teaForm").classList.add("hidden");
   await refreshAll();
   toast(privErr || teaPhoto.photoErr
-    || (saved.stripped ? "Teacher save हो गया, par nayi jaankari ke liye schema_staff_plus.sql Run karna baki hai।" : "Teacher save हो गया"),
+    || (saved.stripped ? "Teacher save हो गया, पर नई जानकारी अभी save नहीं हुई।" : "Teacher save हो गया"),
     !(privErr || teaPhoto.photoErr || saved.stripped));
   if (!id) showJoiningLetter("teacher", after.id);   // naya teacher = joining letter turant
 };
@@ -6840,7 +6848,7 @@ const canMarkStaffAtt = () => isAdmin(); // staff attendance sirf Admin + Princi
 function renderStaff() {
   if (!me) return;
   $("staffNotice").innerHTML = staffReady ? "" :
-    '<p class="err">Staff की तालिकाएँ अभी database में नहीं बनी हैं — Supabase SQL Editor में schema_staff.sql चलाना होगा। बाकी system चलता रहेगा।</p>';
+    '<p class="err">Staff का यह हिस्सा अभी चालू नहीं है। बाकी system चलता रहेगा।</p>';
   const q = $("staffSearch").value.trim().toLowerCase();
   const list = staff.filter(x => x.active && !x.deleted_at).filter(x => !q || (x.name + " " + (x.post || "")).toLowerCase().includes(q));
   $("staffList").innerHTML = list.length ? list.map(x => `
@@ -6912,7 +6920,7 @@ $("staffSave").onclick = async () => {
   $("staffForm").classList.add("hidden");
   await refreshAll();
   toast(privErr || staffPhoto.photoErr
-    || (saved.stripped ? "Staff save हो गया, par nayi jaankari ke liye schema_staff_plus.sql Run karna baki hai।" : "Staff save हो गया"),
+    || (saved.stripped ? "Staff save हो गया, पर नई जानकारी अभी save नहीं हुई।" : "Staff save हो गया"),
     !(privErr || staffPhoto.photoErr || saved.stripped));
   if (!id) showJoiningLetter("staff", after.id);   // naya staff = joining letter turant
 };
@@ -6982,7 +6990,7 @@ async function renderCombinedAttendance() {
   ]);
   teacherAttReady = !teaDay.error;
   $("combAttNotice").innerHTML = teacherAttReady ? "" :
-    '<p class="err">Teacher attendance की तालिका अभी database में नहीं बनी है — Supabase SQL Editor में schema_teacher_attendance.sql चलाना होगा। तब तक सिर्फ़ non-teaching staff की attendance save होगी।</p>';
+    '<p class="err">Teacher attendance अभी चालू नहीं है। तब तक सिर्फ़ non-teaching staff की attendance save होगी।</p>';
 
   teacherAttState = {}; staffAttState = {};
   (teaDay.data || []).forEach(a => teacherAttState[a.teacher_id] = a.status);
@@ -7038,7 +7046,7 @@ $("combAttSave").onclick = async () => {
     ? Object.entries(staffAttState).map(([staff_id, status]) =>
         ({ staff_id, date, status, marked_by: me.id, deleted_at: null })) : [];
   if (!teaRows.length && !staffRows.length)
-    return $("combAttErr").textContent = "कोई Active teacher/staff नहीं है, या तालिकाएँ अभी नहीं बनी हैं।";
+    return $("combAttErr").textContent = "कोई Active teacher/staff नहीं है।";
 
   const [teaBefore, staffBefore] = await Promise.all([
     teaRows.length ? sb.from("teacher_attendance").select("*").eq("date", date) : Promise.resolve({ data: [] }),
@@ -7132,7 +7140,7 @@ function staffMonthRows(month) {
 function renderStaffPay() {
   if (!isSuperAdmin()) return;
   $("staffPlusNotice").innerHTML = staffPlusReady ? "" :
-    '<div class="notice">Teacher salary, advance ledger aur library rights ke liye Supabase SQL Editor me schema_staff_plus.sql Run karna baki hai। Tab tak non-teaching staff ki purani salary chalegi।</div>';
+    '<div class="notice">Teacher salary, advance और library rights का यह हिस्सा अभी चालू नहीं है। तब तक non-teaching staff की पुरानी salary चलेगी।</div>';
   refreshPicker("staffPayStaff");
   if ($("staffPayStaff").value) staffPayChanged();
   // Is mahine jinki salary baki hai (unpaid list) + sabka hisab
@@ -7337,7 +7345,7 @@ $("termsSave").onclick = async () => {
     .upsert({ key: "joining_terms", value, updated_at: new Date().toISOString() })
     .select().single();
   if (error) return $("termsErr").textContent =
-    "Terms save नहीं हुए — पहले Supabase SQL Editor में schema_staff_plus.sql Run कीजिए। (" + error.message + ")";
+    "Terms save नहीं हुए। कृपया फिर प्रयास कीजिए। (" + error.message + ")";
   joiningTermsText = value;
   await logAction("update", "app_settings", null,
     "Joining letter terms बदले", before, after);
@@ -7361,7 +7369,7 @@ $("admTermsSave").onclick = async () => {
     .upsert({ key: "admission_terms", value, updated_at: new Date().toISOString() })
     .select().single();
   if (error) return $("admTermsErr").textContent =
-    "Admission terms save नहीं हुए — पहले Supabase SQL Editor में schema_admission_terms.sql Run कीजिए। (" + error.message + ")";
+    "Admission terms save नहीं हुए। कृपया फिर प्रयास कीजिए। (" + error.message + ")";
   admissionTermsText = value;
   await logAction("update", "app_settings", null,
     "Admission letter terms बदले", before, after);
@@ -7531,7 +7539,7 @@ $("staffPaySave").onclick = async () => {
     // migration baki: purane column se save (teacher ki salary tab tak nahi hogi)
     if (row.kind === "teacher")
       return $("staffPayErr").textContent =
-        "Teacher ki salary ke liye pehle Supabase SQL Editor me schema_staff_plus.sql Run karo।";
+        "Teacher salary का यह हिस्सा अभी चालू नहीं है।";
     const oldRec = { staff_id: row.x.id, month, type: rec.type, amount: amt,
       paid_on: paidOn, method, note, paid_by: me.id };
     ({ data: after, error } = await sb.from("staff_payments").insert(oldRec).select().single());
@@ -7774,7 +7782,7 @@ const bookAvailable = b => Math.max(b.copies - issuedCount(b.id), 0);
 function renderLibrary() {
   if (!me) return;
   $("libNotice").innerHTML = libReady ? "" :
-    '<p class="err">Library की तालिकाएँ अभी database में नहीं बनी हैं — Supabase SQL Editor में schema_library.sql चलाना होगा। बाकी system चलता रहेगा।</p>';
+    '<p class="err">Library का यह हिस्सा अभी चालू नहीं है। बाकी system चलता रहेगा।</p>';
   const active = libMembers.filter(m => m.active && !m.deleted_at);
   const occupied = active.filter(m => m.seat_no).length;
   const total = libSettings?.total_seats || null;
@@ -8092,7 +8100,7 @@ async function renderLibAttendance() {
     .eq("date", date).is("deleted_at", null);
   libAttReady = !error;
   $("libAttNotice").innerHTML = libAttReady ? "" :
-    '<div class="notice">Library attendance चालू नहीं हुई है — Supabase SQL Editor में schema_staff_plus.sql Run करना बाकी है।</div>';
+    '<div class="notice">Library attendance अभी चालू नहीं है।</div>';
   libAttState = {};
   (data || []).forEach(a => libAttState[a.member_id] = a.status);
   libAttMarked = (data || []).length > 0;
@@ -8149,9 +8157,9 @@ $("libAttSave").onclick = async () => {
 function renderUsers() {
   if (!me || !isSuperAdmin()) return;
   $("userBatchNotice").innerHTML = (rightsReady ? "" :
-    '<div class="notice">Batch rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_attendance_rights.sql Run करना बाकी है। तब तक batch tick save नहीं होंगे।</div>')
+    '<div class="notice">Batch rights अभी चालू नहीं हैं। तब तक batch tick save नहीं होंगे।</div>')
     + (staffPlusReady ? "" :
-    '<div class="notice">Library rights चालू नहीं हुए हैं — Supabase SQL Editor में schema_staff_plus.sql Run करना बाकी है। तब तक Library tick save नहीं होंगे।</div>');
+    '<div class="notice">Library rights अभी चालू नहीं हैं। तब तक Library tick save नहीं होंगे।</div>');
   const order = {admin:0, principal:1, teacher:2, staff:3, student:4};
   const list = profiles.filter(u => !u.rejected).sort((a,b) =>
     ((a.approved === false && !a.active) ? 0 : 1) - ((b.approved === false && !b.active) ? 0 : 1)
@@ -8357,7 +8365,7 @@ function renderHisab() {
   if (!isAdmin()) return;
   $("sessionAdminBox").classList.toggle("hidden", !isSuperAdmin());
   if (!hisabReady) {
-    $("hisabNotice").innerHTML = '<p class="muted">⚠️ Hisab चालू नहीं हुआ है — Supabase SQL Editor में <b>schema_hisab.sql</b> Run करना बाकी है।</p>';
+    $("hisabNotice").innerHTML = '<p class="muted">⚠️ Hisab अभी चालू नहीं है।</p>';
     return;
   }
   $("hisabNotice").innerHTML = "";
@@ -8694,7 +8702,7 @@ window.markAlumni = async id => {
   if (error && /left_/.test(error.message || "")) {
     ({ data: after, error } = await sb.from("students")
       .update({ active: false, updated_at: new Date().toISOString() }).eq("id", id).select().single());
-    if (!error) toast("Alumni बन गया — left_reason के लिए schema_pro_features.sql Run करना बाकी है।");
+    if (!error) toast("Alumni बन गया।");
   }
   if (error) return toast(error.message);
   let gap = null;
@@ -8712,7 +8720,7 @@ window.markAlumni = async id => {
 
 // ---------- Pro features: Enquiry / Leave / Payroll Heads / Notice / Visitor / Stock ----------
 const proNotice = tbl => proReady[tbl] ? "" :
-  '<div class="notice">यह हिस्सा चालू नहीं हुआ है — Supabase SQL Editor में schema_pro_features.sql Run करना बाकी है। बाकी system चलता रहेगा।</div>';
+  '<div class="notice">यह हिस्सा अभी चालू नहीं है। बाकी system चलता रहेगा।</div>';
 async function proSave(table, id, rec, desc, errEl, after) {
   let before = null, result, error;
   const lists = { enquiries, leave_requests: leaveRequests, payroll_heads: payrollHeads,
@@ -9083,7 +9091,7 @@ window.stockMove = async (id, type) => {
 // Online payment gateway nahi hai: parent UPI par pay karke UTR
 // bharta hai, Admin bank/UPI me paisa dekhkar confirm karta hai,
 // tabhi fees entry + receipt banti hai. Auto-confirm ka daava nahi.
-const PORTAL_NOTICE = '<div class="notice">Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।</div>';
+const PORTAL_NOTICE = '<div class="notice">Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।</div>';
 const familyName = id => (families.find(f => f.id === id) || {}).name || "Family";
 const familyStudents = fid => students
   .filter(s => s.family_id === fid && s.active && !s.deleted_at)
@@ -9147,7 +9155,7 @@ function familyProfileHtml(s) {
 // is student ko chune hue ki family me le aao (confirm karke).
 window.openFamilyLink = id => {
   const s = students.find(x => x.id === id); if (!s) return;
-  if (!portalReady) return toast("Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।");
+  if (!portalReady) return toast("Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।");
   familyLinkStudentId = id;
   $("familyTitle").textContent = `"${s.name}" — भाई-बहन / Family जोड़िए`;
   $("familyNote").textContent = s.family_id
@@ -9285,7 +9293,7 @@ $("familyFeeMonth").onchange = () => renderFamilyFeeRows(false);
 $("familyFeeSave").onclick = async () => {
   const fid = $("familyFee").value;
   if (!portalReady)
-    return $("familyFeeErr").textContent = "Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा।";
+    return $("familyFeeErr").textContent = "Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।";
   if (!fid) return $("familyFeeErr").textContent = "Family चुनिए।";
   const month = $("familyFeeMonth").value || thisMonth();
   const paidOn = $("familyFeeDate").value || today();
@@ -9460,7 +9468,7 @@ window.rejectOnlinePayment = async id => {
 // Android app me window.AndroidSms bridge hai — SMS SIM se apne
 // aap jata hai. Website par pending list se one-tap SMS, ya app
 // khulte hi pending apne aap bhej diye jate hain.
-const SMS_NOTICE = '<div class="notice">SMS / Parent link चालू नहीं हुआ है — Supabase SQL Editor में schema_sms_parent_link.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा, SMS नहीं जाएगा।</div>';
+const SMS_NOTICE = '<div class="notice">SMS / Parent link अभी चालू नहीं है। तब तक बाकी system चलता रहेगा, SMS नहीं जाएगा।</div>';
 const inSmsApp = () => !!(window.AndroidSms && window.AndroidSms.sendSms);
 const smsAutoOn = () => localStorage.getItem("sms-auto") !== "0";
 const smsFromThisPhone = () => inSmsApp() && localStorage.getItem("sms-this-phone") !== "0";
@@ -9692,7 +9700,7 @@ window.smsFeeReminder = async (sid, month) => {
         : `${s.name} की ${smsMonthLabel(month)} fees ${smsRs(balance)} बाकी है। कृपया जमा कर दें।`,
     ], link) });
   toast(row ? (row.status === "sent" ? "SMS reminder चला गया" : "SMS reminder बन गया — app से जाएगा या SMS list से भेजिए")
-    : smsReady ? "आज का reminder पहले से गया है या SMS बंद है।" : "SMS चालू नहीं है — schema_sms_parent_link.sql Run करना बाकी है।");
+    : smsReady ? "आज का reminder पहले से गया है या SMS बंद है।" : "SMS अभी चालू नहीं है।");
 };
 window.smsLibraryReminder = async (mid) => {
   const m = libMembers.find(x => x.id === mid); if (!m) return;
@@ -9711,7 +9719,7 @@ window.smsLibraryReminder = async (mid) => {
         : `${m.name} की ${smsMonthLabel(month)} library fees ${smsRs(balance)} बाकी है। कृपया जमा कर दें।`,
     ], link, true) });
   toast(row ? (row.status === "sent" ? "SMS reminder चला गया" : "SMS reminder बन गया — app से जाएगा या SMS list से भेजिए")
-    : smsReady ? "आज का reminder पहले से गया है या SMS बंद है।" : "SMS चालू नहीं है — schema_sms_parent_link.sql Run करना बाकी है।");
+    : smsReady ? "आज का reminder पहले से गया है या SMS बंद है।" : "SMS अभी चालू नहीं है।");
 };
 $("feeReminderAll").onclick = async () => {
   const month = $("defMonth").value || thisMonth();
@@ -9983,7 +9991,7 @@ $("upiSave").onclick = async () => {
   const { data: after, error } = await sb.from("app_settings")
     .upsert(rows).select();
   if (error) return $("upiErr").textContent =
-    "Portal / Family / Online payment चालू नहीं हुआ है — Supabase SQL Editor में schema_portal_family_payment.sql Run करना बाकी है। तब तक बाकी system चलता रहेगा। (" + error.message + ")";
+    "Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा। (" + error.message + ")";
   academyUpiId = upiId; academyUpiName = upiName || "Tathagata PSC Academy";
   await logAction("update", "app_settings", null,
     "Academy UPI बदला: " + (upiId || "(बंद)"), before, after);
