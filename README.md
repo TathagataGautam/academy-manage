@@ -496,3 +496,21 @@ darj hue hogi, baaki system chalega.
   (student_behaviour_notes table, can_note_student helper, SMS
   prakar behaviour_note, parent_view me tippaniyan). Na chala ho to
   profile me "abhi chalu nahi hai" aayega, baaki system chalega.
+
+## Section 38 — Medha soochi (17 Dec 2026)
+
+- Test list me har test par aur Result screen par "Medha soochi"
+  button. Test ke marks se batch ka kram: sthan (barabar ank par
+  ek hi sthan), ank/kul ank, pratishat. Upar sheersh teen (padak
+  ke sath) alag, phir poori soochi; anupasthit alag panti me.
+- Medha soochi document screen par khulti hai: logo wali image,
+  print, share — maujooda document system se.
+- "Sab abhibhavakon ko sandesh bhejiye": marks wale har student ke
+  abhibhavak ko chhota SMS (pehla naam + sthan + link, ek hi SMS
+  ginega). Ek din me ek test ka sandesh dobara nahi jata. Link
+  kholne par parent view me batch ke haal ke test ki medha soochi
+  dikhti hai, apna bachcha alag nishan ke sath.
+- Migration: `schema_merit_list.sql` (SMS prakar merit_list,
+  parent_view me medha soochi). Na chala ho to medha soochi,
+  image, print, share chalega; sirf SMS nahi banega aur parent
+  link par soochi nahi dikhegi.
