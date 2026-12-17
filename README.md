@@ -312,3 +312,24 @@ Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent dele
    SMS/WhatsApp ke saath. Band date pata na ho (purana record) aur
    koi entry na ho to ek mahine ki tay fees baki dikhti hai, record
    gayab nahi hota.
+
+## Section 30 — Inactive ki jama fees hisab me (17 Dec 2026)
+
+Inactive/alumni student ki jama fees hisab, fees report, fee
+collection aur dashboard — chaaron me judti hai; inactive karne se
+purane mahine ka hisab nahi badalta. Band date pata na ho (purana
+record) par us mahine fees entry ho to expected me bhi gina jayega.
+Library ka inactive member bhi purane mahine (start se aakhri jama
+tak) ke expected me rahega. Report Card me us mahine ke student
+aaj inactive hon to bhi dikhenge. Hisab wali list page-page karke
+poori aati hai (1000 row ki seema se purani entry nahi chhootegi).
+
+## Section 31 — Roz अनुपस्थित SMS (17 Dec 2026)
+
+Attendance save ke baad prompt: aaj absent sabke naam, ek tap me
+sabke abhibhavak ko SMS. Dashboard ki "आज ग़ैरहाज़िर" list me har
+naam ke saamne alag button aur upar "सब अनुपस्थित को संदेश भेजिए"
+ek tap. Sandesh shisht Devanagari, naam sahit, academy number aur
+Regards ke saath; ek din me ek student ko dobara nahi jayega.
+Lagatar 5 din wala ho to usi din wahi bada sandesh jayega, do
+sandesh nahi. Chhutti (leave) wale ko sandesh nahi jata.

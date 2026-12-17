@@ -4575,6 +4575,20 @@ async function refreshAll() {
   try { await refreshAllInner(); }
   finally { if (bar) { bar.style.width = "100%"; setTimeout(() => { bar.style.opacity = "0"; bar.style.width = "0"; }, 250); } }
 }
+// Hisab wali list poori lao — ek baar me sirf 1000 row aati hain,
+// limit bada likhne se bhi purani entry chhoot sakti hai aur purane
+// mahine ka hisab badal sakta hai. Isliye page-page karke sab lao.
+async function fetchAllRows(build) {
+  const rows = [];
+  for (let from = 0; from <= 50000; from += 1000) {
+    const { data, error } = await build().range(from, from + 999);
+    if (error) return { data: rows, error };
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return { data: rows, error: null };
+}
+
 async function refreshAllInner() {
   const [b, s, t] = await Promise.all([
     sb.from("batches").select("*").is("deleted_at", null).order("name"),
@@ -4584,7 +4598,7 @@ async function refreshAllInner() {
   batches = b.data || []; students = s.data || []; teachers = t.data || [];
   const [lm, lp, bk, bi, ls] = await Promise.all([
     sb.from("library_members").select("*").order("seat_no", {nullsFirst:false}).order("name"),
-    sb.from("library_payments").select("*").is("deleted_at", null).order("created_at", {ascending:false}).limit(200),
+    fetchAllRows(() => sb.from("library_payments").select("*").is("deleted_at", null).order("created_at", {ascending:false}).order("id")),
     sb.from("books").select("*").is("deleted_at", null).order("title"),
     sb.from("book_issues").select("*").is("deleted_at", null).order("due_date"),
     sb.from("library_settings").select("*").eq("id", 1).maybeSingle(),
@@ -4598,8 +4612,8 @@ async function refreshAllInner() {
   if (staffReady && isSuperAdmin()) {   // salary सिर्फ़ Admin के लिए load होती है, Principal को भी नहीं
     const [sp, pay] = await Promise.all([
       sb.from("staff_private").select("*").is("deleted_at", null),
-      sb.from("staff_payments").select("*").is("deleted_at", null)
-        .order("created_at", {ascending:false}).limit(200),
+      fetchAllRows(() => sb.from("staff_payments").select("*").is("deleted_at", null)
+        .order("created_at", {ascending:false}).order("id")),
     ]);
     staffPrivate = {};
     (sp.data || []).forEach(r => staffPrivate[r.staff_id] = r);
@@ -4652,10 +4666,10 @@ async function refreshAllInner() {
   if (isAdmin()) {   // hisab sirf Admin + Principal; salary expense RLS se sirf Admin ko
     const [ses, inc, exp, rec, hf] = await Promise.all([
       sb.from("sessions").select("*").is("deleted_at", null).order("start_date", {ascending:false}),
-      sb.from("income_entries").select("*").order("date", {ascending:false}).limit(500),
-      sb.from("expenses").select("*").order("date", {ascending:false}).limit(500),
+      fetchAllRows(() => sb.from("income_entries").select("*").order("date", {ascending:false}).order("id")),
+      fetchAllRows(() => sb.from("expenses").select("*").order("date", {ascending:false}).order("id")),
       sb.from("recurring_expenses").select("*").order("name"),
-      sb.from("fees_payments").select("amount_paid,paid_on,month").is("deleted_at", null).limit(2000),
+      fetchAllRows(() => sb.from("fees_payments").select("amount_paid,paid_on,month").is("deleted_at", null).order("paid_on").order("id")),
     ]);
     hisabReady = !ses.error && !inc.error && !exp.error && !rec.error;
     sessions = ses.data || []; incomeEntries = inc.data || [];
@@ -4763,14 +4777,14 @@ async function renderDashboard() {
   const [{ count: attCount }, feesRes, attTodayRes, teaAttRes, staffAttRes, fees6Res, att7Res, actRes, att45Res] = await Promise.all([
     sb.from("attendance").select("id", {count:"exact", head:true})
       .eq("date", today()).eq("status","present").is("deleted_at", null),
-    sb.from("fees_payments").select("*").is("deleted_at", null).limit(3000),
+    fetchAllRows(() => sb.from("fees_payments").select("*").is("deleted_at", null).order("paid_on").order("id")),
     sb.from("attendance").select("student_id,status").eq("date", today()).is("deleted_at", null),
     sb.from("teacher_attendance").select("teacher_id,status")
       .eq("date", today()).is("deleted_at", null),
     sb.from("staff_attendance").select("staff_id,status")
       .eq("date", today()).is("deleted_at", null),
-    sb.from("fees_payments").select("amount_paid,paid_on")
-      .gte("paid_on", feesFrom).is("deleted_at", null).limit(3000),
+    fetchAllRows(() => sb.from("fees_payments").select("amount_paid,paid_on")
+      .gte("paid_on", feesFrom).is("deleted_at", null).order("paid_on").order("id")),
     sb.from("attendance").select("date,status")
       .gte("date", weekAgo).eq("status","present").is("deleted_at", null).limit(3000),
     sb.from("activity_log").select("*").order("created_at", {ascending:false}).limit(8),
@@ -4829,12 +4843,29 @@ async function renderDashboard() {
   const attToday = attTodayRes.data || [];
   const absent = attToday.filter(a => (a.status === "absent" || a.status === "leave")
       && !isGapDate(a.student_id, today()))
-    .map(a => students.find(x => x.id === a.student_id)).filter(Boolean);
+    .map(a => ({ s: students.find(x => x.id === a.student_id), status: a.status }))
+    .filter(r => r.s);
+  const absentOnly = absent.filter(r => r.status === "absent");
+  const canSend = absentOnly.filter(r => smsMobileOf(r.s)
+    && !absentTodaySent(r.s.id, today()));
   $("dashAbsent").innerHTML = !attToday.length
     ? '<p class="muted">आज attendance अभी नहीं लगी है।</p>'
-    : absent.length ? absent.map(x =>
-        `<div class="item"><div><div class="name">${esc(x.name)}</div><div class="sub">${esc(batchName(x.batch_id))}</div></div></div>`).join("")
+    : absent.length
+      ? (canSend.length > 1
+          ? `<div class="row" style="margin-bottom:8px"><button class="btn small" onclick="smsAbsentTodayAll()">📩 सब अनुपस्थित को संदेश भेजिए (${canSend.length})</button></div>`
+          : "")
+        + absent.map(r => `
+        <div class="item"><div><div class="name">${esc(r.s.name)}</div>
+        <div class="sub">${esc(batchName(r.s.batch_id))}</div></div>
+        ${r.status === "leave" ? '<span class="badge">छुट्टी</span>'
+          : absentTodaySent(r.s.id, today())
+            ? '<span class="badge">संदेश गया ✓</span>'
+            : smsMobileOf(r.s)
+              ? `<button class="btn small ghost" onclick="smsAbsentToday('${r.s.id}')">📩 अभिभावक को संदेश भेजिए</button>`
+              : '<span class="badge off">नंबर नहीं है</span>'}
+        </div>`).join("")
       : '<p class="muted">आज सब हाज़िर हैं 🎉</p>';
+  window._absentTodayIds = absentOnly.map(r => r.s.id);
   renderAbsent5Card(att45Res.data || []);
   const presentNames = [
     ...(teaAttRes.data || []).filter(a => a.status === "present" || a.status === "half_day")
@@ -4851,7 +4882,12 @@ async function renderDashboard() {
     .reduce((a, x) => {
       const g = feeDueForMonth(x, thisMonth());
       const prev = previousBalance(x.id, thisMonth(), fees);
-      return a + ((g.present || prev > 0) ? g.due + prev : 0);
+      // Band date na ho par is mahine jama hai: expected me gino,
+      // warna jama expected se zyada dikhegi
+      const paidHere = fees.some(f => f.student_id === x.id && f.month === thisMonth());
+      const dueHere = g.unknownLeft && paidHere
+        ? studentFeeCalc(x, thisMonth()).due : g.due;
+      return a + ((g.present || prev > 0 || paidHere) ? dueHere + prev : 0);
     }, 0);
   const remaining = Math.max(expected - collected, 0);
   const pct = expected ? Math.min(Math.round(collected / expected * 100), 100) : 0;
@@ -5902,7 +5938,7 @@ async function saveAttendance(onlyBatchIds) {
   await renderAttendance();
   if (onlyBatchIds) { const sec = $("attSec-" + onlyBatchIds[0]); if (sec) sec.classList.add("open"); }
   renderDashboard();
-  await promptAbsent5(rows, date);
+  await promptAbsentSms(rows, date);
 }
 
 // ---------- Fee Heads (Particulars) ----------
@@ -6271,8 +6307,8 @@ window.showFeeReceipt = id => {
   showReceipt("fees", r, students.find(x => x.id === r.student_id));
 };
 async function renderFeesLists() {
-  const { data } = await sb.from("fees_payments").select("*")
-    .is("deleted_at", null).order("created_at", {ascending:false}).limit(3000);
+  const { data } = await fetchAllRows(() => sb.from("fees_payments").select("*")
+    .is("deleted_at", null).order("created_at", {ascending:false}).order("id"));
   const all = data || [];
   feePaymentsCache = all;
   const defMonth = $("defMonth").value || thisMonth();
@@ -6631,8 +6667,9 @@ function computeFeeReport(fees, libFees) {
   const inPeriod = m => months.includes(m);
   // Period ke kisi mahine me tha, ya period se pehle ka baki hai —
   // aaj Active hai ya nahi, isse purane mahine ka hisab nahi badlega.
+  const hasEntry = (sid, m) => fees.some(f => f.student_id === sid && f.month === m);
   const active = students.filter(s => !s.deleted_at &&
-    (months.some(m => studentInMonth(s, m)) ||
+    (months.some(m => studentInMonth(s, m) || hasEntry(s.id, m)) ||
      previousBalance(s.id, months[0], fees) > 0) &&
     (!batchFilter || months.some(m => batchForFeeMonth(s, m) === batchFilter)));
   let expected = 0, discount = 0, baki = 0;
@@ -6645,15 +6682,20 @@ function computeFeeReport(fees, libFees) {
     let stuExpected = prevBal;
     if (prevBal) batchRow(batchForFeeMonth(s, months[0])).expected += prevBal;
     for (const m of months) {
-      if (!studentInMonth(s, m)) continue;   // us mahine tha hi nahi
+      const entryHere = hasEntry(s.id, m);
+      if (!studentInMonth(s, m) && !entryHere) continue;   // us mahine tha hi nahi
       const bid = batchForFeeMonth(s, m);
       if (batchFilter && bid !== batchFilter) continue;
       const calc = studentFeeCalc(s, m);
       const gap = feeDueForMonth(s, m);
-      stuExpected += gap.due;
-      expected += gap.due;
-      discount += Math.round(calc.discount * gap.factor);
-      batchRow(bid).expected += gap.due;
+      // Band date pata na ho (purana inactive record) par entry hai:
+      // us mahine tha, poori tay fees expected me rahegi
+      const dueHere = gap.unknownLeft && entryHere ? calc.due : gap.due;
+      stuExpected += dueHere;
+      expected += dueHere;
+      discount += Math.round(calc.discount *
+        (gap.unknownLeft && entryHere ? 1 : gap.factor));
+      batchRow(bid).expected += dueHere;
     }
     expected += prevBal;
     const paid = fees.filter(f => f.student_id === s.id && inPeriod(f.month) &&
@@ -6678,11 +6720,21 @@ function computeFeeReport(fees, libFees) {
     const s = students.find(x => x.id === f.student_id);
     if (s) batchRow(batchForFeeMonth(s, f.month)).collected += Number(f.amount_paid || 0);
   }
-  // Library fees alag: Active member ki fees x mahine, jama entry se
-  const libActive = libMembers.filter(m => m.active && !m.deleted_at);
+  // Library fees alag: member jis mahine tha usi mahine ki fees.
+  // Inactive member ka purana mahina gayab nahi hoga: start_date se
+  // aakhri jama wale mahine tak expected rahega, uske baad nahi
+  // (band date library me likhi nahi jati, isliye jama hi saboot hai).
   let libExpected = 0, libBaki = 0;
-  for (const m of libActive) {
-    const exp = Number(m.fee_amount || 0) * months.length;
+  for (const m of libMembers.filter(x => !x.deleted_at)) {
+    const startMonth = String(m.start_date || "").slice(0, 7);
+    const paidMonths = libFees.filter(p => p.member_id === m.id)
+      .map(p => p.month).sort();
+    const lastPaid = paidMonths[paidMonths.length - 1] || "";
+    const memberMonths = months.filter(mo =>
+      (!startMonth || mo >= startMonth) &&
+      (m.active || (lastPaid && mo <= lastPaid)));
+    if (!memberMonths.length) continue;
+    const exp = Number(m.fee_amount || 0) * memberMonths.length;
     const paid = libFees.filter(p => p.member_id === m.id && inPeriod(p.month))
       .reduce((a, p) => a + Number(p.amount || 0), 0);
     libExpected += exp;
@@ -6709,8 +6761,8 @@ async function renderFeeReport() {
   if (!isAdmin()) { box.innerHTML = ""; return; }
   box.innerHTML = '<p class="muted">Report आ रही है…</p>';
   const [fr, lr] = await Promise.all([
-    sb.from("fees_payments").select("*").is("deleted_at", null).limit(5000),
-    sb.from("library_payments").select("*").is("deleted_at", null).limit(5000),
+    fetchAllRows(() => sb.from("fees_payments").select("*").is("deleted_at", null).order("paid_on").order("id")),
+    fetchAllRows(() => sb.from("library_payments").select("*").is("deleted_at", null).order("paid_on").order("id")),
   ]);
   feeReportCache = { fees: fr.data || [], libFees: lr.data || [] };
   const r = computeFeeReport(feeReportCache.fees, feeReportCache.libFees);
@@ -6811,16 +6863,23 @@ const repDateLabel = d => { if (!d) return "—"; const [y, mo, da] = d.split("-
 const repStuSort = (a, b) =>
   String(a.admission_date || "9999").localeCompare(String(b.admission_date || "9999")) ||
   String(a.name || "").localeCompare(String(b.name || ""));
-function repBatchGroups(batchId, status) {
+function repBatchGroups(batchId, status, month, extraIds) {
+  // month diya ho to us mahine jo student tha wahi aayega — aaj
+  // inactive/alumni ho gaya ho to bhi purane mahine ki report me
+  // uska record aur jama fees dikhegi, batch bhi us mahine wala.
+  const bidOf = s => month ? batchForFeeMonth(s, month) : s.batch_id;
   const list = students.filter(s => !s.deleted_at &&
-    (status === "all" || s.active) && (!batchId || s.batch_id === batchId));
+    (month ? (studentInMonth(s, month) || (extraIds && extraIds.has(s.id)))
+           : (status === "all" || s.active)) &&
+    (!batchId || bidOf(s) === batchId));
   const groups = [];
-  batches.filter(b => b.active && (!batchId || b.id === batchId)).forEach(b => {
-    const ss = list.filter(s => s.batch_id === b.id).sort(repStuSort);
+  batches.filter(b => !batchId || b.id === batchId).forEach(b => {
+    if (!month && !b.active) return;
+    const ss = list.filter(s => bidOf(s) === b.id).sort(repStuSort);
     if (ss.length) groups.push({ name: b.name, students: ss });
   });
-  const noBatch = list.filter(s => !s.batch_id ||
-    !batches.some(b => b.id === s.batch_id && b.active)).sort(repStuSort);
+  const noBatch = list.filter(s => !bidOf(s) ||
+    !batches.some(b => b.id === bidOf(s) && (month || b.active))).sort(repStuSort);
   if (noBatch.length && !batchId) groups.push({ name: "बिना batch", students: noBatch });
   return groups;
 }
@@ -6912,7 +6971,8 @@ async function repReportCard(box) {
     "अंक", "पूर्णांक", "प्रतिशत", "उपस्थित", "अनुपस्थित", "छुट्टी",
     "Attendance %", "Fees तय", "Fees जमा", "Fees बाकी"]];
   let html = "";
-  repBatchGroups(batchId, "active").forEach(g => {
+  const cardIds = new Set([...Object.keys(attBy), ...Object.keys(feeBy)]);
+  repBatchGroups(batchId, "all", month, cardIds).forEach(g => {
     lines.push("", "== " + g.name + " (" + g.students.length + " student) ==");
     html += `<h3 style="margin:14px 0 6px">${esc(g.name)} <span class="muted">(${g.students.length} student)</span></h3>`;
     g.students.forEach(s => {
@@ -6921,7 +6981,7 @@ async function repReportCard(box) {
       const attPct = tot ? Math.round(a.p / tot * 100) : null;
       const f = feeBy[s.id] || { due: 0, paid: 0 };
       const baki = Math.max(f.due - f.paid, 0);
-      const myTests = monthTests.filter(t => t.batch_id === s.batch_id);
+      const myTests = monthTests.filter(t => t.batch_id === batchForFeeMonth(s, month));
       const testTxt = myTests.map(t => {
         const m = (marksBy[s.id] || {})[t.id];
         const max = (t.subjects || []).reduce((x, su) => x + (Number(su.max) || 0), 0);
@@ -6930,7 +6990,8 @@ async function repReportCard(box) {
             m.total + "/" + max + " (" + Math.round(m.percentage) + "%)")
           : t.title + ": अंक नहीं भरे";
       });
-      lines.push(s.name + (s.admission_no ? " (ID " + s.admission_no + ")" : ""));
+      lines.push(s.name + (s.admission_no ? " (ID " + s.admission_no + ")" : "") +
+        (s.active ? "" : " (Inactive)"));
       testTxt.forEach(t => lines.push("  Test — " + t));
       if (!myTests.length) lines.push("  Test — इस महीने कोई test नहीं");
       lines.push("  Attendance — उपस्थित " + a.p + ", अनुपस्थित " + a.a +
@@ -6938,7 +6999,8 @@ async function repReportCard(box) {
       lines.push("  Fees — तय " + repInr(f.due) + ", जमा " + repInr(f.paid) +
         ", बाकी " + repInr(baki));
       html += `<div class="item"><div class="name">${esc(s.name)}${
-        s.admission_no ? ' <span class="muted">ID ' + esc(s.admission_no) + "</span>" : ""}</div>
+        s.admission_no ? ' <span class="muted">ID ' + esc(s.admission_no) + "</span>" : ""}${
+        s.active ? "" : ' <span class="badge off">Inactive</span>'}</div>
         <div class="sub">${testTxt.length ? testTxt.map(esc).join("<br>") : "इस महीने कोई test नहीं"}<br>
         Attendance — उपस्थित ${a.p}, अनुपस्थित ${a.a}, छुट्टी ${a.l}${attPct === null ? "" : " (" + attPct + "%)"}<br>
         Fees — तय ${repInr(f.due)}, जमा ${repInr(f.paid)}, बाकी ${repInr(baki)}</div></div>`;
@@ -7109,22 +7171,23 @@ async function repFeeCollection(box) {
   const to = $("repFeeTo").value || today();
   const batchId = $("repFeeBatch").value;
   const [fees, lib] = await Promise.all([
-    sb.from("fees_payments")
+    fetchAllRows(() => sb.from("fees_payments")
       .select("student_id,month,amount_paid,paid_on,method,receipt_no")
       .gte("paid_on", from).lte("paid_on", to)
       .is("deleted_at", null).order("paid_on", { ascending: true })
-      .order("created_at", { ascending: true }).limit(10000),
-    sb.from("library_payments")
+      .order("created_at", { ascending: true }).order("id")),
+    fetchAllRows(() => sb.from("library_payments")
       .select("member_id,month,amount,paid_on,method,receipt_no")
       .gte("paid_on", from).lte("paid_on", to)
       .is("deleted_at", null).order("paid_on", { ascending: true })
-      .order("created_at", { ascending: true }).limit(10000),
+      .order("created_at", { ascending: true }).order("id")),
   ]);
   if (fees.error) throw fees.error;
   const stuById = {}; students.forEach(s => stuById[s.id] = s);
   const rows = (fees.data || []).slice().sort((a, b) =>
     String(a.paid_on).localeCompare(String(b.paid_on))).filter(r => !batchId ||
-    (stuById[r.student_id] && stuById[r.student_id].batch_id === batchId));
+    (stuById[r.student_id] &&
+     batchForFeeMonth(stuById[r.student_id], r.month) === batchId));
   const lines = ["समय: " + repDateLabel(from) + " से " + repDateLabel(to) +
     (batchId ? " · " + batchName(batchId) : " · सब batch")];
   const csv = [["तारीख़", "Student", "Batch", "महीना", "रकम", "तरीका", "Receipt No."]];
@@ -7146,13 +7209,14 @@ async function repFeeCollection(box) {
     const amt = Number(r.amount_paid) || 0;
     dayTotal += amt; grand += amt;
     byMethod[r.method || "cash"] = (byMethod[r.method || "cash"] || 0) + amt;
-    const sub = [batchName(s.batch_id), repMonthLabel(r.month),
-      (r.method || "cash").toUpperCase(), r.receipt_no || ""]
+    const sub = [batchName(batchForFeeMonth(s, r.month)), repMonthLabel(r.month),
+      (r.method || "cash").toUpperCase(), r.receipt_no || "",
+      s.id && !s.active ? "Inactive" : ""]
       .filter(Boolean).join(" · ");
     lines.push("  " + (s.name || "—") + " — " + repInr(amt) + " (" + sub + ")");
     html += `<div class="item"><div class="name">${esc(s.name || "—")} — ${repInr(amt)}</div>
       <div class="sub">${esc(sub)}</div></div>`;
-    csv.push([r.paid_on, s.name || "", batchName(s.batch_id), r.month,
+    csv.push([r.paid_on, s.name || "", batchName(batchForFeeMonth(s, r.month)), r.month,
       amt, r.method || "cash", r.receipt_no || ""]);
   });
   flushDay();
@@ -10487,30 +10551,83 @@ function renderAbsent5Card(attRows) {
     </div>`).join("")
     : '<p class="muted">कोई student लगातार 5 दिन ग़ैरहाज़िर नहीं है।</p>';
 }
-// Attendance save ke baad: jo student 5 din ke silsile me pahuncha aur
-// us silsile ka SMS abhi nahi gaya, uske liye prompt — ek tap me SMS.
-async function promptAbsent5(savedRows, date) {
+// ---------- Roz अनुपस्थित: अभिभावक को SMS, एक tap में ----------
+// Naam jaisa likha hai waisa, baaki shisht Devanagari, academy number,
+// Regards. Ek din me ek student ko dobara nahi (dedupe). 5 din wala
+// silsila ho to usi din wahi bada sandesh jayega, do sandesh nahi.
+const absentTodayDedupe = (sid, date) => `absent_today:${sid}:${date}`;
+const absentTodaySent = (sid, date) => smsQueue.some(x =>
+  x.kind === "absent_alert" && x.status !== "cancelled" &&
+  (x.dedupe_key === absentTodayDedupe(sid, date) ||
+   (x.student_id === sid &&
+    String(x.created_at || "").slice(0, 10) === date)));
+function absentTodaySmsText(name) {
+  return `प्रिय अभिभावक, ${name} आज कक्षा में उपस्थित नहीं है। कृपया कारण बताने के लिए अकादमी में कॉल करें: 89594 83233।\nसादर: तथागत PSC Academy`;
+}
+async function queueAbsentTodaySms(stu, date) {
+  if (!stu || !smsMobileOf(stu)) return null;
+  return queueSms({ kind: "absent_alert", noLink: true, student: stu,
+    mobile: smsMobileOf(stu), month: date.slice(0, 7),
+    dedupe: absentTodayDedupe(stu.id, date),
+    build: () => absentTodaySmsText(stu.name) });
+}
+window.smsAbsentToday = async sid => {
+  const stu = students.find(x => x.id === sid); if (!stu) return;
+  if (!smsMobileOf(stu))
+    return toast(stu.name + " का मोबाइल नंबर नहीं है — पहले नंबर डालिए।");
+  const row = await queueAbsentTodaySms(stu, today());
+  toast(row ? (row.status === "sent" ? "अनुपस्थिति का संदेश चला गया"
+      : "अनुपस्थिति का संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए")
+    : smsReady ? "आज का संदेश पहले से गया है या स्वतः संदेश बंद है।"
+               : "संदेश अभी चालू नहीं है।");
+  renderDashboard();
+};
+window.smsAbsentTodayAll = async () => {
+  const ids = window._absentTodayIds || [];
+  let made = 0, noNum = 0;
+  for (const sid of ids) {
+    const stu = students.find(x => x.id === sid);
+    if (!stu || absentTodaySent(sid, today())) continue;
+    if (!smsMobileOf(stu)) { noNum++; continue; }
+    if (await queueAbsentTodaySms(stu, today())) made++;
+  }
+  toast(made ? made + " अनुपस्थिति संदेश बन गए" +
+      (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे") +
+      (noNum ? " · " + noNum + " का नंबर नहीं है" : "")
+    : "कोई नया संदेश नहीं बना — आज के पहले से गए हैं, या नंबर नहीं है।", !!made);
+  renderDashboard();
+};
+// Attendance save ke baad prompt: aaj absent sabke naam, ek tap me
+// sabko SMS. 5 din ke silsile wale ko wahi bada sandesh jayega.
+async function promptAbsentSms(savedRows, date) {
   if (!isAdmin()) return;
   const absentIds = [...new Set(savedRows.filter(r => r.status === "absent")
     .map(r => r.student_id))];
-  if (!absentIds.length) return;
+  const list = absentIds.map(sid => students.find(x => x.id === sid))
+    .filter(stu => stu && smsMobileOf(stu) && !absentTodaySent(stu.id, date));
+  if (!list.length) return;
   const from = new Date(new Date(date + "T00:00:00").getTime()
     - 44*24*3600*1000).toLocaleDateString("en-CA");
   const { data } = await sb.from("attendance")
     .select("student_id,date,status").in("student_id", absentIds)
     .gte("date", from).lte("date", date).is("deleted_at", null)
     .order("date", { ascending: false }).limit(5000);
-  const list = absent5List(data || [])
-    .filter(r => absentIds.includes(r.s.id) && !absent5Sent(r)
-      && smsMobileOf(r.s));
-  if (!list.length) return;
-  const names = list.map(r => `${r.s.name} (${r.days} दिन)`).join(", ");
-  if (!confirm(`⚠️ लगातार 5 दिन ग़ैरहाज़िर: ${names}\n\nअभिभावक को संदेश भेजूँ?`))
+  const streaks = {};
+  absent5List(data || []).forEach(r => streaks[r.s.id] = r);
+  const names = list.map(stu => stu.name +
+    (streaks[stu.id] ? ` (लगातार ${streaks[stu.id].days} दिन)` : "")).join(", ");
+  if (!confirm(`आज अनुपस्थित: ${names}\n\nअभिभावकों को संदेश भेजूँ?`))
     return;
   let made = 0;
-  for (const r of list) if (await queueAbsentSms(r)) made++;
-  if (made) toast(made + " ग़ैरहाज़िरी संदेश बन गए" +
+  for (const stu of list) {
+    const row = streaks[stu.id] && !absent5Sent(streaks[stu.id])
+      ? await queueAbsentSms(streaks[stu.id])
+      : await queueAbsentTodaySms(stu, date);
+    if (row) made++;
+  }
+  if (made) toast(made + " अनुपस्थिति संदेश बन गए" +
     (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे"), true);
+  renderDashboard();
 }
 // ---------- Reminder (button se, ek-ek ya sabko) ----------
 window.smsFeeReminder = async (sid, month) => {
