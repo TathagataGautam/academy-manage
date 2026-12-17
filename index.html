@@ -590,6 +590,21 @@ input[type="time"]{min-height:44px}
         <button class="btn ghost" id="bookCancel">रद्द</button></div>
         <div class="err" id="bookErr"></div>
       </div>
+      <button class="btn ghost" id="bookBulkBtn" style="margin-top:8px">📚 एक साथ बहुत किताबें जोड़िए</button>
+      <div class="hidden" id="bookBulk">
+        <p class="muted">सूची चिपकाइए या फ़ाइल चुनिए। हर पंक्ति में एक किताब — "किताब - लेखक" या अल्पविराम से "किताब, लेखक, प्रतियाँ, श्रेणी"। पहले झलक दिखेगी, दोहरी किताब की चेतावनी आएगी। जाँचकर ही जोड़िए।</p>
+        <label>फ़ाइल चुनिए</label><input id="bookBulkFile" type="file" accept=".csv,.txt,text/csv,text/plain">
+        <label>या सूची यहाँ चिपकाइए</label>
+        <textarea id="bookBulkText" rows="8" style="width:100%" placeholder="तमस - भीष्म साहनी&#10;गीतांजलि, रवींद्रनाथ टैगोर, 2&#10;हिंद स्वराज - महात्मा गांधी - 3 प्रति"></textarea>
+        <div class="row">
+          <button class="btn small" id="bookBulkPreviewBtn" type="button">झलक देखिए</button>
+          <button class="btn small ghost" id="bookBulkTemplate" type="button">नमूना सूची उतारिए</button>
+        </div>
+        <div id="bookBulkSummary" style="margin-top:10px"></div>
+        <div id="bookBulkPreview" style="margin-top:8px;overflow-x:auto"></div>
+        <button class="btn hidden" id="bookBulkSave" style="width:100%">चुनी किताबें जोड़िए</button>
+        <div class="err" id="bookBulkErr"></div>
+      </div>
     </div>
 
     <div class="card" id="issueCard">
@@ -2834,6 +2849,13 @@ const I18N = [
 ["सूची वाली फ़ाइल चुनिए","Choose the list file"],
 ["यहाँ सूची चिपकाइए","Paste the list here"],
 ["झलक देखिए","Show preview"],["नमूना सूची उतारिए","Download the sample list"],
+["📚 एक साथ बहुत किताबें जोड़िए","📚 Add many books at once"],
+["एक साथ बहुत किताबें जोड़िए","Add many books at once"],
+["सूची चिपकाइए या फ़ाइल चुनिए। हर पंक्ति में एक किताब — \"किताब - लेखक\" या अल्पविराम से \"किताब, लेखक, प्रतियाँ, श्रेणी\"। पहले झलक दिखेगी, दोहरी किताब की चेतावनी आएगी। जाँचकर ही जोड़िए।","Paste a list or choose a file. One book per line — \"Book - Author\" or with commas \"Book, Author, Copies, Category\". A preview appears first and duplicate books are warned about. Check, then add."],
+["चुनी किताबें जोड़िए","Add the selected books"],["प्रतियाँ","Copies"],
+["किताब का नाम नहीं है","Book title is missing"],
+["प्रतियाँ सही नहीं हैं","Copies are not correct"],
+["दोहरी किताब लगती है — पहले से है: ","Looks like a duplicate book — already there: "],
 ["टिक किए विद्यार्थी जोड़िए","Add the ticked students"],
 ["शीर्षक पंक्ति में ये नाम चलेंगे: नाम, मोबाइल, कक्षा, बैच, पिता का नाम, पिता मोबाइल, माता का नाम, माता मोबाइल, जन्म तारीख़, लिंग, वर्ग, धर्म, पता, फीस, छूट, प्रवेश तारीख़, प्रवेश क्रमांक, ईमेल। अंग्रेज़ी शीर्षक भी चलेंगे। शीर्षक न हो तो क्रम यही माना जाएगा: नाम, मोबाइल, कक्षा, बैच।","These headings work in the heading row: name, mobile, class, batch, father's name, father's mobile, mother's name, mother's mobile, date of birth, gender, category, religion, address, fees, discount, admission date, admission number, email. Hindi headings also work. Without a heading row, this order is assumed: name, mobile, class, batch."],
 ["🗓️ परीक्षा तिथि-पत्रक","🗓️ Exam date sheet"],["परीक्षा तिथि-पत्रक","Exam date sheet"],
@@ -9179,6 +9201,8 @@ function renderBooks() {
     </div>`;
   }).join("") : '<p class="muted">कोई किताब नहीं है — पहली किताब जोड़िए।</p>';
   $("bookAddBtn").style.display = canLibraryManage() ? "" : "none";
+  $("bookBulkBtn").style.display = canLibraryManage() ? "" : "none";
+  if (!canLibraryManage()) $("bookBulk").classList.add("hidden");
   refreshPicker("issueBook");
 }
 $("bookSearch").oninput = renderBooks;
@@ -9226,6 +9250,130 @@ window.deleteBook = async id => {
   if (error) return toast(error.message);
   await logAction("delete", "books", id, "किताब हटाई: " + b.title, b, after);
   await refreshAll(); toast("किताब हट गई", true);
+};
+
+// ---------- Ek saath bahut kitabein (soochi chipkaiye / file) ----------
+let bookBulkRows = [];
+$("bookBulkBtn").onclick = () => {
+  $("bookBulk").classList.toggle("hidden");
+  if (!$("bookBulk").classList.contains("hidden")) $("bookBulkText").focus();
+};
+function parseBookLine(line) {
+  let s = String(line || "").trim().replace(/^\d+\s*[.)]\s*/, "");
+  if (!s) return null;
+  let copies = 1;
+  const cm = s.match(/(?:[-,]\s*)?(?:x\s*)?(\d+)\s*(?:प्रति|प्रतियाँ|copy|copies)\s*$/i)
+    || s.match(/\((\d+)\)\s*$/);
+  if (cm) { copies = Math.max(parseInt(cm[1], 10) || 1, 0);
+    s = s.slice(0, cm.index).replace(/[-,\s]+$/, ""); }
+  let title = "", author = null, category = null;
+  if (s.includes(",")) {
+    const cells = parseDelimited(s)[0] || [];
+    title = (cells[0] || "").trim();
+    author = (cells[1] || "").trim() || null;
+    if (cells[2] && /^\d+$/.test(cells[2].trim())) copies = parseInt(cells[2], 10);
+    else if (cells[2]) category = cells[2].trim();
+    if (cells[3]) category = cells[3].trim();
+  } else {
+    const parts = s.split(/\s+[-–—]\s+/);
+    title = (parts[0] || "").trim();
+    author = parts.slice(1).join(" - ").trim() || null;
+    if (author && /लेखक का नाम निश्चित नहीं/.test(author)) author = null;
+  }
+  return { title, author, category, copies };
+}
+function bookBulkPreview() {
+  const err = m => $("bookBulkErr").textContent = m;
+  err("");
+  const lines = String($("bookBulkText").value || "").split(/\r?\n/)
+    .map(x => x.trim()).filter(Boolean);
+  if (!lines.length) { bookBulkRows = []; $("bookBulkPreview").innerHTML = "";
+    $("bookBulkSummary").innerHTML = ""; $("bookBulkSave").classList.add("hidden");
+    return err("पहले सूची चिपकाइए या फ़ाइल चुनिए।"); }
+  const headCells = (parseDelimited(lines[0])[0] || [])
+    .map(h => h.trim().toLowerCase());
+  const hasHead = headCells.some(h =>
+    ["किताब","किताब का नाम","title","book","book title"].includes(h));
+  const dataLines = hasHead ? lines.slice(1) : lines;
+  const seen = new Map();
+  books.forEach(b => seen.set(
+    b.title.trim().toLowerCase() + "|" + (b.author || "").trim().toLowerCase(), b.title));
+  bookBulkRows = dataLines.map((line, i) => {
+    const p = parseBookLine(line) || { title: "", copies: 1 };
+    const errors = [], warns = [];
+    if (!p.title) errors.push("किताब का नाम नहीं है");
+    if (!(p.copies >= 0)) errors.push("प्रतियाँ सही नहीं हैं");
+    const key = p.title.trim().toLowerCase() + "|" +
+      (p.author || "").trim().toLowerCase();
+    if (p.title && seen.has(key))
+      warns.push("दोहरी किताब लगती है — पहले से है: " + seen.get(key));
+    if (p.title && !seen.has(key)) seen.set(key, p.title);
+    const rec = { title: p.title, author: p.author, category: p.category,
+      copies: p.copies, available: p.copies, active: true,
+      updated_at: new Date().toISOString() };
+    return { line: i + (hasHead ? 2 : 1), rec, errors, warns,
+      pick: !errors.length && !warns.length };
+  });
+  const ok = bookBulkRows.filter(r => !r.errors.length && !r.warns.length).length;
+  const warn = bookBulkRows.filter(r => !r.errors.length && r.warns.length).length;
+  const bad = bookBulkRows.filter(r => r.errors.length).length;
+  $("bookBulkSummary").innerHTML =
+    `<span class="badge">ठीक: ${ok}</span> <span class="badge due">चेतावनी: ${warn}</span> ` +
+    `<span class="badge off">गलती: ${bad}</span>` +
+    `<div class="muted" style="margin-top:6px">चेतावनी वाली पंक्ति अपने आप नहीं चुनी गई है — सही हो तो टिक कीजिए। गलती वाली पंक्ति नहीं जुड़ेगी, पहले सूची ठीक कीजिए।</div>`;
+  $("bookBulkPreview").innerHTML = `<table class="rep-table"><thead><tr>
+    <th>चुनिए</th><th>पंक्ति</th><th>किताब</th><th>लेखक</th><th>प्रतियाँ</th><th>स्थिति</th>
+    </tr></thead><tbody>${bookBulkRows.map((r, i) => `<tr>
+      <td><input type="checkbox" style="width:auto" ${r.pick ? "checked" : ""}
+        ${r.errors.length ? "disabled" : ""} onchange="bookBulkToggle(${i},this.checked)"></td>
+      <td>${r.line}</td><td class="rep-name">${esc(r.rec.title || "—")}</td>
+      <td>${esc(r.rec.author || "")}</td><td>${r.rec.copies}</td>
+      <td>${r.errors.length ? "❌ " + esc(r.errors.join("; "))
+        : r.warns.length ? "⚠️ " + esc(r.warns.join("; ")) : "✅ ठीक"}</td></tr>`).join("")}
+    </tbody></table>`;
+  $("bookBulkSave").classList.toggle("hidden",
+    !bookBulkRows.some(r => !r.errors.length));
+}
+window.bookBulkToggle = (i, on) => { if (bookBulkRows[i]) bookBulkRows[i].pick = on; };
+$("bookBulkPreviewBtn").onclick = bookBulkPreview;
+$("bookBulkFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $("bookBulkText").value = await f.text();
+  bookBulkPreview();
+};
+$("bookBulkTemplate").onclick = () => {
+  const csv = "किताब,लेखक,प्रतियाँ,श्रेणी\nतमस,भीष्म साहनी,1,\nगीतांजलि,रवींद्रनाथ टैगोर,2,\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "Tathagata-PSC-Academy-Kitab-Soochi-Namoona.csv";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$("bookBulkSave").onclick = async () => {
+  const err = m => $("bookBulkErr").textContent = m;
+  if (!canLibraryManage()) return err("Library manage का right नहीं है।");
+  const chosen = bookBulkRows.filter(r => r.pick && !r.errors.length);
+  if (!chosen.length) return err("जोड़ने के लिए कम से कम एक पंक्ति टिक कीजिए।");
+  if (!confirm(chosen.length + " किताबें जोड़ूँ?")) return;
+  const inserted = [], failed = [];
+  for (let i = 0; i < chosen.length; i += 100) {
+    const chunk = chosen.slice(i, i + 100).map(r => r.rec);
+    const { data, error } = await sb.from("books").insert(chunk).select();
+    if (error) {
+      for (const rec of chunk) {
+        const r = await sb.from("books").insert(rec).select().single();
+        if (r.error) failed.push(rec.title); else inserted.push(r.data);
+      }
+    } else inserted.push(...(data || []));
+  }
+  if (inserted.length)
+    await logAction("insert", "books", inserted[0].id,
+      `एक साथ ${inserted.length} किताबें जोड़ीं`, inserted, null);
+  bookBulkRows = []; $("bookBulkText").value = ""; $("bookBulkFile").value = "";
+  $("bookBulkPreview").innerHTML = ""; $("bookBulkSummary").innerHTML = "";
+  $("bookBulkSave").classList.add("hidden");
+  await refreshAll();
+  toast(inserted.length + " किताबें जुड़ गईं" +
+    (failed.length ? " · नहीं हुईं: " + failed.join(", ") : ""), !!inserted.length);
 };
 
 $("issueSave").onclick = async () => {
