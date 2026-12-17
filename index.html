@@ -480,7 +480,7 @@ input[type="time"]{min-height:44px}
       <button class="btn small" id="feeReminderAll" style="margin-top:10px">📩 सबको SMS reminder भेजिए</button>
       <div id="feeDueList" style="margin-top:10px"></div></div>
     <div class="card" id="feeHeadsCard"><h2>Fee Heads (Particulars) तय कीजिए</h2>
-      <p class="muted">Admission, Registration, Books, Notes, Test Series, Fine, Other — सब batch के लिए या किसी एक batch के लिए रकम तय कीजिए। Fees जमा करते समय ये अपने आप आएँगे, वहाँ बदल भी सकते हैं। जो head इस महीने नहीं लेना, जमा करते समय 0 कर दीजिए।</p>
+      <p class="muted">Admission, Registration, Books, Notes, Test Series, Fine, Other — सब batch के लिए या किसी एक batch के लिए रकम तय कीजिए। किसी एक batch को चुनिए तो उसकी महीने की fees भी यहीं से भरकर save कर सकते हैं। Fees जमा करते समय ये अपने आप आएँगे, वहाँ बदल भी सकते हैं। जो head इस महीने नहीं लेना, जमा करते समय 0 कर दीजिए।</p>
       <div id="feeHeadsNotice"></div>
       <label>किसके लिए</label><select id="headBatch"><option value="">सब batch के लिए</option></select>
       <div id="headInputs"></div>
@@ -1908,7 +1908,8 @@ const I18N = [
 ["(आधा दिन भी हाज़िर में गिना है; महीने के दिन में आधा दिन = 0.5)","(half day counts as present; in monthly days, half day = 0.5)"],
 // eSkooly gaps (16 Dec 2026)
 ["Fee Heads (Particulars) तय कीजिए","Set fee heads (particulars)"],
-["Admission, Registration, Books, Notes, Test Series, Fine, Other — सब batch के लिए या किसी एक batch के लिए रकम तय कीजिए। Fees जमा करते समय ये अपने आप आएँगे, वहाँ बदल भी सकते हैं। जो head इस महीने नहीं लेना, जमा करते समय 0 कर दीजिए।","Set amounts for Admission, Registration, Books, Notes, Test Series, Fine and Other — for all batches or one batch. They will come automatically when collecting fees, and can be changed there. Set a head to 0 while collecting if it is not to be taken this month."],
+["Admission, Registration, Books, Notes, Test Series, Fine, Other — सब batch के लिए या किसी एक batch के लिए रकम तय कीजिए। किसी एक batch को चुनिए तो उसकी महीने की fees भी यहीं से भरकर save कर सकते हैं। Fees जमा करते समय ये अपने आप आएँगे, वहाँ बदल भी सकते हैं। जो head इस महीने नहीं लेना, जमा करते समय 0 कर दीजिए।","Set amounts for Admission, Registration, Books, Notes, Test Series, Fine and Other — for all batches or one batch. Choose one batch and its monthly fees can also be filled and saved right here. They will come automatically when collecting fees, and can be changed there. Set a head to 0 while collecting if it is not to be taken this month."],
+["महीने की fees save हो गई","Monthly fees saved"],
 ["किसके लिए","For whom"],["सब batch के लिए","For all batches"],
 ["Fee Heads Save कीजिए","Save fee heads"],
 ["Fee Heads अभी चालू नहीं हैं। तब तक heads जमा करते समय हाथ से भर सकते हैं।","Fee heads are not active yet. Until then, fill heads by hand while collecting."],
@@ -5728,7 +5729,11 @@ function renderHeadInputs() {
   $("feeHeadsNotice").innerHTML = feeHeadsReady ? "" :
     '<div class="notice">Fee Heads अभी चालू नहीं हैं। तब तक heads जमा करते समय हाथ से भर सकते हैं।</div>';
   const batchId = $("headBatch").value || null;
-  box.innerHTML = FEE_HEAD_NAMES.map(head => {
+  const selBatch = batchId ? batches.find(b => b.id === batchId) : null;
+  box.innerHTML = (selBatch
+    ? `<div class="head-row"><label>महीने की fees (₹)</label>
+      <input inputmode="numeric" id="headMonthlyFee" value="${batchMonthlyFee(selBatch) || ""}" placeholder="जैसे 1500"></div>`
+    : "") + FEE_HEAD_NAMES.map(head => {
     const row = feeHeads.find(h => h.head === head && (h.batch_id || null) === batchId);
     return `<div class="head-row"><label>${esc(head)} (₹)</label>
       <input inputmode="numeric" data-head="${esc(head)}" value="${row ? Number(row.amount) || "" : ""}" placeholder="0"></div>`;
@@ -5736,10 +5741,33 @@ function renderHeadInputs() {
 }
 $("headBatch").onchange = renderHeadInputs;
 $("headSave").onclick = async () => {
-  if (!feeHeadsReady) return $("headErr").textContent =
-    "यह हिस्सा अभी चालू नहीं है।";
   $("headErr").textContent = "";
   const batchId = $("headBatch").value || null;
+  // Batch chuna ho to uski mahine ki fees bhi yahin se save ho jati hai
+  // (batch form wala rasta bhi hai — dono ek hi jagah, batches.monthly_fee).
+  const feeInp = $("headMonthlyFee");
+  if (batchId && feeInp) {
+    const before = batches.find(b => b.id === batchId);
+    const monthlyFee = Number(feeInp.value || 0);
+    if (before && monthlyFee !== batchMonthlyFee(before)) {
+      const rec = { monthly_fee: monthlyFee, fee_amount: monthlyFee,
+        fee_cycle: "monthly", updated_at: new Date().toISOString() };
+      let { data: after, error } = await sb.from("batches")
+        .update(rec).eq("id", batchId).select().single();
+      if (error && /monthly_fee/.test(error.message || "")) {
+        const { monthly_fee, ...oldRec } = rec;
+        ({ data: after, error } = await sb.from("batches")
+          .update(oldRec).eq("id", batchId).select().single());
+      }
+      if (error) return $("headErr").textContent = error.message;
+      await logAction("update", "batches", batchId,
+        "Batch बदला: " + before.name, before, after);
+    }
+  }
+  if (!feeHeadsReady) {
+    await refreshAll();
+    return toast("महीने की fees save हो गई", true);
+  }
   for (const inp of $("headInputs").querySelectorAll("input[data-head]")) {
     const head = inp.dataset.head, amount = Number(inp.value || 0);
     const existing = feeHeads.find(h => h.head === head && (h.batch_id || null) === batchId);
