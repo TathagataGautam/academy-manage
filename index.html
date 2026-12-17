@@ -348,6 +348,7 @@ input[type="time"]{min-height:44px}
     </div>
     <div class="widget-grid" id="dashWidgets" style="margin-top:14px">
       <div class="card" id="dashAbsentCard"><h2>आज ग़ैरहाज़िर student</h2><div id="dashAbsent"></div></div>
+      <div class="card" id="dashAbsent5Card"><h2>⚠️ लगातार 5 दिन ग़ैरहाज़िर</h2><div id="dashAbsent5"></div></div>
       <div class="card" id="dashStaffCard"><h2>आज हाज़िर teacher / staff</h2><div id="dashStaffPresent"></div></div>
       <div class="card" id="dashFeeEstCard"><h2>इस महीने fees — अंदाज़ा / जमा / बाकी</h2><div id="dashFeeEst"></div></div>
       <div class="card" id="batchCard"><h2>Batch-wise student (लड़के / लड़कियाँ)</h2><div id="dashBatchStrength"></div></div>
@@ -366,7 +367,7 @@ input[type="time"]{min-height:44px}
       <h2>Student</h2>
       <input id="stuSearch" placeholder="नाम या Admission No. से खोजिए…">
       <label>Batch से छाँटिए</label><select id="stuBatchFilter"><option value="">सब batch</option></select>
-      <p class="muted">यहाँ सिर्फ़ Active student दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाइए — गलती से नहीं होगा।</p>
+      <p class="muted">यहाँ Active student दिखते हैं। नाम खोजने पर Inactive student भी आएगा — नाम दबाकर उसका पूरा record बिना Active किए देखिए और fees भी जमा कीजिए। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाइए।</p>
       <div id="stuList"></div>
       <button class="btn" id="stuAddBtn">+ नया Student</button>
     </div>
@@ -2034,6 +2035,17 @@ const I18N = [
 ["आज/कल किसी का जन्मदिन नहीं है।","No birthdays today or tomorrow."],
 ["🎂 शुभकामना भेजिए","🎂 Send wishes"],["शुभकामना गई ✓","Wishes sent ✓"],
 ["नंबर नहीं है","No number"],["जन्मदिन शुभकामना","Birthday wishes"],
+["⚠️ लगातार 5 दिन ग़ैरहाज़िर","⚠️ Absent for 5 days in a row"],
+["लगातार 5 दिन ग़ैरहाज़िर","Absent for 5 days in a row"],
+["कोई student लगातार 5 दिन ग़ैरहाज़िर नहीं है।","No student has been absent for 5 days in a row."],
+["📩 अभिभावक को संदेश भेजिए","📩 Send message to parent"],
+["संदेश गया ✓","Message sent ✓"],["ग़ैरहाज़िरी सूचना","Absence alert"],
+["पूरा record देखिए","View full record"],
+["Inactive — batch छोड़ दिया","Inactive — left the batch"],
+["कुल attendance (पूरा record)","Total attendance (full record)"],
+["कुल हाज़िर","Total present"],["कुल ग़ैरहाज़िर","Total absent"],
+["कुल छुट्टी","Total leave"],["आख़िरी attendance","Last attendance"],
+["यह student अभी Inactive है — पूरा record यहीं दिख रहा है, Active करने की ज़रूरत नहीं है। बाकी fees भी यहीं से जमा हो जाएगी।","This student is currently inactive — the full record is shown here, there is no need to activate. Pending fees can also be collected from here."],
 ["जन्मदिन का संदेश चला गया 🎂","Birthday message sent 🎂"],
 ["जन्मदिन का संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए","Birthday message created — it will go from the app, or send it from the message list"],
 ["आज का जन्मदिन संदेश पहले से गया है या स्वतः संदेश बंद है।","Today's birthday message has already gone, or auto messages are off."],
@@ -3228,14 +3240,14 @@ async function afterLogin(user) {
 // Heading click = subheading expand (ek samay ek group), subheading click =
 // sirf woh ek screen, menu band, upar "← Menu" se wapas. Neeche clean.
 const SECTIONS = {
-  dashboard: ["dashOverviewCard","dashCharts","dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard","dashDueCard","dashRecentCard"],
+  dashboard: ["dashOverviewCard","dashCharts","dashAbsentCard","dashAbsent5Card","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard","dashDueCard","dashRecentCard"],
   students: ["stuListCard","stuFormCard"],
   attendance: ["attCard"],
   fees: ["feeCollectCard","familyFeeCard","onlinePayCard","feeDueCard","feeHeadsCard","feeRecentCard","feeReportCard"],
   library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
   more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","historyCard"],
 };
-const DASH_WIDGETS = ["dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard"];
+const DASH_WIDGETS = ["dashAbsentCard","dashAbsent5Card","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard"];
 let focusSel = { dashboard: null, students: null, attendance: null, fees: null, library: null, more: null };
 let focusLabel = {};
 let currentView = "dashboard";  // abhi kaunsa tab khula hai
@@ -4104,6 +4116,8 @@ window.showStudentProfile = async id => {
   const lib = libMembers.find(m => m.active && !m.deleted_at &&
     (m.student_id === s.id || (s.mobile && m.mobile === s.mobile) ||
      (s.father_mobile && m.mobile === s.father_mobile)));
+  const inactiveNote = !s.active && !s.deleted_at
+    ? '<div class="notice">यह student अभी Inactive है — पूरा record यहीं दिख रहा है, Active करने की ज़रूरत नहीं है। बाकी fees भी यहीं से जमा हो जाएगी।</div>' : "";
   const head = profHead(s.name, `${badge} ${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`, s);
   const details = `<div class="prof-sec"><h3>जानकारी</h3>
     ${profRow("Admission No.", esc(s.admission_no || "—"))}
@@ -4130,7 +4144,7 @@ window.showStudentProfile = async id => {
     ${s.family_id ? `<button class="btn small ghost" onclick="goFamilyFees('${s.family_id}')">Family fees जमा कीजिए</button>` : ""}` : ""}
   </div>`;
   openProfile("student", id, "Student Profile",
-    head + details + `<div class="prof-sec" id="profFeesAtt"><p class="muted">जानकारी आ रही है…</p></div>` + actions);
+    head + inactiveNote + details + `<div class="prof-sec" id="profFeesAtt"><p class="muted">जानकारी आ रही है…</p></div>` + actions);
   // Fees + is mahine ki attendance maujooda tables se
   const month = thisMonth();
   const mStart = month + "-01";
@@ -4140,7 +4154,7 @@ window.showStudentProfile = async id => {
     sb.from("fees_payments").select("*").eq("student_id", id)
       .is("deleted_at", null).order("month", { ascending: false }).limit(24),
     sb.from("attendance").select("status,date").eq("student_id", id)
-      .gte("date", mStart).lt("date", mEnd).is("deleted_at", null),
+      .is("deleted_at", null).order("date", { ascending: false }).limit(1000),
   ]);
   if (!currentProfile || currentProfile.id !== id) return;  // beech me band ho gaya
   const fees = feeRes.data || [];
@@ -4151,8 +4165,11 @@ window.showStudentProfile = async id => {
     .reduce((a, f) => a + Number(f.amount_paid || 0), 0);
   const late = (new Date().getDate() > 7 && gapCalc.due > 0 && paid < gapCalc.due + prev) ? 100 : 0;
   const balance = Math.max(gapCalc.due + prev + late - paid, 0);
-  const att = (attRes.data || []).filter(a => !isGapDate(id, a.date)); // gap din absent nahi
+  const attAll = (attRes.data || []).filter(a => !isGapDate(id, a.date)); // gap din absent nahi
+  const att = attAll.filter(a => a.date >= mStart && a.date < mEnd);
   const cnt = st => att.filter(a => a.status === st).length;
+  const cntAll = st => attAll.filter(a => a.status === st).length;
+  const lastAtt = attAll[0]?.date || "";
   const recent = fees.filter(f => Number(f.amount_paid) > 0).slice(0, 6);
   $("profFeesAtt").innerHTML = `
     <h3>Fees</h3>
@@ -4171,6 +4188,9 @@ window.showStudentProfile = async id => {
       : '<p class="muted">अभी कोई fees जमा नहीं हुई है।</p>'}
     <h3 style="margin-top:12px">इस महीने की attendance</h3>
     ${profRow("हाज़िर", cnt("present"))}${profRow("ग़ैरहाज़िर", cnt("absent"))}${profRow("छुट्टी", cnt("leave"))}
+    <h3 style="margin-top:12px">कुल attendance (पूरा record)</h3>
+    ${profRow("कुल हाज़िर", cntAll("present"))}${profRow("कुल ग़ैरहाज़िर", cntAll("absent"))}${profRow("कुल छुट्टी", cntAll("leave"))}
+    ${lastAtt ? profRow("आख़िरी attendance", esc(lastAtt)) : ""}
     ${studentTestHistoryHtml(id)}`;
 };
 window.editStudentFromProfile = id => {
@@ -4370,6 +4390,7 @@ const TABMENUS = {
     { g: "आज", ic: "📅", subs: [
       ["आज की class", "dashboard", "dashTodayCard"],
       ["आज ग़ैरहाज़िर student", "dashboard", "dashAbsentCard"],
+      ["लगातार 5 दिन ग़ैरहाज़िर", "dashboard", "dashAbsent5Card"],
       ["आज हाज़िर teacher / staff", "dashboard", "dashStaffCard"],
       ["जन्मदिन — आज / कल", "dashboard", "dashBirthCard"] ] },
     { g: "Fees", ic: "💰", need: "admin", subs: [
@@ -4739,7 +4760,7 @@ async function renderDashboard() {
   const sixMonthsAgo = new Date(); sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
   const feesFrom = sixMonthsAgo.toLocaleDateString("en-CA").slice(0,7) + "-01";
   const weekAgo = new Date(Date.now() - 6*24*3600*1000).toLocaleDateString("en-CA");
-  const [{ count: attCount }, feesRes, attTodayRes, teaAttRes, staffAttRes, fees6Res, att7Res, actRes] = await Promise.all([
+  const [{ count: attCount }, feesRes, attTodayRes, teaAttRes, staffAttRes, fees6Res, att7Res, actRes, att45Res] = await Promise.all([
     sb.from("attendance").select("id", {count:"exact", head:true})
       .eq("date", today()).eq("status","present").is("deleted_at", null),
     sb.from("fees_payments").select("*").is("deleted_at", null).limit(3000),
@@ -4753,6 +4774,9 @@ async function renderDashboard() {
     sb.from("attendance").select("date,status")
       .gte("date", weekAgo).eq("status","present").is("deleted_at", null).limit(3000),
     sb.from("activity_log").select("*").order("created_at", {ascending:false}).limit(8),
+    sb.from("attendance").select("student_id,date,status")
+      .gte("date", new Date(Date.now() - 44*24*3600*1000).toLocaleDateString("en-CA"))
+      .is("deleted_at", null).order("date", {ascending:false}).limit(5000),
   ]);
   const staffPresentToday = [...(teaAttRes.data || []), ...(staffAttRes.data || [])]
     .filter(a => a.status === "present" || a.status === "half_day").length;
@@ -4811,6 +4835,7 @@ async function renderDashboard() {
     : absent.length ? absent.map(x =>
         `<div class="item"><div><div class="name">${esc(x.name)}</div><div class="sub">${esc(batchName(x.batch_id))}</div></div></div>`).join("")
       : '<p class="muted">आज सब हाज़िर हैं 🎉</p>';
+  renderAbsent5Card(att45Res.data || []);
   const presentNames = [
     ...(teaAttRes.data || []).filter(a => a.status === "present" || a.status === "half_day")
       .map(a => (teachers.find(t => t.id === a.teacher_id) || {}).name),
@@ -5125,9 +5150,15 @@ function dueRows(fees, month) {
     const prev = previousBalance(s.id, month, fees);
     const paid = paidBy[s.id] || 0;
     const late = (isThisMonth && new Date().getDate() > 7 && due > 0 && paid < due + prev) ? 100 : 0;
-    return { s, due, prev, paid, late, partial: paid > 0, gap: g,
-      balance: due + prev + late - paid };
-  }).filter(r => (r.gap.present || r.prev > 0) &&
+    // Inactive student bhi defaulter me rahega: chhodne ke baad bhi
+    // baki fees usi se aani hai. Band date pata na ho (purana record)
+    // aur koi entry bhi na ho, to ek mahine ki tay fees baki dikhao —
+    // record gayab nahi hoga, fees jama karte hi hisab saaf hoga.
+    const unknownDue = (g.unknownLeft && !due && !prev && !paid)
+      ? studentFeeCalc(s, month).due : 0;
+    return { s, due: due + unknownDue, prev, paid, late, partial: paid > 0, gap: g,
+      balance: due + unknownDue + prev + late - paid };
+  }).filter(r => (r.gap.present || r.prev > 0 || r.gap.unknownLeft) &&
       (r.due > 0 || r.prev > 0) && r.balance > 0)
     .sort((a, b) => b.balance - a.balance);
 }
@@ -5142,7 +5173,7 @@ function reminderLinks(s, balance, month) {
 function renderDueList(el, fees, month) {
   const rows = dueRows(fees, month);
   el.innerHTML = rows.length ? rows.map(r => `
-    <div class="item"><div><div class="name">${esc(r.s.name)}${r.partial ? ' <span class="badge due">आंशिक जमा</span>' : ""}</div>
+    <div class="item"><div><div class="name"><span class="name-link" onclick="showStudentProfile('${r.s.id}')">${esc(r.s.name)}</span>${r.s.active ? "" : ' <span class="badge off">Inactive — batch छोड़ दिया</span>'}${r.partial ? ' <span class="badge due">आंशिक जमा</span>' : ""}</div>
     <div class="sub">${esc(batchName(batchForFeeMonth(r.s, month || thisMonth())))} · तय ₹${r.due}${r.gap && r.gap.batchNote ? " · " + esc(r.gap.batchNote) : ""}${r.gap && feeProRataNote(r.gap) ? " · " + esc(feeProRataNote(r.gap)) : ""}${r.prev ? " · पिछला बाकी ₹" + r.prev : ""} · जमा ₹${r.paid}${r.late ? " · late fee ₹100" : ""}</div></div>
     <div class="row" style="flex:0 0 auto"><span class="badge due">बाकी ₹${r.balance}</span>
     <button class="btn small" onclick="collectFromDefaulter('${r.s.id}','${month || thisMonth()}')">जमा कीजिए</button>
@@ -5197,7 +5228,7 @@ function fillBatchSelects() {
 }
 function renderStudents() {
   const q = $("stuSearch").value.trim().toLowerCase();
-  let list = students.filter(s => s.active && !s.deleted_at).filter(s => !$("stuBatchFilter").value || s.batch_id === $("stuBatchFilter").value)
+  let list = students.filter(s => !s.deleted_at && (s.active || q)).filter(s => !$("stuBatchFilter").value || s.batch_id === $("stuBatchFilter").value)
   .filter(s => !q || s.name.toLowerCase().includes(q) || (s.admission_no||"").toLowerCase().includes(q) || (s.mobile||"").includes(q));
   $("stuList").innerHTML = list.length ? list.map(s => `
     <div class="item"><div class="person-line">${avatarHtml(s)}<div>
@@ -5871,6 +5902,7 @@ async function saveAttendance(onlyBatchIds) {
   await renderAttendance();
   if (onlyBatchIds) { const sec = $("attSec-" + onlyBatchIds[0]); if (sec) sec.classList.add("open"); }
   renderDashboard();
+  await promptAbsent5(rows, date);
 }
 
 // ---------- Fee Heads (Particulars) ----------
@@ -9335,7 +9367,8 @@ function renderActiveScreen() {
         return last ? `फिर शुरू हुआ ${last.to_date}` : (x.left_reason || ""); })()
       ].filter(Boolean).join(" · "),
       st(x), "toggleStudent", "deleteStudent", "restoreStudent", x.id,
-      x.active && !x.deleted_at ? `<button class="btn small ghost" onclick="markAlumni('${x.id}')">Alumni बनाइए</button>` : "", "showStudentProfile", x)
+      `<button class="btn small ghost" onclick="showStudentProfile('${x.id}')">पूरा record देखिए</button>` +
+      (x.active && !x.deleted_at ? `<button class="btn small ghost" onclick="markAlumni('${x.id}')">Alumni बनाइए</button>` : ""), "showStudentProfile", x)
   ).join("") || '<p class="muted">कोई student नहीं मिला।</p>';
   $("activeTeachers").innerHTML = teaRows.map(x =>
     activeRow(x.name, x.mobile || "", st(x), "toggleTeacher", "deleteTeacher", "restoreTeacher", x.id, "", "showTeacherProfile", x)
@@ -9347,7 +9380,7 @@ function renderActiveScreen() {
   const alumni = students.filter(x => !x.deleted_at && !x.active && (x.left_reason || "").toLowerCase().includes("alumni"));
   $("alumniCount").textContent = alumni.length;
   $("alumniList").innerHTML = alumni.length ? alumni.map(x =>
-    `<div class="item"><div class="person-line">${avatarHtml(x)}<div><div class="name">🎓 ${esc(x.name)}</div>
+    `<div class="item"><div class="person-line">${avatarHtml(x)}<div><div class="name">🎓 <span class="name-link" onclick="showStudentProfile('${x.id}')">${esc(x.name)}</span></div>
      <div class="sub">${esc(batchName(x.batch_id))}${x.mobile ? " · " + esc(x.mobile) : ""}${x.left_date ? " · छोड़ा " + esc(x.left_date) : ""}</div></div></div>
      <button class="btn small ghost" onclick="toggleStudent('${x.id}')">वापस Active</button></div>`).join("")
     : '<p class="muted">अभी कोई Alumni नहीं है। ऊपर student के सामने "Alumni बनाइए" दबाइए।</p>';
@@ -10388,6 +10421,97 @@ window.smsBirthday = async (kind, id) => {
                : "संदेश अभी चालू नहीं है।");
   renderDashboard();
 };
+// ---------- Lagatar 5 din gairhazir: suchna + SMS prompt ----------
+// Lagatar ka matlab: attendance lage hue dinon me bina ruke absent.
+// Chhutti (leave) ya haziri silsila tod deti hai; jis din class hi
+// nahi lagi (ravivar aadi) woh din ginti me nahi aata.
+function absentStreakOf(rows) {
+  const sorted = [...rows].sort((a, b) => b.date.localeCompare(a.date));
+  if (!sorted.length || sorted[0].status !== "absent") return null;
+  let days = 0, start = sorted[0].date;
+  for (const r of sorted) {
+    if (r.status !== "absent") break;
+    days++; start = r.date;
+  }
+  return { days, start, end: sorted[0].date };
+}
+function absent5List(attRows) {
+  const byStu = {};
+  (attRows || []).forEach(a => {
+    if (isGapDate(a.student_id, a.date)) return;
+    (byStu[a.student_id] = byStu[a.student_id] || []).push(a);
+  });
+  const weekAgo = new Date(Date.now() - 7*24*3600*1000)
+    .toLocaleDateString("en-CA");
+  return Object.entries(byStu).map(([sid, rows]) => {
+      const st = absentStreakOf(rows);
+      const stu = students.find(x => x.id === sid);
+      return st && st.days >= 5 && st.end >= weekAgo && stu?.active
+        && !stu.deleted_at ? { s: stu, ...st } : null;
+    }).filter(Boolean).sort((a, b) => b.days - a.days);
+}
+const absent5Dedupe = r => `absent5:${r.s.id}:${r.start}`;
+const absent5Sent = r => smsQueue.some(x => x.kind === "absent_alert"
+  && x.dedupe_key === absent5Dedupe(r) && x.status !== "cancelled");
+function absentSmsText(name, days) {
+  return `प्रिय अभिभावक, ${name} लगातार ${days} दिन से कक्षा में ग़ैरहाज़िर है। कृपया अकादमी में कॉल करके कारण बताएँ: 89594 83233। बच्चे को नियमित भेजिए।\nसादर: तथागत PSC Academy`;
+}
+async function queueAbsentSms(r) {
+  if (!r?.s || !smsMobileOf(r.s)) return null;
+  return queueSms({ kind: "absent_alert", noLink: true, student: r.s,
+    mobile: smsMobileOf(r.s), month: thisMonth(),
+    dedupe: absent5Dedupe(r),
+    build: () => absentSmsText(r.s.name, r.days) });
+}
+window.smsAbsent5 = async (sid, start, days) => {
+  const stu = students.find(x => x.id === sid); if (!stu) return;
+  if (!smsMobileOf(stu))
+    return toast(stu.name + " का मोबाइल नंबर नहीं है — पहले नंबर डालिए।");
+  const row = await queueAbsentSms({ s: stu, start, days });
+  toast(row ? (row.status === "sent" ? "ग़ैरहाज़िरी का संदेश चला गया"
+      : "ग़ैरहाज़िरी का संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए")
+    : smsReady ? "इस सिलसिले का संदेश पहले से गया है या स्वतः संदेश बंद है।"
+               : "संदेश अभी चालू नहीं है।");
+  renderDashboard();
+};
+function renderAbsent5Card(attRows) {
+  const box = $("dashAbsent5"); if (!box) return;
+  const list = absent5List(attRows);
+  box.innerHTML = list.length ? list.map(r => `
+    <div class="item"><div><div class="name">⚠️ <span class="name-link" onclick="showStudentProfile('${r.s.id}')">${esc(r.s.name)}</span></div>
+    <div class="sub">${esc(batchName(r.s.batch_id))} · लगातार ${r.days} दिन ग़ैरहाज़िर (${esc(r.start)} से)</div></div>
+    ${absent5Sent(r) ? '<span class="badge">संदेश गया ✓</span>'
+      : smsMobileOf(r.s)
+        ? `<button class="btn small ghost" onclick="smsAbsent5('${r.s.id}','${r.start}',${r.days})">📩 अभिभावक को संदेश भेजिए</button>`
+        : '<span class="badge off">नंबर नहीं है</span>'}
+    </div>`).join("")
+    : '<p class="muted">कोई student लगातार 5 दिन ग़ैरहाज़िर नहीं है।</p>';
+}
+// Attendance save ke baad: jo student 5 din ke silsile me pahuncha aur
+// us silsile ka SMS abhi nahi gaya, uske liye prompt — ek tap me SMS.
+async function promptAbsent5(savedRows, date) {
+  if (!isAdmin()) return;
+  const absentIds = [...new Set(savedRows.filter(r => r.status === "absent")
+    .map(r => r.student_id))];
+  if (!absentIds.length) return;
+  const from = new Date(new Date(date + "T00:00:00").getTime()
+    - 44*24*3600*1000).toLocaleDateString("en-CA");
+  const { data } = await sb.from("attendance")
+    .select("student_id,date,status").in("student_id", absentIds)
+    .gte("date", from).lte("date", date).is("deleted_at", null)
+    .order("date", { ascending: false }).limit(5000);
+  const list = absent5List(data || [])
+    .filter(r => absentIds.includes(r.s.id) && !absent5Sent(r)
+      && smsMobileOf(r.s));
+  if (!list.length) return;
+  const names = list.map(r => `${r.s.name} (${r.days} दिन)`).join(", ");
+  if (!confirm(`⚠️ लगातार 5 दिन ग़ैरहाज़िर: ${names}\n\nअभिभावक को संदेश भेजूँ?`))
+    return;
+  let made = 0;
+  for (const r of list) if (await queueAbsentSms(r)) made++;
+  if (made) toast(made + " ग़ैरहाज़िरी संदेश बन गए" +
+    (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे"), true);
+}
 // ---------- Reminder (button se, ek-ek ya sabko) ----------
 window.smsFeeReminder = async (sid, month) => {
   const s = students.find(x => x.id === sid); if (!s) return;
@@ -10481,7 +10605,8 @@ const SMS_KIND_LABEL = { admission: "Admission", fees_paid: "Fees जमा",
   library_admission: "Library admission", library_paid: "Library fees जमा",
   library_partial: "Library fees partial", library_reminder: "Library reminder",
   salary_paid: "Salary दी", salary_partial: "Salary partial दी",
-  advance_paid: "Advance दिया", birthday: "जन्मदिन शुभकामना" };
+  advance_paid: "Advance दिया", birthday: "जन्मदिन शुभकामना",
+  absent_alert: "ग़ैरहाज़िरी सूचना" };
 function smsWho(row) {
   return students.find(x => x.id === row.student_id)?.name
     || libMembers.find(x => x.id === row.library_member_id)?.name

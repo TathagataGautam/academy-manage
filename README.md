@@ -288,3 +288,27 @@ Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent dele
 5. **मासिक Attendance:** महीना चुनिए — दिन-wise P/A/L (staff में H = आधा दिन भी) grid, batch-wise / Teaching–Non-Teaching अलग, कुल और % साथ।
 6. **Fee Collection:** तारीख़ से–तक + batch चुनिए — तारीख़-wise जमा entry, हर दिन का कुल, तरीका-wise (Cash/UPI/Bank) कुल, library fees अलग section में और दोनों का कुल।
 7. **हर रिपोर्ट पर:** **Print / share / image** (logo वाली छवि समेत) और **CSV** download। कोई SQL/migration नहीं चाहिए — सिर्फ़ website/app refresh कीजिए।
+
+## Section 29 — Lagatar 5 din gairhazir + Inactive record/defaulter (17 Dec 2026)
+
+1. **Lagatar 5 din absent:** Dashboard par "⚠️ लगातार 5 दिन ग़ैरहाज़िर" card
+   aur attendance save karte hi prompt — ek tap me parent ko shisht
+   Devanagari SMS (naam jaisa likha hai waisa, kitne din se absent,
+   "कृपया अकादमी में कॉल करके कारण बताएँ: 89594 83233", सादर: तथागत PSC
+   Academy). Usi silsile me dobara prompt/SMS nahi jayega
+   (dedupe_key `absent5:<student>:<silsila shuru date>`). Lagatar ka
+   matlab attendance lage dinon me bina ruke absent; chhutti/haziri
+   silsila tod deti hai, class na lage din ginti me nahi aate.
+   Iske liye `schema_absent_sms.sql` ek baar run karna hai.
+2. **Inactive ka poora record bina Active kiye:** naam khojne par
+   Inactive student bhi list me aata hai; Active/Inactive screen aur
+   Alumni list me "पूरा record देखिए" / naam dabakar profile khulta
+   hai — fees, is mahine + kul attendance, test history sab dikhta
+   hai. Fees jama karne wale picker me Inactive pehle se aata tha,
+   profile/defaulter se bhi seedha fees jama hoti hai.
+3. **Inactive defaulter:** bina fees diye batch chhoda student
+   Inactive ke baad bhi defaulter list me rehta hai — "Inactive —
+   batch छोड़ दिया" badge, baki rakam, jama button aur reminder
+   SMS/WhatsApp ke saath. Band date pata na ho (purana record) aur
+   koi entry na ho to ek mahine ki tay fees baki dikhti hai, record
+   gayab nahi hota.
