@@ -296,7 +296,7 @@ input[type="time"]{min-height:44px}
     <p style="margin:12px 0 0"><a href="#" id="forgotLink">Password भूल गए?</a></p>
     <p style="margin:10px 0 0"><a href="#" id="signupLink">Teacher/Staff/Student/Parent? नया account बनाओ</a></p>
     <div id="signupBox" class="hidden">
-      <p class="muted" style="margin-top:10px">पहले Admin आपको add करेगा — Teacher/Staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाओ; system email मिलाकर आपको उसी record से जोड़ देगा। Student/Parent को सिर्फ़ अपने बच्चे का profile दिखेगा। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।</p>
+      <p class="muted" style="margin-top:10px">पहले Admin आपको add करेगा — Teacher/Staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाओ; system email मिलाकर आपको उसी record से जोड़ देगा। Student / Parent can see only their own child profile. जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।</p>
       <label>पूरा नाम *</label><input id="signupName" autocomplete="name">
       <label>Email *</label><input id="signupEmail" type="email" autocomplete="username">
       <label>मैं कौन हूँ</label>
@@ -1124,10 +1124,10 @@ input[type="time"]{min-height:44px}
     </div>
     <div class="card" id="smsCard">
       <h2>📩 SMS / Parent Link</h2>
-      <p class="muted">Admission, fees जमा और fees reminder पर parent को छोटा standard SMS जाता है — student का नाम, महीना, जमा/बाकी रकम और Details link, जिससे बिना login अपनी slip और बाकी fees दिखती है। Android app में यह SMS तुम्हारे SIM से अपने आप जाता है; website पर हो तो नीचे pending list से one-tap भेजो, या app खोलते ही pending SMS अपने आप चले जाएँगे।</p>
+      <p class="muted">Admission, fees जमा, fees reminder और teacher/staff salary पर छोटा standard SMS जाता है — नाम, महीना, जमा/दी/बाकी रकम और Details link, जिससे बिना login अपनी slip दिखती है (parent को बच्चे की fees slip, teacher/staff को सिर्फ़ अपनी salary slip)। Android app में यह SMS तुम्हारे SIM से अपने आप जाता है; website पर हो तो नीचे pending list से one-tap भेजो, या app खोलते ही pending SMS अपने आप चले जाएँगे।</p>
       <div id="smsNotice"></div>
       <div id="smsStatus" style="margin-top:8px"></div>
-      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsAutoToggle" style="width:auto"> Auto SMS चालू रखो (admission / fees / reminder पर)</label>
+      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsAutoToggle" style="width:auto"> Auto SMS चालू रखो (admission / fees / reminder / salary पर)</label>
       <label class="row hidden" id="smsPhoneRow" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsPhoneToggle" style="width:auto"> इस phone के SIM से SMS भेजो (सिर्फ़ app में)</label>
       <div class="row">
         <div><label>Parent link कितने दिन चले</label><input id="smsLinkDays" inputmode="numeric"></div>
@@ -2344,7 +2344,7 @@ const I18N = [
 ["तुम्हारी class","Your class"],
 // Student/Parent portal + Family + Online UPI payment
 ["Teacher/Staff/Student/Parent? नया account बनाओ","Teacher/Staff/Student/Parent? Create a new account"],
-["पहले Admin आपको add करेगा — Teacher/Staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाओ; system email मिलाकर आपको उसी record से जोड़ देगा। Student/Parent को सिर्फ़ अपने बच्चे का profile दिखेगा। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।","First the Admin adds you — as Teacher/Staff with your email, or with a portal email on the student record. That is the real entry. Then create your password here with the same email; the system will match the email and link you to that record. A student/parent sees only their own child's profile. An email the Admin has not added gets no access."],
+["पहले Admin आपको add करेगा — Teacher/Staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाओ; system email मिलाकर आपको उसी record से जोड़ देगा। Student / Parent can see only their own child profile. जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।","First the Admin adds you — as Teacher/Staff with your email, or with a portal email on the student record. That is the real entry. Then create your password here with the same email; the system will match the email and link you to that record. Student / Parent can see only their own child profile. An email the Admin has not added gets no access."],
 ["Student / Parent","Student / Parent"],
 ["Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाओ (Teacher/Staff में, या Student के record में portal email), फिर login होगा।","The Admin has not added you — first ask the Admin to add your name with this same email (as Teacher/Staff, or as the portal email on the student record), then you can log in."],
 ["Portal email (Student/Parent login के लिए)","Portal email (for student/parent login)"],
@@ -2459,8 +2459,8 @@ const I18N = [
 // SMS (SIM) + parent slip link
 ["📩 SMS / Parent Link","📩 SMS / Parent Link"],
 ["SMS / Parent Link","SMS / Parent Link"],
-["Admission, fees जमा और fees reminder पर parent को छोटा standard SMS जाता है — student का नाम, महीना, जमा/बाकी रकम और Details link, जिससे बिना login अपनी slip और बाकी fees दिखती है। Android app में यह SMS तुम्हारे SIM से अपने आप जाता है; website पर हो तो नीचे pending list से one-tap भेजो, या app खोलते ही pending SMS अपने आप चले जाएँगे।","On admission, fees payment and fees reminder, the parent gets a short standard SMS — student name, month, paid/due amount and a Details link to see the slip and due fees without login. In the Android app this SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
-["Auto SMS चालू रखो (admission / fees / reminder पर)","Keep auto SMS on (on admission / fees / reminder)"],
+["Admission, fees जमा, fees reminder और teacher/staff salary पर छोटा standard SMS जाता है — नाम, महीना, जमा/दी/बाकी रकम और Details link, जिससे बिना login अपनी slip दिखती है (parent को बच्चे की fees slip, teacher/staff को सिर्फ़ अपनी salary slip)। Android app में यह SMS तुम्हारे SIM से अपने आप जाता है; website पर हो तो नीचे pending list से one-tap भेजो, या app खोलते ही pending SMS अपने आप चले जाएँगे।","On admission, fees payment, fees reminder and teacher/staff salary, a short standard SMS goes — name, month, paid/due amount and a Details link to see the slip without login (the parent sees the child's fees slip, the teacher/staff sees only their own salary slip). In the Android app this SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
+["Auto SMS चालू रखो (admission / fees / reminder / salary पर)","Keep auto SMS on (on admission / fees / reminder / salary)"],
 ["इस phone के SIM से SMS भेजो (सिर्फ़ app में)","Send SMS from this phone's SIM (app only)"],
 ["Parent link कितने दिन चले","Parent link valid for (days)"],
 ["SMS setting save करो","Save SMS settings"],
@@ -2498,6 +2498,7 @@ const I18N = [
 ["Library fees जमा","Library fees paid"],
 ["Library fees partial","Library fees partly paid"],
 ["Library reminder","Library reminder"],
+["Salary दी","Salary paid"],["Salary partial दी","Salary partly paid"],["Advance दिया","Advance paid"],["Salary slip (हाल की)","Salary slip (recent)"],["advance बाकी","advance balance"],
 ["SIM से","from SIM"],
 ["हाथ से","manually"],
 ["जानकारी लोड हो रही है…","Loading information…"],
@@ -7539,6 +7540,10 @@ $("staffPaySave").onclick = async () => {
   await refreshAll(); toast(`Payment save हो गया · Receipt ${after.receipt_no}`, true);
   staffPayments = [after, ...staffPayments.filter(p => p.id !== after.id)];
   if (ledger) employeeAdvances = [...employeeAdvances.filter(a => a.id !== ledger.id), ledger];
+  // Salary/advance SMS SIM se apne aap (mobile ho tabhi; na ho to chup-chaap skip)
+  await smsSalaryPaid(row, after, isAdvance
+    ? row.advBalance + base
+    : (row.salary > 0 ? Math.max(row.balance - base, 0) : 0));
   showSalarySlip(after.id);
 };
 
@@ -9469,29 +9474,43 @@ function smsText(lines, link, library) {
   return [...lines, "Details: " + link,
     "Regards: " + (library ? "तथागत लाइब्रेरी" : "तथागत PSC Academy")].join("\n");
 }
-async function makeParentLink({ studentId, memberId, familyId, label }) {
-  const { data, error } = await sb.rpc("create_parent_link", {
-    p_student: studentId || null, p_member: memberId || null,
-    p_family: familyId || null, p_days: smsLinkDays(), p_label: label || null });
+async function makeParentLink({ studentId, memberId, familyId, teacherId, staffId, month, label }) {
+  // Teacher/staff salary link alag RPC se banta hai (sirf Admin) —
+  // slip me sirf usi ki salary dikhti hai.
+  const { data, error } = (teacherId || staffId)
+    ? await sb.rpc("create_salary_link", {
+        p_teacher: teacherId || null, p_staff: staffId || null,
+        p_days: smsLinkDays(), p_label: label || null, p_month: month || null })
+    : await sb.rpc("create_parent_link", {
+        p_student: studentId || null, p_member: memberId || null,
+        p_family: familyId || null, p_days: smsLinkDays(), p_label: label || null });
   if (error || !data?.token) return null;
   return { id: data.id, url: "https://manage.tathagatapsc.in/?p=" + data.token };
 }
 // Queue me SMS dalo; app me ho to turant SIM se bhej do.
 // build(linkUrl) -> poora message. Mobile na ho / auto band ho to kuch nahi.
-async function queueSms({ kind, student, member, familyId, mobile, month, dedupe, build }) {
+async function queueSms({ kind, student, member, familyId, teacher, staffPerson, mobile, month, dedupe, build }) {
   try {
     if (!smsReady || !smsAutoOn()) return null;
     const mob = smsMobileOf({ mobile }) || mobile;
     if (!mob || String(mob).replace(/\D/g, "").length !== 10) return null;
     const link = await makeParentLink({
-      studentId: student?.id, memberId: member?.id, familyId, label: kind });
+      studentId: student?.id, memberId: member?.id, familyId,
+      teacherId: teacher?.id, staffId: staffPerson?.id, month, label: kind });
     if (!link) return null;
     const rec = { kind, student_id: student?.id || null,
       library_member_id: member?.id || null, family_id: familyId || null,
+      teacher_id: teacher?.id || null, staff_id: staffPerson?.id || null,
       parent_link_id: link.id, mobile: String(mob).replace(/\D/g, "").slice(-10),
       message: build(link.url), month: month || null,
       dedupe_key: dedupe || null, created_by: me?.id || null };
-    const { data, error } = await sb.from("sms_queue").insert(rec).select().single();
+    let { data, error } = await sb.from("sms_queue").insert(rec).select().single();
+    if (error && !teacher && !staffPerson
+        && /(teacher_id|staff_id|column|schema cache)/i.test(error.message || "")) {
+      // schema_salary_sms.sql abhi nahi chala — purane SMS phir bhi jayein
+      const { teacher_id, staff_id, ...oldRec } = rec;
+      ({ data, error } = await sb.from("sms_queue").insert(oldRec).select().single());
+    }
     if (error) return null;   // dedupe: wahi SMS pehle se gaya/baki hai
     smsQueue = [data, ...smsQueue];
     renderSmsCard();
@@ -9627,6 +9646,26 @@ async function smsLibraryPaid(m, rec, paidBefore, receiptNo) {
         : `${m.name} की ${smsMonthLabel(rec.month)} library fees ${smsRs(rec.amount)} जमा हो गई है।`,
     ], link, true) });
 }
+// Teacher/staff salary/advance: naam, mahina, rakam, baki ho to baki,
+// Details link (sirf apni salary slip), Regards: तथागत PSC Academy.
+async function smsSalaryPaid(row, payment, baki) {
+  if (!row?.x || !payment) return;
+  const isAdvance = payment.type === "advance";
+  await queueSms({
+    kind: isAdvance ? "advance_paid" : (baki > 0 ? "salary_partial" : "salary_paid"),
+    teacher: row.kind === "teacher" ? row.x : null,
+    staffPerson: row.kind === "staff" ? row.x : null,
+    mobile: smsMobileOf(row.x), month: payment.month,
+    dedupe: (isAdvance ? "advance:" : "salary:") + payment.id,
+    build: link => smsText([
+      isAdvance
+        ? `${row.x.name} को ${smsMonthLabel(payment.month)} advance ${smsRs(payment.amount)} दिया गया है।`
+          + (baki > 0 ? ` कुल advance बाकी ${smsRs(baki)} है।` : "")
+        : baki > 0
+          ? `${row.x.name} की ${smsMonthLabel(payment.month)} salary ${smsRs(payment.amount)} दी गई है, ${smsRs(baki)} बाकी है।`
+          : `${row.x.name} की ${smsMonthLabel(payment.month)} salary ${smsRs(payment.amount)} दी गई है।`,
+    ], link) });
+}
 // ---------- Reminder (button se, ek-ek ya sabko) ----------
 window.smsFeeReminder = async (sid, month) => {
   const s = students.find(x => x.id === sid); if (!s) return;
@@ -9718,10 +9757,14 @@ $("libReminderAll").onclick = async () => {
 const SMS_KIND_LABEL = { admission: "Admission", fees_paid: "Fees जमा",
   fees_partial: "Fees partial जमा", fees_reminder: "Fees reminder",
   library_admission: "Library admission", library_paid: "Library fees जमा",
-  library_partial: "Library fees partial", library_reminder: "Library reminder" };
+  library_partial: "Library fees partial", library_reminder: "Library reminder",
+  salary_paid: "Salary दी", salary_partial: "Salary partial दी",
+  advance_paid: "Advance दिया" };
 function smsWho(row) {
   return students.find(x => x.id === row.student_id)?.name
     || libMembers.find(x => x.id === row.library_member_id)?.name
+    || teachers.find(x => x.id === row.teacher_id)?.name
+    || staff.find(x => x.id === row.staff_id)?.name
     || (row.family_id ? familyName(row.family_id) : "—");
 }
 function renderSmsCard() {
@@ -9760,6 +9803,8 @@ function renderSmsCard() {
   $("parentLinkList").innerHTML = links.length ? links.map(l => {
     const who = students.find(x => x.id === l.student_id)?.name
       || libMembers.find(x => x.id === l.library_member_id)?.name
+      || teachers.find(x => x.id === l.teacher_id)?.name
+      || staff.find(x => x.id === l.staff_id)?.name
       || (l.family_id ? familyName(l.family_id) : "—");
     const dead = l.revoked_at || new Date(l.expires_at) < new Date();
     return `<div class="item"><div>
@@ -9824,6 +9869,39 @@ function parentPaymentsHtml(payments, library) {
       <div class="sub">${esc(f.paid_on || "")} · ${esc(f.method || "")}${f.receipt_no ? " · Receipt " + esc(f.receipt_no) : ""}${!library && Number(f.late_fee) ? " · late fee " + smsRs(f.late_fee) : ""}</div>
     </div></div>`).join("");
 }
+function employeePaymentsHtml(payments) {
+  if (!payments?.length) return '<p class="muted">अभी कोई salary नहीं दी गई है।</p>';
+  return payments.map(f => {
+    const heads = (Array.isArray(f.heads) ? f.heads : [])
+      .map(h => `${h.type === "allowance" ? "Allowance" : "Deduction"} — ${esc(h.name)} ${smsRs(h.amount)}`)
+      .join(" · ");
+    const parts = [
+      Number(f.base_amount) ? "रकम " + smsRs(f.base_amount) : "",
+      Number(f.bonus) && !heads ? "bonus " + smsRs(f.bonus) : "",
+      Number(f.deduction) && !heads ? "कटौती " + smsRs(f.deduction) : "",
+      Number(f.absent_deduction) ? "ग़ैरहाज़िरी कटौती " + smsRs(f.absent_deduction) : "",
+      Number(f.advance_recovery) ? "advance कटौती " + smsRs(f.advance_recovery) : "",
+      heads,
+    ].filter(Boolean).join(" · ");
+    return `<div class="item"><div>
+      <div class="name">${esc(smsMonthLabel(f.month))} ${f.type === "advance" ? "Advance" : "Salary"} · ${smsRs(f.amount)} दी</div>
+      <div class="sub">${esc(f.paid_on || "")} · ${esc(f.method || "")}${f.receipt_no ? " · Receipt " + esc(f.receipt_no) : ""}${parts ? "<br>" + parts : ""}</div>
+    </div></div>`;
+  }).join("");
+}
+function employeeHtml(e) {
+  if (!e) return "";
+  const baki = Number(e.month_baki || 0);
+  return `<h2 style="margin-top:14px">🧑‍🏫 ${esc(e.name)}</h2>
+    <p class="muted">${esc(e.label || "")}</p>
+    <div class="stats" style="margin-top:10px">
+      <div class="stat"><b>${smsRs(e.month_paid)}</b><span>${esc(smsMonthLabel(e.month))} salary दी</span></div>
+      <div class="stat"><b>${baki ? smsRs(baki) : "पूरी दी ✓"}</b><span>${esc(smsMonthLabel(e.month))} बाकी</span></div>
+    </div>
+    <p class="muted" style="margin-top:8px">महीने की salary ${smsRs(e.monthly_salary)}${Number(e.advance_balance) ? " · advance बाकी " + smsRs(e.advance_balance) : ""}</p>
+    <h2 style="margin-top:14px">Salary slip (हाल की)</h2>
+    ${employeePaymentsHtml(e.payments)}`;
+}
 async function showParentView(token) {
   document.body.classList.add("portal-mode");
   ["view-login","view-reset","view-dashboard","view-students","view-attendance",
@@ -9832,6 +9910,13 @@ async function showParentView(token) {
   $("bottomNav").classList.add("hidden");
   $("view-parent").classList.remove("hidden");
   const { data, error } = await sb.rpc("parent_view", { p_token: token });
+  // Salary link ho to teacher/staff ki sirf apni slip (migration na
+  // chala ho to ye khali rahega, parent view phir bhi khulega)
+  let employee = null;
+  try {
+    const ev = await sb.rpc("employee_view", { p_token: token });
+    if (!ev.error && ev.data?.ok) employee = ev.data.employee || null;
+  } catch (e) { /* salary link band hai */ }
   if (error || !data?.ok) {
     $("parentBox").innerHTML = `<h2>तथागत PSC Academy</h2>
       <p class="muted">${esc(data?.error || "Link नहीं खुला। Academy से संपर्क करें: 89594 83233")}</p>`;
@@ -9870,8 +9955,8 @@ async function showParentView(token) {
   $("parentBox").innerHTML = `
     <h2>${m && !(data.students || []).length ? "तथागत लाइब्रेरी" : "तथागत PSC Academy"}</h2>
     <p class="muted">Ward No 04, Durga Mandap, Jail Road, Ramanujganj · संपर्क: 89594 83233</p>
-    ${studentHtml}${memberHtml}
-    ${!studentHtml && !memberHtml ? '<p class="muted">जानकारी नहीं मिली। Academy से संपर्क करें: 89594 83233</p>' : ""}`;
+    ${studentHtml}${memberHtml}${employeeHtml(employee)}
+    ${!studentHtml && !memberHtml && !employee ? '<p class="muted">जानकारी नहीं मिली। Academy से संपर्क करें: 89594 83233</p>' : ""}`;
 }
 
 // ---------- Settings: academy UPI (sirf Admin) ----------
