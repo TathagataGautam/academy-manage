@@ -266,3 +266,10 @@ Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent dele
 3. **Details link:** बिना login खुलता है, teacher/staff को **सिर्फ़ अपनी** salary slip दिखती है — महीने की salary, उस महीने दी/बाकी, advance बाकी, और हाल की slip में bonus, कटौती, ग़ैरहाज़िरी कटौती, advance कटौती और allowance/deduction heads। दूसरे की salary कभी नहीं दिखेगी। Link parent-link वाला ही system है — expiry (default 180 दिन) और ज़्यादा → **SMS / Parent Link** से बंद (revoke) भी कर सकते हो।
 4. **Salary private रहेगी:** salary link सिर्फ़ Admin बना सकता है, और salary SMS/link Principal/Teacher/Staff को list में दिखेंगे ही नहीं। Website पर salary दी तो SMS pending रहेगा — app खोलते ही SIM से जाएगा, या SMS list से one-tap भेजो।
 5. **ध्यान रहे:** teacher/staff का **mobile number** भरा होना चाहिए — number न हो तो SMS नहीं बनेगा। Auto SMS बंद किया हो (SMS / Parent Link setting) तो salary SMS भी नहीं जाएगा।
+
+### 26. पूरी देवनागरी / Complete English + बैच-वार उपस्थिति सहेज (17 Dec 2026)
+1. **भाषा नियम:** Hindi mode में पूरा app देवनागरी में दिखेगा — बटन, मेनू, संदेश, SMS, पत्र, रसीद छवि सब (जैसे "कृपया पहले टेस्ट जोड़ें।", "सबकी उपस्थिति सहेजिए")। सिर्फ़ नाम, नंबर, ईमेल और link वैसे ही रहेंगे। English mode में complete English — कोई हिंदी शब्द नहीं बचेगा (भाषा बदलने वाला बटन "हिंदी" दिखेगा ताकि वापस आ सकें)। उपस्थिति के P/A/L/H बटन चिह्न हैं, वैसे ही रहेंगे।
+2. **SMS भी देवनागरी में:** महीना हिंदी में (जैसे दिसंबर 2026), "विवरण: link", "सादर: तथागत पीएससी अकादमी" (पुस्तकालय में "सादर: तथागत लाइब्रेरी")।
+3. **बैच-वार उपस्थिति:** हर batch section के नीचे अपना **"इस बैच की उपस्थिति सहेजिए"** बटन है — सिर्फ़ उसी batch की उपस्थिति सहेजेगी, बाकी batch जैसे हैं वैसे रहेंगे। ऊपर/नीचे वाला **"सबकी उपस्थिति सहेजिए"** भी है — सब batch एक साथ। एक batch सहेजने के बाद वही section खुला रहेगा और "लग चुकी ✓" दिखेगा।
+4. **कर्मचारी उपस्थिति:** Teaching और Non-Teaching के अलग-अलग सहेज बटन भी हैं, और **"दोनों की उपस्थिति सहेजिए"** एक साथ वाला भी। पुस्तकालय उपस्थिति एक ही सूची है, उसका एक सहेज बटन पहले जैसा है।
+5. कोई SQL/migration नहीं चाहिए — सिर्फ़ website/app refresh कीजिए।

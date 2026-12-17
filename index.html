@@ -743,8 +743,10 @@ input[type="time"]{min-height:44px}
       <label>तारीख़</label><input id="combAttDate" type="date">
       <h2 style="margin-top:16px">🎓 Teaching Staff (Teacher)</h2>
       <div id="teacherAttList" style="margin-top:6px"></div>
+      <button class="btn" id="teacherAttSave" style="width:100%;margin-top:10px">Teacher Attendance Save कीजिए</button>
       <h2 style="margin-top:16px">🧹 Non-Teaching Staff</h2>
       <div id="staffAttList" style="margin-top:6px"></div>
+      <button class="btn" id="staffAttSave" style="width:100%;margin-top:10px">Non-Teaching Staff Attendance Save कीजिए</button>
       <div id="combAttSummary" class="muted" style="margin-top:10px"></div>
       <button class="btn" id="combAttSave" style="width:100%">दोनों की Attendance Save कीजिए</button>
       <div class="err" id="combAttErr"></div>
@@ -1615,6 +1617,7 @@ const I18N = [
 // Attendance
 ["सारे batch एक ही page पर हैं — तारीख़ चुनिए, हर batch में हाज़िरी लगाइए, एक ही Save से सब save होगा।","All batches are on one page — pick the date, mark attendance in each batch, and save everything with one Save."],
 ["तारीख़","Date"],["सबकी Attendance Save कीजिए","Save attendance for all"],
+["इस batch की Attendance Save कीजिए","Save this batch attendance"],["इस batch की attendance save हो गई","This batch attendance saved"],["Teacher Attendance Save कीजिए","Save teacher attendance"],["Non-Teaching Staff Attendance Save कीजिए","Save non-teaching staff attendance"],["Teacher attendance save हो गई","Teacher attendance saved"],["Non-teaching staff attendance save हो गई","Non-teaching staff attendance saved"],["Staff attendance नहीं हुई: ","Staff attendance could not be saved: "],
 ["ग़ैरहाज़िर","Absent"],["छुट्टी","Leave"],["आधा दिन","Half day"],
 ["सब हाज़िर","All present"],["लग चुकी ✓","Marked ✓"],["बाकी है","Pending"],
 ["इस batch में कोई Active student नहीं है।","No active student in this batch."],
@@ -2550,18 +2553,63 @@ const I18N_TO_EN = i18nDir(0); // Hindi -> English
 const I18N_TO_HI = i18nDir(1); // English -> Hindi
 const I18N_HI_SET = new Set(I18N.map(pair => pair[0].trim()));
 const I18N_EN_SET = new Set(I18N.map(pair => pair[1].trim()));
+
+// ---- Bhasha shuddhi (17 Dec 2026, Tathagata): Hindi mode poori
+// Devanagari, English mode complete English. Naam/number/email/link
+// waise hi rehte hain.
+const WORD_HI = {"fees": "फीस", "fee": "फीस", "batch": "बैच", "batches": "बैच", "admin": "एडमिन", "library": "लाइब्रेरी", "save": "सहेजिए", "student": "विद्यार्थी", "students": "विद्यार्थी", "email": "ईमेल", "attendance": "उपस्थिति", "staff": "कर्मचारी", "teacher": "शिक्षक", "teachers": "शिक्षक", "active": "सक्रिय", "login": "लॉगिन", "logout": "लॉगआउट", "salary": "वेतन", "sms": "एसएमएस", "family": "परिवार", "inactive": "निष्क्रिय", "upi": "यूपीआई", "admission": "प्रवेश", "add": "जोड़िए", "advance": "अग्रिम", "seat": "सीट", "seats": "सीट", "payment": "भुगतान", "payments": "भुगतान", "entry": "प्रविष्टि", "entries": "प्रविष्टि", "academy": "अकादमी", "password": "पासवर्ड", "link": "लिंक", "record": "अभिलेख", "records": "अभिलेख", "tick": "टिक", "member": "सदस्य", "members": "सदस्य", "date": "तारीख़", "id": "आईडी", "logo": "लोगो", "parent": "अभिभावक", "parents": "अभिभावक", "profile": "प्रोफ़ाइल", "test": "टेस्ट", "tests": "टेस्ट", "band": "बंद", "confirm": "पुष्टि", "stock": "स्टॉक", "alumni": "पूर्व विद्यार्थी", "utr": "यूटीआर", "system": "प्रणाली", "share": "साझा", "terms": "शर्तें", "receipt": "रसीद", "receipts": "रसीद", "online": "ऑनलाइन", "heads": "मद", "head": "मद", "enquiry": "पूछताछ", "enquiries": "पूछताछ", "visitor": "आगंतुक", "visitors": "आगंतुक", "screen": "स्क्रीन", "principal": "प्राचार्य", "session": "सत्र", "teaching": "शिक्षण", "user": "उपयोगकर्ता", "users": "उपयोगकर्ता", "rights": "अधिकार", "right": "अधिकार", "copy": "प्रतिलिपि", "whatsapp": "व्हाट्सऐप", "print": "छापिए", "letter": "पत्र", "letters": "पत्र", "result": "परिणाम", "results": "परिणाम", "trash": "हटाए गए", "permanent": "स्थायी", "reminder": "रिमाइंडर", "list": "सूची", "portal": "पोर्टल", "payroll": "वेतन", "report": "रिपोर्ट", "reports": "रिपोर्ट", "notice": "सूचना", "timetable": "समय-सारणी", "account": "खाता", "photo": "फोटो", "wise": "वार", "slip": "पर्ची", "gap": "अंतराल", "class": "कक्षा", "classes": "कक्षा", "marks": "अंक", "app": "ऐप", "psc": "पीएससी", "non": "गैर", "income": "आय", "csv": "सीएसवी", "role": "भूमिका", "roles": "भूमिका", "late": "विलंब", "setting": "सेटिंग", "settings": "सेटिंग", "tap": "टैप", "expense": "ख़र्च", "expenses": "ख़र्च", "image": "छवि", "images": "छवि", "bank": "बैंक", "sim": "सिम", "data": "जानकारी", "mobile": "मोबाइल", "button": "बटन", "history": "इतिहास", "download": "डाउनलोड", "card": "कार्ड", "out": "बाहर", "number": "नंबर", "pending": "लंबित", "leave": "छुट्टी", "register": "रजिस्टर", "access": "पहुँच", "clerk": "क्लर्क", "set": "सेट", "bonus": "बोनस", "deduction": "कटौती", "deductions": "कटौती", "net": "शुद्ध", "sheet": "शीट", "delete": "हटाइए", "hra": "एचआरए", "pf": "पीएफ", "note": "नोट", "notes": "नोट्स", "manage": "प्रबंधन", "line": "पंक्ति", "term": "शर्त", "upload": "अपलोड", "phone": "फ़ोन", "change": "बदलाव", "subject": "विषय", "subjects": "विषय", "mm": "पूर्णांक", "auto": "स्वतः", "reject": "अस्वीकार", "partial": "आंशिक", "event": "कार्यक्रम", "events": "कार्यक्रम", "inventory": "भंडार", "activity": "गतिविधि", "no": "नहीं", "dob": "जन्म-तिथि", "map": "नक्शा", "bijli": "बिजली", "category": "श्रेणी", "hisab": "हिसाब", "undo": "पूर्ववत", "redo": "फिर से", "previous": "पिछला", "balance": "शेष", "allowance": "भत्ता", "allowances": "भत्ता", "menu": "मेनू", "emergency": "आपातकालीन", "contact": "संपर्क", "naam": "नाम", "loan": "ऋण", "collect": "जमा", "joining": "नियुक्ति", "conditions": "शर्तें", "due": "बाकी", "attach": "संलग्न", "exam": "परीक्षा", "personal": "व्यक्तिगत", "qr": "क्यूआर", "transaction": "लेन-देन", "default": "डिफ़ॉल्ट", "one": "एक", "management": "प्रबंधन", "overview": "अवलोकन", "charts": "चार्ट", "chart": "चार्ट", "reset": "रीसेट", "check": "जाँचिए", "spam": "स्पैम", "junk": "जंक", "folder": "फ़ोल्डर", "kb": "केबी", "collection": "संग्रह", "call": "कॉल", "click": "क्लिक", "st": "एसटी", "sc": "एससी", "obc": "ओबीसी", "general": "सामान्य", "restore": "बहाल", "overdue": "अतिदेय", "rent": "किराया", "kiraya": "किराया", "internet": "इंटरनेट", "duplicate": "दोहरा", "new": "नया", "manual": "मैनुअल", "total": "कुल", "post": "पद", "peon": "चपरासी", "lock": "लॉक", "defaulters": "बाकी वाले", "defaulter": "बाकी वाला", "paste": "चिपकाइए", "ramanujganj": "रामानुजगंज", "particulars": "विवरण", "registration": "पंजीकरण", "books": "किताबें", "book": "किताब", "series": "श्रृंखला", "fine": "जुर्माना", "other": "अन्य", "present": "उपस्थित", "absent": "अनुपस्थित", "pass": "उत्तीर्ण", "course": "पाठ्यक्रम", "demo": "डेमो", "marker": "मार्कर", "maths": "गणित", "math": "गणित", "piece": "नग", "packet": "पैकेट", "qualification": "योग्यता", "experience": "अनुभव", "address": "पता", "aadhaar": "आधार", "ifsc": "आईएफ़एससी", "ledger": "खाता-बही", "base": "मूल", "issue": "जारी", "header": "शीर्षक", "text": "पाठ", "use": "उपयोग", "rank": "स्थान", "discount": "छूट", "room": "कमरा", "can": "सकते", "see": "देख", "only": "सिर्फ़", "their": "अपने", "own": "अपने", "child": "बच्चे", "confirmed": "पुष्ट", "rejected": "अस्वीकृत", "scan": "स्कैन", "standard": "मानक", "details": "विवरण", "android": "एंड्रॉयड", "website": "वेबसाइट", "regards": "सादर", "dashboard": "डैशबोर्ड", "home": "मुख्य", "month": "महीना", "months": "महीने", "year": "साल", "years": "साल", "day": "दिन", "days": "दिन", "today": "आज", "tomorrow": "कल", "yesterday": "कल", "january": "जनवरी", "february": "फ़रवरी", "march": "मार्च", "april": "अप्रैल", "may": "मई", "june": "जून", "july": "जुलाई", "august": "अगस्त", "september": "सितंबर", "october": "अक्टूबर", "november": "नवंबर", "december": "दिसंबर", "monday": "सोमवार", "tuesday": "मंगलवार", "wednesday": "बुधवार", "thursday": "गुरुवार", "friday": "शुक्रवार", "saturday": "शनिवार", "sunday": "रविवार", "mon": "सोम", "tue": "मंगल", "wed": "बुध", "thu": "गुरु", "fri": "शुक्र", "sat": "शनि", "sun": "रवि", "ward": "वार्ड", "durga": "दुर्गा", "mandap": "मंडप", "jail": "जेल", "road": "रोड", "balrampur": "बलरामपुर", "chhattisgarh": "छत्तीसगढ़", "tathagata": "तथागत", "half": "आधा", "full": "पूरा", "guard": "गार्ड", "driver": "चालक", "librarian": "पुस्तकालयाध्यक्ष", "accountant": "लेखाकार", "safai": "सफ़ाई", "grammar": "व्याकरण", "english": "अंग्रेज़ी", "hindi": "हिंदी", "science": "विज्ञान", "social": "सामाजिक", "reasoning": "तर्क", "evs": "ईवीएस", "pdf": "पीडीएफ", "excel": "एक्सेल", "google": "गूगल", "play": "प्ले", "store": "स्टोर", "chrome": "क्रोम", "ok": "ठीक", "yes": "हाँ", "cancel": "रद्द", "close": "बंद", "open": "खोलिए", "edit": "बदलिए", "view": "देखिए", "search": "खोजिए", "filter": "छाँटिए", "sort": "क्रम", "back": "वापस", "next": "आगे", "submit": "जमा", "amount": "रकम", "paid": "जमा", "unpaid": "बाकी", "payable": "देय", "received": "प्राप्त", "father": "पिता", "mother": "माता", "guardian": "अभिभावक", "gender": "लिंग", "male": "पुरुष", "female": "महिला", "boy": "लड़का", "girl": "लड़की", "boys": "लड़के", "girls": "लड़कियाँ", "religion": "धर्म", "caste": "जाति", "author": "लेखक", "title": "शीर्षक", "copies": "प्रतियाँ", "available": "उपलब्ध", "issued": "जारी", "returned": "वापस", "contacted": "संपर्क किया", "visit": "भेंट", "admitted": "प्रवेश हुआ", "interested": "इच्छुक", "sick": "बीमारी", "casual": "आकस्मिक", "item": "वस्तु", "items": "वस्तु", "quantity": "मात्रा", "unit": "इकाई", "purpose": "उद्देश्य", "timing": "समय", "timings": "समय", "document": "दस्तावेज़", "documents": "दस्तावेज़", "file": "फ़ाइल", "files": "फ़ाइल", "size": "आकार", "name": "नाम", "names": "नाम", "type": "प्रकार", "status": "स्थिति", "all": "सब", "more": "ज़्यादा", "less": "कम", "first": "पहले", "last": "अंतिम", "start": "शुरू", "end": "ख़त्म", "from": "से", "to": "तक", "in": "अंदर", "on": "पर", "off": "बंद", "by": "द्वारा", "for": "के लिए", "with": "साथ", "without": "बिना", "please": "कृपया", "thank": "धन्यवाद", "welcome": "स्वागत", "hello": "नमस्ते", "namaste": "नमस्ते", "group": "समूह", "groups": "समूह", "individual": "व्यक्तिगत", "combined": "एक साथ", "separate": "अलग", "each": "हर", "every": "हर", "both": "दोनों", "together": "एक साथ", "alone": "अकेले", "morning": "सुबह", "evening": "शाम", "night": "रात", "afternoon": "दोपहर", "time": "समय", "times": "समय", "hour": "घंटा", "hours": "घंटे", "minute": "मिनट", "minutes": "मिनट", "week": "सप्ताह", "weekly": "साप्ताहिक", "daily": "रोज़", "monthly": "मासिक", "yearly": "वार्षिक", "annual": "वार्षिक", "current": "वर्तमान", "old": "पुराना", "past": "पुराना", "future": "आगामी", "upcoming": "आगामी", "recent": "हाल का", "important": "ज़रूरी", "required": "ज़रूरी", "optional": "वैकल्पिक", "free": "निःशुल्क", "price": "मूल्य", "cost": "ख़र्च", "rate": "दर", "percent": "प्रतिशत", "percentage": "प्रतिशत", "average": "औसत", "maximum": "अधिकतम", "minimum": "न्यूनतम", "sum": "योग", "count": "संख्या", "numbers": "नंबर", "serial": "क्रम", "order": "क्रम", "level": "स्तर", "grade": "श्रेणी", "section": "खंड", "part": "भाग", "chapter": "अध्याय", "topic": "विषय", "question": "प्रश्न", "questions": "प्रश्न", "answer": "उत्तर", "answers": "उत्तर", "solution": "हल", "practice": "अभ्यास", "revision": "दोहराव", "syllabus": "पाठ्यक्रम", "lesson": "पाठ", "lecture": "व्याख्यान", "offline": "ऑफ़लाइन", "live": "लाइव", "recorded": "रिकॉर्ड", "video": "वीडियो", "audio": "ऑडियो", "voice": "आवाज़", "message": "संदेश", "messages": "संदेश", "notification": "सूचना", "alert": "चेतावनी", "warning": "चेतावनी", "error": "त्रुटि", "success": "सफल", "failed": "असफल", "loading": "लोड हो रहा है", "wait": "प्रतीक्षा", "processing": "प्रक्रिया", "done": "हो गया", "complete": "पूरा", "completed": "पूरा", "incomplete": "अधूरा", "ready": "तैयार", "not": "नहीं", "is": "है", "are": "हैं", "was": "था", "were": "थे", "will": "होगा", "would": "होगा", "should": "चाहिए", "must": "ज़रूरी", "might": "सकता", "do": "कीजिए", "does": "करता", "did": "किया", "have": "है", "has": "है", "had": "था", "get": "लीजिए", "give": "दीजिए", "take": "लीजिए", "make": "बनाइए", "made": "बनाया", "create": "बनाइए", "created": "बनाया", "update": "बदलाव", "updated": "बदला गया", "remove": "हटाइए", "removed": "हटाया गया", "select": "चुनिए", "selected": "चुना गया", "choose": "चुनिए", "enter": "डालिए", "entered": "डाला गया", "fill": "भरिए", "filled": "भरा गया", "write": "लिखिए", "read": "पढ़िए", "send": "भेजिए", "sent": "भेजा गया", "receive": "प्राप्त", "show": "दिखाइए", "hide": "छिपाइए", "visible": "दिखाई दे रहा", "hidden": "छिपा", "enable": "चालू कीजिए", "disable": "बंद कीजिए", "enabled": "चालू", "disabled": "बंद", "allow": "अनुमति", "permission": "अनुमति", "approve": "मंज़ूर कीजिए", "approved": "मंज़ूर", "verify": "जाँचिए", "verified": "जाँचा गया", "validate": "जाँचिए", "cancelled": "रद्द", "retry": "फिर प्रयास", "try": "प्रयास", "again": "फिर", "refresh": "ताज़ा कीजिए", "reload": "फिर लोड कीजिए", "clear": "साफ़ कीजिए", "apply": "लागू कीजिए", "applied": "लागू", "changed": "बदला गया", "modify": "बदलिए", "deleted": "हटाया गया", "archive": "संग्रह", "export": "निर्यात", "import": "आयात", "backup": "बैकअप", "sync": "मिलाइए", "connect": "जोड़िए", "connected": "जुड़ा", "disconnect": "अलग कीजिए", "network": "नेटवर्क", "server": "सर्वर", "database": "जानकारी-भंडार", "cloud": "क्लाउड", "local": "स्थानीय", "remote": "दूरस्थ", "security": "सुरक्षा", "privacy": "गोपनीयता", "public": "सार्वजनिक", "private": "निजी", "official": "आधिकारिक", "trusted": "भरोसेमंद", "safe": "सुरक्षित", "secure": "सुरक्षित", "fast": "तेज़", "slow": "धीमा", "easy": "आसान", "simple": "सरल", "advanced": "उन्नत", "basic": "मूल", "special": "विशेष", "specific": "विशेष", "particular": "विशेष", "regular": "नियमित", "normal": "सामान्य", "custom": "अपनी पसंद", "automatic": "स्वतः", "smart": "स्मार्ट", "digital": "डिजिटल", "electronic": "इलेक्ट्रॉनिक", "computer": "कंप्यूटर", "laptop": "लैपटॉप", "tablet": "टैबलेट", "device": "उपकरण", "keyboard": "कीबोर्ड", "mouse": "माउस", "printer": "प्रिंटर", "camera": "कैमरा", "page": "पृष्ठ", "pages": "पृष्ठ", "form": "फ़ॉर्म", "field": "खाना", "fields": "खाना", "box": "खाना", "input": "डालिए", "output": "परिणाम", "option": "विकल्प", "options": "विकल्प", "choice": "पसंद", "choices": "पसंद", "preference": "पसंद", "configuration": "व्यवस्था", "setup": "व्यवस्था", "install": "लगाइए", "installed": "लगा हुआ", "uninstall": "हटाइए", "upgrade": "उन्नत कीजिए", "version": "संस्करण", "latest": "नवीनतम", "final": "अंतिम", "initial": "शुरुआती", "beginning": "शुरुआत", "ending": "समाप्ति", "finish": "ख़त्म", "waiting": "प्रतीक्षा", "unavailable": "उपलब्ध नहीं", "busy": "व्यस्त", "closed": "बंद", "locked": "लॉक", "unlocked": "खुला", "shown": "दिखाया गया", "displayed": "दिखाया गया", "listed": "सूची में", "sorted": "क्रम में", "filtered": "छाँटा गया", "searched": "खोजा गया", "found": "मिला", "missing": "गायब", "empty": "खाली", "blank": "खाली", "valid": "सही", "invalid": "ग़लत", "correct": "सही", "wrong": "ग़लत", "true": "सही", "false": "ग़लत", "cut": "काटिए", "location": "स्थान", "place": "स्थान", "city": "शहर", "district": "ज़िला", "state": "राज्य", "country": "देश", "pin": "पिन", "code": "कोड", "second": "सेकंड", "cash": "नकद", "printing": "छपाई", "cgpsc": "सीजीपीएससी", "cgssb": "सीजीएसएसबी", "navodaya": "नवोदय", "sainik": "सैनिक", "prayas": "प्रयास", "stationery": "स्टेशनरी"};
+const WORD_EN = {"कृपया": "Please", "पहले": "first", "टेस्ट": "test", "जोड़ें": "add", "जोड़िए": "add", "कीजिए": "do", "नहीं": "no", "है": "is", "हैं": "are", "जमा": "submit", "बाकी": "remaining", "महीना": "month", "महीने": "month", "फीस": "fees", "विद्यार्थी": "student", "शिक्षक": "teacher", "कर्मचारी": "staff", "उपस्थिति": "attendance", "लाइब्रेरी": "library", "बैच": "batch", "प्रवेश": "admission", "वेतन": "salary", "रसीद": "receipt", "सूचना": "notice", "परिणाम": "result", "अंक": "marks", "नाम": "name", "नंबर": "number", "तारीख़": "date", "कुल": "total", "आज": "today", "कल": "tomorrow", "दिन": "day", "साल": "year", "समय": "time", "जानकारी": "information", "अभिभावक": "parent", "पिता": "father", "माता": "mother", "पता": "address", "संपर्क": "contact", "शुल्क": "fee", "छूट": "discount", "किताब": "book", "किताबें": "books", "सदस्य": "member", "सीट": "seat", "सक्रिय": "active", "निष्क्रिय": "inactive", "बंद": "close", "चालू": "active", "अभी": "now", "फिर": "again", "नया": "new", "नई": "new", "पुराना": "old", "सब": "all", "हर": "every", "एक": "one", "दो": "two", "तीन": "three", "चार": "four", "पाँच": "five", "छह": "six", "सात": "seven", "आठ": "eight", "नौ": "nine", "दस": "ten", "सिर्फ़": "only", "और": "and", "या": "or", "से": "from", "में": "in", "पर": "on", "का": "of", "की": "of", "के": "of", "को": "to", "लिए": "for", "साथ": "with", "बाद": "after", "ऊपर": "above", "नीचे": "below", "यहाँ": "here", "वहाँ": "there", "यह": "this", "वह": "that", "आप": "you", "आपका": "your", "आपकी": "your", "अपने": "own", "अपना": "own", "अपनी": "own", "बच्चे": "child", "बच्चा": "child", "भाई": "brother", "बहन": "sister", "परिवार": "family", "तथागत": "Tathagata", "अकादमी": "Academy", "पुस्तकालय": "library", "शर्तें": "terms", "पत्र": "letter", "प्रोफ़ाइल": "profile", "खाता": "account", "भुगतान": "payment", "ऑनलाइन": "online", "लिंक": "link", "विवरण": "details", "सादर": "Regards", "जनवरी": "January", "फ़रवरी": "February", "मार्च": "March", "अप्रैल": "April", "मई": "May", "जून": "June", "जुलाई": "July", "अगस्त": "August", "सितंबर": "September", "अक्टूबर": "October", "नवंबर": "November", "दिसंबर": "December", "सोमवार": "Monday", "मंगलवार": "Tuesday", "बुधवार": "Wednesday", "गुरुवार": "Thursday", "शुक्रवार": "Friday", "शनिवार": "Saturday", "रविवार": "Sunday", "सुबह": "morning", "शाम": "evening", "रात": "night", "दोपहर": "afternoon", "हाज़िर": "present", "ग़ैरहाज़िर": "absent", "छुट्टी": "leave", "आधा": "half", "पूरा": "full", "पूरी": "full", "पूरे": "full", "आंशिक": "partial", "अग्रिम": "advance", "पिछला": "previous", "अगला": "next", "शेष": "balance", "आय": "income", "ख़र्चा": "expense", "ख़र्च": "expense", "हिसाब": "accounts", "रिपोर्ट": "report", "सूची": "list", "खोजिए": "search", "चुनिए": "select", "लिखिए": "write", "भरिए": "fill", "भेजिए": "send", "बनाइए": "create", "बदलिए": "edit", "हटाइए": "delete", "डालिए": "enter", "रखिए": "keep", "देखिए": "view", "खोलिए": "open", "दबाइए": "press", "कहिए": "say", "सहेजिए": "save", "सहेजें": "save", "रद्द": "cancel", "वापस": "back", "आगे": "next", "ज़्यादा": "more", "कम": "less", "सही": "correct", "ग़लत": "wrong", "ज़रूरी": "required", "खाली": "empty", "उपलब्ध": "available", "तय": "fixed", "अलग": "separate", "बीच": "between", "कारण": "reason", "प्रकार": "type", "श्रेणी": "category", "लिंग": "gender", "जन्म": "birth", "धर्म": "religion", "योग्यता": "qualification", "अनुभव": "experience", "पद": "post", "नियुक्ति": "joining", "भत्ता": "allowance", "कटौती": "deduction", "बोनस": "bonus", "ऋण": "loan", "बैंक": "bank", "आधार": "Aadhaar", "मोबाइल": "mobile", "ईमेल": "email", "पासवर्ड": "password", "लॉगिन": "login", "एडमिन": "Admin", "प्राचार्य": "Principal", "भूमिका": "role", "अधिकार": "rights", "प्रणाली": "system", "स्क्रीन": "screen", "बटन": "button", "मेनू": "menu", "डैशबोर्ड": "dashboard", "छवि": "image", "फोटो": "photo", "लोगो": "logo", "सेटिंग": "settings", "इतिहास": "history", "पूर्ववत": "undo", "छापिए": "print", "साझा": "share", "डाउनलोड": "download", "अपलोड": "upload", "प्रतिलिपि": "copy", "कार्ड": "card", "पर्ची": "slip", "शीट": "sheet", "मद": "heads", "विषय": "subject", "कक्षा": "class", "परीक्षा": "exam", "पूछताछ": "enquiry", "आगंतुक": "visitor", "भंडार": "inventory", "स्टॉक": "stock", "वस्तु": "item", "मात्रा": "quantity", "कार्यक्रम": "event", "गतिविधि": "activity", "सत्र": "session", "स्थायी": "permanent", "रिमाइंडर": "reminder", "लंबित": "pending", "पुष्टि": "confirm", "अस्वीकार": "reject", "अस्वीकृत": "rejected", "पुष्ट": "confirmed", "अतिदेय": "overdue", "किराया": "rent", "बिजली": "electricity", "गया": "gone", "गई": "gone", "गए": "gone", "हुआ": "done", "हुई": "done", "हो": "be", "होगा": "will be", "होगी": "will be", "रहेगा": "will remain", "रहेगी": "will remain", "चाहिए": "should", "सकते": "can", "सकता": "can", "सकती": "can", "कर": "do", "करके": "by doing", "करना": "to do", "करने": "to do", "किया": "did", "दी": "gave", "दिया": "gave", "दीजिए": "give", "लीजिए": "take", "आया": "came", "आई": "came", "आ": "come", "जाएगा": "will go", "जाएगी": "will go", "बना": "made", "बन": "become", "बदल": "change", "बदला": "changed", "हट": "remove", "हटाया": "removed", "जुड़": "join", "जुड़ा": "joined", "जोड़ा": "added", "जोड़": "add", "लग": "apply", "लगी": "applied", "लगेगा": "will apply", "लगेगी": "will apply", "दिखेगा": "will show", "दिखेगी": "will show", "दिखता": "shows", "रहा": "remaining", "रही": "remaining", "था": "was", "थी": "was", "अब": "now", "तो": "then", "ही": "only", "भी": "also", "तक": "till", "जैसे": "like", "कब": "when", "किस": "which", "किसी": "some", "कोई": "any", "जो": "which", "जिस": "which", "यही": "this", "वही": "that", "उसी": "same", "उसका": "his", "उसकी": "her", "उसके": "his", "उसे": "him", "उससे": "from him", "इसी": "this", "इस": "this", "उस": "that", "कितना": "how much", "कितनी": "how much", "कितने": "how many", "कहाँ": "where", "कैसे": "how", "क्यों": "why", "क्या": "what", "कौन": "who", "किसका": "whose", "किसकी": "whose", "किसके": "whose", "मेरा": "my", "मेरी": "my", "मेरे": "my", "हमारा": "our", "हमारी": "our", "हमारे": "our", "तुम्हारा": "your", "तुम्हारी": "your", "तुम्हारे": "your", "उनका": "their", "उनकी": "their", "उनके": "their", "सबका": "everyone's", "सबकी": "everyone's", "सबके": "everyone's", "रकम": "amount", "पैसा": "money", "रुपया": "rupee", "रुपये": "rupees", "नकद": "cash", "उधार": "credit", "किस्त": "instalment", "किस्तें": "instalments", "विलंब": "late", "जुर्माना": "fine", "माफ़": "waived", "रियायत": "concession", "निकासी": "withdrawal", "शाखा": "branch", "फ़ोन": "phone", "वेबसाइट": "website", "पृष्ठ": "page", "फ़ॉर्म": "form", "खाना": "field", "विकल्प": "option", "पसंद": "choice", "व्यवस्था": "setup", "संस्करण": "version", "नवीनतम": "latest", "शुरुआती": "initial", "शुरुआत": "beginning", "समाप्ति": "ending", "ख़त्म": "finish", "अधूरा": "incomplete", "प्रतीक्षा": "waiting", "प्रक्रिया": "processing", "तैयार": "ready", "व्यस्त": "busy", "निःशुल्क": "free", "खुला": "open", "लॉक": "locked", "छिपा": "hidden", "दिखाया": "shown", "गायब": "missing", "हाँ": "yes", "ठीक": "ok", "लागू": "apply", "बदलाव": "update", "दिखाइए": "show", "छिपाइए": "hide", "रीसेट": "reset", "साफ़": "clear", "छाँटिए": "filter", "क्रम": "sort", "चिपकाइए": "paste", "काटिए": "cut", "पढ़िए": "read", "प्राप्त": "receive", "कॉल": "call", "संदेश": "message", "स्थान": "location", "शहर": "city", "ज़िला": "district", "राज्य": "state", "देश": "country", "पिन": "pin", "कोड": "code", "सप्ताह": "week", "घंटा": "hour", "मिनट": "minute", "सेकंड": "second", "लगाइए": "apply", "ताकि": "so that", "न": "not", "जाएँ": "go", "देख": "see", "लगा": "applied", "सकेगा": "will be able", "कई": "many", "दे": "give", "मिलते": "get"};
+const HI_PHRASES = [
+  ["Student / Parent can see only their own child profile.", "विद्यार्थी / अभिभावक केवल अपने बच्चे की प्रोफ़ाइल देख सकते हैं।"],
+  ["Save कीजिए", "सहेजिए"], ["save कीजिए", "सहेजिए"], ["Save करें", "सहेजें"], ["save करें", "सहेजें"],
+  ["add करें", "जोड़ें"], ["Add करें", "जोड़ें"], ["add कीजिए", "जोड़िए"], ["Add कीजिए", "जोड़िए"],
+  ["print कीजिए", "छापिए"], ["Print कीजिए", "छापिए"], ["check कीजिए", "जाँचिए"], ["Check कीजिए", "जाँचिए"],
+  ["late fee", "विलंब शुल्क"], ["Late fee", "विलंब शुल्क"], ["Late Fee", "विलंब शुल्क"],
+  ["full time", "पूर्णकालिक"], ["Full time", "पूर्णकालिक"], ["Full Time", "पूर्णकालिक"],
+  ["part time", "अंशकालिक"], ["Part time", "अंशकालिक"], ["Part Time", "अंशकालिक"],
+  ["B.Ed", "बी.एड"], ["M.Sc", "एम.एससी"], ["B.A", "बी.ए"], ["M.A", "एम.ए"], ["B.Sc", "बी.एससी"],
+  ["12th", "बारहवीं"], ["10th", "दसवीं"], ["follow-up", "अनुवर्ती"], ["Follow-up", "अनुवर्ती"],
+  ["month-wise", "महीने के अनुसार"], ["batch-wise", "बैच के अनुसार"], ["year-wise", "साल के अनुसार"],
+  ["day-wise", "दिन के अनुसार"], ["student-wise", "विद्यार्थी के अनुसार"], ["subject-wise", "विषय के अनुसार"],
+  ["Terms & Conditions", "नियम और शर्तें"], ["terms & conditions", "नियम और शर्तें"],
+];
+const EN_PHRASES = [
+  ["कृपया पहले टेस्ट जोड़ें।", "Please add a test first."],
+  ["कृपया पहले टेस्ट जोड़िए।", "Please add a test first."],
+  ["तथागत पीएससी अकादमी", "Tathagata PSC Academy"],
+  ["तथागत लाइब्रेरी", "Tathagata Library"],
+  ["नियम और शर्तें", "Terms and Conditions"],
+];
+function hiPure(txt) {
+  let out = String(txt ?? "");
+  for (const [a, b] of HI_PHRASES) out = out.split(a).join(b);
+  // link/email/website ko chhedo mat
+  const keep = /(https?:\/\/\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+|[a-z0-9-]+\.[a-z]{2,}(?:\/\S*)?)/gi;
+  return out.split(keep).map((part, i) => i % 2 ? part :
+    part.replace(/[A-Za-z]+(?:-[A-Za-z]+)*/g, w =>
+      w.split("-").map(x => WORD_HI[x.toLowerCase()] ?? x).join("-"))).join("");
+}
+function enPure(txt) {
+  let out = String(txt ?? "");
+  for (const [a, b] of EN_PHRASES) out = out.split(a).join(b);
+  out = out.replace(/[०-९]/g, d => "०१२३४५६७८९".indexOf(d));
+  out = out.replace(/।/g, ".");
+  return out.replace(/[\u0900-\u097F]+/g, w => { const m = w.match(/^([\u0900-\u0963\u0970-\u097F]+)([।॥]*)$/); return m ? (WORD_EN[m[1]] ?? m[1]) + m[2] : w; });
+}
+function langPure(txt) { return LANG === "en" ? enPure(trText(txt)) : hiPure(txt); }
 function trText(txt) {
   if (!txt) return txt;
   const dir = LANG === "en" ? I18N_TO_EN : I18N_TO_HI;
-  // Poora text pehle se chuni bhasha me hai (exact entry) to chhedo mat —
-  // "पद (Post)" / "Expense जोड़िए" jaise label Hindi mode me bigadte the.
   const trimmed = txt.trim();
-  if (trimmed && (LANG === "en" ? I18N_EN_SET : I18N_HI_SET).has(trimmed)) return txt;
-  if (dir.trimmedMap.has(trimmed)) {
+  let out;
+  if (trimmed && (LANG === "en" ? I18N_EN_SET : I18N_HI_SET).has(trimmed)) out = txt;
+  else if (dir.trimmedMap.has(trimmed)) {
     const i = txt.indexOf(trimmed);
-    return txt.slice(0, i) + dir.trimmedMap.get(trimmed) + txt.slice(i + trimmed.length);
-  }
-  return txt.replace(dir.re, m => dir.map.get(m) ?? m);
+    out = txt.slice(0, i) + dir.trimmedMap.get(trimmed) + txt.slice(i + trimmed.length);
+  } else out = txt.replace(dir.re, m => dir.map.get(m) ?? m);
+  // Hindi mode: bache hue Latin shabd Devanagari me; English mode:
+  // bache hue Devanagari shabd English me.
+  return LANG === "en" ? enPure(out) : hiPure(out);
 }
 let _applyingLang = false, _langObserver = null;
 function applyLang() {
@@ -2581,6 +2629,12 @@ function applyLang() {
     document.querySelectorAll("[placeholder]").forEach(el => {
       const v = trText(el.getAttribute("placeholder"));
       if (v !== el.getAttribute("placeholder")) el.setAttribute("placeholder", v);
+    });
+    document.querySelectorAll("[title],[aria-label]").forEach(el => {
+      for (const at of ["title", "aria-label"]) {
+        const cur = el.getAttribute(at);
+        if (cur) { const v = trText(cur); if (v !== cur) el.setAttribute(at, v); }
+      }
     });
     const lb = $("langBtn");
     if (lb) lb.textContent = LANG === "en" ? "हिंदी" : "English";
@@ -3164,7 +3218,7 @@ function docNumber(mobile) {
 function docSendButtons(mobile, txt) {
   const num = docNumber(mobile);
   if (!num) return "";
-  const msg = encodeURIComponent(txt);
+  const msg = encodeURIComponent(langPure(txt));
   return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">WhatsApp</a>
        <a class="btn small ghost" href="sms:${num}?body=${msg}">SMS</a>`;
 }
@@ -3555,8 +3609,8 @@ async function loadDocPhoto(url) {
 // Devanagari font se sahi render hota hai.
 async function makeDocImageBlob() {
   const raw = String(window._lastReceiptText || "").split("\n");
-  const subtitle = (raw[1] || window._lastDocTitle || "Document").trim();
-  const body = raw.slice(2);
+  const subtitle = langPure((raw[1] || window._lastDocTitle || "Document").trim());
+  const body = raw.slice(2).map(l => langPure(l));
   const isId = /ID Card/i.test(subtitle);
   const photo = isId ? await loadDocPhoto(window._lastDocPhoto) : null;
   const logo = await loadDocLogo();
@@ -3588,7 +3642,7 @@ async function makeDocImageBlob() {
   for (const line0 of body) {
     const line = line0.trim();
     if (!line) { blocks.push({ type: "gap", h: 22 }); continue; }
-    if (/^Terms & Conditions:?$/i.test(line)) { blocks.push({ type: "heading", text: line.replace(/:$/, "") }); continue; }
+    if (/^(Terms & Conditions|नियम और शर्तें):?$/i.test(line)) { blocks.push({ type: "heading", text: line.replace(/:$/, "") }); continue; }
     const term = line.match(/^(\d+)\.\s+(.*)$/);
     if (term) { blocks.push({ type: "term", n: term[1], text: term[2] }); continue; }
     const ci = line.indexOf(": ");
@@ -3677,11 +3731,11 @@ async function makeDocImageBlob() {
       while (fs > 20 && x.measureText(text).width > maxW) { fs -= 2; x.font = F(weight, fs); }
     };
     x.fillStyle = "#fff";
-    fitFont("तथागत PSC Academy", 800, 54, CW - PAD - 170);
-    x.fillText("तथागत PSC Academy", lx + 92, ly - 30);
+    fitFont(langPure("तथागत PSC Academy"), 800, 54, CW - PAD - 170);
+    x.fillText(langPure("तथागत PSC Academy"), lx + 92, ly - 30);
     x.fillStyle = "rgba(255,255,255,.88)";
-    fitFont("Ward No 04, Durga Mandap, Jail Road, Ramanujganj", 500, 31, CW - PAD - 172);
-    x.fillText("Ward No 04, Durga Mandap, Jail Road, Ramanujganj", lx + 94, ly + 34);
+    fitFont(langPure("Ward No 04, Durga Mandap, Jail Road, Ramanujganj"), 500, 31, CW - PAD - 172);
+    x.fillText(langPure("Ward No 04, Durga Mandap, Jail Road, Ramanujganj"), lx + 94, ly + 34);
     // Title pill
     let y = M + headH + 7;
     x.font = F(800, 40);
@@ -3756,7 +3810,7 @@ async function makeDocImageBlob() {
     if (chartData.length) {
       y += 18;
       x.fillStyle = "#14532d"; x.font = F(800, 36);
-      x.fillText(window._lastDocChartTitle || "Chart", left, y + 40);
+      x.fillText(langPure(window._lastDocChartTitle || "Chart"), left, y + 40);
       x.fillStyle = "#ffd98a"; x.fillRect(left, y + 52, 120, 6);
       const baseY = y + 330, maxV = Math.max(...chartData.map(c => c.value), 1);
       const slot = IW / chartData.length, bw = Math.min(64, slot * 0.62);
@@ -3768,7 +3822,7 @@ async function makeDocImageBlob() {
         x.fillStyle = "#14532d"; x.font = F(700, 25); x.textAlign = "center";
         x.fillText("₹" + Math.round(c.value).toLocaleString("en-IN"), bx + bw / 2, baseY - bh - 12);
         x.fillStyle = "#66766a"; x.font = F(600, 25);
-        x.fillText(String(c.label).slice(0, 10), bx + bw / 2, baseY + 36);
+        x.fillText(langPure(String(c.label)).slice(0, 10), bx + bw / 2, baseY + 36);
         x.textAlign = "left";
       });
       x.strokeStyle = "#d7e4da"; x.lineWidth = 2;
@@ -3779,7 +3833,7 @@ async function makeDocImageBlob() {
     const fy = H - M - footH;
     x.fillStyle = "#14532d"; x.fillRect(M, fy, CW, footH);
     x.fillStyle = "#fff"; x.font = F(700, 34); x.textAlign = "center";
-    x.fillText("संपर्क: 89594 83233   |   academy.tathagatapsc.in", W / 2, fy + 60);
+    x.fillText(langPure("संपर्क: 89594 83233   |   academy.tathagatapsc.in"), W / 2, fy + 60);
     x.restore();
     return c;
   };
@@ -4924,7 +4978,7 @@ function reminderLinks(s, balance, month) {
   const mob = String(s.mobile || s.father_mobile || s.mother_mobile || "").replace(/\D/g, "");
   if (!mob) return "";
   const num = mob.length === 10 ? "91" + mob : mob;
-  const msg = encodeURIComponent(`नमस्ते, ${s.name} की इस महीने की fees ₹${balance} बाकी है। कृपया जमा कर दें। — तथागत PSC Academy`);
+  const msg = encodeURIComponent(langPure(`नमस्ते, ${s.name} की इस महीने की fees ₹${balance} बाकी है। कृपया जमा कर दें। — तथागत PSC Academy`));
   return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">WhatsApp reminder</a>
     <a class="btn small ghost" href="sms:${num}?body=${msg}">SMS</a>`;
 }
@@ -5569,6 +5623,7 @@ async function renderAttendance() {
           oninput="attRemark['${x.id}']=this.value">
       </div></div>`).join("")
       : '<p class="muted">इस batch में कोई Active student नहीं है।</p>'}
+      ${list.length ? `<button class="btn" style="width:100%;margin-top:10px" onclick="saveBatchAttendance('${b.id}')">इस batch की Attendance Save कीजिए</button>` : ""}
       </div>
     </div>`;
   }).join("");
@@ -5623,11 +5678,13 @@ $("attSearch").oninput = () => {
     sec.classList.toggle("open", !!q && any);   // khoj par match wala batch khul jaye
   });
 };
-$("attSave").onclick = async () => {
+window.saveBatchAttendance = batchId => saveAttendance([batchId]);
+$("attSave").onclick = () => saveAttendance(null);
+async function saveAttendance(onlyBatchIds) {
   const date = $("attDate").value;
   $("attErr").textContent = "";
   if (!date) return $("attErr").textContent = "तारीख़ चुनिए।";
-  const vis = visibleAttBatches();
+  const vis = visibleAttBatches().filter(b => !onlyBatchIds || onlyBatchIds.includes(b.id));
   const rows = [];
   vis.forEach(b => students
     .filter(x => x.active && !x.deleted_at && batchOnDate(x, date) === b.id && !isGapDate(x.id, date))
@@ -5650,10 +5707,11 @@ $("attSave").onclick = async () => {
   await logAction("update", "attendance", null,
     `Attendance save: ${vis.map(b => b.name).join(", ")} · ${date} · ${rows.length} student`,
     beforeForUndo, after);
-  toast("Attendance save हो गई", true);
+  toast(onlyBatchIds ? "इस batch की attendance save हो गई" : "Attendance save हो गई", true);
   await renderAttendance();
+  if (onlyBatchIds) { const sec = $("attSec-" + onlyBatchIds[0]); if (sec) sec.classList.add("open"); }
   renderDashboard();
-};
+}
 
 // ---------- Fee Heads (Particulars) ----------
 function presetHeads(batchId) {
@@ -7014,6 +7072,8 @@ async function renderCombinedAttendance() {
     ? staffList.map(x => row(x, x.post || "", staffAttState, combAttMonth.staff, "setStaffAtt", canMark && staffReady)).join("")
     : '<p class="muted">कोई Active non-teaching staff नहीं है।</p>';
   $("combAttSave").style.display = canMark ? "" : "none";
+  $("teacherAttSave").style.display = canMark && teaList.length ? "" : "none";
+  $("staffAttSave").style.display = canMark && staffList.length ? "" : "none";
   renderCombAttSummary();
 }
 function renderCombAttSummary() {
@@ -7035,14 +7095,17 @@ window.setStaffAtt = (sid, status, btn) => {
   btn.classList.add("on"); renderCombAttSummary();
 };
 $("combAttDate").onchange = renderCombinedAttendance;
-$("combAttSave").onclick = async () => {
+$("teacherAttSave").onclick = () => saveCombinedAttendance("teacher");
+$("staffAttSave").onclick = () => saveCombinedAttendance("staff");
+$("combAttSave").onclick = () => saveCombinedAttendance("both");
+async function saveCombinedAttendance(which) {
   const date = $("combAttDate").value;
   $("combAttErr").textContent = "";
   if (!date) return $("combAttErr").textContent = "तारीख़ चुनिए।";
-  const teaRows = teacherAttReady
+  const teaRows = teacherAttReady && which !== "staff"
     ? Object.entries(teacherAttState).map(([teacher_id, status]) =>
         ({ teacher_id, date, status, marked_by: me.id, deleted_at: null })) : [];
-  const staffRows = staffReady
+  const staffRows = staffReady && which !== "teacher"
     ? Object.entries(staffAttState).map(([staff_id, status]) =>
         ({ staff_id, date, status, marked_by: me.id, deleted_at: null })) : [];
   if (!teaRows.length && !staffRows.length)
@@ -7062,8 +7125,9 @@ $("combAttSave").onclick = async () => {
   if (staffRows.length) {
     const { data, error } = await sb.from("staff_attendance")
       .upsert(staffRows, { onConflict: "staff_id,date" }).select();
-    if (error) return $("combAttErr").textContent =
-      "Teacher attendance save हो गई, staff की नहीं हुई: " + error.message;
+    if (error) return $("combAttErr").textContent = teaRows.length
+      ? "Teacher attendance save हो गई, staff की नहीं हुई: " + error.message
+      : "Staff attendance नहीं हुई: " + error.message;
     staffAfter = data || [];
   }
   // undo के लिए: पहले जो नहीं था वह _deleted निशान के साथ, दोनों तालिकाएँ एक साथ
@@ -7076,9 +7140,11 @@ $("combAttSave").onclick = async () => {
     { teacher_attendance: forUndo(teaBefore.data, teaAfter),
       staff_attendance: forUndo(staffBefore.data, staffAfter) },
     { teacher_attendance: teaAfter, staff_attendance: staffAfter });
-  toast("दोनों की attendance save हो गई", true);
+  toast(which === "teacher" ? "Teacher attendance save हो गई"
+    : which === "staff" ? "Non-teaching staff attendance save हो गई"
+    : "दोनों की attendance save हो गई", true);
   renderCombinedAttendance(); renderDashboard();
-};
+}
 
 // Salary / Advance — सिर्फ़ Admin, Teaching + Non-Teaching दोनों
 // eSkooly se aage: attendance par absent katauti ka sujhav (Admin badal
@@ -9475,7 +9541,7 @@ const smsFromThisPhone = () => inSmsApp() && localStorage.getItem("sms-this-phon
 const smsLinkDays = () => Math.max(Number(localStorage.getItem("sms-link-days") || 180) || 180, 1);
 const smsMonthLabel = month => {
   const d = new Date((month || thisMonth()) + "-01T00:00:00");
-  return isNaN(d) ? month : d.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  return isNaN(d) ? month : d.toLocaleDateString("hi-IN", { month: "long", year: "numeric" });
 };
 const smsRs = n => "₹" + Number(n || 0).toLocaleString("en-IN");
 function smsMobileOf(person) {
@@ -9487,8 +9553,8 @@ function smsMobileOf(person) {
 }
 // Standard format — isse zyada koi line nahi.
 function smsText(lines, link, library) {
-  return [...lines, "Details: " + link,
-    "Regards: " + (library ? "तथागत लाइब्रेरी" : "तथागत PSC Academy")].join("\n");
+  return hiPure([...lines, "Details: " + link,
+    "Regards: " + (library ? "तथागत लाइब्रेरी" : "तथागत PSC Academy")].join("\n"));
 }
 async function makeParentLink({ studentId, memberId, familyId, teacherId, staffId, month, label }) {
   // Teacher/staff salary link alag RPC se banta hai (sirf Admin) —
