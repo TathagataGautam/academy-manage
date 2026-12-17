@@ -1381,8 +1381,14 @@ let attRemark = {};        // student_id -> leave reason (optional)
 let enquiries = [], leaveRequests = [], payrollHeads = [], notices = [], visitors = [];
 let studentGaps = [], gapsReady = false; // beech me band (gap) record; migration na chala ho to false
 let batchChanges = [], batchChangeReady = false; // batch badalne ki history; migration na chala ho to false
-let tests = [], testMarks = [], testsReady = false;   // test/exam + marks
-let timetable = [], timetableReady = false;           // batch timetable
+let tests = [], testMarks = [], testsReady = false, testsError = "";   // test/exam + marks
+// Migration notice sirf table na hone par; asli error asli dikhao
+const isMissingTable = e => !!e && (e.code === "PGRST205" || e.code === "42P01" ||
+  /schema cache|does not exist|Could not find the table/i.test(e.message || ""));
+const loadErrorNotice = (what, file, errMsg) => errMsg
+  ? '<div class="notice">' + what + ' load नहीं हुआ — असली error: ' + esc(errMsg) + '</div>'
+  : '<div class="notice">' + what + ' चालू नहीं हुआ है — Supabase SQL Editor में ' + file + ' Run करना बाकी है।</div>';
+let timetable = [], timetableReady = false, timetableError = "";           // batch timetable
 let families = [], onlinePayments = [], portalReady = false; // family + online UPI payment
 let smsQueue = [], parentLinks = [], smsReady = false; // SIM SMS queue + parent slip link
 let smsSending = false;                        // app se ek samay ek SMS ja raha hai
@@ -4465,9 +4471,11 @@ async function refreshAllInner() {
       sb.from("timetable").select("*").is("deleted_at", null)
         .order("start_time", { ascending: true, nullsFirst: false }).limit(1000),
     ]);
-    testsReady = !ts.error && !tm.error;
+    testsError = [ts.error, tm.error].find(e => e && !isMissingTable(e))?.message || "";
+    testsReady = !isMissingTable(ts.error) && !isMissingTable(tm.error);
     tests = ts.data || []; testMarks = tm.data || [];
-    timetableReady = !tt.error; timetable = tt.data || [];
+    timetableError = tt.error && !isMissingTable(tt.error) ? tt.error.message : "";
+    timetableReady = !isMissingTable(tt.error); timetable = tt.data || [];
   }
   { // Portal/Family/Online payment (migration na chala ho to notice)
     const [fam, pay, upi] = await Promise.all([
@@ -5999,7 +6007,7 @@ async function renderFeesLists() {
 // Marks ek screen par student-wise, absent tick, total/percentage/rank
 // apne aap. Teacher sirf apne batch (profile_batches tick) ka test
 // bana/marks bhar sakta hai — RLS bhi yahi rokta hai.
-const TEST_NOTICE = '<div class="notice">Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।</div>';
+const testNoticeHtml = () => loadErrorNotice("Test", "schema_marks_report_timetable.sql", testsError);
 const testSubjectsOf = t => Array.isArray(t?.subjects) ? t.subjects : [];
 const testMaxTotal = t => testSubjectsOf(t).reduce((a, x) => a + Number(x.max || 0), 0);
 const marksOfTest = testId => testMarks.filter(m => m.test_id === testId && !m.deleted_at);
@@ -6036,7 +6044,7 @@ function testResultRows(t) {
 }
 function renderTests() {
   const box = $("testList"); if (!box) return;
-  $("testNotice").innerHTML = testsReady ? "" : TEST_NOTICE;
+  $("testNotice").innerHTML = (testsReady && !testsError) ? "" : testNoticeHtml();
   const bf = $("testBatchFilter")?.value || "";
   const list = tests.filter(t => !t.deleted_at && (!bf || t.batch_id === bf));
   box.innerHTML = list.length ? list.map(t => {
@@ -6069,7 +6077,7 @@ window.openTestForm = () => {
   const mine = [...myBatchIdSet()];
   if (!isAdmin() && mine.length === 1) $("testBatch").value = mine[0];
   $("testSubjects").innerHTML = subjRowHtml("", 50);
-  $("testFormNotice").innerHTML = testsReady ? "" : TEST_NOTICE;
+  $("testFormNotice").innerHTML = (testsReady && !testsError) ? "" : testNoticeHtml();
   showTestPart("part-testForm");
   $("testTitle").focus();
 };
@@ -6081,7 +6089,7 @@ window.editTest = id => {
   $("testErr").textContent = "";
   $("testSubjects").innerHTML = testSubjectsOf(t)
     .map(x => subjRowHtml(x.name, x.max)).join("") || subjRowHtml("", 50);
-  $("testFormNotice").innerHTML = testsReady ? "" : TEST_NOTICE;
+  $("testFormNotice").innerHTML = (testsReady && !testsError) ? "" : testNoticeHtml();
   showTestPart("part-testForm");
 };
 if ($("testAddBtn")) $("testAddBtn").onclick = () => window.openTestForm();
@@ -6090,7 +6098,7 @@ if ($("testSubjAdd")) $("testSubjAdd").onclick = () =>
 if ($("testCancel")) $("testCancel").onclick = () => showTestPart("part-testList");
 if ($("testSave")) $("testSave").onclick = async () => {
   const err = m => $("testErr").textContent = m;
-  if (!testsReady) return err("Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।");
+  if (!testsReady) return err("Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।");
   const title = $("testTitle").value.trim();
   if (!title) return err("Test का नाम लिखिए।");
   const batchId = $("testBatch").value;
@@ -6180,7 +6188,7 @@ if ($("resultMarksBtn")) $("resultMarksBtn").onclick = () => {
 if ($("marksSave")) $("marksSave").onclick = async () => {
   const t = tests.find(x => x.id === currentTestId); if (!t) return;
   const err = m => $("marksErr").textContent = m;
-  if (!testsReady) return err("Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।");
+  if (!testsReady) return err("Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।");
   if (!canManageBatch(t.batch_id))
     return err("इस batch का test बनाने का right नहीं है — Admin से User / Rights में इस batch का tick करवाइए।");
   const subs = testSubjectsOf(t), max = testMaxTotal(t);
@@ -6298,7 +6306,7 @@ function studentTestHistoryHtml(studentId) {
     .filter(x => x.t)
     .sort((a, b) => b.t.test_date.localeCompare(a.t.test_date));
   if (!testsReady)
-    return `<h3 style="margin-top:12px">Test history</h3><div class="notice">Test चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है। तब तक test/marks save नहीं होंगे।</div>`;
+    return `<h3 style="margin-top:12px">Test history</h3>${testNoticeHtml()}`;
   return `<h3 style="margin-top:12px">Test history</h3>` + (rows.length
     ? rows.map(({ m, t }) => {
         const r = testResultRows(t).find(x => x.m.student_id === studentId);
@@ -6505,7 +6513,7 @@ if ($("feeRepDoc")) $("feeRepDoc").onclick = async () => {
 // ---------- Batch Timetable ----------
 const DAY_NAMES = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];   // Somvaar pehle, Ravivaar aakhir
-const TT_NOTICE = '<div class="notice">Timetable चालू नहीं हुआ है — Supabase SQL Editor में schema_marks_report_timetable.sql Run करना बाकी है।</div>';
+const ttNoticeHtml = () => loadErrorNotice("Timetable", "schema_marks_report_timetable.sql", timetableError);
 const ttTime = t => t ? String(t).slice(0, 5) : "";
 const teacherName = id => (teachers.find(x => x.id === id) || {}).name || "";
 function showTtPart(id) {
@@ -6542,7 +6550,7 @@ function ttItemHtml(x, showDay) {
 }
 function renderTodayClasses() {
   const box = $("dashTodayClasses"); if (!box) return;
-  if (!timetableReady) { box.innerHTML = TT_NOTICE; return; }
+  if (!timetableReady || timetableError) { box.innerHTML = ttNoticeHtml(); return; }
   const list = todayClasses();
   box.innerHTML = list.length ? list.map(x => ttItemHtml(x, false)).join("")
     : '<p class="muted">आज कोई class नहीं है।</p>';
@@ -6550,7 +6558,7 @@ function renderTodayClasses() {
 function renderTimetable() {
   renderTodayClasses();
   const box = $("ttList"); if (!box) return;
-  $("ttNotice").innerHTML = timetableReady ? "" : TT_NOTICE;
+  $("ttNotice").innerHTML = (timetableReady && !timetableError) ? "" : ttNoticeHtml();
   const todayList = todayClasses();
   $("ttToday").innerHTML = `<h2>आज की class — ${DAY_NAMES[new Date().getDay()]}</h2>` +
     (todayList.length ? todayList.map(x => ttItemHtml(x, false)).join("")
@@ -10014,8 +10022,11 @@ async function refreshPortal() {
   libReady = !lm.error;
   notices = (nt.data || []).filter(n => ["all", "students"].includes(n.audience));
   tests = ts.data || []; testMarks = tm.data || [];
-  testsReady = !ts.error && !tm.error;
-  timetable = tt.data || []; timetableReady = !tt.error;
+  testsError = [ts.error, tm.error].find(e => e && !isMissingTable(e))?.message || "";
+  testsReady = !isMissingTable(ts.error) && !isMissingTable(tm.error);
+  timetable = tt.data || [];
+  timetableError = tt.error && !isMissingTable(tt.error) ? tt.error.message : "";
+  timetableReady = !isMissingTable(tt.error);
   studentGaps = gp.data || []; gapsReady = !gp.error;
   batchChanges = bc.data || []; batchChangeReady = !bc.error;
   families = fam.data || []; onlinePayments = pay.data || [];
