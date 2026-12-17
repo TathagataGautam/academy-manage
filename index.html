@@ -276,6 +276,10 @@ input[type="time"]{min-height:44px}
   body.logged-in nav button.on{background:var(--accent-soft);color:var(--accent-dark)}
   body.logged-in #toast{left:calc(50% + 118px)}
 }
+.rep-table{border-collapse:collapse;font-size:12px;min-width:100%}
+.rep-table th,.rep-table td{border:1px solid var(--border);padding:3px 5px;text-align:center;white-space:nowrap}
+.rep-table th{background:var(--accent-soft)}
+.rep-table td.rep-name{text-align:left;font-weight:600;position:sticky;left:0;background:var(--card,#fff)}
 </style>
 </head>
 <body>
@@ -1194,6 +1198,92 @@ input[type="time"]{min-height:44px}
       <textarea id="admissionTerms" rows="9" style="width:100%"></textarea>
       <button class="btn small" id="admTermsSave">Admission Terms Save कीजिए</button>
       <div class="err" id="admTermsErr"></div>
+    </div>
+    <div class="card" id="reportsCard">
+      <div class="inner-part" id="part-repCard">
+      <h2 id="repCardHead">🎓 Student Report Card</h2>
+      <p class="muted">Batch-wise अलग-अलग, हर batch में admission तारीख़ के क्रम में। चुने महीने के test अंक, attendance और fees एक साथ।</p>
+      <div class="row">
+        <div><label>महीना</label><input id="repCardMonth" type="month"></div>
+        <div><label>Batch</label><select id="repCardBatch"><option value="">सब batch</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" onclick="renderReport('card')">Report देखिए</button>
+        <button class="btn small ghost" onclick="reportDoc('card')">Print / share / image</button>
+        <button class="btn small ghost" onclick="reportCsv('card')">CSV</button>
+      </div>
+      <div id="repCardBody" style="margin-top:10px"></div>
+      </div>
+      <div class="inner-part" id="part-repStuInfo">
+      <h2 id="repStuInfoHead">🎒 Student जानकारी Report</h2>
+      <p class="muted">Batch-wise अलग-अलग सूची, admission तारीख़ के क्रम में — नाम, Admission No., class, जन्म-तिथि, admission तारीख़, mobile, पता।</p>
+      <div class="row">
+        <div><label>Batch</label><select id="repStuBatch"><option value="">सब batch</option></select></div>
+        <div><label>कौन से student</label><select id="repStuStatus"><option value="active">सिर्फ़ Active</option><option value="all">Active + Inactive सब</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" onclick="renderReport('stuinfo')">Report देखिए</button>
+        <button class="btn small ghost" onclick="reportDoc('stuinfo')">Print / share / image</button>
+        <button class="btn small ghost" onclick="reportCsv('stuinfo')">CSV</button>
+      </div>
+      <div id="repStuInfoBody" style="margin-top:10px"></div>
+      </div>
+      <div class="inner-part" id="part-repParent">
+      <h2 id="repParentHead">👨‍👩‍👧 Parents जानकारी Report</h2>
+      <p class="muted">Batch-wise अलग-अलग — पिता और माता का नाम, mobile और काम।</p>
+      <div class="row">
+        <div><label>Batch</label><select id="repParentBatch"><option value="">सब batch</option></select></div>
+        <div><label>कौन से student</label><select id="repParentStatus"><option value="active">सिर्फ़ Active</option><option value="all">Active + Inactive सब</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" onclick="renderReport('parent')">Report देखिए</button>
+        <button class="btn small ghost" onclick="reportDoc('parent')">Print / share / image</button>
+        <button class="btn small ghost" onclick="reportCsv('parent')">CSV</button>
+      </div>
+      <div id="repParentBody" style="margin-top:10px"></div>
+      </div>
+      <div class="inner-part" id="part-repStuAtt">
+      <h2 id="repStuAttHead">✅ Student मासिक Attendance Report</h2>
+      <p class="muted">Batch-wise अलग-अलग, दिन-wise P / A / L — सब student एक साथ नहीं मिलेंगे।</p>
+      <div class="row">
+        <div><label>महीना</label><input id="repStuAttMonth" type="month"></div>
+        <div><label>Batch</label><select id="repStuAttBatch"><option value="">सब batch</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" onclick="renderReport('stuatt')">Report देखिए</button>
+        <button class="btn small ghost" onclick="reportDoc('stuatt')">Print / share / image</button>
+        <button class="btn small ghost" onclick="reportCsv('stuatt')">CSV</button>
+      </div>
+      <div id="repStuAttBody" style="margin-top:10px"></div>
+      </div>
+      <div class="inner-part" id="part-repStaffAtt">
+      <h2 id="repStaffAttHead">👥 Staff मासिक Attendance Report</h2>
+      <p class="muted">Teaching और Non-Teaching अलग-अलग, दिन-wise P / A / L / H।</p>
+      <div class="row">
+        <div><label>महीना</label><input id="repStaffAttMonth" type="month"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" onclick="renderReport('staffatt')">Report देखिए</button>
+        <button class="btn small ghost" onclick="reportDoc('staffatt')">Print / share / image</button>
+        <button class="btn small ghost" onclick="reportCsv('staffatt')">CSV</button>
+      </div>
+      <div id="repStaffAttBody" style="margin-top:10px"></div>
+      </div>
+      <div class="inner-part" id="part-repFeeCol">
+      <h2 id="repFeeColHead">💰 Fee Collection Report</h2>
+      <p class="muted">तारीख़-wise जमा entry, हर दिन का कुल अलग — alphabetical क्रम नहीं।</p>
+      <div class="row">
+        <div><label>तारीख़ से</label><input id="repFeeFrom" type="date"></div>
+        <div><label>तारीख़ तक</label><input id="repFeeTo" type="date"></div>
+        <div><label>Batch</label><select id="repFeeBatch"><option value="">सब batch</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" onclick="renderReport('feecol')">Report देखिए</button>
+        <button class="btn small ghost" onclick="reportDoc('feecol')">Print / share / image</button>
+        <button class="btn small ghost" onclick="reportCsv('feecol')">CSV</button>
+      </div>
+      <div id="repFeeColBody" style="margin-top:10px"></div>
+      </div>
     </div>
     <div class="card acc" id="historyCard"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">History (किसने, कब, क्या)</span><span class="badge acc-count" id="historyCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="historyList" style="margin-top:8px"></div></div></div></div>
   </section>
@@ -2537,6 +2627,37 @@ const I18N = [
 ["Library attendance अभी चालू नहीं है।","Library attendance is not active yet."],
 ["Library rights अभी चालू नहीं हैं। तब तक Library tick save नहीं होंगे।","Library rights are not active yet. Until then library ticks will not save."],
 ["SMS अभी चालू नहीं है।","SMS is not active yet."],
+// Reports (17 Dec 2026)
+["Student Report Card","Student Report Card"],
+["Student जानकारी Report","Student Information Report"],
+["Parents जानकारी Report","Parents Information Report"],
+["Student मासिक Attendance Report","Student Monthly Attendance Report"],
+["Staff मासिक Attendance Report","Staff Monthly Attendance Report"],
+["Fee Collection Report","Fee Collection Report"],
+["Batch-wise अलग-अलग, हर batch में admission तारीख़ के क्रम में। चुने महीने के test अंक, attendance और fees एक साथ।","Separate batch-wise sections, in admission-date order within each batch. Test marks, attendance and fees of the selected month together."],
+["Batch-wise अलग-अलग सूची, admission तारीख़ के क्रम में — नाम, Admission No., class, जन्म-तिथि, admission तारीख़, mobile, पता।","Separate batch-wise lists in admission-date order — name, admission number, class, date of birth, admission date, mobile and address."],
+["Batch-wise अलग-अलग — पिता और माता का नाम, mobile और काम।","Separate batch-wise sections — father's and mother's name, mobile and occupation."],
+["Batch-wise अलग-अलग, दिन-wise P / A / L — सब student एक साथ नहीं मिलेंगे।","Separate batch-wise sections with day-wise P / A / L — students of all batches are never mixed together."],
+["Teaching और Non-Teaching अलग-अलग, दिन-wise P / A / L / H।","Teaching and non-teaching staff separately, with day-wise P / A / L / H."],
+["तारीख़-wise जमा entry, हर दिन का कुल अलग — alphabetical क्रम नहीं।","Date-wise collection entries with a separate total for each day — no alphabetical order."],
+["Report देखिए","View report"],
+["Print / share / image","Print / share / image"],
+["कौन से student","Which students"],
+["सिर्फ़ Active","Active only"],
+["Active + Inactive सब","Active + inactive, all"],
+["तारीख़ से","From date"],
+["तारीख़ तक","To date"],
+["दिन का कुल","Day total"],
+["Fees कुल जमा","Total fees collected"],
+["Library fees कुल जमा","Total library fees collected"],
+["दोनों मिलाकर कुल","Combined total"],
+["बिना batch","Without batch"],
+["इस चुनाव में कोई student नहीं है।","No student in this selection."],
+["इस महीने कोई test नहीं","No test this month"],
+["अंक नहीं भरे","Marks not entered"],
+["इस समय में कोई fees जमा नहीं हुई।","No fees were collected in this period."],
+["हाज़िर दिन","Present days"],
+["Report नहीं बनी","Report could not be made"],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -3088,7 +3209,10 @@ async function afterLogin(user) {
   $("issueDate").value = today();
   $("hisabMonth").value = thisMonth(); $("hisabYear").value = today().slice(0,4);
   $("incDate").value = today(); $("expDate").value = today();
-  $("feeRepMonth").value = thisMonth(); $("feeRepYear").value = today().slice(0,4); $("testDate").value = today();
+  $("feeRepMonth").value = thisMonth();
+  ["repCardMonth","repStuAttMonth","repStaffAttMonth"].forEach(id => { if ($(id)) $(id).value = thisMonth(); });
+  if ($("repFeeFrom")) $("repFeeFrom").value = thisMonth() + "-01";
+  if ($("repFeeTo")) $("repFeeTo").value = today(); $("feeRepYear").value = today().slice(0,4); $("testDate").value = today();
   $("enqFollow").value = today(); $("leaveFrom").value = today(); $("leaveTo").value = today();
   $("visDate").value = today();
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
@@ -3109,7 +3233,7 @@ const SECTIONS = {
   attendance: ["attCard"],
   fees: ["feeCollectCard","familyFeeCard","onlinePayCard","feeDueCard","feeHeadsCard","feeRecentCard","feeReportCard"],
   library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
-  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","settingsCard","historyCard"],
+  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","historyCard"],
 };
 const DASH_WIDGETS = ["dashAbsentCard","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard"];
 let focusSel = { dashboard: null, students: null, attendance: null, fees: null, library: null, more: null };
@@ -4217,6 +4341,13 @@ const MENU = [
     ["Expense", "more", "expHead"],
     ["Permanent ख़र्चा", "more", "recHead"],
     ["Reports (साल का हिसाब)", "more", "yearlyHead"] ] },
+  { g: "Reports", ic: "📊", need: "admin", subs: [
+    ["Student Report Card", "more", "repCardHead", "rep:card"],
+    ["Student जानकारी Report", "more", "repStuInfoHead", "rep:stuinfo"],
+    ["Parents जानकारी Report", "more", "repParentHead", "rep:parent"],
+    ["Student मासिक Attendance Report", "more", "repStuAttHead", "rep:stuatt"],
+    ["Staff मासिक Attendance Report", "more", "repStaffAttHead", "rep:staffatt"],
+    ["Fee Collection Report", "more", "repFeeColHead", "rep:feecol"] ] },
   { g: "Academy", ic: "🏫", subs: [
     ["Admission Enquiry", "more", "enquiryCard", null, "admin"],
     ["Notice / Event", "more", "noticeCard"],
@@ -4355,6 +4486,7 @@ function goMenu(key, su, ctx) {
   if (action === "newTest") openTestForm();
   if (action === "testList") showTestPart("part-testList");
   if (action === "ttList") showTtPart("part-ttList");
+  if (action && action.startsWith("rep:")) renderReport(action.slice(4));
   buildMenus();
   window.scrollTo(0, 0);
   setTimeout(() => {
@@ -5052,7 +5184,10 @@ function fillBatchSelects() {
   $("enqBatch").innerHTML = '<option value="">— batch चुनिए —</option>' + opts;
   if ([...$("enqBatch").options].some(o => o.value === curE)) $("enqBatch").value = curE;
   [["testBatchFilter", "सब batch"], ["testBatch", "— batch चुनिए —"],
-   ["ttBatch", "— batch चुनिए —"], ["feeRepBatch", "सब batch"]].forEach(([id, first]) => {
+   ["ttBatch", "— batch चुनिए —"], ["feeRepBatch", "सब batch"],
+   ["repCardBatch", "सब batch"], ["repStuBatch", "सब batch"],
+   ["repParentBatch", "सब batch"], ["repStuAttBatch", "सब batch"],
+   ["repFeeBatch", "सब batch"]].forEach(([id, first]) => {
     const el = $(id); if (!el) return;
     const cur = el.value;
     el.innerHTML = `<option value="">${first}</option>` + opts;
@@ -6627,6 +6762,413 @@ if ($("feeRepDoc")) $("feeRepDoc").onclick = async () => {
   window._lastDocChart = r.chart;
   window._lastDocChartTitle = r.chartTitle;
 };
+
+
+// ---------- Reports (17 Dec 2026) ----------
+// eSkooly wali kami nahi: alphabetical majboori nahi, date-wise order,
+// attendance batch/class-wise alag section, har din ka total alag.
+const repInr = n => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
+const repMonthDays = m => { const [y, mo] = m.split("-").map(Number);
+  return new Date(y, mo, 0).getDate(); };
+const repMonthLabel = m => { const [y, mo] = m.split("-").map(Number);
+  return ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त",
+    "सितंबर","अक्टूबर","नवंबर","दिसंबर"][mo - 1] + " " + y; };
+const repDateLabel = d => { if (!d) return "—"; const [y, mo, da] = d.split("-");
+  return Number(da) + " " + repMonthLabel(y + "-" + mo); };
+// Batch ke andar admission date, phir naam — alphabetical majboori nahi
+const repStuSort = (a, b) =>
+  String(a.admission_date || "9999").localeCompare(String(b.admission_date || "9999")) ||
+  String(a.name || "").localeCompare(String(b.name || ""));
+function repBatchGroups(batchId, status) {
+  const list = students.filter(s => !s.deleted_at &&
+    (status === "all" || s.active) && (!batchId || s.batch_id === batchId));
+  const groups = [];
+  batches.filter(b => b.active && (!batchId || b.id === batchId)).forEach(b => {
+    const ss = list.filter(s => s.batch_id === b.id).sort(repStuSort);
+    if (ss.length) groups.push({ name: b.name, students: ss });
+  });
+  const noBatch = list.filter(s => !s.batch_id ||
+    !batches.some(b => b.id === s.batch_id && b.active)).sort(repStuSort);
+  if (noBatch.length && !batchId) groups.push({ name: "बिना batch", students: noBatch });
+  return groups;
+}
+let repData = {};   // kind -> {title, lines, csvName, csvRows}
+function repSet(kind, title, lines, csvRows) {
+  repData[kind] = { title, lines, csvName: title, csvRows };
+}
+window.reportCsv = async kind => {
+  if (!repData[kind]) await renderReport(kind);
+  const d = repData[kind]; if (!d) return;
+  const csv = d.csvRows.map(r => r.map(c =>
+    '"' + String(c ?? "").replace(/"/g, '""') + '"').join(",")).join("\n");
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Tathagata-PSC-Academy-" +
+    d.csvName.replace(/[^A-Za-z0-9]+/g, "-") + "-" + today() + ".csv";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+window.reportDoc = async kind => {
+  if (!repData[kind]) await renderReport(kind);
+  const d = repData[kind]; if (!d) return;
+  const txt = ["तथागत PSC Academy, Ramanujganj", d.title, ...d.lines,
+    "", "धन्यवाद!", "संपर्क: 89594 83233"].join("\n");
+  window._lastReceiptText = txt;
+  openDoc(d.title, `<div class="receipt">${docHeadHtml()}
+    <div class="muted">${esc(d.title)}</div>
+    <pre style="font-family:inherit;font-size:13.5px;white-space:pre-wrap;margin:10px 0">${esc(d.lines.join("\n"))}</pre>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">Report print कीजिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">Report share कीजिए</button>
+      ${docImageButtons()}
+    </div>${docImageNote()}</div>`);
+};
+const repAttMark = st => st === "present" ? "P" : st === "absent" ? "A"
+  : st === "leave" ? "L" : st === "half" ? "H" : "·";
+function repGridHtml(head, rows) {
+  return `<div style="overflow-x:auto"><table class="rep-table"><thead><tr>${
+    head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r => `<tr>${r.map((c, i) =>
+      `<td${i === 0 ? ' class="rep-name"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")
+    }</tbody></table></div>`;
+}
+window.renderReport = async kind => {
+  const bodyId = { card: "repCardBody", stuinfo: "repStuInfoBody",
+    parent: "repParentBody", stuatt: "repStuAttBody",
+    staffatt: "repStaffAttBody", feecol: "repFeeColBody" }[kind];
+  const box = $(bodyId); if (!box || !me) return;
+  box.innerHTML = '<p class="muted">Report आ रही है…</p>';
+  try {
+    if (kind === "card") await repReportCard(box);
+    else if (kind === "stuinfo") repStudentInfo(box);
+    else if (kind === "parent") repParentInfo(box);
+    else if (kind === "stuatt") await repStudentAttendance(box);
+    else if (kind === "staffatt") await repStaffAttendance(box);
+    else if (kind === "feecol") await repFeeCollection(box);
+  } catch (e) {
+    box.innerHTML = `<p class="err">Report नहीं बनी — ${esc(e.message || e)}</p>`;
+  }
+};
+async function repReportCard(box) {
+  const month = $("repCardMonth").value || thisMonth();
+  const batchId = $("repCardBatch").value;
+  const from = month + "-01", to = month + "-" + repMonthDays(month);
+  const [att, fees] = await Promise.all([
+    sb.from("attendance").select("student_id,status")
+      .gte("date", from).lte("date", to).is("deleted_at", null).limit(20000),
+    sb.from("fees_payments").select("student_id,amount_due,amount_paid")
+      .eq("month", month).is("deleted_at", null).limit(5000),
+  ]);
+  if (att.error) throw att.error; if (fees.error) throw fees.error;
+  const attBy = {}, feeBy = {};
+  (att.data || []).forEach(r => { const a = attBy[r.student_id] ||= { p: 0, a: 0, l: 0 };
+    if (r.status === "present") a.p++; else if (r.status === "absent") a.a++;
+    else if (r.status === "leave") a.l++; });
+  (fees.data || []).forEach(r => { const f = feeBy[r.student_id] ||= { due: 0, paid: 0 };
+    f.due = Math.max(f.due, Number(r.amount_due) || 0);
+    f.paid += Number(r.amount_paid) || 0; });
+  const monthTests = tests.filter(t => !t.deleted_at &&
+    String(t.test_date || "").slice(0, 7) === month &&
+    (!batchId || t.batch_id === batchId))
+    .sort((a, b) => String(a.test_date).localeCompare(String(b.test_date)));
+  const marksBy = {};
+  testMarks.filter(m => !m.deleted_at).forEach(m => {
+    (marksBy[m.student_id] ||= {})[m.test_id] = m; });
+  const lines = ["महीना: " + repMonthLabel(month) +
+    (batchId ? " · " + batchName(batchId) : " · सब batch")];
+  const csv = [["Batch", "Student", "Admission No.", "Test", "Test तारीख़",
+    "अंक", "पूर्णांक", "प्रतिशत", "उपस्थित", "अनुपस्थित", "छुट्टी",
+    "Attendance %", "Fees तय", "Fees जमा", "Fees बाकी"]];
+  let html = "";
+  repBatchGroups(batchId, "active").forEach(g => {
+    lines.push("", "== " + g.name + " (" + g.students.length + " student) ==");
+    html += `<h3 style="margin:14px 0 6px">${esc(g.name)} <span class="muted">(${g.students.length} student)</span></h3>`;
+    g.students.forEach(s => {
+      const a = attBy[s.id] || { p: 0, a: 0, l: 0 };
+      const tot = a.p + a.a + a.l;
+      const attPct = tot ? Math.round(a.p / tot * 100) : null;
+      const f = feeBy[s.id] || { due: 0, paid: 0 };
+      const baki = Math.max(f.due - f.paid, 0);
+      const myTests = monthTests.filter(t => t.batch_id === s.batch_id);
+      const testTxt = myTests.map(t => {
+        const m = (marksBy[s.id] || {})[t.id];
+        const max = (t.subjects || []).reduce((x, su) => x + (Number(su.max) || 0), 0);
+        return m ? (m.absent ? t.title + ": अनुपस्थित"
+          : t.title + " (" + repDateLabel(t.test_date) + "): " +
+            m.total + "/" + max + " (" + Math.round(m.percentage) + "%)")
+          : t.title + ": अंक नहीं भरे";
+      });
+      lines.push(s.name + (s.admission_no ? " (ID " + s.admission_no + ")" : ""));
+      testTxt.forEach(t => lines.push("  Test — " + t));
+      if (!myTests.length) lines.push("  Test — इस महीने कोई test नहीं");
+      lines.push("  Attendance — उपस्थित " + a.p + ", अनुपस्थित " + a.a +
+        ", छुट्टी " + a.l + (attPct === null ? "" : " (" + attPct + "%)"));
+      lines.push("  Fees — तय " + repInr(f.due) + ", जमा " + repInr(f.paid) +
+        ", बाकी " + repInr(baki));
+      html += `<div class="item"><div class="name">${esc(s.name)}${
+        s.admission_no ? ' <span class="muted">ID ' + esc(s.admission_no) + "</span>" : ""}</div>
+        <div class="sub">${testTxt.length ? testTxt.map(esc).join("<br>") : "इस महीने कोई test नहीं"}<br>
+        Attendance — उपस्थित ${a.p}, अनुपस्थित ${a.a}, छुट्टी ${a.l}${attPct === null ? "" : " (" + attPct + "%)"}<br>
+        Fees — तय ${repInr(f.due)}, जमा ${repInr(f.paid)}, बाकी ${repInr(baki)}</div></div>`;
+      if (myTests.length) myTests.forEach(t => {
+        const m = (marksBy[s.id] || {})[t.id];
+        const max = (t.subjects || []).reduce((x, su) => x + (Number(su.max) || 0), 0);
+        csv.push([g.name, s.name, s.admission_no || "", t.title, t.test_date,
+          m && !m.absent ? m.total : "", max,
+          m && !m.absent ? Math.round(m.percentage) : "",
+          a.p, a.a, a.l, attPct ?? "", f.due, f.paid, baki]);
+      });
+      else csv.push([g.name, s.name, s.admission_no || "", "", "", "", "", "",
+        a.p, a.a, a.l, attPct ?? "", f.due, f.paid, baki]);
+    });
+  });
+  box.innerHTML = html || '<p class="muted">इस चुनाव में कोई student नहीं है।</p>';
+  repSet("card", "Student Report Card — " + repMonthLabel(month), lines, csv);
+}
+function repStudentInfo(box) {
+  const batchId = $("repStuBatch").value, status = $("repStuStatus").value;
+  const lines = [(batchId ? batchName(batchId) : "सब batch") +
+    (status === "all" ? " · Active + Inactive" : " · सिर्फ़ Active")];
+  const csv = [["Batch", "Student", "Admission No.", "Class", "जन्म-तिथि",
+    "लिंग", "Admission तारीख़", "Mobile", "पता", "स्थिति"]];
+  let html = "";
+  repBatchGroups(batchId, status).forEach(g => {
+    lines.push("", "== " + g.name + " (" + g.students.length + " student) ==");
+    html += `<h3 style="margin:14px 0 6px">${esc(g.name)} <span class="muted">(${g.students.length} student)</span></h3>`;
+    g.students.forEach(s => {
+      const sub = [s.admission_no ? "ID " + s.admission_no : "",
+        s.class_name ? "Class " + s.class_name : "",
+        s.dob ? "जन्म-तिथि " + repDateLabel(s.dob) : "",
+        s.admission_date ? "Admission " + repDateLabel(s.admission_date) : "",
+        s.mobile || "", s.active ? "" : "Inactive"].filter(Boolean).join(" · ");
+      lines.push(s.name + (sub ? " — " + sub : "") +
+        (s.address ? "\n  पता: " + s.address : ""));
+      html += `<div class="item"><div class="name">${esc(s.name)}</div>
+        <div class="sub">${esc(sub)}${s.address ? "<br>" + esc(s.address) : ""}</div></div>`;
+      csv.push([g.name, s.name, s.admission_no || "", s.class_name || "",
+        s.dob || "", s.gender || "", s.admission_date || "", s.mobile || "",
+        s.address || "", s.active ? "Active" : "Inactive"]);
+    });
+  });
+  box.innerHTML = html || '<p class="muted">इस चुनाव में कोई student नहीं है।</p>';
+  repSet("stuinfo", "Student जानकारी Report", lines, csv);
+}
+function repParentInfo(box) {
+  const batchId = $("repParentBatch").value, status = $("repParentStatus").value;
+  const lines = [(batchId ? batchName(batchId) : "सब batch") +
+    (status === "all" ? " · Active + Inactive" : " · सिर्फ़ Active")];
+  const csv = [["Batch", "Student", "पिता का नाम", "पिता का mobile",
+    "पिता का काम", "माता का नाम", "माता का mobile", "माता का काम"]];
+  let html = "";
+  repBatchGroups(batchId, status).forEach(g => {
+    lines.push("", "== " + g.name + " (" + g.students.length + " student) ==");
+    html += `<h3 style="margin:14px 0 6px">${esc(g.name)} <span class="muted">(${g.students.length} student)</span></h3>`;
+    g.students.forEach(s => {
+      const father = [s.father_name || s.parent_name || "",
+        s.father_mobile || s.mobile || "", s.father_occupation || ""]
+        .filter(Boolean).join(" · ");
+      const mother = [s.mother_name || "", s.mother_mobile || "",
+        s.mother_occupation || ""].filter(Boolean).join(" · ");
+      lines.push(s.name, "  पिता: " + (father || "—"), "  माता: " + (mother || "—"));
+      html += `<div class="item"><div class="name">${esc(s.name)}</div>
+        <div class="sub">पिता: ${esc(father || "—")}<br>माता: ${esc(mother || "—")}</div></div>`;
+      csv.push([g.name, s.name, s.father_name || s.parent_name || "",
+        s.father_mobile || s.mobile || "", s.father_occupation || "",
+        s.mother_name || "", s.mother_mobile || "", s.mother_occupation || ""]);
+    });
+  });
+  box.innerHTML = html || '<p class="muted">इस चुनाव में कोई student नहीं है।</p>';
+  repSet("parent", "Parents जानकारी Report", lines, csv);
+}
+async function repStudentAttendance(box) {
+  const month = $("repStuAttMonth").value || thisMonth();
+  const batchId = $("repStuAttBatch").value;
+  const days = repMonthDays(month);
+  const { data, error } = await sb.from("attendance")
+    .select("student_id,date,status")
+    .gte("date", month + "-01").lte("date", month + "-" + days)
+    .is("deleted_at", null).limit(30000);
+  if (error) throw error;
+  const byStu = {};
+  (data || []).forEach(r => { (byStu[r.student_id] ||= {})[Number(r.date.slice(8, 10))] = r.status; });
+  const head = ["Student", ...Array.from({ length: days }, (_, i) => String(i + 1)),
+    "P", "A", "L", "%"];
+  const lines = ["महीना: " + repMonthLabel(month) +
+    (batchId ? " · " + batchName(batchId) : " · सब batch"),
+    "P = उपस्थित, A = अनुपस्थित, L = छुट्टी"];
+  const csv = [["Batch", ...head]];
+  let html = "";
+  repBatchGroups(batchId, "all").forEach(g => {
+    lines.push("", "== " + g.name + " (" + g.students.length + " student) ==");
+    html += `<h3 style="margin:14px 0 6px">${esc(g.name)} <span class="muted">(${g.students.length} student)</span></h3>`;
+    const rows = g.students.map(s => {
+      const marks = byStu[s.id] || {};
+      let p = 0, a = 0, l = 0;
+      const cells = Array.from({ length: days }, (_, i) => {
+        const st = marks[i + 1];
+        if (st === "present") p++; else if (st === "absent") a++;
+        else if (st === "leave") l++;
+        return repAttMark(st);
+      });
+      const tot = p + a + l;
+      const pct = tot ? Math.round(p / tot * 100) + "%" : "—";
+      lines.push(s.name + " | " + cells.join(" ") +
+        " | P " + p + " A " + a + " L " + l + " (" + pct + ")");
+      csv.push([g.name, s.name, ...cells, p, a, l, pct]);
+      return [s.name, ...cells, p, a, l, pct];
+    });
+    html += repGridHtml(head, rows);
+  });
+  box.innerHTML = html || '<p class="muted">इस चुनाव में कोई student नहीं है।</p>';
+  repSet("stuatt", "Student मासिक Attendance Report — " + repMonthLabel(month), lines, csv);
+}
+async function repStaffAttendance(box) {
+  const month = $("repStaffAttMonth").value || thisMonth();
+  const days = repMonthDays(month);
+  const from = month + "-01", to = month + "-" + days;
+  const [ta, sa] = await Promise.all([
+    sb.from("teacher_attendance").select("teacher_id,date,status")
+      .gte("date", from).lte("date", to).is("deleted_at", null).limit(10000),
+    sb.from("staff_attendance").select("staff_id,date,status")
+      .gte("date", from).lte("date", to).is("deleted_at", null).limit(10000),
+  ]);
+  if (ta.error) throw ta.error; if (sa.error) throw sa.error;
+  const head = ["नाम", ...Array.from({ length: days }, (_, i) => String(i + 1)),
+    "P", "A", "L", "H", "हाज़िर दिन"];
+  const lines = ["महीना: " + repMonthLabel(month),
+    "P = उपस्थित, A = अनुपस्थित, L = छुट्टी, H = आधा दिन"];
+  const csv = [["प्रकार", ...head]];
+  let html = "";
+  const section = (label, people, rowsData, idKey) => {
+    const byId = {};
+    (rowsData || []).forEach(r => { (byId[r[idKey]] ||= {})[Number(r.date.slice(8, 10))] = r.status; });
+    const list = people.filter(x => !x.deleted_at)
+      .sort((a, b) => String(a.joining_date || "9999")
+        .localeCompare(String(b.joining_date || "9999")) ||
+        String(a.name || "").localeCompare(String(b.name || "")));
+    lines.push("", "== " + label + " (" + list.length + ") ==");
+    html += `<h3 style="margin:14px 0 6px">${esc(label)} <span class="muted">(${list.length})</span></h3>`;
+    const rows = list.map(person => {
+      const marks = byId[person.id] || {};
+      let p = 0, a = 0, l = 0, h = 0;
+      const cells = Array.from({ length: days }, (_, i) => {
+        const st = marks[i + 1];
+        if (st === "present") p++; else if (st === "absent") a++;
+        else if (st === "leave") l++; else if (st === "half") h++;
+        return repAttMark(st);
+      });
+      const presentDays = p + h * 0.5;
+      lines.push(person.name + " | " + cells.join(" ") +
+        " | P " + p + " A " + a + " L " + l + " H " + h +
+        " | हाज़िर दिन " + presentDays);
+      csv.push([label, person.name, ...cells, p, a, l, h, presentDays]);
+      return [person.name, ...cells, p, a, l, h, presentDays];
+    });
+    html += list.length ? repGridHtml(head, rows)
+      : '<p class="muted">कोई नहीं है।</p>';
+  };
+  section("Teaching Staff", teachers, ta.data, "teacher_id");
+  section("Non-Teaching Staff", staff, sa.data, "staff_id");
+  box.innerHTML = html;
+  repSet("staffatt", "Staff मासिक Attendance Report — " + repMonthLabel(month), lines, csv);
+}
+async function repFeeCollection(box) {
+  const from = $("repFeeFrom").value || (thisMonth() + "-01");
+  const to = $("repFeeTo").value || today();
+  const batchId = $("repFeeBatch").value;
+  const [fees, lib] = await Promise.all([
+    sb.from("fees_payments")
+      .select("student_id,month,amount_paid,paid_on,method,receipt_no")
+      .gte("paid_on", from).lte("paid_on", to)
+      .is("deleted_at", null).order("paid_on", { ascending: true })
+      .order("created_at", { ascending: true }).limit(10000),
+    sb.from("library_payments")
+      .select("member_id,month,amount,paid_on,method,receipt_no")
+      .gte("paid_on", from).lte("paid_on", to)
+      .is("deleted_at", null).order("paid_on", { ascending: true })
+      .order("created_at", { ascending: true }).limit(10000),
+  ]);
+  if (fees.error) throw fees.error;
+  const stuById = {}; students.forEach(s => stuById[s.id] = s);
+  const rows = (fees.data || []).slice().sort((a, b) =>
+    String(a.paid_on).localeCompare(String(b.paid_on))).filter(r => !batchId ||
+    (stuById[r.student_id] && stuById[r.student_id].batch_id === batchId));
+  const lines = ["समय: " + repDateLabel(from) + " से " + repDateLabel(to) +
+    (batchId ? " · " + batchName(batchId) : " · सब batch")];
+  const csv = [["तारीख़", "Student", "Batch", "महीना", "रकम", "तरीका", "Receipt No."]];
+  let html = "", grand = 0;
+  const byMethod = {};
+  let curDate = null, dayTotal = 0;
+  const flushDay = () => {
+    if (curDate === null) return;
+    lines.push("  दिन का कुल: " + repInr(dayTotal));
+    html += `<div class="item"><div class="name">दिन का कुल — ${repInr(dayTotal)}</div></div>`;
+  };
+  rows.forEach(r => {
+    if (r.paid_on !== curDate) {
+      flushDay(); curDate = r.paid_on; dayTotal = 0;
+      lines.push("", repDateLabel(curDate));
+      html += `<h3 style="margin:14px 0 6px">${esc(repDateLabel(curDate))}</h3>`;
+    }
+    const s = stuById[r.student_id] || {};
+    const amt = Number(r.amount_paid) || 0;
+    dayTotal += amt; grand += amt;
+    byMethod[r.method || "cash"] = (byMethod[r.method || "cash"] || 0) + amt;
+    const sub = [batchName(s.batch_id), repMonthLabel(r.month),
+      (r.method || "cash").toUpperCase(), r.receipt_no || ""]
+      .filter(Boolean).join(" · ");
+    lines.push("  " + (s.name || "—") + " — " + repInr(amt) + " (" + sub + ")");
+    html += `<div class="item"><div class="name">${esc(s.name || "—")} — ${repInr(amt)}</div>
+      <div class="sub">${esc(sub)}</div></div>`;
+    csv.push([r.paid_on, s.name || "", batchName(s.batch_id), r.month,
+      amt, r.method || "cash", r.receipt_no || ""]);
+  });
+  flushDay();
+  if (!rows.length) html += '<p class="muted">इस समय में कोई fees जमा नहीं हुई।</p>';
+  const methodTxt = Object.entries(byMethod)
+    .map(([m, v]) => m.toUpperCase() + " " + repInr(v)).join(" · ");
+  lines.push("", "Fees कुल जमा: " + repInr(grand) +
+    (methodTxt ? " (" + methodTxt + ")" : ""));
+  html += `<div class="item"><div class="name">Fees कुल जमा — ${repInr(grand)}</div>
+    ${methodTxt ? `<div class="sub">${esc(methodTxt)}</div>` : ""}</div>`;
+  // Library fees alag section, wahi date-wise tareeka
+  if (!lib.error && (lib.data || []).length && !batchId) {
+    const memById = {}; libMembers.forEach(m => memById[m.id] = m);
+    let libGrand = 0; curDate = null; dayTotal = 0;
+    lines.push("", "== Library fees ==");
+    html += `<h3 style="margin:14px 0 6px">Library fees</h3>`;
+    lib.data.slice().sort((a, b) =>
+      String(a.paid_on).localeCompare(String(b.paid_on))).forEach(r => {
+      if (r.paid_on !== curDate) {
+        if (curDate !== null) {
+          lines.push("  दिन का कुल: " + repInr(dayTotal));
+          html += `<div class="item"><div class="name">दिन का कुल — ${repInr(dayTotal)}</div></div>`;
+        }
+        curDate = r.paid_on; dayTotal = 0;
+        lines.push("", repDateLabel(curDate));
+        html += `<h3 style="margin:14px 0 6px">${esc(repDateLabel(curDate))}</h3>`;
+      }
+      const amt = Number(r.amount) || 0;
+      dayTotal += amt; libGrand += amt;
+      const name = (memById[r.member_id] || {}).name || "—";
+      const sub = [repMonthLabel(r.month), (r.method || "cash").toUpperCase(),
+        r.receipt_no || ""].filter(Boolean).join(" · ");
+      lines.push("  " + name + " — " + repInr(amt) + " (" + sub + ")");
+      html += `<div class="item"><div class="name">${esc(name)} — ${repInr(amt)}</div>
+        <div class="sub">${esc(sub)}</div></div>`;
+      csv.push([r.paid_on, name, "Library", r.month, amt,
+        r.method || "cash", r.receipt_no || ""]);
+    });
+    lines.push("  दिन का कुल: " + repInr(dayTotal));
+    html += `<div class="item"><div class="name">दिन का कुल — ${repInr(dayTotal)}</div></div>`;
+    lines.push("", "Library fees कुल जमा: " + repInr(libGrand));
+    html += `<div class="item"><div class="name">Library fees कुल जमा — ${repInr(libGrand)}</div></div>`;
+    lines.push("दोनों मिलाकर कुल: " + repInr(grand + libGrand));
+    html += `<div class="item"><div class="name">दोनों मिलाकर कुल — ${repInr(grand + libGrand)}</div></div>`;
+  }
+  box.innerHTML = html;
+  repSet("feecol", "Fee Collection Report", lines, csv);
+}
 
 // ---------- Batch Timetable ----------
 const DAY_NAMES = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];

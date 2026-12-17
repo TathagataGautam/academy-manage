@@ -279,3 +279,12 @@ Phase 1.9: **Admin सबसे ऊपर** — salary, settings, permanent dele
 2. **अपने आप:** student/teacher/staff के जन्मदिन पर, Admin/Principal के app/website खोलते ही शुभकामना SMS बन जाएगा और app में SIM से अपने आप चला जाएगा। एक दिन में दोबारा नहीं जाएगा। जैसे: `प्रिय Rahul Kumar, आपको जन्मदिन की हार्दिक शुभकामनाएँ! आपका आने वाला वर्ष सुख, स्वास्थ्य और सफलता से भरा रहे। / सादर: तथागत PSC Academy` — नाम जैसा लिखा है वैसा ही आएगा, बाकी शिष्ट देवनागरी।
 3. **Dashboard बटन:** डैशबोर्ड के "जन्मदिन — आज / कल" में आज वाले हर नाम के सामने **🎂 शुभकामना भेजिए** बटन है (student, teacher, staff सब)। भेज जाने पर "शुभकामना गई ✓" दिखेगा; नंबर न हो तो "नंबर नहीं है"।
 4. **ध्यान रहे:** जन्म-तिथि और मोबाइल नंबर भरा होना चाहिए — नंबर न हो तो SMS नहीं बनेगा। Auto SMS बंद किया हो तो जन्मदिन SMS भी नहीं जाएगा। Website पर बना SMS pending रहेगा — app खोलते ही SIM से जाएगा, या SMS सूची से one-tap भेजिए।
+
+### 28. Reports — batch-wise, date-wise (17 Dec 2026)
+1. **कहाँ:** ज़्यादा → **Reports** — छह रिपोर्ट: Student Report Card, Student जानकारी, Parents जानकारी, Student मासिक Attendance, Staff मासिक Attendance, Fee Collection। हर रिपोर्ट अपनी अलग screen पर खुलेगी (one thing, one time), सिर्फ़ Admin/Principal को दिखेगी।
+2. **eSkooly वाली कमी नहीं है:** alphabetical क्रम की मजबूरी नहीं — student हर batch के अंदर **admission तारीख़** के क्रम में हैं, attendance **batch/class-wise अलग-अलग section** में है (सब एक साथ नहीं), और fee collection **तारीख़-wise** है, हर दिन का कुल अलग।
+3. **Student Report Card:** महीना + batch चुनिए — चुने महीने के test अंक (कुल/पूर्णांक/प्रतिशत), attendance (उपस्थित/अनुपस्थित/छुट्टी + %) और fees (तय/जमा/बाकी) हर student के साथ, batch-wise।
+4. **Student / Parents जानकारी:** batch + Active या सब चुनिए — Admission No., class, जन्म-तिथि, mobile, पता; parents में पिता-माता का नाम, mobile और काम।
+5. **मासिक Attendance:** महीना चुनिए — दिन-wise P/A/L (staff में H = आधा दिन भी) grid, batch-wise / Teaching–Non-Teaching अलग, कुल और % साथ।
+6. **Fee Collection:** तारीख़ से–तक + batch चुनिए — तारीख़-wise जमा entry, हर दिन का कुल, तरीका-wise (Cash/UPI/Bank) कुल, library fees अलग section में और दोनों का कुल।
+7. **हर रिपोर्ट पर:** **Print / share / image** (logo वाली छवि समेत) और **CSV** download। कोई SQL/migration नहीं चाहिए — सिर्फ़ website/app refresh कीजिए।
