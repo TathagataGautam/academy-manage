@@ -545,3 +545,13 @@ darj hue hogi, baaki system chalega.
   Principal fees jama kar sakta hai; haal ki jama fees aur fee
   collection report me use sirf apni jama ki hui pravishti dikhti
   hai. Baki (due) soochi Principal ko pehle jaise dikhti hai.
+
+## Section 40 — Admin dohari pushti (17 Dec 2026)
+- Settings (sirf Admin) me "Dohari pushti": chalu karne par QR
+  aur gupt kunji dikhti hai, phone ke Authenticator app se scan
+  karke 6 ank ka code dalne par chalu hoti hai.
+- Uske baad pravesh par kootshabd ke baad phone ka 6 ank ka code
+  bhi lagega (Supabase Auth TOTP, koi migration nahi chahiye).
+- Band karna bhi wahi se, pushti ke baad.
+- Phone kho jaye to code nahi milega — gupt kunji kagaz par
+  likhkar surakshit rakhna zaroori hai, screen par likha bhi hai.

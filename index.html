@@ -320,6 +320,17 @@ input[type="time"]{min-height:44px}
     </div>
   </section>
 
+  <!-- DOHARI PUSHTI (Admin) -->
+  <section id="view-mfa" class="card hidden">
+    <h2 style="text-align:center">📱 दोहरी पुष्टि</h2>
+    <p class="muted" style="text-align:center">फ़ोन के ऐप में दिख रहा 6 अंकों का कोड डालिए।</p>
+    <label>6 अंकों का कोड</label>
+    <input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="जैसे 123456">
+    <button class="btn" id="mfaBtn" style="width:100%">पुष्टि कीजिए</button>
+    <div class="err" id="mfaErr"></div>
+    <p style="margin:12px 0 0"><a href="#" id="mfaCancel">वापस जाइए</a></p>
+  </section>
+
   <!-- NAYA PASSWORD (reset link se aane par) -->
   <section id="view-reset" class="card hidden">
     <h2>नया Password बनाइए</h2>
@@ -1356,6 +1367,23 @@ input[type="time"]{min-height:44px}
         <p class="muted">वापस चढ़ाने पर फ़ाइल वाली जानकारी जुड़ जाएगी और वही अभिलेख बदल जाएगा; अभी की कोई जानकारी हटेगी नहीं।</p>
       </div>
       <div class="err" id="backupErr"></div>
+      <h2 style="margin-top:16px">📱 दोहरी पुष्टि</h2>
+      <p class="muted">चालू करने पर प्रवेश के समय कूटशब्द के साथ फ़ोन के ऐप (Google Authenticator जैसा) का 6 अंकों का कोड भी लगेगा। कोई कूटशब्द जान भी ले तो आपके फ़ोन के बिना अंदर नहीं आ सकेगा। फ़ोन बदलें या खो जाए तो कोड नहीं मिलेगा — इसलिए चालू करते समय दिखने वाली गुप्त कुंजी काग़ज़ पर लिखकर सुरक्षित रख लीजिए।</p>
+      <div class="muted" id="mfaStatus">स्थिति आ रही है…</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="mfaEnroll">दोहरी पुष्टि चालू कीजिए</button>
+        <button class="btn small danger hidden" id="mfaDisable">दोहरी पुष्टि बंद कीजिए</button>
+      </div>
+      <div id="mfaSetup" class="hidden" style="margin-top:12px">
+        <p class="muted">1. फ़ोन में Google Authenticator ऐप खोलकर यह तस्वीर स्कैन कीजिए। स्कैन न हो तो नीचे की गुप्त कुंजी ऐप में डालिए।</p>
+        <div id="mfaQr" style="text-align:center"></div>
+        <p class="muted" style="word-break:break-all">गुप्त कुंजी: <b id="mfaSecret"></b></p>
+        <p class="muted">2. ऐप में दिख रहा 6 अंकों का कोड डालकर पुष्टि कीजिए।</p>
+        <label>6 अंकों का कोड</label>
+        <input id="mfaSetupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="जैसे 123456">
+        <button class="btn small" id="mfaSetupBtn">पुष्टि करके चालू कीजिए</button>
+      </div>
+      <div class="err" id="mfaSetupErr"></div>
       <h2 style="margin-top:16px">🔐 किसने कब प्रवेश किया</h2>
       <p class="muted">हाल के प्रवेश की सूची — सिर्फ़ आपको दिखती है। कोई अजनबी नाम दिखे तो तुरंत कूटशब्द बदलिए।</p>
       <div id="loginHistoryList"><p class="muted">सूची आ रही है…</p></div>
@@ -1820,6 +1848,25 @@ const I18N = [
 ["एक स्पर्श में सारी जानकारी एक शीट वाली फ़ाइल में उतर जाएगी — हर तालिका की अलग शीट, खोलकर आसानी से देख सकते हैं। फ़ाइल को अपने फ़ोन में रखिए या साझा करके ड्राइव में रख दीजिए। कुछ गड़बड़ हो जाए तो यही फ़ाइल यहाँ वापस चढ़ाकर जानकारी बहाल हो जाएगी। यह फ़ाइल किसी और को मत भेजिए — इसमें विद्यार्थियों और वेतन की जानकारी भी है।","One tap downloads all the information into one sheet file — a separate sheet for every table, easy to open and view. Keep the file on your phone or share it to your Drive. If anything goes wrong, upload the same file here to restore the information. Do not send this file to anyone else — it also contains student and salary information."],
 ["वापस चढ़ाने पर फ़ाइल वाली जानकारी जुड़ जाएगी और वही अभिलेख बदल जाएगा; अभी की कोई जानकारी हटेगी नहीं।","Restoring adds the information from the file and updates matching records; nothing current will be deleted."],
 ["🔐 किसने कब प्रवेश किया","🔐 Who signed in and when"],
+["📱 दोहरी पुष्टि","📱 Two-step verification"],
+["फ़ोन के ऐप में दिख रहा 6 अंकों का कोड डालिए।","Enter the 6-digit code shown in the app on your phone."],
+["6 अंकों का कोड","6-digit code"],
+["पुष्टि कीजिए","Verify"],
+["वापस जाइए","Go back"],
+["चालू करने पर प्रवेश के समय कूटशब्द के साथ फ़ोन के ऐप (Google Authenticator जैसा) का 6 अंकों का कोड भी लगेगा। कोई कूटशब्द जान भी ले तो आपके फ़ोन के बिना अंदर नहीं आ सकेगा। फ़ोन बदलें या खो जाए तो कोड नहीं मिलेगा — इसलिए चालू करते समय दिखने वाली गुप्त कुंजी काग़ज़ पर लिखकर सुरक्षित रख लीजिए।","When turned on, signing in will need the 6-digit code from the app on your phone (such as Google Authenticator) along with your password. Even if someone learns your password, they cannot get in without your phone. If you change or lose your phone, the code will not be available — so write the secret key shown while turning it on, on paper, and keep it safe."],
+["स्थिति आ रही है…","Loading status…"],
+["दोहरी पुष्टि चालू कीजिए","Turn on two-step verification"],
+["दोहरी पुष्टि बंद कीजिए","Turn off two-step verification"],
+["1. फ़ोन में Google Authenticator ऐप खोलकर यह तस्वीर स्कैन कीजिए। स्कैन न हो तो नीचे की गुप्त कुंजी ऐप में डालिए।","1. Open the Google Authenticator app on your phone and scan this picture. If scanning does not work, enter the secret key below in the app."],
+["गुप्त कुंजी:","Secret key:"],
+["2. ऐप में दिख रहा 6 अंकों का कोड डालकर पुष्टि कीजिए।","2. Enter the 6-digit code shown in the app and verify."],
+["पुष्टि करके चालू कीजिए","Verify and turn on"],
+["दोहरी पुष्टि चालू है — प्रवेश पर फ़ोन का कोड भी लगेगा।","Two-step verification is on — signing in will also need the code from your phone."],
+["दोहरी पुष्टि बंद है।","Two-step verification is off."],
+["कोड सही नहीं है — ऐप का नया कोड डालकर फिर कोशिश कीजिए।","The code is not correct — enter the new code from the app and try again."],
+["दोहरी पुष्टि चालू हो गई। अगली बार प्रवेश पर फ़ोन का कोड भी लगेगा।","Two-step verification is on. Next time you sign in, the code from your phone will also be needed."],
+["दोहरी पुष्टि बंद हो गई।","Two-step verification is off."],
+["दोहरी पुष्टि बंद कर दें? फिर प्रवेश पर सिर्फ़ कूटशब्द लगेगा।","Turn off two-step verification? Signing in will then need only the password."],
 ["हाल के प्रवेश की सूची — सिर्फ़ आपको दिखती है। कोई अजनबी नाम दिखे तो तुरंत कूटशब्द बदलिए।","Recent sign-ins — visible only to you. If you see an unknown name, change the password at once."],
 ["सूची आ रही है…","Loading the list…"],
 ["अभी उतारिए","Download now"],
@@ -3607,7 +3654,7 @@ async function init() {
   if (parentToken) { await showParentView(parentToken); return; }
   if (recoveryMode) { showResetScreen(); return; }
   const { data: { session } } = await sb.auth.getSession();
-  if (session && !recoveryMode) await afterLogin(session.user);
+  if (session && !recoveryMode) await gateMfa(session.user);
 }
 $("forgotLink").onclick = (e) => {
   e.preventDefault();
@@ -3701,9 +3748,117 @@ $("loginBtn").onclick = async () => {
   const { data, error } = await sb.auth.signInWithPassword({
     email: $("loginEmail").value.trim(), password: $("loginPass").value });
   if (error) return $("loginErr").textContent = "Login नहीं हुआ: " + error.message;
-  await afterLogin(data.user);
+  await gateMfa(data.user);
 };
 $("logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+// ---------- Dohari pushti (Admin) ----------
+// Supabase Auth ka TOTP: enroll par QR + gupt kunji, pravesh par
+// 6 ank ka code. Factor chalu ho aur session abhi sirf kootshabd
+// wala ho to code maango, tabhi andar.
+let mfaPendingUser = null, mfaFactorId = null, mfaEnrollId = null;
+async function verifiedFactor() {
+  try {
+    const { data } = await sb.auth.mfa.listFactors();
+    return (data?.totp || []).find(f => f.status === "verified") || null;
+  } catch { return null; }
+}
+async function gateMfa(user) {
+  try {
+    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      const f = await verifiedFactor();
+      if (f) {
+        mfaPendingUser = user; mfaFactorId = f.id;
+        $("view-login").classList.add("hidden");
+        $("view-mfa").classList.remove("hidden");
+        $("mfaErr").textContent = ""; $("mfaCode").value = "";
+        $("mfaCode").focus();
+        return;
+      }
+    }
+  } catch {}
+  await afterLogin(user);
+}
+$("mfaBtn").onclick = async () => {
+  const code = $("mfaCode").value.trim();
+  if (!/^\d{6}$/.test(code))
+    return $("mfaErr").textContent = "कोड सही नहीं है — ऐप का नया कोड डालकर फिर कोशिश कीजिए।";
+  $("mfaBtn").disabled = true;
+  const ch = await sb.auth.mfa.challenge({ factorId: mfaFactorId });
+  const v = ch.error ? ch : await sb.auth.mfa.verify({
+    factorId: mfaFactorId, challengeId: ch.data.id, code });
+  $("mfaBtn").disabled = false;
+  if (v.error)
+    return $("mfaErr").textContent = "कोड सही नहीं है — ऐप का नया कोड डालकर फिर कोशिश कीजिए।";
+  $("view-mfa").classList.add("hidden");
+  const u = mfaPendingUser; mfaPendingUser = null;
+  await afterLogin(u);
+};
+$("mfaCode").addEventListener("keydown", e => { if (e.key === "Enter") $("mfaBtn").click(); });
+$("mfaCancel").onclick = async (e) => {
+  e.preventDefault();
+  mfaPendingUser = null;
+  await sb.auth.signOut();
+  $("view-mfa").classList.add("hidden");
+  $("view-login").classList.remove("hidden");
+};
+async function refreshMfaStatus() {
+  if (!$("mfaStatus") || !isSuperAdmin()) return;
+  const f = await verifiedFactor();
+  $("mfaStatus").textContent = f
+    ? "दोहरी पुष्टि चालू है — प्रवेश पर फ़ोन का कोड भी लगेगा।"
+    : "दोहरी पुष्टि बंद है।";
+  $("mfaEnroll").classList.toggle("hidden", !!f);
+  $("mfaDisable").classList.toggle("hidden", !f);
+  if (f) mfaFactorId = f.id;
+}
+$("mfaEnroll").onclick = async () => {
+  $("mfaSetupErr").textContent = "";
+  // aadha chhoda purana prayas hata do, warna naya nahi banta
+  try {
+    const { data } = await sb.auth.mfa.listFactors();
+    for (const f of (data?.all || []))
+      if (f.status !== "verified") await sb.auth.mfa.unenroll({ factorId: f.id });
+  } catch {}
+  const { data, error } = await sb.auth.mfa.enroll({
+    factorType: "totp", friendlyName: "Tathagata PSC Academy" });
+  if (error) return $("mfaSetupErr").textContent = "चालू नहीं हुआ: " + error.message;
+  mfaEnrollId = data.id;
+  $("mfaQr").innerHTML = data.totp.qr_code;   // svg
+  const svg = $("mfaQr").querySelector("svg");
+  if (svg) { svg.setAttribute("width", "200"); svg.setAttribute("height", "200"); }
+  $("mfaSecret").textContent = data.totp.secret;
+  $("mfaSetup").classList.remove("hidden");
+  $("mfaSetupCode").value = ""; $("mfaSetupCode").focus();
+};
+$("mfaSetupBtn").onclick = async () => {
+  const code = $("mfaSetupCode").value.trim();
+  if (!mfaEnrollId || !/^\d{6}$/.test(code))
+    return $("mfaSetupErr").textContent = "कोड सही नहीं है — ऐप का नया कोड डालकर फिर कोशिश कीजिए।";
+  $("mfaSetupBtn").disabled = true;
+  const ch = await sb.auth.mfa.challenge({ factorId: mfaEnrollId });
+  const v = ch.error ? ch : await sb.auth.mfa.verify({
+    factorId: mfaEnrollId, challengeId: ch.data.id, code });
+  $("mfaSetupBtn").disabled = false;
+  if (v.error)
+    return $("mfaSetupErr").textContent = "कोड सही नहीं है — ऐप का नया कोड डालकर फिर कोशिश कीजिए।";
+  mfaEnrollId = null;
+  $("mfaSetup").classList.add("hidden");
+  $("mfaSetupErr").style.color = "var(--green)";
+  $("mfaSetupErr").textContent = "दोहरी पुष्टि चालू हो गई। अगली बार प्रवेश पर फ़ोन का कोड भी लगेगा।";
+  await refreshMfaStatus();
+};
+$("mfaDisable").onclick = async () => {
+  if (!confirm("दोहरी पुष्टि बंद कर दें? फिर प्रवेश पर सिर्फ़ कूटशब्द लगेगा।")) return;
+  const f = await verifiedFactor();
+  if (!f) return refreshMfaStatus();
+  const { error } = await sb.auth.mfa.unenroll({ factorId: f.id });
+  if (error) return $("mfaSetupErr").textContent = "बंद नहीं हुई: " + error.message;
+  $("mfaSetupErr").style.color = "var(--green)";
+  $("mfaSetupErr").textContent = "दोहरी पुष्टि बंद हो गई।";
+  await refreshMfaStatus();
+};
 
 async function afterLogin(user) {
   let { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).single();
@@ -3772,6 +3927,7 @@ async function afterLogin(user) {
   $("visDate").value = today();
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
   $("settingsCard").classList.toggle("hidden", !isSuperAdmin());
+  refreshMfaStatus();
   $("userCard").classList.toggle("hidden", !isSuperAdmin());
   buildMenu();
   showView("dashboard");
