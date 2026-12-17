@@ -1023,17 +1023,24 @@ input[type="time"]{min-height:44px}
       <div id="examSheetList"></div>
     </div>
     <div class="card" id="holidayCard">
-      <h2>🏖️ छुट्टी की सूचना — सब अभिभावकों को</h2>
-      <p class="muted">अकादमी बंद हो तो तारीख़ और कारण लिखकर एक साथ सब अभिभावकों को संदेश भेजिए। एक ही नंबर पर एक ही संदेश जाएगा। सूचना पट्ट पर भी लग जाएगी।</p>
+      <h2>🏖️ छुट्टी / अतिरिक्त कक्षा की सूचना</h2>
+      <p class="muted">छुट्टी हो या किसी बैच की अतिरिक्त कक्षा, चुनकर तारीख़ लिखिए और अभिभावकों को संदेश भेजिए। एक ही नंबर पर एक ही संदेश जाएगा। सूचना पट्ट पर भी लग जाएगी।</p>
       <div class="row">
-        <div><label>छुट्टी की तारीख़</label><input id="holidayFrom" type="date"></div>
-        <div><label>अंतिम तारीख़ (एक दिन हो तो खाली छोड़िए)</label><input id="holidayTo" type="date"></div>
+        <div><label>सूचना का प्रकार</label><select id="holidayType" onchange="holidayTypeChanged()"><option value="holiday">छुट्टी</option><option value="extra">अतिरिक्त कक्षा</option></select></div>
+        <div><label>किसे भेजिए</label><select id="holidayBatch"><option value="">सब बैच</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>तारीख़</label><input id="holidayFrom" type="date"></div>
+        <div id="holidayToWrap"><label>अंतिम तारीख़ (एक दिन हो तो खाली छोड़िए)</label><input id="holidayTo" type="date"></div>
+      </div>
+      <div class="row hidden" id="holidayTimeRow">
+        <div><label>शुरू समय</label><input id="holidayStart" type="time"></div>
+        <div><label>ख़त्म समय</label><input id="holidayEnd" type="time"></div>
       </div>
       <div class="row">
         <div><label>कारण</label><input id="holidayReason" placeholder="जैसे त्योहार"></div>
-        <div><label>किसे भेजिए</label><select id="holidayBatch"><option value="">सब बैच</option></select></div>
       </div>
-      <button class="btn" onclick="sendHolidaySms()">📩 सब अभिभावकों को छुट्टी का संदेश भेजिए</button>
+      <button class="btn" onclick="sendHolidaySms()">📩 अभिभावकों को सूचना भेजिए</button>
       <div class="err" id="holidayErr"></div>
     </div>
     <div class="card" id="myCard">
@@ -2801,8 +2808,11 @@ const I18N = [
 ["विशेष सूचना (चाहें तो)","Special note (optional)"],
 ["जैसे प्रवेश पत्र साथ लाइए","For example bring the admit card"],
 ["तिथि-पत्रक सहेजिए","Save the date sheet"],["देखिए और भेजिए","View and send"],
-["🏖️ छुट्टी की सूचना — सब अभिभावकों को","🏖️ Holiday notice — to all parents"],
-["छुट्टी की सूचना — सब अभिभावकों को","Holiday notice — to all parents"],
+["🏖️ छुट्टी / अतिरिक्त कक्षा की सूचना","🏖️ Holiday / extra class notice"],
+["छुट्टी / अतिरिक्त कक्षा की सूचना","Holiday / extra class notice"],
+["सूचना का प्रकार","Notice type"],["छुट्टी","Holiday"],["अतिरिक्त कक्षा","Extra class"],
+["छुट्टी हो या किसी बैच की अतिरिक्त कक्षा, चुनकर तारीख़ लिखिए और अभिभावकों को संदेश भेजिए। एक ही नंबर पर एक ही संदेश जाएगा। सूचना पट्ट पर भी लग जाएगी।","For a holiday or an extra class of a batch, choose and write the date and send a message to parents. One number receives only one message. It is also put on the notice board."],
+["📩 अभिभावकों को सूचना भेजिए","📩 Send the notice to parents"],
 ["अकादमी बंद हो तो तारीख़ और कारण लिखकर एक साथ सब अभिभावकों को संदेश भेजिए। एक ही नंबर पर एक ही संदेश जाएगा। सूचना पट्ट पर भी लग जाएगी।","When the academy is closed, write the date and reason and send a message to all parents at once. One number receives only one message. It is also put on the notice board."],
 ["छुट्टी की तारीख़","Holiday date"],["अंतिम तारीख़ (एक दिन हो तो खाली छोड़िए)","Last date (leave empty for a single day)"],
 ["जैसे त्योहार","For example a festival"],["किसे भेजिए","Send to whom"],["सब बैच","All batches"],
@@ -4579,7 +4589,7 @@ const MENU = [
     ["Test / Result", "more", "testCard", "testList"],
     ["नया Test बनाइए", "more", "testCard", "newTest"],
     ["परीक्षा तिथि-पत्रक", "more", "examSheetCard"],
-    ["छुट्टी की सूचना — सब अभिभावकों को", "more", "holidayCard", null, "admin"],
+    ["छुट्टी / अतिरिक्त कक्षा की सूचना", "more", "holidayCard", null, "admin"],
     ["मेरा समय-सारणी और वेतन", "more", "myCard", null, "emp"] ] },
   { g: "Fees", ic: "💰", need: "admin", subs: [
     ["Fees जमा कीजिए", "fees", "feeCollectCard"],
@@ -12147,50 +12157,78 @@ window.sendExamSheetSms = async id => {
     : "कोई नया संदेश नहीं बना — आज के पहले से गए हैं, या संदेश बंद है।");
 };
 
-// ---------- Chhutti suchna: sab abhibhavak ko ek saath SMS ----------
-function holidayText(from, to, reason) {
+// ---------- Chhutti / extra class suchna: sab batch ya ek batch ----------
+window.holidayTypeChanged = () => {
+  const extra = $("holidayType").value === "extra";
+  $("holidayTimeRow").classList.toggle("hidden", !extra);
+  $("holidayToWrap").classList.toggle("hidden", extra);
+};
+function fmtTime12(t) {
+  if (!t) return "";
+  let [h, m] = t.split(":").map(Number);
+  const ap = h >= 12 ? "दोपहर बाद" : "सुबह";
+  h = h % 12 || 12;
+  return `${h}:${String(m).padStart(2, "0")} ${ap}`;
+}
+function holidayText(type, from, to, reason, batchId, start, end) {
+  const bName = batchId ? batchName(batchId) : "";
+  if (type === "extra") {
+    const time = start ? `, समय ${fmtTime12(start)}` +
+      (end ? ` से ${fmtTime12(end)} तक` : "") : "";
+    return hiPure(`प्रिय अभिभावक, ${examDayLabel(from)} को` +
+      (bName ? ` ${bName} बैच की` : "") +
+      ` अतिरिक्त कक्षा लगेगी${time}` +
+      (reason ? ` (${reason})` : "") +
+      `। कृपया बच्चे को समय पर भेजिए।\nसादर: तथागत PSC Academy`);
+  }
   const when = from === to ? examDayLabel(from)
     : examDayLabel(from) + " से " + examDayLabel(to) + " तक";
-  return hiPure(`प्रिय अभिभावक, ${when} अकादमी बंद रहेगी` +
+  return hiPure(`प्रिय अभिभावक, ${when} ` +
+    (bName ? `${bName} बैच की कक्षा बंद रहेगी` : "अकादमी बंद रहेगी") +
     (reason ? ` (${reason})` : "") +
     `। कृपया बच्चे को न भेजिए।\nसादर: तथागत PSC Academy`);
 }
 window.sendHolidaySms = async () => {
   const err = m => $("holidayErr").textContent = m;
   if (!isAdmin()) return err("यह काम सिर्फ़ एडमिन और प्राचार्य कर सकते हैं।");
-  const from = $("holidayFrom").value, to = $("holidayTo").value || from;
+  const type = $("holidayType").value;
+  const from = $("holidayFrom").value;
+  const to = type === "extra" ? from : ($("holidayTo").value || from);
+  const start = $("holidayStart").value, end = $("holidayEnd").value;
   const reason = $("holidayReason").value.trim();
-  if (!from) return err("छुट्टी की तारीख़ लिखिए।");
+  if (!from) return err("तारीख़ लिखिए।");
   if (to < from) return err("अंतिम तारीख़ पहली तारीख़ से बाद की रखिए।");
+  if (type === "extra" && start && end && end <= start)
+    return err("ख़त्म समय शुरू समय से बाद का रखिए।");
   const batchId = $("holidayBatch").value;
   const kids = students.filter(s => s.active && !s.deleted_at &&
     (!batchId || s.batch_id === batchId) && smsMobileOf(s));
-  // Ek parivaar / ek number par ek hi SMS
   const byMob = new Map();
   kids.forEach(s => { const m = smsMobileOf(s); if (!byMob.has(m)) byMob.set(m, s); });
   const list = [...byMob.values()];
   if (!list.length) return err("मोबाइल नंबर वाला सक्रिय विद्यार्थी नहीं मिला।");
-  if (!confirm(`${list.length} अभिभावकों को छुट्टी का संदेश भेजूँ?\n\n${holidayText(from, to, reason)}`)) return;
+  const text = holidayText(type, from, to, reason, batchId, start, end);
+  if (!confirm(`${list.length} अभिभावकों को सूचना भेजूँ?\n\n${text}`)) return;
   let made = 0;
   for (const s of list) {
     const row = await queueSms({ kind: "holiday", noLink: true, student: s,
       mobile: smsMobileOf(s), month: from.slice(0, 7),
-      dedupe: `holiday:${from}:${to}:${smsMobileOf(s)}`,
-      build: () => holidayText(from, to, reason) });
+      dedupe: `holiday:${type}:${batchId || "all"}:${from}:${to}:${start}:${smsMobileOf(s)}`,
+      build: () => text });
     if (row) made++;
   }
-  // Notice board par bhi lag jaye, portal me dikhe
   if (proReady.notices) {
     const { data } = await sb.from("notices").insert({
-      title: "छुट्टी की सूचना — " + repDateLabel(from) +
-        (to !== from ? " से " + repDateLabel(to) + " तक" : ""),
-      body: holidayText(from, to, reason), notice_date: from,
+      title: (type === "extra" ? "अतिरिक्त कक्षा की सूचना — " : "छुट्टी की सूचना — ") +
+        repDateLabel(from) + (to !== from ? " से " + repDateLabel(to) + " तक" : "") +
+        (batchId ? " (" + batchName(batchId) + ")" : ""),
+      body: text, notice_date: from,
       audience: "students", created_by: me.id }).select().single();
     if (data) await logAction("insert", "notices", data.id,
-      "छुट्टी सूचना लगाई: " + repDateLabel(from), null, data);
+      "सूचना लगाई: " + repDateLabel(from), null, data);
   }
   await refreshAll();
-  toast(made ? made + " छुट्टी संदेश बन गए" +
+  toast(made ? made + " सूचना संदेश बन गए" +
     (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे")
     : "कोई नया संदेश नहीं बना — यही सूचना पहले से गई है, या संदेश बंद है।");
 };
