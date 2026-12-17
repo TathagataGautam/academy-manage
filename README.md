@@ -555,3 +555,29 @@ darj hue hogi, baaki system chalega.
 - Band karna bhi wahi se, pushti ke baad.
 - Phone kho jaye to code nahi milega — gupt kunji kagaz par
   likhkar surakshit rakhna zaroori hai, screen par likha bhi hai.
+
+## Section 41 — Sundar dashboard: student/parent + teacher (17 Dec 2026)
+- Tathagata ne eSkooly profile ke screenshot bheje: student aur
+  teacher apne login me us se achha dashboard dekhein.
+- Student/Parent portal ka pehla screen ab dashboard hai: upar
+  hari patti me photo/naam/batch/kaksha/pravesh kramank, phir
+  1) Upasthiti report — gol ghare me kul din (haazir/chhutti/
+  gairhaazir rang se), kul pratishat aur is maheene ka pratishat
+  alag ghare me, aaj/kal ki upasthiti, neele/baingani/laal card
+  (kul + is maheene), 2) Vishayvaar test report — har vishay ke
+  kul test/kul ank/mile ank, gol pratishat aur patti, 3) Fees
+  report — mahina-wise jama rakam "Jama" gole ke sath, baki ho
+  to laal "Baki" sabse upar. Neeche pustakalay seat aur
+  soochnaon ki sankhya, phir purana menu (profile/attendance/
+  fees/test/timetable/notice/library/online fees) jaisa tha.
+- Iske liye portal ab poori upasthiti laata hai (pehle sirf is
+  maheene ki), taaki kul pratishat sahi bane. RLS se sirf apne
+  bachche ki hi aati hai.
+- Teacher/staff ka "Mera Dashboard" (More me): photo/naam/post,
+  upasthiti report waisi hi (apni teacher/staff upasthiti se,
+  aadha din aadha gina), aaj ki kaksha, poori samay-saarini,
+  vetan report — mahine ka vetan, is maheene mila ya nahi,
+  agrim baki, mahina-wise +bonus −katauti aur "Mila" gola.
+  Sirf apna vetan; dusre ka nahi.
+- Rang academy ke hare rang me, mobile par saaf. Paath poori
+  Devanagari, English anuvaad jode gaye. Koi migration nahi.

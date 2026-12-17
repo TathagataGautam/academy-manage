@@ -256,6 +256,58 @@ input[type="time"]{min-height:44px}
 .pay-total{font-size:20px;font-weight:800;color:var(--accent-dark)}
 .family-row{border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-top:10px;background:#fff}
 .family-row .row{align-items:end}
+/* Sundar dashboard: student/parent portal + teacher apna (eSkooly se achha) */
+.dash-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#14532d,#1d7a43 60%,#2ea36b);color:#fff;border-radius:18px;padding:18px 16px;box-shadow:0 8px 22px rgba(20,83,45,.28)}
+.dash-hero .prof-photo{flex:0 0 auto;width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:#fff;color:var(--accent-dark);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden}
+.dash-hero .prof-name{font-size:22px;font-weight:800;line-height:1.25}
+.dash-hero .sub{color:#d9f2e2;font-size:13.5px;margin-top:3px}
+.dash-sec{margin-top:16px;border:1px solid var(--border);border-radius:18px;padding:16px 14px;background:linear-gradient(180deg,#fff,#fbfdfb);box-shadow:var(--shadow)}
+.dash-sec h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:9px}
+.dash-sec h3 .num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1d7a43,#2ea36b);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.dash-rings{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dash-donut{flex:0 0 auto}
+.dash-ring{position:relative;flex:0 0 auto;width:104px;height:104px}
+.dash-ring svg{transform:rotate(-90deg)}
+.dash-ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dash-ring .rc b{font-size:24px;color:var(--accent-dark);line-height:1}
+.dash-ring .rc span{font-size:11px;color:var(--muted);margin-top:3px;padding:0 8px}
+.dash-today{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dash-chip{border:1.5px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;background:#fff}
+.dash-chip.ok{border-color:#2ea36b;color:#14532d;background:#e9f7ee}
+.dash-chip.bad{border-color:#e05252;color:#9b1c1c;background:#fdecec}
+.dash-chip.leave{border-color:#8b7fd4;color:#4c3d99;background:#efecfb}
+.dash-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.dash-card{border-radius:15px;padding:12px;color:#fff;min-height:86px;display:flex;flex-direction:column;justify-content:space-between}
+.dash-card .lab{font-size:12.5px;font-weight:800;letter-spacing:.02em}
+.dash-card .big{font-size:27px;font-weight:800;line-height:1.1}
+.dash-card .small{font-size:12px;opacity:.92}
+.dash-card.p{background:linear-gradient(135deg,#2563eb,#4f83f1)}
+.dash-card.l{background:linear-gradient(135deg,#7c6bd9,#a294e8)}
+.dash-card.a{background:linear-gradient(135deg,#e05252,#f07878)}
+.dash-subj{padding:11px 2px;border-bottom:1px solid var(--border)}
+.dash-subj:last-child{border-bottom:0}
+.dash-subj .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dash-subj .nm{font-weight:800;font-size:15.5px}
+.dash-subj .pct{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:var(--accent-dark)}
+.dash-subj .pct small{font-size:9.5px;color:var(--muted);font-weight:700}
+.dash-bar{height:8px;border-radius:99px;background:#e7efe9;margin-top:8px;overflow:hidden}
+.dash-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1d7a43,#35b878)}
+.dash-subj .meta{font-size:12.5px;color:var(--muted);margin-top:6px}
+.dash-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border)}
+.dash-row:last-child{border-bottom:0}
+.dash-row .ic{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:19px}
+.dash-row .grow{flex:1;min-width:0}
+.dash-row .amt{font-size:19px;font-weight:800;color:var(--accent-dark)}
+.dash-row .when{font-size:13px;color:var(--muted);margin-top:1px}
+.dash-pill{flex:0 0 auto;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13.5px;color:#fff;background:linear-gradient(135deg,#12a594,#2ea36b)}
+.dash-pill.due{background:linear-gradient(135deg,#e05252,#f07878)}
+.dash-pill.wait{background:linear-gradient(135deg,#d97706,#f0a13c)}
+.dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dash-mini{border:1.5px solid var(--border);border-radius:999px;padding:10px 14px;text-align:center;background:#fff}
+.dash-mini .lab{font-size:12px;color:var(--muted);font-weight:700}
+.dash-mini .val{font-size:17px;font-weight:800;color:var(--accent-dark);margin-top:2px}
+.dash-mini .val.bad{color:#c22f2f}
+@media(max-width:380px){.dash-ring{width:92px;height:92px}.dash-card .big{font-size:23px}}
 .family-row label{margin-top:6px}
 /* desktop: saaf sidebar (eSkooly-jaisi professional feel, copy nahi) */
 @media(min-width:900px){
@@ -1147,7 +1199,7 @@ input[type="time"]{min-height:44px}
       <div class="err" id="holidayErr"></div>
     </div>
     <div class="card" id="myCard">
-      <h2>🕐 मेरा समय-सारणी और वेतन</h2>
+      <h2>🙋 मेरा डैशबोर्ड</h2>
       <div id="myBox"></div>
     </div>
     <div class="card" id="testCard">
@@ -2818,6 +2870,24 @@ const I18N = [
 ["UPI सिर्फ़ Admin बदल सकता है।","Only the Admin can change the UPI."],
 ["Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।","Portal / Family / Online payment is not active yet. The rest of the system will keep working."],
 ["🎒 Student / Parent Portal","🎒 Student / Parent Portal"],
+["उपस्थिति रिपोर्ट","Attendance Report"],["कुल उपस्थिति","Overall attendance"],
+["कुल दिन","Total days"],["इस महीने","This month"],["आज","Today"],["कल","Yesterday"],
+["हाज़िर ✓","Present ✓"],["ग़ैरहाज़िर","Absent"],["छुट्टी","Leave"],["आधा दिन","Half day"],
+["नहीं लगी","Not marked"],["हाज़िर","Present"],
+["विषयवार टेस्ट रिपोर्ट","Subject-wise test report"],
+["अभी कोई टेस्ट नहीं हुआ है — टेस्ट होते ही विषयवार अंक यहाँ दिखेंगे।","No test yet — subject-wise marks will show here once a test is held."],
+["फीस रिपोर्ट","Fees report"],["बाकी","Due"],["जमा ✓","Paid ✓"],
+["की फीस बाकी है","fees are due"],["की फीस","fees"],
+["पुस्तकालय सीट","Library seat"],["सूचनाएँ","Notices"],["कक्षा","Class"],
+["प्रवेश क्रमांक","Admission No."],["🙋 मेरा डैशबोर्ड","🙋 My Dashboard"],
+["आज की कक्षा","Today's classes"],["मेरी समय-सारणी","My timetable"],
+["आज आपकी कोई कक्षा नहीं लगी है।","You have no class today."],
+["आपके नाम कोई कक्षा नहीं लगी है।","No class is assigned to you."],
+["वेतन रिपोर्ट","Salary report"],["महीने का वेतन","Monthly salary"],
+["वेतन नहीं मिला","Salary not received"],["मिला","Received"],
+["अग्रिम बाकी है","Advance balance"],["अग्रिम","Advance"],
+["अभी वेतन की कोई प्रविष्टि नहीं है।","No salary entry yet."],
+["शिक्षक","Teacher"],["कर्मचारी","Staff"],["जुड़ने की तारीख़","Date of joining"],
 ["Student / Parent Portal","Student / Parent Portal"],
 ["यहाँ सिर्फ़ आपके बच्चे की जानकारी दिखेगी — attendance, fees, test result, timetable, notice और library seat।","Only your child's information is shown here — attendance, fees, test results, timetable, notices and library seat."],
 ["👤 मेरा Profile","👤 My Profile"],["✅ Attendance","✅ Attendance"],
@@ -12824,11 +12894,8 @@ async function refreshPortal() {
   const mine = portalStudentsList();
   if (!mine.some(x => x.id === portalStudentId))
     portalStudentId = mine[0]?.id || null;
-  const month = thisMonth();
-  const d = new Date(month + "-01T00:00:00"); d.setMonth(d.getMonth() + 1);
   const att = await sb.from("attendance").select("*")
-    .gte("date", month + "-01").lt("date", d.toLocaleDateString("en-CA"))
-    .is("deleted_at", null).order("date", { ascending: false });
+    .is("deleted_at", null).order("date", { ascending: false }).limit(3000);
   portalAttendance = att.data || [];
   await loadAcademyLogo();
   await resolvePhotoUrls();
@@ -12840,14 +12907,121 @@ const portalStudentsList = () => students
   .sort((a, b) => a.name.localeCompare(b.name));
 const portalStudent = () =>
   portalStudentsList().find(x => x.id === portalStudentId) || null;
-function portalAttendanceStats(studentId) {
+function portalAttendanceStats(studentId, monthOnly = true) {
   const rows = portalAttendance.filter(a => a.student_id === studentId &&
+    (!monthOnly || String(a.date).slice(0, 7) === thisMonth()) &&
     !isGapDate(studentId, a.date));
   const cnt = st => rows.filter(a => a.status === st).length;
   const present = cnt("present"), absent = cnt("absent"), leave = cnt("leave");
   const total = present + absent + leave;
   return { rows, present, absent, leave, total,
     pct: total ? Math.round(present / total * 100) : null };
+}
+// ---------- Sundar dashboard ke hisse (gol ghara, card, patti) ----------
+const dashMonthLabel = month => {
+  const d = new Date((month || thisMonth()) + "-01T00:00:00");
+  return isNaN(d) ? month : d.toLocaleDateString(LANG === "hi" ? "hi-IN" : "en-IN",
+    { month: "long", year: "numeric" });
+};
+const dashDateLabel = date => {
+  const d = new Date(String(date || "") + "T00:00:00");
+  return isNaN(d) ? (date || "") : d.toLocaleDateString(LANG === "hi" ? "hi-IN" : "en-IN",
+    { day: "numeric", month: "short", year: "numeric" });
+};
+function dashRing(pct, label) {
+  const r = 44, c = 2 * Math.PI * r;
+  const fill = pct == null ? 0 : Math.max(0, Math.min(100, pct)) / 100 * c;
+  return `<div class="dash-ring"><svg width="104" height="104" viewBox="0 0 104 104">
+    <circle cx="52" cy="52" r="${r}" fill="#eef6f0" stroke="#dcebe1" stroke-width="9"/>
+    <circle cx="52" cy="52" r="${r}" fill="none" stroke="#1d7a43" stroke-width="9"
+      stroke-linecap="round" stroke-dasharray="${fill.toFixed(1)} ${c.toFixed(1)}"/></svg>
+    <div class="rc"><b>${pct == null ? "—" : pct + "%"}</b><span>${esc(label)}</span></div></div>`;
+}
+function dashDonut(p, l, a) {
+  const total = p + l + a, r = 44, c = 2 * Math.PI * r;
+  if (!total) return dashRing(null, "कुल उपस्थिति");
+  let off = 0;
+  const seg = (n, color) => {
+    if (!n) return "";
+    const len = n / total * c;
+    const out = `<circle cx="52" cy="52" r="${r}" fill="none" stroke="${color}" stroke-width="15"
+      stroke-dasharray="${Math.max(len - 2, 0).toFixed(1)} ${c.toFixed(1)}"
+      stroke-dashoffset="${(-off).toFixed(1)}"/>`;
+    off += len; return out;
+  };
+  return `<div class="dash-ring dash-donut"><svg width="104" height="104" viewBox="0 0 104 104">
+    <circle cx="52" cy="52" r="${r}" fill="#fff"/>
+    ${seg(p, "#3b6fe0")}${seg(l, "#9a8ce0")}${seg(a, "#ef6b6b")}</svg>
+    <div class="rc"><b>${total}</b><span>कुल दिन</span></div></div>`;
+}
+const dashStatusChip = (label, status) => {
+  const map = { present: ["ok", "हाज़िर ✓"], absent: ["bad", "ग़ैरहाज़िर"],
+    leave: ["leave", "छुट्टी"], half: ["leave", "आधा दिन"] };
+  const m = map[status];
+  return `<span class="dash-chip ${m ? m[0] : ""}">${esc(label)}: ${m ? m[1] : "नहीं लगी"}</span>`;
+};
+function dashAttendanceHtml(all, month, todayStatus, yesterdayStatus) {
+  const card = (cls, lab, n, m) => `<div class="dash-card ${cls}">
+    <div class="lab">${lab}</div><div class="big">${n}</div>
+    <div class="small">इस महीने ${m}</div></div>`;
+  return `<div class="dash-sec"><h3><span class="num">1</span>उपस्थिति रिपोर्ट</h3>
+    <div class="dash-rings">${dashDonut(all.present, all.leave, all.absent)}
+      ${dashRing(all.pct, "कुल उपस्थिति")}${dashRing(month.pct, dashMonthLabel(thisMonth()))}</div>
+    <div class="dash-today">${dashStatusChip("आज", todayStatus)}${dashStatusChip("कल", yesterdayStatus)}</div>
+    <div class="dash-cards">${card("p", "हाज़िर", all.present, month.present)}
+      ${card("l", "छुट्टी", all.leave, month.leave)}
+      ${card("a", "ग़ैरहाज़िर", all.absent, month.absent)}</div></div>`;
+}
+function dashHeroHtml(rec, name, subHtml) {
+  const src = photoSrc(rec);
+  return `<div class="dash-hero"><div class="prof-photo">${src ? `<img src="${esc(src)}" alt="">` : esc(initials(name))}</div>
+    <div><div class="prof-name">${esc(name)}</div><div class="sub">${subHtml}</div></div></div>`;
+}
+function portalSubjectHtml(s) {
+  const bySubj = {};
+  for (const m of testMarks) {
+    if (m.student_id !== s.id || m.deleted_at || m.absent) continue;
+    const t = tests.find(x => x.id === m.test_id && !x.deleted_at);
+    if (!t) continue;
+    for (const sub of testSubjectsOf(t)) {
+      const got = m.marks?.[sub.name];
+      if (got == null || got === "") continue;
+      const e = bySubj[sub.name] ||= { tests: 0, max: 0, got: 0 };
+      e.tests++; e.max += Number(sub.max || 0); e.got += Number(got || 0);
+    }
+  }
+  const names = Object.keys(bySubj).sort((a, b) => a.localeCompare(b));
+  const body = names.length ? names.map(n => {
+    const e = bySubj[n];
+    const pct = e.max ? Math.round(e.got / e.max * 100) : 0;
+    return `<div class="dash-subj"><div class="top"><div>
+      <div class="nm">📖 ${esc(n)}</div>
+      <div class="meta">कुल टेस्ट (${e.tests}) · कुल अंक (${e.max}) · मिले अंक (${e.got})</div></div>
+      <div class="pct" style="background:conic-gradient(#2ea36b ${pct * 3.6}deg,#e7efe9 0deg)">
+        <span style="background:#fff;border-radius:50%;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center">${pct}%<small>अंक</small></span></div></div>
+      <div class="dash-bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join("") : '<p class="muted">अभी कोई टेस्ट नहीं हुआ है — टेस्ट होते ही विषयवार अंक यहाँ दिखेंगे।</p>';
+  return `<div class="dash-sec"><h3><span class="num">2</span>विषयवार टेस्ट रिपोर्ट</h3>${body}</div>`;
+}
+function portalFeesDashHtml(s, bal) {
+  const byMonth = {};
+  for (const f of feePaymentsCache) {
+    if (f.student_id !== s.id || Number(f.amount_paid) <= 0) continue;
+    const e = byMonth[f.month] ||= { paid: 0, last: "" };
+    e.paid += Number(f.amount_paid);
+    if (String(f.paid_on || "") > e.last) e.last = f.paid_on;
+  }
+  const months = Object.keys(byMonth).sort().reverse().slice(0, 8);
+  const dueRow = bal.balance > 0 ? `<div class="dash-row"><div class="ic">💰</div>
+    <div class="grow"><div class="amt">₹${bal.balance.toLocaleString("en-IN")}</div>
+    <div class="when">${esc(dashMonthLabel(thisMonth()))} की फीस बाकी है</div></div>
+    <span class="dash-pill due">बाकी</span></div>` : "";
+  const rows = months.map(mo => `<div class="dash-row"><div class="ic">💰</div>
+    <div class="grow"><div class="amt">₹${byMonth[mo].paid.toLocaleString("en-IN")}</div>
+    <div class="when">${esc(dashMonthLabel(mo))} की फीस${byMonth[mo].last ? " · " + esc(dashDateLabel(byMonth[mo].last)) : ""}</div></div>
+    <span class="dash-pill">जमा ✓</span></div>`).join("");
+  return `<div class="dash-sec"><h3><span class="num">3</span>फीस रिपोर्ट</h3>
+    ${dueRow}${rows || (dueRow ? "" : '<p class="muted">अभी कोई फीस जमा नहीं हुई है।</p>')}</div>`;
 }
 function renderPortalHome() {
   const mine = portalStudentsList();
@@ -12861,15 +13035,21 @@ function renderPortalHome() {
     return;
   }
   const bal = feeBalanceForStudent(s, thisMonth());
-  const att = portalAttendanceStats(s.id);
+  const attMonth = portalAttendanceStats(s.id, true);
+  const attAll = portalAttendanceStats(s.id, false);
+  const statusOn = date => portalAttendance.find(a =>
+    a.student_id === s.id && a.date === date && !isGapDate(s.id, a.date))?.status || null;
+  const yest = new Date(); yest.setDate(yest.getDate() - 1);
   const lib = libMembers.find(m => m.active && m.student_id === s.id);
   $("portalSummary").innerHTML = `
-    ${profHead(s.name, `${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`, s)}
+    ${dashHeroHtml(s, s.name, `${esc(batchName(s.batch_id))}${s.class_name ? " · कक्षा " + esc(s.class_name) : ""}${s.admission_no ? "<br>प्रवेश क्रमांक " + esc(s.admission_no) : ""}`)}
+    ${dashAttendanceHtml(attAll, attMonth, statusOn(today()),
+      statusOn(yest.toLocaleDateString("en-CA")))}
+    ${portalSubjectHtml(s)}
+    ${portalFeesDashHtml(s, bal)}
     <div class="stats" style="margin-top:14px">
-      <div class="stat big"><b>${att.pct == null ? "—" : att.pct + "%"}</b><span>इस महीने attendance %</span></div>
-      <div class="stat big"><b>${bal.balance > 0 ? "₹" + bal.balance.toLocaleString("en-IN") : "₹0"}</b><span>${bal.balance > 0 ? "कुल बाकी" : "Fees पूरी जमा है 🎉"}</span></div>
-      <div class="stat"><b>${lib?.seat_no ? "Seat " + lib.seat_no : "—"}</b><span>Library Seat</span></div>
-      <div class="stat"><b>${notices.length}</b><span>Notice</span></div>
+      <div class="stat"><b>${lib?.seat_no ? "सीट " + lib.seat_no : "—"}</b><span>पुस्तकालय सीट</span></div>
+      <div class="stat"><b>${notices.length}</b><span>सूचनाएँ</span></div>
     </div>`;
 }
 window.portalSelectStudent = id => {
@@ -13958,21 +14138,27 @@ async function checkBookReturnReminder() {
 // Dusre ka nahi dikhega: jaankari sirf apne record ki aati hai aur
 // database niyam bhi sirf apni pankti deta hai (migration).
 let mySalary = { payments: [], advances: [], base: null, ready: false };
+let myAttendance = [];
 async function loadMySalary() {
   mySalary = { payments: [], advances: [], base: null, ready: false };
+  myAttendance = [];
   const mine = myTeacherRecord();
   const myStaff = staff.find(x => x.profile_id === me?.id && !x.deleted_at) || null;
   const person = mine || myStaff;
   if (!person || isAdmin()) return;
   const col = mine ? "teacher_id" : "staff_id";
-  const [pay, adv, priv] = await Promise.all([
+  const [pay, adv, priv, att] = await Promise.all([
     sb.from("staff_payments").select("*").eq(col, person.id)
       .is("deleted_at", null).order("month", { ascending: false }),
     sb.from("employee_advances").select("*").eq(col, person.id)
       .is("deleted_at", null).order("given_on", { ascending: false }),
     sb.from(mine ? "teacher_private" : "staff_private").select("*")
       .eq(col, person.id).is("deleted_at", null).maybeSingle(),
+    sb.from(mine ? "teacher_attendance" : "staff_attendance").select("*")
+      .eq(col, person.id).is("deleted_at", null)
+      .order("date", { ascending: false }).limit(1000),
   ]);
+  myAttendance = att.data || [];
   mySalary = { payments: pay.data || [], advances: adv.data || [],
     base: priv.data?.salary ?? null, ready: !pay.error };
 }
@@ -13988,33 +14174,69 @@ function renderMyCard() {
   const myBatches = myBatchIdSet();
   const tt = timetable.filter(x => x.active && !x.deleted_at &&
     ((mine && x.teacher_id === mine.id) || (!x.teacher_id && myBatches.has(x.batch_id))));
+  const todayDow = new Date().getDay();
+  const todayList = tt.filter(x => x.day_of_week === todayDow)
+    .sort((a, b) => String(a.start_time || "").localeCompare(String(b.start_time || "")));
   const ttHtml = DAY_ORDER.map(dow => {
     const day = tt.filter(x => x.day_of_week === dow)
       .sort((a, b) => String(a.start_time || "").localeCompare(String(b.start_time || "")));
     if (!day.length) return "";
-    return `<h3 style="margin:12px 0 4px">${DAY_NAMES[dow]}</h3>` +
+    return `<h3 style="margin:12px 0 4px">${DAY_NAMES[dow]}${dow === todayDow ? ' <span class="badge">आज</span>' : ""}</h3>` +
       day.map(x => ttItemHtml(x, false)).join("");
   }).join("");
+  const stats = monthOnly => {
+    const rows = myAttendance.filter(a =>
+      !monthOnly || String(a.date).slice(0, 7) === thisMonth());
+    const cnt = st => rows.filter(a => a.status === st).length;
+    const present = cnt("present") + cnt("half") * 0.5;
+    const total = rows.length;
+    return { present: cnt("present"), absent: cnt("absent"),
+      leave: cnt("leave") + cnt("half"), total,
+      pct: total ? Math.round(present / total * 100) : null };
+  };
+  const statusOn = date => myAttendance.find(a => a.date === date)?.status || null;
+  const yest = new Date(); yest.setDate(yest.getDate() - 1);
   const advBal = mySalary.advances.reduce((a, x) => a + Number(x.amount || 0), 0) -
     mySalary.payments.reduce((a, x) => a + Number(x.advance_recovery || 0), 0);
+  const thisMonthPaid = mySalary.payments
+    .filter(p => p.month === thisMonth() && p.type !== "advance")
+    .reduce((a, p) => a + Number(p.amount || 0), 0);
+  const salaryRows = mySalary.payments.slice(0, 8).map(p => {
+    const plus = Number(p.bonus || 0);
+    const minus = Number(p.deduction || 0) + Number(p.absent_deduction || 0) +
+      Number(p.advance_recovery || 0);
+    return `<div class="dash-row"><div class="grow">
+      <div class="amt" style="font-size:16.5px">${esc(dashMonthLabel(p.month))}</div>
+      <div class="when">${p.paid_on ? esc(dashDateLabel(p.paid_on)) : ""}${p.method ? " · " + esc(p.method) : ""}${p.type === "advance" ? " · अग्रिम" : ""}</div></div>
+      <div style="text-align:right">
+        <div style="font-size:13px;font-weight:700"><span style="color:#1d7a43">+ ₹${plus.toLocaleString("en-IN")}</span>
+        <span style="color:#c22f2f"> − ₹${minus.toLocaleString("en-IN")}</span></div>
+        <span class="dash-pill" style="display:inline-block;margin-top:5px">मिला ₹${Number(p.amount || 0).toLocaleString("en-IN")} ✓</span>
+      </div></div>`;
+  }).join("");
   box.innerHTML = `
-    <h2>🕐 मेरी समय-सारणी</h2>
-    ${ttHtml || '<p class="muted">आपके नाम कोई कक्षा नहीं लगी है।</p>'}
-    <h2 style="margin-top:18px">💰 मेरा वेतन</h2>
-    ${mySalary.base != null ? `<div class="item"><div class="name">महीने का वेतन</div>
-      <div class="sub">₹${Number(mySalary.base).toLocaleString("en-IN")}</div></div>` : ""}
-    ${advBal > 0 ? `<div class="item"><div class="name">अग्रिम बाकी</div>
-      <div class="sub">₹${advBal.toLocaleString("en-IN")}</div></div>` : ""}
-    ${mySalary.payments.length ? mySalary.payments.map(p => `
-      <div class="item"><div>
-        <div class="name">${esc(smsMonthLabel(p.month))} — ${p.type === "advance" ? "अग्रिम" : "वेतन"} ₹${Number(p.amount || 0).toLocaleString("en-IN")}</div>
-        <div class="sub">${esc(p.paid_on || "")}${p.method ? " · " + esc(p.method) : ""}${
-          Number(p.bonus) ? " · बोनस ₹" + Number(p.bonus).toLocaleString("en-IN") : ""}${
-          Number(p.deduction) ? " · कटौती ₹" + Number(p.deduction).toLocaleString("en-IN") : ""}${
-          Number(p.absent_deduction) ? " · अनुपस्थिति कटौती ₹" + Number(p.absent_deduction).toLocaleString("en-IN") : ""}${
-          Number(p.advance_recovery) ? " · अग्रिम कटौती ₹" + Number(p.advance_recovery).toLocaleString("en-IN") : ""}</div>
-      </div></div>`).join("")
-      : '<p class="muted">अभी वेतन की कोई प्रविष्टि नहीं है।</p>'}
+    ${dashHeroHtml(person, person.name,
+      `${mine ? "शिक्षक" : esc(person.post || "कर्मचारी")}${person.joining_date ? "<br>जुड़ने की तारीख़ " + esc(dashDateLabel(person.joining_date)) : ""}`)}
+    ${dashAttendanceHtml(stats(false), stats(true), statusOn(today()),
+      statusOn(yest.toLocaleDateString("en-CA")))}
+    <div class="dash-sec"><h3><span class="num">2</span>आज की कक्षा</h3>
+      ${todayList.length ? todayList.map(x => ttItemHtml(x, false)).join("")
+        : '<p class="muted">आज आपकी कोई कक्षा नहीं लगी है।</p>'}
+      <h3 style="margin-top:16px"><span class="num">3</span>मेरी समय-सारणी</h3>
+      ${ttHtml || '<p class="muted">आपके नाम कोई कक्षा नहीं लगी है।</p>'}</div>
+    <div class="dash-sec"><h3><span class="num">4</span>वेतन रिपोर्ट</h3>
+      <div class="dash-two">
+        <div class="dash-mini"><div class="lab">महीने का वेतन</div>
+          <div class="val">${mySalary.base != null ? "₹" + Number(mySalary.base).toLocaleString("en-IN") : "—"}</div></div>
+        <div class="dash-mini"><div class="lab">इस महीने</div>
+          <div class="val ${thisMonthPaid ? "" : "bad"}">${thisMonthPaid
+            ? "मिला ₹" + thisMonthPaid.toLocaleString("en-IN") + " ✓" : "वेतन नहीं मिला"}</div></div>
+      </div>
+      ${advBal > 0 ? `<div class="dash-row"><div class="ic">💰</div><div class="grow">
+        <div class="amt">₹${advBal.toLocaleString("en-IN")}</div>
+        <div class="when">अग्रिम बाकी है</div></div></div>` : ""}
+      ${salaryRows || '<p class="muted" style="margin-top:10px">अभी वेतन की कोई प्रविष्टि नहीं है।</p>'}
+    </div>
     <p class="muted">यहाँ सिर्फ़ आपकी अपनी समय-सारणी और आपका अपना वेतन दिखता है — किसी और का नहीं।</p>`;
 }
 
