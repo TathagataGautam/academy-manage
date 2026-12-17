@@ -1229,7 +1229,7 @@ input[type="time"]{min-height:44px}
     </div>
     <div class="card" id="smsCard">
       <h2>📩 SMS / Parent Link</h2>
-      <p class="muted">Admission, fees जमा, fees reminder, teacher/staff salary और जन्मदिन पर छोटा standard SMS जाता है — नाम, महीना, जमा/दी/बाकी रकम और Details link, जिससे बिना login अपनी slip दिखती है (parent को बच्चे की fees slip, teacher/staff को सिर्फ़ अपनी salary slip)। Android app में यह SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।</p>
+      <p class="muted">हर SMS छोटा रखा गया है ताकि एक SMS एक ही गिने — देवनागरी में 70 अक्षर तक एक SMS, उससे लंबा हो तो 2 गिन जाता है। नीचे हर SMS की लंबाई और संख्या दिखती है। Link बिना https के छोटा आता है, खोलने पर बिना login अपनी slip दिखती है। Android app में SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।</p>
       <div id="smsNotice"></div>
       <div id="smsStatus" style="margin-top:8px"></div>
       <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsAutoToggle" style="width:auto"> Auto SMS चालू रखिए (admission / fees / reminder / salary / जन्मदिन पर)</label>
@@ -2689,7 +2689,7 @@ const I18N = [
 // SMS (SIM) + parent slip link
 ["📩 SMS / Parent Link","📩 SMS / Parent Link"],
 ["SMS / Parent Link","SMS / Parent Link"],
-["Admission, fees जमा, fees reminder, teacher/staff salary और जन्मदिन पर छोटा standard SMS जाता है — नाम, महीना, जमा/दी/बाकी रकम और Details link, जिससे बिना login अपनी slip दिखती है (parent को बच्चे की fees slip, teacher/staff को सिर्फ़ अपनी salary slip)। Android app में यह SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।","On admission, fees payment, fees reminder, teacher/staff salary and birthdays, a short standard SMS goes — name, month, paid/due amount and a Details link to see the slip without login (the parent sees the child's fees slip, the teacher/staff sees only their own salary slip). In the Android app this SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
+["हर SMS छोटा रखा गया है ताकि एक SMS एक ही गिने — देवनागरी में 70 अक्षर तक एक SMS, उससे लंबा हो तो 2 गिन जाता है। नीचे हर SMS की लंबाई और संख्या दिखती है। Link बिना https के छोटा आता है, खोलने पर बिना login अपनी slip दिखती है। Android app में SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।","Every SMS is kept short so one SMS counts as one — up to 70 characters in Devanagari is one SMS, longer counts as two. The length and count of every SMS is shown below. The link comes short, without https, and opens the slip without login. In the Android app the SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
 ["Auto SMS चालू रखिए (admission / fees / reminder / salary / जन्मदिन पर)","Keep auto SMS on (on admission / fees / reminder / salary / birthday)"],
 ["इस phone के SIM से SMS भेजिए (सिर्फ़ app में)","Send SMS from this phone's SIM (app only)"],
 ["Parent link कितने दिन चले","Parent link valid for (days)"],
@@ -3316,7 +3316,9 @@ sb.auth.onAuthStateChange((event) => {
   if (event === "PASSWORD_RECOVERY") showResetScreen();
 });
 async function init() {
-  const parentToken = new URLSearchParams(location.search).get("p");
+  const bareToken = location.search.slice(1);
+  const parentToken = new URLSearchParams(location.search).get("p")
+    || (/^[A-Za-z0-9]{8,}$/.test(bareToken) ? bareToken : null);
   if (parentToken) { await showParentView(parentToken); return; }
   if (recoveryMode) { showResetScreen(); return; }
   const { data: { session } } = await sb.auth.getSession();
@@ -10597,6 +10599,26 @@ const smsMonthLabel = month => {
   return isNaN(d) ? month : d.toLocaleDateString("hi-IN", { month: "long", year: "numeric" });
 };
 const smsRs = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+// --- Ek SMS = ek hi gine (17 Dec 2026, Tathagata) ---
+// Devanagari (UCS-2) SMS 70 akshar ka ek hota hai; usse lamba ho to
+// 67-67 ke hisso me 2 SMS gin jata hai. Isliye har template chhota:
+// sirf pehla naam, chhota mahina, bina comma rakam, bina https link,
+// 10 akshar ka token. Naam jaisa likha hai waisa hi jata hai.
+const smsAmt = n => "₹" + Math.round(Number(n || 0));
+const smsFirst = name => String(name || "").trim().split(/\s+/)[0].slice(0, 10);
+const SMS_MON = ["जन","फर","मार्च","अप्रै","मई","जून","जुला","अग","सितं","अक्टू","नवं","दिसं"];
+const smsMon = month => SMS_MON[Number(String(month || thisMonth()).slice(5, 7)) - 1] || "";
+const smsDateShort = d => { const [, mo, da] = String(d || "").split("-");
+  return da && mo ? Number(da) + "/" + Number(mo) : String(d || ""); };
+// SMS kitne hisso me ginega: Devanagari ho to 70/67, shudh English
+// (GSM) ho to 160/153.
+function smsParts(msg) {
+  const t = String(msg || "");
+  const gsm = /^[\x00-\x7F]*$/.test(t);
+  const one = gsm ? 160 : 70, part = gsm ? 153 : 67;
+  return t.length <= one ? 1 : Math.ceil(t.length / part);
+}
+const smsLenLabel = msg => String(msg || "").length + " अक्षर · " + smsParts(msg) + " SMS";
 function smsMobileOf(person) {
   const raw = person?.mobile || person?.father_mobile || person?.mother_mobile || "";
   let mob = String(raw).replace(/\D/g, "");
@@ -10604,10 +10626,22 @@ function smsMobileOf(person) {
   if (mob.length === 11 && mob.startsWith("0")) mob = mob.slice(1);
   return mob.length === 10 ? mob : "";
 }
-// Standard format — isse zyada koi line nahi.
-function smsText(lines, link, library) {
-  return hiPure([...lines, "Details: " + link,
-    "Regards: " + (library ? "तथागत लाइब्रेरी" : "तथागत PSC Academy")].join("\n"));
+// Link wala SMS: variants me se pehla jo link ke saath 70 akshar ke
+// andar aaye wahi jayega; hastakshar (-तथागत) sirf jagah ho tabhi.
+function smsText(variants, link, library) {
+  const list = (Array.isArray(variants) ? variants : [variants]).filter(Boolean);
+  const sign = library ? " -लाइब्रेरी" : " -तथागत";
+  for (const v of list) {
+    const base = v + " " + link;
+    if (base.length + sign.length <= 70) return base + sign;
+    if (base.length <= 70) return base;
+  }
+  return list[list.length - 1] + " " + link;
+}
+// Bina link wala SMS: pehla variant jo 70 ke andar aaye.
+function smsFit(variants) {
+  const list = (Array.isArray(variants) ? variants : [variants]).filter(Boolean);
+  return list.find(v => v.length <= 70) || list[list.length - 1];
 }
 async function makeParentLink({ studentId, memberId, familyId, teacherId, staffId, month, label }) {
   // Teacher/staff salary link alag RPC se banta hai (sirf Admin) —
@@ -10620,7 +10654,7 @@ async function makeParentLink({ studentId, memberId, familyId, teacherId, staffI
         p_student: studentId || null, p_member: memberId || null,
         p_family: familyId || null, p_days: smsLinkDays(), p_label: label || null });
   if (error || !data?.token) return null;
-  return { id: data.id, url: "https://manage.tathagatapsc.in/?p=" + data.token };
+  return { id: data.id, url: "manage.tathagatapsc.in/?" + data.token };
 }
 // Queue me SMS dalo; app me ho to turant SIM se bhej do.
 // build(linkUrl) -> poora message. Mobile na ho / auto band ho to kuch nahi.
@@ -10697,24 +10731,22 @@ async function smsAdmission(s) {
   const fee = studentFeeCalc(s).due;
   await queueSms({ kind: "admission", student: s, mobile: smsMobileOf(s),
     month: thisMonth(), dedupe: "admission:" + s.id,
-    build: link => smsText([
-      `${s.name} का admission हो गया है।`,
-      fee ? `महीने की fees ${smsRs(fee)} है।` : "Fees की जानकारी link पर है।",
-    ], link) });
+    build: link => smsText(fee
+      ? [`${smsFirst(s.name)} प्रवेश हुआ। फीस ${smsAmt(fee)}/माह`,
+         `${smsFirst(s.name)} प्रवेश हुआ।`]
+      : `${smsFirst(s.name)} प्रवेश हुआ।`, link) });
 }
 async function smsFeesPaid(s, month, months, paid, baki, receiptNo) {
   if (!s) return;
-  const label = months > 1
-    ? `${smsMonthLabel(month)} से ${smsMonthLabel(addMonths(month, months - 1))}`
-    : smsMonthLabel(month);
+  const label = months > 1 ? `${months} माह` : smsMon(month);
   await queueSms({ kind: baki > 0 ? "fees_partial" : "fees_paid",
     student: s, mobile: smsMobileOf(s), month,
     dedupe: receiptNo ? "fees:" + String(receiptNo).split(",")[0].trim() : null,
-    build: link => smsText([
-      baki > 0
-        ? `${s.name} की ${label} fees ${smsRs(paid)} जमा हो गई है, ${smsRs(baki)} बाकी है।`
-        : `${s.name} की ${label} fees ${smsRs(paid)} जमा हो गई है।`,
-    ], link) });
+    build: link => smsText(baki > 0
+      ? [`${smsFirst(s.name)} ${label} फीस ${smsAmt(paid)} जमा, ${smsAmt(baki)} बाकी`,
+         `${smsFirst(s.name)} ${smsAmt(paid)} जमा, ${smsAmt(baki)} बाकी`]
+      : [`${smsFirst(s.name)} ${label} फीस ${smsAmt(paid)} जमा।`,
+         `${smsFirst(s.name)} फीस ${smsAmt(paid)} जमा।`], link) });
 }
 async function smsFamilyPaid(fid, kids, rows, month) {
   const mobile = smsMobileOf(kids[0] || {});
@@ -10724,13 +10756,17 @@ async function smsFamilyPaid(fid, kids, rows, month) {
     familyId: fid, mobile, month,
     dedupe: "family:" + fid + ":" + month + ":" + today() + ":" +
       rows.reduce((a, r) => a + r.pay, 0),
-    build: link => smsText([
-      `${smsMonthLabel(month)} fees जमा हो गई है।`,
-      ...rows.map(r => {
-        const baki = Math.max(r.b.balance - r.pay, 0);
-        return `${r.k.name}: ${smsRs(r.pay)} जमा` + (baki ? `, ${smsRs(baki)} बाकी` : "");
-      }),
-    ], link) });
+    build: link => {
+      const total = rows.reduce((a, r) => a + r.pay, 0);
+      const baki = rows.reduce((a, r) => a + Math.max(r.b.balance - r.pay, 0), 0);
+      const names = rows.map(r => smsFirst(r.k.name)).join(",");
+      return smsText([
+        `${names} ${smsMon(month)} फीस ${smsAmt(total)} जमा` +
+          (baki ? `, ${smsAmt(baki)} बाकी` : "।"),
+        `${smsMon(month)} फीस ${smsAmt(total)} जमा` +
+          (baki ? `, ${smsAmt(baki)} बाकी` : "।"),
+      ], link);
+    } });
 }
 async function smsOnlinePaid(req) {
   const rows = onlineAllocRows(req);
@@ -10740,8 +10776,8 @@ async function smsOnlinePaid(req) {
       mobile: req.payer_mobile || smsMobileOf(kids[0] || {}), month: req.month,
       dedupe: "online:" + req.id,
       build: link => smsText([
-        `${smsMonthLabel(req.month)} fees ${smsRs(req.amount)} जमा हो गई है।`,
-        ...rows.map(r => `${r.student.name}: ${smsRs(r.paid)} जमा`),
+        `${rows.map(r => smsFirst(r.student.name)).join(",")} ${smsMon(req.month)} फीस ${smsAmt(req.amount)} जमा।`,
+        `${smsMon(req.month)} फीस ${smsAmt(req.amount)} जमा।`,
       ], link) });
     return;
   }
@@ -10752,11 +10788,11 @@ async function smsOnlinePaid(req) {
     await queueSms({ kind: baki > 0 ? "fees_partial" : "fees_paid",
       student: s, mobile: req.payer_mobile || smsMobileOf(s), month: r.month,
       dedupe: "online:" + req.id + ":" + s.id,
-      build: link => smsText([
-        baki > 0
-          ? `${s.name} की ${smsMonthLabel(r.month)} fees ${smsRs(r.paid)} जमा हो गई है, ${smsRs(baki)} बाकी है।`
-          : `${s.name} की ${smsMonthLabel(r.month)} fees ${smsRs(r.paid)} जमा हो गई है।`,
-      ], link) });
+      build: link => smsText(baki > 0
+        ? [`${smsFirst(s.name)} ${smsMon(r.month)} फीस ${smsAmt(r.paid)} जमा, ${smsAmt(baki)} बाकी`,
+           `${smsFirst(s.name)} ${smsAmt(r.paid)} जमा, ${smsAmt(baki)} बाकी`]
+        : [`${smsFirst(s.name)} ${smsMon(r.month)} फीस ${smsAmt(r.paid)} जमा।`,
+           `${smsFirst(s.name)} फीस ${smsAmt(r.paid)} जमा।`], link) });
   }
 }
 async function smsLibraryAdmission(m) {
@@ -10765,8 +10801,8 @@ async function smsLibraryAdmission(m) {
     mobile: smsMobileOf(m), month: thisMonth(),
     dedupe: "library-admission:" + m.id,
     build: link => smsText([
-      `${m.name} का library admission हो गया है।`,
-      `महीने की fees ${smsRs(m.fee_amount)} है।`,
+      `${smsFirst(m.name)} लाइब्रेरी फीस ${smsAmt(m.fee_amount)}/माह`,
+      `${smsFirst(m.name)} प्रवेश हुआ।`,
     ], link, true) });
 }
 async function smsLibraryPaid(m, rec, paidBefore, receiptNo) {
@@ -10775,11 +10811,13 @@ async function smsLibraryPaid(m, rec, paidBefore, receiptNo) {
   await queueSms({ kind: baki > 0 ? "library_partial" : "library_paid",
     member: m, mobile: smsMobileOf(m), month: rec.month,
     dedupe: receiptNo ? "library-fees:" + receiptNo : null,
-    build: link => smsText([
-      baki > 0
-        ? `${m.name} की ${smsMonthLabel(rec.month)} library fees ${smsRs(rec.amount)} जमा हो गई है, ${smsRs(baki)} बाकी है।`
-        : `${m.name} की ${smsMonthLabel(rec.month)} library fees ${smsRs(rec.amount)} जमा हो गई है।`,
-    ], link, true) });
+    build: link => smsText(baki > 0
+      ? [`${smsFirst(m.name)} ${smsMon(rec.month)} लाइब्रेरी फीस ${smsAmt(rec.amount)} जमा, ${smsAmt(baki)} बाकी`,
+         `${smsFirst(m.name)} ${smsAmt(rec.amount)} जमा, ${smsAmt(baki)} बाकी`]
+      : [`${smsFirst(m.name)} ${smsMon(rec.month)} लाइब्रेरी फीस ${smsAmt(rec.amount)} जमा।`,
+         `${smsFirst(m.name)} लाइब्रेरी फीस ${smsAmt(rec.amount)} जमा।`,
+         `${smsFirst(m.name)} ${smsMon(rec.month)} फीस ${smsAmt(rec.amount)} जमा।`],
+      link, true) });
 }
 // Teacher/staff salary/advance: naam, mahina, rakam, baki ho to baki,
 // Details link (sirf apni salary slip), Regards: तथागत PSC Academy.
@@ -10792,19 +10830,25 @@ async function smsSalaryPaid(row, payment, baki) {
     staffPerson: row.kind === "staff" ? row.x : null,
     mobile: smsMobileOf(row.x), month: payment.month,
     dedupe: (isAdvance ? "advance:" : "salary:") + payment.id,
-    build: link => smsText([
-      isAdvance
-        ? `${row.x.name} को ${smsMonthLabel(payment.month)} advance ${smsRs(payment.amount)} दिया गया है।`
-          + (baki > 0 ? ` कुल advance बाकी ${smsRs(baki)} है।` : "")
-        : baki > 0
-          ? `${row.x.name} की ${smsMonthLabel(payment.month)} salary ${smsRs(payment.amount)} दी गई है, ${smsRs(baki)} बाकी है।`
-          : `${row.x.name} की ${smsMonthLabel(payment.month)} salary ${smsRs(payment.amount)} दी गई है।`,
-    ], link) });
+    build: link => smsText(isAdvance
+      ? [`${smsFirst(row.x.name)} ${smsMon(payment.month)} अग्रिम ${smsAmt(payment.amount)} दिया` +
+           (baki > 0 ? `, ${smsAmt(baki)} बाकी` : "।"),
+         `${smsFirst(row.x.name)} अग्रिम ${smsAmt(payment.amount)} दिया` +
+           (baki > 0 ? `, ${smsAmt(baki)} बाकी` : "।"),
+         `${smsFirst(row.x.name)} अग्रिम ${smsAmt(payment.amount)} दिया।`]
+      : baki > 0
+        ? [`${smsFirst(row.x.name)} ${smsMon(payment.month)} वेतन ${smsAmt(payment.amount)} दिया, ${smsAmt(baki)} बाकी`,
+           `${smsFirst(row.x.name)} ${smsAmt(payment.amount)} दिया, ${smsAmt(baki)} बाकी`]
+        : [`${smsFirst(row.x.name)} ${smsMon(payment.month)} वेतन ${smsAmt(payment.amount)} दिया।`,
+           `${smsFirst(row.x.name)} वेतन ${smsAmt(payment.amount)} दिया।`], link) });
 }
 // ---------- Janmdin shubhkamna SMS ----------
 // Naam jaisa likha hai waisa hi jayega; baaki shisht Devanagari.
 function birthdaySmsText(name) {
-  return `प्रिय ${name}, आपको जन्मदिन की हार्दिक शुभकामनाएँ! आपका आने वाला वर्ष सुख, स्वास्थ्य और सफलता से भरा रहे।\nसादर: तथागत PSC Academy`;
+  return smsFit([
+    `प्रिय ${smsFirst(name)}, जन्मदिन की हार्दिक शुभकामनाएँ! -तथागत अकादमी`,
+    `प्रिय ${smsFirst(name)}, जन्मदिन की शुभकामनाएँ! -तथागत`,
+  ]);
 }
 async function queueBirthdaySms(kind, x) {
   if (!x || !smsMobileOf(x)) return null;
@@ -10880,7 +10924,10 @@ const absent5Dedupe = r => `absent5:${r.s.id}:${r.start}`;
 const absent5Sent = r => smsQueue.some(x => x.kind === "absent_alert"
   && x.dedupe_key === absent5Dedupe(r) && x.status !== "cancelled");
 function absentSmsText(name, days) {
-  return `प्रिय अभिभावक, ${name} लगातार ${days} दिन से कक्षा में ग़ैरहाज़िर है। कृपया अकादमी में कॉल करके कारण बताएँ: 89594 83233। बच्चे को नियमित भेजिए।\nसादर: तथागत PSC Academy`;
+  return smsFit([
+    `${smsFirst(name)} ${days} दिन से अनुपस्थित है। कॉल करें: 8959483233 -तथागत`,
+    `${smsFirst(name)} ${days} दिन अनुपस्थित। कॉल: 8959483233`,
+  ]);
 }
 async function queueAbsentSms(r) {
   if (!r?.s || !smsMobileOf(r.s)) return null;
@@ -10924,7 +10971,10 @@ const absentTodaySent = (sid, date) => smsQueue.some(x =>
    (x.student_id === sid &&
     String(x.created_at || "").slice(0, 10) === date)));
 function absentTodaySmsText(name) {
-  return `प्रिय अभिभावक, ${name} आज कक्षा में उपस्थित नहीं है। कृपया कारण बताने के लिए अकादमी में कॉल करें: 89594 83233।\nसादर: तथागत PSC Academy`;
+  return smsFit([
+    `${smsFirst(name)} आज अनुपस्थित है। कॉल करें: 8959483233 -तथागत`,
+    `${smsFirst(name)} आज अनुपस्थित। कॉल: 8959483233`,
+  ]);
 }
 async function queueAbsentTodaySms(stu, date) {
   if (!stu || !smsMobileOf(stu)) return null;
@@ -11003,11 +11053,10 @@ window.smsFeeReminder = async (sid, month) => {
   const row = await queueSms({ kind: "fees_reminder", student: s,
     mobile: smsMobileOf(s), month,
     dedupe: `reminder:${sid}:${month}:${today()}`,
-    build: link => smsText([
-      partial
-        ? `${s.name} की ${smsMonthLabel(month)} fees partial जमा है, ${smsRs(balance)} बाकी है। कृपया जमा कर दें।`
-        : `${s.name} की ${smsMonthLabel(month)} fees ${smsRs(balance)} बाकी है। कृपया जमा कर दें।`,
-    ], link) });
+      build: link => smsText([
+        `${smsFirst(s.name)} ${smsMon(month)} फीस ${smsAmt(balance)} बाकी है।`,
+        `${smsFirst(s.name)} फीस ${smsAmt(balance)} बाकी है।`,
+      ], link) });
   toast(row ? (row.status === "sent" ? "SMS reminder चला गया" : "SMS reminder बन गया — app से जाएगा या SMS list से भेजिए")
     : smsReady ? "आज का reminder पहले से गया है या SMS बंद है।" : "SMS अभी चालू नहीं है।");
 };
@@ -11023,9 +11072,9 @@ window.smsLibraryReminder = async (mid) => {
     mobile: smsMobileOf(m), month,
     dedupe: `library-reminder:${mid}:${month}:${today()}`,
     build: link => smsText([
-      paid > 0
-        ? `${m.name} की ${smsMonthLabel(month)} library fees partial जमा है, ${smsRs(balance)} बाकी है। कृपया जमा कर दें।`
-        : `${m.name} की ${smsMonthLabel(month)} library fees ${smsRs(balance)} बाकी है। कृपया जमा कर दें।`,
+      `${smsFirst(m.name)} ${smsMon(month)} लाइब्रेरी फीस ${smsAmt(balance)} बाकी है।`,
+      `${smsFirst(m.name)} लाइब्रेरी फीस ${smsAmt(balance)} बाकी`,
+      `${smsFirst(m.name)} फीस ${smsAmt(balance)} बाकी है।`,
     ], link, true) });
   toast(row ? (row.status === "sent" ? "SMS reminder चला गया" : "SMS reminder बन गया — app से जाएगा या SMS list से भेजिए")
     : smsReady ? "आज का reminder पहले से गया है या SMS बंद है।" : "SMS अभी चालू नहीं है।");
@@ -11042,9 +11091,8 @@ $("feeReminderAll").onclick = async () => {
       mobile: smsMobileOf(r.s), month,
       dedupe: `reminder:${r.s.id}:${month}:${today()}`,
       build: link => smsText([
-        r.partial
-          ? `${r.s.name} की ${smsMonthLabel(month)} fees partial जमा है, ${smsRs(r.balance)} बाकी है। कृपया जमा कर दें।`
-          : `${r.s.name} की ${smsMonthLabel(month)} fees ${smsRs(r.balance)} बाकी है। कृपया जमा कर दें।`,
+        `${smsFirst(r.s.name)} ${smsMon(month)} फीस ${smsAmt(r.balance)} बाकी है।`,
+        `${smsFirst(r.s.name)} फीस ${smsAmt(r.balance)} बाकी है।`,
       ], link) });
     if (row) made++;
   }
@@ -11069,9 +11117,9 @@ $("libReminderAll").onclick = async () => {
       mobile: smsMobileOf(r.m), month,
       dedupe: `library-reminder:${r.m.id}:${month}:${today()}`,
       build: link => smsText([
-        r.paid > 0
-          ? `${r.m.name} की ${smsMonthLabel(month)} library fees partial जमा है, ${smsRs(r.balance)} बाकी है। कृपया जमा कर दें।`
-          : `${r.m.name} की ${smsMonthLabel(month)} library fees ${smsRs(r.balance)} बाकी है। कृपया जमा कर दें।`,
+        `${smsFirst(r.m.name)} ${smsMon(month)} लाइब्रेरी फीस ${smsAmt(r.balance)} बाकी है।`,
+        `${smsFirst(r.m.name)} लाइब्रेरी फीस ${smsAmt(r.balance)} बाकी`,
+        `${smsFirst(r.m.name)} फीस ${smsAmt(r.balance)} बाकी है।`,
       ], link, true) });
     if (row) made++;
   }
@@ -11109,7 +11157,8 @@ function renderSmsCard() {
   box.innerHTML = pending.length ? pending.map(r => `
     <div class="item"><div>
       <div class="name">${esc(smsWho(r))} · ${esc(SMS_KIND_LABEL[r.kind] || r.kind)}</div>
-      <div class="sub">${esc(r.mobile)} · ${esc(r.message.split("\n")[0])}</div>
+      <div class="sub">${esc(r.mobile)} · ${esc(r.message)}</div>
+      <div class="sub">${smsParts(r.message) > 1 ? "⚠️ " : ""}${smsLenLabel(r.message)}</div>
     </div><div class="row">
       <a class="btn small" href="sms:${esc(r.mobile)}?body=${encodeURIComponent(r.message)}">📩 SMS भेजिए</a>
       <button class="btn small ghost" onclick="smsMarkSent('${r.id}')">भेज दिया</button>
@@ -11123,7 +11172,7 @@ function renderSmsCard() {
         ${r.status === "sent" ? '<span class="badge">गया ✓</span>'
           : r.status === "failed" ? '<span class="badge off">नहीं गया</span>'
           : '<span class="badge off">रद्द</span>'}</div>
-      <div class="sub">${esc(r.mobile)}${r.sent_at ? " · " + new Date(r.sent_at).toLocaleString(LANG === "hi" ? "hi-IN" : "en-IN") : ""}${r.sent_via === "app" ? " · SIM से" : r.sent_via === "manual" ? " · हाथ से" : ""}${r.error ? " · " + esc(r.error) : ""}</div>
+      <div class="sub">${esc(r.mobile)} · ${smsLenLabel(r.message)}${r.sent_at ? " · " + new Date(r.sent_at).toLocaleString(LANG === "hi" ? "hi-IN" : "en-IN") : ""}${r.sent_via === "app" ? " · SIM से" : r.sent_via === "manual" ? " · हाथ से" : ""}${r.error ? " · " + esc(r.error) : ""}</div>
     </div>${r.status === "failed" ? `<button class="btn small ghost" onclick="smsRetry('${r.id}')">फिर भेजिए</button>` : ""}</div>`).join("")
     : '<p class="muted">अभी कोई SMS नहीं गया।</p>';
   const links = parentLinks.slice(0, 30);
@@ -11260,6 +11309,10 @@ async function showParentView(token) {
         <div class="stat"><b>${baki ? smsRs(baki) : "पूरी जमा ✓"}</b><span>${esc(smsMonthLabel(s.month))} बाकी</span></div>
       </div>
       <p class="muted" style="margin-top:8px">महीने की fees ${smsRs(s.monthly_fee)} · इस महीने attendance: हाज़िर ${s.attendance?.present ?? 0} · ग़ैरहाज़िर ${s.attendance?.absent ?? 0} · छुट्टी ${s.attendance?.leave ?? 0}</p>
+      ${(s.exam_sheets || []).map(sh => `<h2 style="margin-top:14px">📋 ${esc(sh.title)}</h2>` +
+        (sh.rows || []).map(r => `<div class="item"><div class="name">${esc(r.subject)}</div>
+          <div class="sub">${esc(r.date || "")}${r.start_time ? " · " + esc(r.start_time) : ""}${r.end_time ? "-" + esc(r.end_time) : ""}</div></div>`).join("") +
+        (sh.note ? `<p class="muted">विशेष सूचना: ${esc(sh.note)}</p>` : "")).join("")}
       <h2 style="margin-top:14px">Fees slip (हाल की जमा)</h2>
       ${parentPaymentsHtml(s.payments, false)}
       ${lib ? `<h2 style="margin-top:14px">📚 तथागत लाइब्रेरी</h2>
@@ -12140,16 +12193,15 @@ window.sendExamSheetSms = async id => {
     s.batch_id === sh.batch_id && smsMobileOf(s));
   if (!kids.length) return toast("इस बैच में मोबाइल नंबर वाला विद्यार्थी नहीं है।");
   if (!confirm(`${kids.length} अभिभावकों को तिथि-पत्रक का संदेश भेजूँ?`)) return;
-  const body = sh.rows.map(r => `${r.subject}: ${examDayLabel(r.date)}` +
-    (examTimeLabel(r) ? " " + examTimeLabel(r) : "")).join("\n");
   let made = 0;
   for (const s of kids) {
-    const row = await queueSms({ kind: "exam_sheet", noLink: true, student: s,
+    const row = await queueSms({ kind: "exam_sheet", student: s,
       mobile: smsMobileOf(s), month: thisMonth(),
       dedupe: `exam-sheet:${sh.id || sh.title}:${s.id}:${today()}`,
-      build: () => hiPure(`प्रिय अभिभावक, ${s.name} की ${sh.title} (${batchName(sh.batch_id)}) की तिथियाँ:\n${body}` +
-        (sh.note ? `\nविशेष सूचना: ${sh.note}` : "") +
-        `\nकृपया समय पर भेजिए।\nसादर: तथागत PSC Academy`) });
+      build: link => smsText([
+        `${smsFirst(s.name)} ${sh.title} तिथि-पत्रक देखें:`,
+        `${smsFirst(s.name)} परीक्षा तिथि-पत्रक देखें:`,
+      ], link) });
     if (row) made++;
   }
   toast(made ? made + " तिथि-पत्रक संदेश बन गए" +
@@ -12172,21 +12224,24 @@ function fmtTime12(t) {
 }
 function holidayText(type, from, to, reason, batchId, start, end) {
   const bName = batchId ? batchName(batchId) : "";
+  const who = bName || "अकादमी";
   if (type === "extra") {
-    const time = start ? `, समय ${fmtTime12(start)}` +
-      (end ? ` से ${fmtTime12(end)} तक` : "") : "";
-    return hiPure(`प्रिय अभिभावक, ${examDayLabel(from)} को` +
-      (bName ? ` ${bName} बैच की` : "") +
-      ` अतिरिक्त कक्षा लगेगी${time}` +
-      (reason ? ` (${reason})` : "") +
-      `। कृपया बच्चे को समय पर भेजिए।\nसादर: तथागत PSC Academy`);
+    const time = start ? " " + start.slice(0, 5).replace(/^0/, "") +
+      (end ? "-" + end.slice(0, 5).replace(/^0/, "") : "") : "";
+    return smsFit([
+      `${who} अतिरिक्त कक्षा ${smsDateShort(from)}${time}` +
+        (reason ? ` (${reason})` : "") + " -तथागत",
+      `${who} अतिरिक्त कक्षा ${smsDateShort(from)}${time} -तथागत`,
+      `अतिरिक्त कक्षा ${smsDateShort(from)}${time} -तथागत`,
+    ]);
   }
-  const when = from === to ? examDayLabel(from)
-    : examDayLabel(from) + " से " + examDayLabel(to) + " तक";
-  return hiPure(`प्रिय अभिभावक, ${when} ` +
-    (bName ? `${bName} बैच की कक्षा बंद रहेगी` : "अकादमी बंद रहेगी") +
-    (reason ? ` (${reason})` : "") +
-    `। कृपया बच्चे को न भेजिए।\nसादर: तथागत PSC Academy`);
+  const when = from === to ? smsDateShort(from)
+    : smsDateShort(from) + "-" + smsDateShort(to);
+  return smsFit([
+    `${who} ${when} बंद रहेगी` + (reason ? ` (${reason})` : "") + "। -तथागत",
+    `${who} ${when} बंद रहेगी। -तथागत`,
+    `${when} अकादमी बंद रहेगी। -तथागत`,
+  ]);
 }
 window.sendHolidaySms = async () => {
   const err = m => $("holidayErr").textContent = m;
@@ -12208,7 +12263,7 @@ window.sendHolidaySms = async () => {
   const list = [...byMob.values()];
   if (!list.length) return err("मोबाइल नंबर वाला सक्रिय विद्यार्थी नहीं मिला।");
   const text = holidayText(type, from, to, reason, batchId, start, end);
-  if (!confirm(`${list.length} अभिभावकों को सूचना भेजूँ?\n\n${text}`)) return;
+  if (!confirm(`${list.length} अभिभावकों को सूचना भेजूँ?\n\n${text}\n(${smsLenLabel(text)})`)) return;
   let made = 0;
   for (const s of list) {
     const row = await queueSms({ kind: "holiday", noLink: true, student: s,
@@ -12260,9 +12315,8 @@ async function checkFeeAutoReminder() {
       mobile: smsMobileOf(r.s), month,
       dedupe: `reminder-auto:${r.s.id}:${month}`,
       build: link => smsText([
-        r.partial
-          ? `${r.s.name} की ${smsMonthLabel(month)} fees partial जमा है, ${smsRs(r.balance)} बाकी है। कृपया 7 तारीख़ तक जमा कर दें।`
-          : `${r.s.name} की ${smsMonthLabel(month)} fees ${smsRs(r.balance)} बाकी है। कृपया 7 तारीख़ तक जमा कर दें।`,
+        `${smsFirst(r.s.name)} ${smsMon(month)} फीस ${smsAmt(r.balance)} बाकी, 7 तक जमा`,
+        `${smsFirst(r.s.name)} फीस ${smsAmt(r.balance)} बाकी, 7 तक जमा`,
       ], link) });
     if (row) made++;
   }
@@ -12271,10 +12325,10 @@ async function checkFeeAutoReminder() {
 }
 
 // ---------- Library pustak vapsi smaran ----------
-const bookReturnText = (m, i) => hiPure(
-  `प्रिय ${m.name}, पुस्तकालय की किताब "${bookTitle(i.book_id)}" वापस करने की तारीख़ ` +
-  `${repDateLabel(i.due_date)} थी, समय बीत गया है। कृपया किताब जल्द वापस कीजिए।` +
-  `\nसादर: तथागत लाइब्रेरी`);
+const bookReturnText = (m, i) => smsFit([
+  `${smsFirst(m.name)}, किताब "${String(bookTitle(i.book_id) || "").slice(0, 14)}" लौटाने का समय बीत गया। -लाइब्रेरी`,
+  `${smsFirst(m.name)}, किताब लौटाने का समय बीत गया है। -तथागत लाइब्रेरी`,
+]);
 window.smsBookReturn = async issueId => {
   const i = bookIssues.find(x => x.id === issueId); if (!i) return;
   const m = libMembers.find(x => x.id === i.member_id); if (!m) return;

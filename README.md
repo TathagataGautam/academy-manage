@@ -398,3 +398,20 @@ Migration: `schema_exam_sheet.sql` (exam_sheets table, SMS ke naye
 prakar exam_sheet/holiday/book_return, teacher/staff ke apne vetan
 ke niyam). Na chala ho to tithi-patrak sahjna band rahega (banana-
 bhejna chalega) aur naye SMS nahi banenge; baaki system chalega.
+
+## Section 34 — Chhota SMS, ek SMS ek hi gine (17 Dec 2026)
+
+- Devanagari SMS 70 akshar tak ek ginta hai, usse lamba 67-67 ke
+  hisso me 2 gin jata hai. Isliye sab template chhote: sirf pehla
+  naam, chhota mahina (दिसं), bina comma rakam, hastakshar sirf
+  jagah ho tabhi. Har template ke chhote variants hain — pehla jo
+  70 ke andar aaye wahi jata hai.
+- Link bina https ke: `manage.tathagatapsc.in/?<token>`, token
+  32 akshar se 10 akshar (base62 random). Purane `?p=` lambe link
+  bhi chalte hain. Iske liye `schema_sms_short.sql` chalana hai;
+  na chale to purana lamba token aayega aur SMS 2 gin sakta hai.
+- Pariksha tithi-patrak SMS me sirf suchna aur link jata hai;
+  tariqein link kholne par dikhti hain (parent view me batch ka
+  tithi-patrak jud gaya hai).
+- SMS screen par har SMS ki lambai (akshar) aur sankhya (kitne SMS
+  ginega) dikhti hai; 1 se zyada ho to chetaavni ka nishan.
