@@ -1613,7 +1613,7 @@ input[type="time"]{min-height:44px}
   <!-- DOCUMENT: admission letter / ID card / receipt / salary slip.
        Apni alag screen — sirf wahi dikhta hai, form/list ke neeche nahi. -->
   <section id="view-doc" class="hidden">
-    <div class="backbar"><button class="btn small ghost" onclick="closeDoc()">← वापस</button><span class="back-title" id="docTitle"></span></div>
+    <div class="backbar"><button class="btn small ghost" onclick="closeDoc()">← वापस</button><span class="back-title" id="docTitle" data-no-i18n></span></div>
     <div class="card" id="docCard"><div id="docBox"></div></div>
   </section>
 
@@ -1632,7 +1632,7 @@ input[type="time"]{min-height:44px}
   <button data-view="more"><span>☰</span>ज़्यादा</button>
   <div id="sideMenu"></div>
 </nav>
-<div id="printArea"></div>
+<div id="printArea" data-no-i18n></div>
 <div id="gapModal" class="modal-bg hidden">
   <div class="modal-box">
     <h2 id="gapTitle">Student Inactive कीजिए</h2>
@@ -1726,7 +1726,7 @@ let admissionTermsText = null; // app_settings se; null = default admission term
 let academyLogoPath = null;  // app_settings 'academy_logo' = photos bucket ka path
 let academyLogoUrl = "";     // download kiya logo (object URL); khali = embedded fallback
 let academyLogoErr = false;  // app_settings/logo load nahi hua (migration baki)
-const DEFAULT_JOINING_TERMS = [
+const OLD_JOINING_TERMS = [
   "समय पर academy आना होगा और अपने batch की class समय से शुरू करनी होगी।",
   "अपने batch की attendance रोज़ लगानी होगी और fees की जानकारी सही रखनी होगी।",
   "छुट्टी लेनी हो तो पहले से बताना होगा, ताकि class का दूसरा इंतज़ाम हो सके।",
@@ -1735,7 +1735,7 @@ const DEFAULT_JOINING_TERMS = [
   "काम छोड़ना हो तो कम से कम 15 दिन पहले बताना होगा, ताकि batch का इंतज़ाम हो सके।",
   "Salary हर महीने तय तारीख़ के आसपास दी जाएगी; advance लिया हो तो वह salary से कटेगा।",
 ].join("\n");
-const DEFAULT_ADMISSION_TERMS = [
+const OLD_ADMISSION_TERMS = [
   "Fees हर महीने की 7 तारीख़ तक जमा करनी होगी; उसके बाद ₹100 late fee लगेगा।",
   "बीच महीने में admission हो या student बीच महीने में छोड़े, उस महीने की fees दिन के हिसाब से लगेगी — पूरे महीने की नहीं।",
   "Student कुछ दिन न आए तो उन दिन की fees वापस नहीं होगी; लंबे समय के लिए बंद करना हो तो पहले academy में बताएँ, तभी band दिन की fees नहीं लगेगी।",
@@ -1744,6 +1744,34 @@ const DEFAULT_ADMISSION_TERMS = [
   "Student का mobile number या पता बदले तो academy में तुरंत बताएँ, ताकि fees और ज़रूरी सूचना मिलती रहे।",
   "Admission छोड़ना हो तो पहले academy में बताएँ और बाकी fees जमा करके जाएँ।",
 ].join("\n");
+// Patra hamesha poori Devanagari me (Tathagata, 17 Dec 2026) —
+// English anuvaad band. Naam/batch/vishay jaise likhe hain waise rahenge.
+const DEFAULT_JOINING_TERMS = [
+  "समय पर अकादमी आना होगा और अपने बैच की कक्षा समय से शुरू करनी होगी।",
+  "अपने बैच की उपस्थिति रोज़ लगानी होगी और फीस की जानकारी सही रखनी होगी।",
+  "छुट्टी लेनी हो तो पहले से बताना होगा, ताकि कक्षा का दूसरा इंतज़ाम हो सके।",
+  "विद्यार्थी और अभिभावक की जानकारी (नाम, मोबाइल, फीस) अकादमी के बाहर किसी को नहीं देनी है।",
+  "अकादमी की किताबें, कॉपी और सामान संभालकर रखना होगा।",
+  "काम छोड़ना हो तो कम से कम 15 दिन पहले बताना होगा, ताकि बैच का इंतज़ाम हो सके।",
+  "वेतन हर महीने तय तारीख़ के आसपास दिया जाएगा; अग्रिम लिया हो तो वह वेतन से कटेगा।",
+].join("\n");
+const DEFAULT_ADMISSION_TERMS = [
+  "फीस हर महीने की 7 तारीख़ तक जमा करनी होगी; उसके बाद ₹100 विलंब शुल्क लगेगा।",
+  "बीच महीने में प्रवेश हो या विद्यार्थी बीच महीने में छोड़े, उस महीने की फीस दिन के हिसाब से लगेगी — पूरे महीने की नहीं।",
+  "विद्यार्थी कुछ दिन न आए तो उन दिनों की फीस वापस नहीं होगी; लंबे समय के लिए बंद करना हो तो पहले अकादमी में बताएँ, तभी बंद दिनों की फीस नहीं लगेगी।",
+  "बैच और कक्षा का समय अकादमी तय करेगी; समय बदले तो पहले बता दिया जाएगा।",
+  "किताब, कॉपी और अपना सामान विद्यार्थी को साथ लाना होगा; अकादमी का सामान ख़राब हो तो उसकी भरपाई करनी होगी।",
+  "विद्यार्थी का मोबाइल नंबर या पता बदले तो अकादमी में तुरंत बताएँ, ताकि फीस और ज़रूरी सूचना मिलती रहे।",
+  "प्रवेश छोड़ना हो तो पहले अकादमी में बताएँ और बाकी फीस जमा करके जाएँ।",
+].join("\n");
+// Sahेजी hui shartein purani mili-juli bhasha wali default hon to nayi
+// Devanagari default lagegi; apni likhi shartein waise hi rahengi.
+const termsLines = (stored, def, old) =>
+  (stored && stored.trim() !== old.trim() ? stored : def)
+    .split("\n").map(x => x.trim()).filter(Boolean);
+const DOC_HEAD = "तथागत पीएससी अकादमी, रामानुजगंज";
+const docMethod = m => ({ cash: "नकद", upi: "यूपीआई", bank: "बैंक",
+  other: "और", Cash: "नकद", UPI: "यूपीआई", Bank: "बैंक" }[m] || m || "—");
 let profiles = [];
 let sessions = [], incomeEntries = [], expenses = [], recurringExpenses = [], hisabFees = [], hisabReady = false;         // user management (sirf Admin ko dikhta hai)
 let staffFilterVal = "active";
@@ -2397,7 +2425,7 @@ const I18N = [
 ["ID Card","ID card"],["Admission Letter","Admission letter"],
 ["ID Card print कीजिए","Print ID card"],["Letter print कीजिए","Print letter"],["Letter share कीजिए","Share letter"],
 ["Photo","Photo"],["(बाद में लगेगी)","(to be added later)"],
-["प्रिय अभिभावक,","Dear parent,"],
+["प्रिय अभिभावक,","Dear parent,"],["प्रवेश पत्र","Admission letter"],["पहचान-पत्र","ID card"],["महीने के अनुसार जमा","Collected by month"],["बैच के अनुसार जमा","Collected by batch"],
 [" का admission तथागत PSC Academy में हो गया है।"," has been admitted to Tathagata PSC Academy."],
 ["Admission तारीख़: ","Admission date: "],
 ["Fees: हर महीने की 7 तारीख़ तक जमा करें, उसके बाद ₹100 late fee लगेगा।","Fees: please deposit by the 7th of every month; after that a ₹100 late fee applies."],
@@ -3380,7 +3408,8 @@ function applyLang() {
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const n of nodes) {
-      if (n.parentElement && ["SCRIPT","STYLE"].includes(n.parentElement.tagName)) continue;
+      if (n.parentElement && (["SCRIPT","STYLE"].includes(n.parentElement.tagName)
+        || n.parentElement.closest("[data-no-i18n]"))) continue; // patra/dastavej hamesha Devanagari, anuvaad band
       const v = trText(n.nodeValue);
       if (v !== n.nodeValue) n.nodeValue = v;
     }
@@ -4116,6 +4145,7 @@ function openDoc(title, html, returnTo) {
   $("docTitle").textContent = title || "";
   window._lastDocTitle = title || "";
   window._lastDocPhoto = ""; window._lastDocName = ""; window._lastDocChart = null;
+  $("docBox").setAttribute("data-no-i18n", ""); // dastavej par bhasha-anuvaad nahi chalega
   $("docBox").innerHTML = html;
   ["dashboard","students","attendance","fees","library","more","portal"].forEach(x =>
     $("view-" + x).classList.add("hidden"));
@@ -4152,13 +4182,13 @@ function docNumber(mobile) {
 function docSendButtons(mobile, txt) {
   const num = docNumber(mobile);
   if (!num) return "";
-  const msg = encodeURIComponent(langPure(txt));
-  return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">WhatsApp</a>
-       <a class="btn small ghost" href="sms:${num}?body=${msg}">SMS</a>`;
+  const msg = encodeURIComponent(txt); // dastavej jaisa hai waisa jayega
+  return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">व्हाट्सऐप</a>
+       <a class="btn small ghost" href="sms:${num}?body=${msg}">एसएमएस</a>`;
 }
 function docSendNotice(mobile) {
   return docNumber(mobile) ? ""
-    : '<div class="notice">Mobile number नहीं है — WhatsApp/SMS भेजने के लिए जानकारी में number जोड़िए।</div>';
+    : '<div class="notice">मोबाइल नंबर नहीं है — व्हाट्सऐप/एसएमएस भेजने के लिए जानकारी में नंबर जोड़िए।</div>';
 }
 
 // ---------- Document image (PNG): branded, share sheet se WhatsApp ----------
@@ -4383,7 +4413,7 @@ function loadDocLogo() {
 }
 // Document (receipt/letter/slip) ke upar logo + academy naam
 const docHeadHtml = () =>
-  `<div class="receipt-head"><img class="doc-logo" src="${logoSrc()}" alt=""><h3>तथागत PSC Academy, Ramanujganj</h3></div>`;
+  `<div class="receipt-head"><img class="doc-logo" src="${logoSrc()}" alt=""><h3>तथागत पीएससी अकादमी, रामानुजगंज</h3></div>`;
 function applyAcademyLogo() {
   const src = logoSrc();
   ["brandLogo", "loginLogo"].forEach(id => {
@@ -4518,11 +4548,11 @@ if ($("logoRemove")) $("logoRemove").onclick = async () => {
 };
 applyAcademyLogo();   // login screen par bhi logo (upload wala aane tak embedded)
 function docImageButtons() {
-  return `<button class="btn small" onclick="shareDocImage(this)">🖼️ Image भेजिए — share sheet से WhatsApp चुनिए</button>
-       <button class="btn small ghost" onclick="downloadDocImage(this)">⬇️ Image download कीजिए</button>`;
+  return `<button class="btn small" onclick="shareDocImage(this)">🖼️ छवि भेजिए — साझा सूची से व्हाट्सऐप चुनिए</button>
+       <button class="btn small ghost" onclick="downloadDocImage(this)">⬇️ छवि उतारिए</button>`;
 }
 function docImageNote() {
-  return '<div class="muted" style="margin-top:8px">Image सीधे number पर नहीं जाती — share sheet खुलेगी, वहाँ WhatsApp चुनकर number चुनिए। Text के लिए WhatsApp/SMS button भी हैं।</div>';
+  return '<div class="muted" style="margin-top:8px">छवि सीधे नंबर पर नहीं जाती — साझा सूची खुलेगी, वहाँ व्हाट्सऐप चुनकर नंबर चुनिए। पाठ के लिए व्हाट्सऐप/एसएमएस बटन भी हैं।</div>';
 }
 function docImageFilename() {
   const t = String(window._lastDocTitle || "Document").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -4543,9 +4573,9 @@ async function loadDocPhoto(url) {
 // Devanagari font se sahi render hota hai.
 async function makeDocImageBlob() {
   const raw = String(window._lastReceiptText || "").split("\n");
-  const subtitle = langPure((raw[1] || window._lastDocTitle || "Document").trim());
-  const body = raw.slice(2).map(l => langPure(l));
-  const isId = /ID Card/i.test(subtitle);
+  const subtitle = (raw[1] || window._lastDocTitle || "दस्तावेज़").trim();
+  const body = raw.slice(2); // dastavej hamesha Devanagari, anuvaad band
+  const isId = /पहचान-पत्र/.test(subtitle);
   const photo = isId ? await loadDocPhoto(window._lastDocPhoto) : null;
   const logo = await loadDocLogo();
   try { await document.fonts.ready; } catch (e) { /* font phir bhi chalega */ }
@@ -4583,8 +4613,8 @@ async function makeDocImageBlob() {
     if (ci > 0 && ci <= 42) {
       const label = line.slice(0, ci), value = line.slice(ci + 2);
       blocks.push({ type: "row", label, value,
-        hi: /दी गई रकम|जमा रकम|Net|कुल fees|कुल देना है|महीने की fees \(देना है\)|बाकी Due|कुल आना चाहिए था|जमा हुई|बाकी रकम|कुल नंबर|प्रतिशत/i.test(label),
-        dueWarn: /^(बाकी Due|बाकी रकम)/.test(label) && /^₹[1-9]/.test(value) });
+        hi: /दी गई रकम|जमा रकम|कुल फीस|कुल देना है|मासिक फीस|बाकी|कुल आना चाहिए था|जमा हुई|कुल अंक|प्रतिशत/.test(label),
+        dueWarn: /^बाकी/.test(label) && /^₹[1-9]/.test(value) });
       continue;
     }
     blocks.push({ type: "para", text: line });
@@ -4594,7 +4624,7 @@ async function makeDocImageBlob() {
   while (blocks.length) {
     const b = blocks[blocks.length - 1];
     const t = b.type === "row" ? b.label : (b.text || "");
-    if (b.type === "gap" || /^तथागत PSC Academy/.test(t) || t === "संपर्क" || t === "धन्यवाद!") blocks.pop();
+    if (b.type === "gap" || /^तथागत पीएससी अकादमी/.test(t) || t === "संपर्क" || t === "धन्यवाद!") blocks.pop();
     else break;
   }
 
@@ -4665,11 +4695,11 @@ async function makeDocImageBlob() {
       while (fs > 20 && x.measureText(text).width > maxW) { fs -= 2; x.font = F(weight, fs); }
     };
     x.fillStyle = "#fff";
-    fitFont(langPure("तथागत PSC Academy"), 800, 54, CW - PAD - 170);
-    x.fillText(langPure("तथागत PSC Academy"), lx + 92, ly - 30);
+    fitFont("तथागत पीएससी अकादमी", 800, 54, CW - PAD - 170);
+    x.fillText("तथागत पीएससी अकादमी", lx + 92, ly - 30);
     x.fillStyle = "rgba(255,255,255,.88)";
-    fitFont(langPure("Ward No 04, Durga Mandap, Jail Road, Ramanujganj"), 500, 31, CW - PAD - 172);
-    x.fillText(langPure("Ward No 04, Durga Mandap, Jail Road, Ramanujganj"), lx + 94, ly + 34);
+    fitFont("वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज", 500, 31, CW - PAD - 172);
+    x.fillText("वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज", lx + 94, ly + 34);
     // Title pill
     let y = M + headH + 7;
     x.font = F(800, 40);
@@ -4744,7 +4774,7 @@ async function makeDocImageBlob() {
     if (chartData.length) {
       y += 18;
       x.fillStyle = "#14532d"; x.font = F(800, 36);
-      x.fillText(langPure(window._lastDocChartTitle || "Chart"), left, y + 40);
+      x.fillText(window._lastDocChartTitle || "चार्ट", left, y + 40);
       x.fillStyle = "#ffd98a"; x.fillRect(left, y + 52, 120, 6);
       const baseY = y + 330, maxV = Math.max(...chartData.map(c => c.value), 1);
       const slot = IW / chartData.length, bw = Math.min(64, slot * 0.62);
@@ -4756,7 +4786,7 @@ async function makeDocImageBlob() {
         x.fillStyle = "#14532d"; x.font = F(700, 25); x.textAlign = "center";
         x.fillText("₹" + Math.round(c.value).toLocaleString("en-IN"), bx + bw / 2, baseY - bh - 12);
         x.fillStyle = "#66766a"; x.font = F(600, 25);
-        x.fillText(langPure(String(c.label)).slice(0, 10), bx + bw / 2, baseY + 36);
+        x.fillText(String(c.label).slice(0, 10), bx + bw / 2, baseY + 36);
         x.textAlign = "left";
       });
       x.strokeStyle = "#d7e4da"; x.lineWidth = 2;
@@ -4767,7 +4797,7 @@ async function makeDocImageBlob() {
     const fy = H - M - footH;
     x.fillStyle = "#14532d"; x.fillRect(M, fy, CW, footH);
     x.fillStyle = "#fff"; x.font = F(700, 34); x.textAlign = "center";
-    x.fillText(langPure("संपर्क: 89594 83233   |   academy.tathagatapsc.in"), W / 2, fy + 60);
+    x.fillText("संपर्क: 89594 83233   |   academy.tathagatapsc.in", W / 2, fy + 60);
     x.restore();
     return c;
   };
@@ -4787,10 +4817,10 @@ window.shareDocImage = async btn => {
       await navigator.share({ files: [file], title: window._lastDocTitle || "Tathagata PSC Academy" });
     } else {
       downloadBlob(blob);
-      toast("इस phone पर image share नहीं हो पाया — image download करके WhatsApp में attach कर दीजिए।");
+      toast("इस फ़ोन पर छवि साझा नहीं हो पाई — छवि उतारकर व्हाट्सऐप में लगा दीजिए।");
     }
   } catch (e) {
-    if (e && e.name !== "AbortError") toast("Image नहीं बन पाई — फिर कोशिश कीजिए।");
+    if (e && e.name !== "AbortError") toast("छवि नहीं बन पाई — फिर कोशिश कीजिए।");
   } finally { if (btn) btn.disabled = false; }
 };
 function downloadBlob(blob) {
@@ -4929,8 +4959,8 @@ window.showStudentProfile = async id => {
   const actions = `<div class="row" style="margin-top:14px">
     ${isAdmin() ? `<button class="btn small" onclick="editStudentFromProfile('${s.id}')">बदलिए</button>
     <button class="btn small ghost" onclick="openBatchChange('${s.id}')">Batch बदलिए</button>` : ""}
-    <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
-    <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
+    <button class="btn small ghost" onclick="showIdCard('${s.id}')">पहचान-पत्र</button>
+    <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">प्रवेश पत्र</button>
     ${isAdmin() ? `<button class="btn small ghost" onclick="goCertificate('${s.id}')">प्रमाण-पत्र</button>` : ""}
     ${isAdmin() ? `<button class="btn small ghost" onclick="collectFromDefaulter('${s.id}','${thisMonth()}')">Fees जमा कीजिए</button>
     <button class="btn small ghost" onclick="openFamilyLink('${s.id}')">भाई-बहन / Family जोड़िए</button>
@@ -5453,10 +5483,10 @@ async function refreshAllInner() {
     await loadAcademyLogo();   // upload wala logo (na ho to embedded fallback)
     const termsEl = $("joiningTerms");
     if (termsEl && document.activeElement !== termsEl)
-      termsEl.value = joiningTermsText || DEFAULT_JOINING_TERMS;
+      termsEl.value = termsLines(joiningTermsText, DEFAULT_JOINING_TERMS, OLD_JOINING_TERMS).join("\n");
     const admTermsEl = $("admissionTerms");
     if (admTermsEl && document.activeElement !== admTermsEl)
-      admTermsEl.value = admissionTermsText || DEFAULT_ADMISSION_TERMS;
+      admTermsEl.value = termsLines(admissionTermsText, DEFAULT_ADMISSION_TERMS, OLD_ADMISSION_TERMS).join("\n");
     if ($("termsNotice")) $("termsNotice").innerHTML = staffPlusReady ? "" :
       '<div class="notice">Terms बदलने का यह हिस्सा अभी चालू नहीं है। तब तक default terms से letter बनेगा।</div>';
     if ($("admTermsNotice")) $("admTermsNotice").innerHTML = staffPlusReady ? "" :
@@ -6076,7 +6106,7 @@ function reminderLinks(s, balance, month) {
   const mob = String(s.mobile || s.father_mobile || s.mother_mobile || "").replace(/\D/g, "");
   if (!mob) return "";
   const num = mob.length === 10 ? "91" + mob : mob;
-  const msg = encodeURIComponent(langPure(`नमस्ते, ${s.name} की इस महीने की fees ₹${balance} बाकी है। कृपया जमा कर दें। — तथागत PSC Academy`));
+  const msg = encodeURIComponent(`नमस्ते, ${s.name} की इस महीने की फीस ₹${balance} बाकी है। कृपया जमा कर दीजिए। — तथागत पीएससी अकादमी`);
   return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">WhatsApp reminder</a>
     <a class="btn small ghost" href="sms:${num}?body=${msg}">SMS</a>`;
 }
@@ -6155,8 +6185,8 @@ function renderStudents() {
     </div></div><div class="row" style="flex:0 0 auto">
       <button class="btn small ghost" onclick="editStudent('${s.id}')">बदलिए</button>
       ${isAdmin() ? `<button class="btn small ghost" onclick="openBatchChange('${s.id}')">Batch बदलिए</button>` : ""}
-      <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
-      <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
+      <button class="btn small ghost" onclick="showIdCard('${s.id}')">पहचान-पत्र</button>
+      <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">प्रवेश पत्र</button>
     </div></div>`).join("")
     : '<p class="muted">कोई student नहीं मिला।</p>';
   $("stuAddBtn").style.display = isAdmin() ? "" : "none";
@@ -6580,53 +6610,52 @@ function admissionLetterText(s) {
   const c = studentFeeCalc(s);
   const feeLines = [];
   if (c.base > 0) {
-    if (!c.own) feeLines.push("Batch की महीने की fees: ₹" + c.base.toLocaleString("en-IN"));
+    if (!c.own) feeLines.push("बैच की मासिक फीस: ₹" + c.base.toLocaleString("en-IN"));
     if (c.discount) feeLines.push("छूट: ₹" + c.discount.toLocaleString("en-IN"));
-    feeLines.push("महीने की fees (देना है): ₹" + c.due.toLocaleString("en-IN"));
+    feeLines.push("मासिक फीस (देय): ₹" + c.due.toLocaleString("en-IN"));
   } else {
-    feeLines.push("महीने की fees: academy में तय करके बता दी जाएगी");
+    feeLines.push("मासिक फीस: अकादमी में तय करके बता दी जाएगी");
   }
-  const terms = (admissionTermsText || DEFAULT_ADMISSION_TERMS)
-    .split("\n").map(x => x.trim()).filter(Boolean);
-  return ["तथागत PSC Academy, Ramanujganj", "Admission Letter", "",
+  const terms = termsLines(admissionTermsText, DEFAULT_ADMISSION_TERMS, OLD_ADMISSION_TERMS);
+  return [DOC_HEAD, "प्रवेश पत्र", "",
     "प्रिय अभिभावक,", "",
-    `${s.name} का admission तथागत PSC Academy में हो गया है।`,
+    `${s.name} का प्रवेश तथागत पीएससी अकादमी में हो गया है।`,
     "नाम: " + s.name,
-    "Batch: " + batchName(s.batch_id),
-    s.admission_no ? "Admission No.: " + s.admission_no : "",
-    "Admission तारीख़: " + (s.admission_date || today()),
+    "बैच: " + batchName(s.batch_id),
+    s.admission_no ? "प्रवेश क्रमांक: " + s.admission_no : "",
+    "प्रवेश तारीख़: " + (s.admission_date || today()),
     ...feeLines,
-    "", "Terms & Conditions:",
+    "", "नियम और शर्तें:",
     ...terms.map((x, i) => (i + 1) + ". " + x),
-    "", "ऊपर के terms मानकर admission लिया गया है।",
-    "", "धन्यवाद!", "तथागत PSC Academy · Ward No 04, Durga Mandap, Jail Road, Ramanujganj",
+    "", "ऊपर की शर्तें मानकर प्रवेश लिया गया है।",
+    "", "धन्यवाद!", "तथागत पीएससी अकादमी · वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज",
     "संपर्क: 89594 83233"].filter(Boolean).join("\n");
 }
 function idCardHtml(s) {
-  return `<div class="idcard"><img class="id-logo" src="${logoSrc()}" alt=""><h3>तथागत PSC Academy</h3>
-    <div class="muted" style="text-align:center">Ramanujganj · Student ID Card</div>
-    <div class="photo">${photoSrc(s) ? `<img src="${esc(photoSrc(s))}" alt="">` : "Photo"}</div>
+  return `<div class="idcard"><img class="id-logo" src="${logoSrc()}" alt=""><h3>तथागत पीएससी अकादमी</h3>
+    <div class="muted" style="text-align:center">रामानुजगंज · विद्यार्थी पहचान-पत्र</div>
+    <div class="photo">${photoSrc(s) ? `<img src="${esc(photoSrc(s))}" alt="">` : "फ़ोटो"}</div>
     <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>नाम</span><b>${esc(s.name)}</b></div>
-    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>Batch</span><b>${esc(batchName(s.batch_id))}</b></div>
-    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>Admission No.</span><b>${esc(s.admission_no || "—")}</b></div>
-    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0"><span>Mobile</span><b>${esc(s.mobile || s.father_mobile || s.mother_mobile || "—")}</b></div>
-    <div class="muted" style="text-align:center;margin-top:8px">Ward No 04, Durga Mandap, Jail Road, Ramanujganj · 89594 83233</div></div>`;
+    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>बैच</span><b>${esc(batchName(s.batch_id))}</b></div>
+    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>प्रवेश क्रमांक</span><b>${esc(s.admission_no || "—")}</b></div>
+    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0"><span>मोबाइल</span><b>${esc(s.mobile || s.father_mobile || s.mother_mobile || "—")}</b></div>
+    <div class="muted" style="text-align:center;margin-top:8px">वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज · 89594 83233</div></div>`;
 }
 window.showIdCard = id => {
   const s = students.find(x => x.id === id); if (!s) return;
   window._lastIdCardHtml = idCardHtml(s);
-  const txt = ["तथागत PSC Academy, Ramanujganj", "Student ID Card",
-    "नाम: " + s.name, "Batch: " + batchName(s.batch_id),
-    "Admission No.: " + (s.admission_no || "—"),
-    "Mobile: " + (s.mobile || s.father_mobile || s.mother_mobile || "—")].join("\n");
+  const txt = [DOC_HEAD, "विद्यार्थी पहचान-पत्र",
+    "नाम: " + s.name, "बैच: " + batchName(s.batch_id),
+    "प्रवेश क्रमांक: " + (s.admission_no || "—"),
+    "मोबाइल: " + (s.mobile || s.father_mobile || s.mother_mobile || "—")].join("\n");
   window._lastReceiptText = txt;
   const parentMobile = s.mobile || s.father_mobile || s.mother_mobile || "";
-  openDoc("ID Card", window._lastIdCardHtml +
+  openDoc("पहचान-पत्र", window._lastIdCardHtml +
     `<div class="row" style="margin-top:12px;justify-content:center">
-       <button class="btn small" onclick="printIdCard()">ID Card print कीजिए</button>
-       <button class="btn small ghost" onclick="shareReceipt()">ID Card share कीजिए</button>
+       <button class="btn small" onclick="printIdCard()">पहचान-पत्र छापिए</button>
+       <button class="btn small ghost" onclick="shareReceipt()">पहचान-पत्र साझा कीजिए</button>
        ${docImageButtons()}
-       <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">Admission Letter</button>
+       <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">प्रवेश पत्र</button>
        ${docSendButtons(parentMobile, txt)}
      </div>${docImageNote()}${docSendNotice(parentMobile)}`);
   window._lastDocPhoto = photoSrc(s); window._lastDocName = s.name;
@@ -6645,16 +6674,16 @@ window.showAdmissionLetter = (id, fromNewAdmission) => {
   const returnTo = fromNewAdmission ? {
     view: "students", sel: "stuListCard", label: "सब Student",
     origin: focusOrigin.students || "students", scrollY: 0 } : null;
-  openDoc("Admission Letter", `<div class="receipt">${docHeadHtml()}
+  openDoc("प्रवेश पत्र", `<div class="receipt">${docHeadHtml()}
     <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
     <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">Letter print कीजिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">Letter share कीजिए</button>
+      <button class="btn small" onclick="printReceipt()">पत्र छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">पत्र साझा कीजिए</button>
       ${docImageButtons()}
-      <button class="btn small ghost" onclick="showIdCard('${s.id}')">ID Card</button>
+      <button class="btn small ghost" onclick="showIdCard('${s.id}')">पहचान-पत्र</button>
       ${docSendButtons(parentMobile, txt)}
       ${isSuperAdmin()
-        ? `<button class="btn small ghost" onclick="goEditAdmissionTerms()">Terms बदलिए</button>` : ""}
+        ? `<button class="btn small ghost" onclick="goEditAdmissionTerms()">शर्तें बदलिए</button>` : ""}
     </div>${docImageNote()}${docSendNotice(parentMobile)}</div>`, returnTo);
 };
 // ---------- Attendance (ek page, saare batch) ----------
@@ -7126,24 +7155,24 @@ function receiptText(kind, r, person) {
     }
   }
   const lines = [
-    "तथागत PSC Academy, Ramanujganj",
-    kind === "library" ? (r.kind === "fine" ? "पुस्तकालय जुर्माना रसीद" : "Library Fees Receipt") : "Fees Receipt",
-    (kind === "library" ? "Member का नाम" : "Student का नाम") + ": " + (person?.name || "—"),
+    DOC_HEAD,
+    kind === "library" ? (r.kind === "fine" ? "पुस्तकालय जुर्माना रसीद" : "पुस्तकालय फीस रसीद") : "फीस रसीद",
+    (kind === "library" ? "सदस्य का नाम" : "विद्यार्थी का नाम") + ": " + (person?.name || "—"),
   ];
-  if (kind !== "library" && person) lines.push("Batch: " + batchName(person.batch_id));
+  if (kind !== "library" && person) lines.push("बैच: " + batchName(person.batch_id));
   if (kind === "library" && r.kind === "fine") {
     if (r.book_title) lines.push("किताब: " + r.book_title);
   } else lines.push("महीना: " + r.month);
   if (kind !== "library" && r.family_group)
-    lines.push("Family payment के साथ जमा — यह इस student का अपना हिस्सा है");
+    lines.push("परिवार के भुगतान के साथ जमा — यह इस विद्यार्थी का अपना हिस्सा है");
   if (kind !== "library" && r.payment_request_id)
-    lines.push("Online UPI से जमा — Admin ने confirm किया");
+    lines.push("ऑनलाइन यूपीआई से जमा — एडमिन ने पुष्टि की");
   (Array.isArray(r.heads) ? r.heads : []).forEach(h =>
     lines.push(h.head + ": " + inr(h.amount)));
   if (Number(r.previous_balance)) lines.push("पिछला बाकी: " + inr(r.previous_balance));
-  if (Number(r.advance_months) > 1) lines.push("Advance fees: " + r.advance_months + " महीने");
-  if (Number(r.advance_discount)) lines.push("Advance / साल भर की छूट: " + inr(r.advance_discount));
-  if (r.late_fee) lines.push("Late fee: " + inr(r.late_fee));
+  if (Number(r.advance_months) > 1) lines.push("अग्रिम फीस: " + r.advance_months + " महीने");
+  if (Number(r.advance_discount)) lines.push("अग्रिम / साल भर की छूट: " + inr(r.advance_discount));
+  if (r.late_fee) lines.push("विलंब शुल्क: " + inr(r.late_fee));
   // Kul fees, jama aur baki Due — saaf alag line me (image me bhi yahi)
   const paid = Number(kind === "library" ? r.amount : r.amount_paid) || 0;
   let kul = 0, paidBefore = Number(r.paid_before || 0);
@@ -7170,33 +7199,33 @@ function receiptText(kind, r, person) {
       paidBefore = rows.reduce((a, f) => a + Number(f.amount_paid || 0), 0);
     }
   }
-  if (kul > 0) lines.push((kind === "library" && r.kind === "fine" ? "कुल जुर्माना: " : "कुल fees: ") + inr(kul));
+  if (kul > 0) lines.push((kind === "library" && r.kind === "fine" ? "कुल जुर्माना: " : "कुल फीस: ") + inr(kul));
   lines.push("जमा रकम: " + inr(paid));
   if (paidBefore > 0) lines.push("पहले जमा: " + inr(paidBefore));
   if (kul > 0) {
     const baki = Math.max(kul - paidBefore - paid, 0);
-    lines.push("बाकी Due: " + (baki > 0 ? inr(baki)
-      : (kind === "library" && r.kind === "fine" ? "जुर्माना पूरा जमा है" : "Fees पूरी जमा है")));
+    lines.push("बाकी: " + (baki > 0 ? inr(baki)
+      : (kind === "library" && r.kind === "fine" ? "जुर्माना पूरा जमा है" : "फीस पूरी जमा है")));
   }
-  lines.push("तारीख़: " + r.paid_on, "तरीका: " + r.method,
-    "Receipt नंबर: " + (r.receipt_no || ""), "धन्यवाद!");
+  lines.push("तारीख़: " + r.paid_on, "तरीका: " + docMethod(r.method),
+    "रसीद क्रमांक: " + (r.receipt_no || ""), "धन्यवाद!");
   return lines.join("\n");
 }
 function showReceipt(kind, r, person) {
   const txt = receiptText(kind, r, person);
   const sendMobile = person?.mobile || person?.father_mobile || person?.mother_mobile || "";
   window._lastReceiptText = txt;
-  openDoc(kind === "library" ? (r.kind === "fine" ? "पुस्तकालय जुर्माना रसीद" : "Library Fees Receipt") : "Fees Receipt",
+  openDoc(kind === "library" ? (r.kind === "fine" ? "पुस्तकालय जुर्माना रसीद" : "पुस्तकालय फीस रसीद") : "फीस रसीद",
     `<div class="receipt">${docHeadHtml()}
-    <div class="muted">${kind === "library" ? (r.kind === "fine" ? "पुस्तकालय जुर्माना रसीद" : "Library Fees Receipt") : "Fees Receipt"}</div>
+    <div class="muted">${kind === "library" ? (r.kind === "fine" ? "पुस्तकालय जुर्माना रसीद" : "पुस्तकालय फीस रसीद") : "फीस रसीद"}</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : `<div class="rrow"><span>${esc(l)}</span></div>`;
     }).join("")}
     <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">Receipt print कीजिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">Receipt share कीजिए</button>
+      <button class="btn small" onclick="printReceipt()">रसीद छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">रसीद साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(sendMobile, txt)}
     </div>${docImageNote()}${docSendNotice(sendMobile)}</div>`);
@@ -7574,7 +7603,7 @@ function meritText(t) {
   const absent = rows.filter(r => r.absent);
   const line = r => r.rank + ". " + r.name + " — " + r.total + "/" + max +
     " (" + r.pct + "%)";
-  const lines = ["तथागत PSC Academy, Ramanujganj", "मेधा सूची", "",
+  const lines = [DOC_HEAD, "मेधा सूची", "",
     "टेस्ट: " + t.title,
     "बैच: " + batchName(t.batch_id),
     "तारीख़: " + t.test_date,
@@ -7648,20 +7677,20 @@ if ($("resultMeritBtn")) $("resultMeritBtn").onclick = () => {
 
 function resultCardText(t, r) {
   const max = testMaxTotal(t);
-  const lines = ["तथागत PSC Academy, Ramanujganj", "Result Card",
-    "Student का नाम: " + r.name,
-    "Batch: " + batchName(t.batch_id),
-    "Test: " + t.title,
+  const lines = [DOC_HEAD, "परिणाम पत्र",
+    "विद्यार्थी का नाम: " + r.name,
+    "बैच: " + batchName(t.batch_id),
+    "टेस्ट: " + t.title,
     "तारीख़: " + t.test_date];
-  if (r.absent) lines.push("स्थिति: Absent (ग़ैरहाज़िर था)");
+  if (r.absent) lines.push("स्थिति: अनुपस्थित");
   else {
     testSubjectsOf(t).forEach(x =>
       lines.push(x.name + ": " + (r.m.marks?.[x.name] ?? "—") + " / " + x.max));
-    lines.push("कुल नंबर: " + r.total + " / " + max,
+    lines.push("कुल अंक: " + r.total + " / " + max,
       "प्रतिशत: " + r.pct + "%");
     // Portal me RLS se sirf apne marks aate hain — rank ka andaza galat
     // hoga, isliye student/parent ko rank nahi dikhate.
-    if (!isPortalStudent()) lines.push("Rank: " + r.rank);
+    if (!isPortalStudent()) lines.push("स्थान: " + r.rank);
   }
   lines.push("", "धन्यवाद!", "संपर्क: 89594 83233");
   return lines.join("\n");
@@ -7674,16 +7703,16 @@ window.showResultCard = (testId, studentId) => {
   const txt = resultCardText(t, r);
   window._lastReceiptText = txt;
   const parentMobile = s?.mobile || s?.father_mobile || s?.mother_mobile || "";
-  openDoc("Result Card", `<div class="receipt">${docHeadHtml()}
-    <div class="muted">Result Card</div>
+  openDoc("परिणाम पत्र", `<div class="receipt">${docHeadHtml()}
+    <div class="muted">परिणाम पत्र</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : `<div class="rrow"><span>${esc(l)}</span></div>`;
     }).join("")}
     <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">Result print कीजिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">Result share कीजिए</button>
+      <button class="btn small" onclick="printReceipt()">परिणाम छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">परिणाम साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(parentMobile, txt)}
     </div>${docImageNote()}${docSendNotice(parentMobile)}</div>`);
@@ -7821,7 +7850,7 @@ function computeFeeReport(fees, libFees) {
     libExpected, libCollected, libBaki,
     byBatch: Object.values(byBatch).filter(r => r.expected || r.collected || r.baki)
       .sort((a, b) => b.expected - a.expected),
-    chart, chartTitle: type === "year" ? "महीना-wise जमा" : "Batch-wise जमा" };
+    chart, chartTitle: type === "year" ? "महीने के अनुसार जमा" : "बैच के अनुसार जमा" };
 }
 async function renderFeeReport() {
   const box = $("feeReportBody"); if (!box || !me) return;
@@ -7879,27 +7908,27 @@ if ($("feeRepDoc")) $("feeRepDoc").onclick = async () => {
   const r = computeFeeReport(feeReportCache.fees, feeReportCache.libFees);
   const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
   const pct = r.expected ? Math.min(Math.round(r.collected / r.expected * 100), 100) : 0;
-  const lines = ["तथागत PSC Academy, Ramanujganj", "Fees Report",
-    "समय: " + r.label + (r.batchFilter ? " · " + batchName(r.batchFilter) : " · सब batch"),
+  const lines = [DOC_HEAD, "फीस रिपोर्ट",
+    "समय: " + r.label + (r.batchFilter ? " · " + batchName(r.batchFilter) : " · सब बैच"),
     "कुल आना चाहिए था: " + inr(r.expected),
     "जमा हुई: " + inr(r.collected) + " (" + pct + "%)",
     "बाकी रकम: " + inr(r.baki),
-    "छूट (discount): " + inr(r.discount),
-    "Late fee (जमा entry में): " + inr(r.lateFee),
-    "Fee Heads जमा: " + inr(r.headsTotal)];
-  if (r.advDiscount) lines.push("Advance / साल भर की छूट: " + inr(r.advDiscount));
-  lines.push("", "Batch-wise हिसाब");
+    "छूट: " + inr(r.discount),
+    "विलंब शुल्क (जमा प्रविष्टियों में): " + inr(r.lateFee),
+    "मदों की जमा: " + inr(r.headsTotal)];
+  if (r.advDiscount) lines.push("अग्रिम / साल भर की छूट: " + inr(r.advDiscount));
+  lines.push("", "बैच के अनुसार हिसाब");
   r.byBatch.forEach(x => lines.push(batchName(x.bid) + ": आना चाहिए था " +
     inr(x.expected) + ", जमा " + inr(x.collected) + ", बाकी " + inr(x.baki)));
-  lines.push("", "Library fees — कुल आना चाहिए था: " + inr(r.libExpected),
-    "Library fees जमा: " + inr(r.libCollected),
-    "Library fees बाकी: " + inr(r.libBaki),
+  lines.push("", "पुस्तकालय फीस — कुल आना चाहिए था: " + inr(r.libExpected),
+    "पुस्तकालय फीस जमा: " + inr(r.libCollected),
+    "पुस्तकालय फीस बाकी: " + inr(r.libBaki),
     "", "धन्यवाद!", "संपर्क: 89594 83233");
   const txt = lines.join("\n");
   window._lastReceiptText = txt;
   const chartMax = Math.max(...r.chart.map(c => c.value), 1);
-  openDoc("Fees Report", `<div class="receipt">${docHeadHtml()}
-    <div class="muted">Fees Report</div>
+  openDoc("फीस रिपोर्ट", `<div class="receipt">${docHeadHtml()}
+    <div class="muted">फीस रिपोर्ट</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
@@ -7911,8 +7940,8 @@ if ($("feeRepDoc")) $("feeRepDoc").onclick = async () => {
       <div class="bar" style="height:${Math.max(Math.round(c.value / chartMax * 78), 3)}%"></div>
       <div class="lab">${esc(c.label)}</div></div>`).join("")}</div>
     <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">Report print कीजिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">Report share कीजिए</button>
+      <button class="btn small" onclick="printReceipt()">रिपोर्ट छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">रिपोर्ट साझा कीजिए</button>
       ${docImageButtons()}
     </div>${docImageNote()}</div>`);
   window._lastDocChart = r.chart;
@@ -7974,15 +8003,15 @@ window.reportCsv = async kind => {
 window.reportDoc = async kind => {
   if (!repData[kind]) await renderReport(kind);
   const d = repData[kind]; if (!d) return;
-  const txt = ["तथागत PSC Academy, Ramanujganj", d.title, ...d.lines,
+  const txt = [DOC_HEAD, d.title, ...d.lines,
     "", "धन्यवाद!", "संपर्क: 89594 83233"].join("\n");
   window._lastReceiptText = txt;
   openDoc(d.title, `<div class="receipt">${docHeadHtml()}
     <div class="muted">${esc(d.title)}</div>
     <pre style="font-family:inherit;font-size:13.5px;white-space:pre-wrap;margin:10px 0">${esc(d.lines.join("\n"))}</pre>
     <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">Report print कीजिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">Report share कीजिए</button>
+      <button class="btn small" onclick="printReceipt()">रिपोर्ट छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">रिपोर्ट साझा कीजिए</button>
       ${docImageButtons()}
     </div>${docImageNote()}</div>`);
 };
@@ -8045,7 +8074,7 @@ async function repReportCard(box) {
   let html = "";
   const cardIds = new Set([...Object.keys(attBy), ...Object.keys(feeBy)]);
   repBatchGroups(batchId, "all", month, cardIds).forEach(g => {
-    lines.push("", "== " + g.name + " (" + g.students.length + " student) ==");
+    lines.push("", "== " + g.name + " (" + g.students.length + " विद्यार्थी) ==");
     html += `<h3 style="margin:14px 0 6px">${esc(g.name)} <span class="muted">(${g.students.length} student)</span></h3>`;
     g.students.forEach(s => {
       const a = attBy[s.id] || { p: 0, a: 0, l: 0 };
@@ -8062,13 +8091,13 @@ async function repReportCard(box) {
             m.total + "/" + max + " (" + Math.round(m.percentage) + "%)")
           : t.title + ": अंक नहीं भरे";
       });
-      lines.push(s.name + (s.admission_no ? " (ID " + s.admission_no + ")" : "") +
+      lines.push(s.name + (s.admission_no ? " (प्रवेश क्रमांक " + s.admission_no + ")" : "") +
         (s.active ? "" : " (Inactive)"));
-      testTxt.forEach(t => lines.push("  Test — " + t));
-      if (!myTests.length) lines.push("  Test — इस महीने कोई test नहीं");
-      lines.push("  Attendance — उपस्थित " + a.p + ", अनुपस्थित " + a.a +
+      testTxt.forEach(t => lines.push("  टेस्ट — " + t));
+      if (!myTests.length) lines.push("  टेस्ट — इस महीने कोई टेस्ट नहीं");
+      lines.push("  उपस्थिति — उपस्थित " + a.p + ", अनुपस्थित " + a.a +
         ", छुट्टी " + a.l + (attPct === null ? "" : " (" + attPct + "%)"));
-      lines.push("  Fees — तय " + repInr(f.due) + ", जमा " + repInr(f.paid) +
+      lines.push("  फीस — तय " + repInr(f.due) + ", जमा " + repInr(f.paid) +
         ", बाकी " + repInr(baki));
       html += `<div class="item"><div class="name">${esc(s.name)}${
         s.admission_no ? ' <span class="muted">ID ' + esc(s.admission_no) + "</span>" : ""}${
@@ -8089,17 +8118,17 @@ async function repReportCard(box) {
     });
   });
   box.innerHTML = html || '<p class="muted">इस चुनाव में कोई student नहीं है।</p>';
-  repSet("card", "Student Report Card — " + repMonthLabel(month), lines, csv);
+  repSet("card", "विद्यार्थी रिपोर्ट पत्र — " + repMonthLabel(month), lines, csv);
 }
 function repStudentInfo(box) {
   const batchId = $("repStuBatch").value, status = $("repStuStatus").value;
-  const lines = [(batchId ? batchName(batchId) : "सब batch") +
+  const lines = [(batchId ? batchName(batchId) : "सब बैच") +
     (status === "all" ? " · Active + Inactive" : " · सिर्फ़ Active")];
   const csv = [["Batch", "Student", "Admission No.", "Class", "जन्म-तिथि",
     "लिंग", "Admission तारीख़", "Mobile", "पता", "स्थिति"]];
   let html = "";
   repBatchGroups(batchId, status).forEach(g => {
-    lines.push("", "== " + g.name + " (" + g.students.length + " student) ==");
+    lines.push("", "== " + g.name + " (" + g.students.length + " विद्यार्थी) ==");
     html += `<h3 style="margin:14px 0 6px">${esc(g.name)} <span class="muted">(${g.students.length} student)</span></h3>`;
     g.students.forEach(s => {
       const sub = [s.admission_no ? "ID " + s.admission_no : "",
@@ -8117,17 +8146,17 @@ function repStudentInfo(box) {
     });
   });
   box.innerHTML = html || '<p class="muted">इस चुनाव में कोई student नहीं है।</p>';
-  repSet("stuinfo", "Student जानकारी Report", lines, csv);
+  repSet("stuinfo", "विद्यार्थी जानकारी रिपोर्ट", lines, csv);
 }
 function repParentInfo(box) {
   const batchId = $("repParentBatch").value, status = $("repParentStatus").value;
-  const lines = [(batchId ? batchName(batchId) : "सब batch") +
+  const lines = [(batchId ? batchName(batchId) : "सब बैच") +
     (status === "all" ? " · Active + Inactive" : " · सिर्फ़ Active")];
   const csv = [["Batch", "Student", "पिता का नाम", "पिता का mobile",
     "पिता का काम", "माता का नाम", "माता का mobile", "माता का काम"]];
   let html = "";
   repBatchGroups(batchId, status).forEach(g => {
-    lines.push("", "== " + g.name + " (" + g.students.length + " student) ==");
+    lines.push("", "== " + g.name + " (" + g.students.length + " विद्यार्थी) ==");
     html += `<h3 style="margin:14px 0 6px">${esc(g.name)} <span class="muted">(${g.students.length} student)</span></h3>`;
     g.students.forEach(s => {
       const father = [s.father_name || s.parent_name || "",
@@ -8144,7 +8173,7 @@ function repParentInfo(box) {
     });
   });
   box.innerHTML = html || '<p class="muted">इस चुनाव में कोई student नहीं है।</p>';
-  repSet("parent", "Parents जानकारी Report", lines, csv);
+  repSet("parent", "अभिभावक जानकारी रिपोर्ट", lines, csv);
 }
 async function repStudentAttendance(box) {
   const month = $("repStuAttMonth").value || thisMonth();
@@ -8165,7 +8194,7 @@ async function repStudentAttendance(box) {
   const csv = [["Batch", ...head]];
   let html = "";
   repBatchGroups(batchId, "all").forEach(g => {
-    lines.push("", "== " + g.name + " (" + g.students.length + " student) ==");
+    lines.push("", "== " + g.name + " (" + g.students.length + " विद्यार्थी) ==");
     html += `<h3 style="margin:14px 0 6px">${esc(g.name)} <span class="muted">(${g.students.length} student)</span></h3>`;
     const rows = g.students.map(s => {
       const marks = byStu[s.id] || {};
@@ -8186,7 +8215,7 @@ async function repStudentAttendance(box) {
     html += repGridHtml(head, rows);
   });
   box.innerHTML = html || '<p class="muted">इस चुनाव में कोई student नहीं है।</p>';
-  repSet("stuatt", "Student मासिक Attendance Report — " + repMonthLabel(month), lines, csv);
+  repSet("stuatt", "विद्यार्थी मासिक उपस्थिति रिपोर्ट — " + repMonthLabel(month), lines, csv);
 }
 async function repStaffAttendance(box) {
   const month = $("repStaffAttMonth").value || thisMonth();
@@ -8236,7 +8265,7 @@ async function repStaffAttendance(box) {
   section("Teaching Staff", teachers, ta.data, "teacher_id");
   section("Non-Teaching Staff", staff, sa.data, "staff_id");
   box.innerHTML = html;
-  repSet("staffatt", "Staff मासिक Attendance Report — " + repMonthLabel(month), lines, csv);
+  repSet("staffatt", "कर्मचारी मासिक उपस्थिति रिपोर्ट — " + repMonthLabel(month), lines, csv);
 }
 async function repFeeCollection(box) {
   const from = $("repFeeFrom").value || (thisMonth() + "-01");
@@ -8298,19 +8327,19 @@ async function repFeeCollection(box) {
   const methodTxt = Object.entries(byMethod)
     .map(([m, v]) => m.toUpperCase() + " " + repInr(v)).join(" · ");
   if (isSuperAdmin()) {
-    lines.push("", "Fees कुल जमा: " + repInr(grand) +
+    lines.push("", "फीस कुल जमा: " + repInr(grand) +
       (methodTxt ? " (" + methodTxt + ")" : ""));
     html += `<div class="item"><div class="name">Fees कुल जमा — ${repInr(grand)}</div>
       ${methodTxt ? `<div class="sub">${esc(methodTxt)}</div>` : ""}</div>`;
   } else {
-    lines.push("", "कुल जमा सिर्फ़ Admin को दिखता है।");
+    lines.push("", "कुल जमा सिर्फ़ एडमिन को दिखता है।");
     html += '<p class="muted">कुल जमा सिर्फ़ Admin को दिखता है।</p>';
   }
   // Library fees alag section, wahi date-wise tareeka
   if (!lib.error && (lib.data || []).length && !batchId) {
     const memById = {}; libMembers.forEach(m => memById[m.id] = m);
     let libGrand = 0; curDate = null; dayTotal = 0;
-    lines.push("", "== Library fees ==");
+    lines.push("", "== पुस्तकालय फीस ==");
     html += `<h3 style="margin:14px 0 6px">Library fees</h3>`;
     lib.data.slice().sort((a, b) =>
       String(a.paid_on).localeCompare(String(b.paid_on))).forEach(r => {
@@ -8337,14 +8366,14 @@ async function repFeeCollection(box) {
     if (isSuperAdmin()) {
       lines.push("  दिन का कुल: " + repInr(dayTotal));
       html += `<div class="item"><div class="name">दिन का कुल — ${repInr(dayTotal)}</div></div>`;
-      lines.push("", "Library fees कुल जमा: " + repInr(libGrand));
+      lines.push("", "पुस्तकालय फीस कुल जमा: " + repInr(libGrand));
       html += `<div class="item"><div class="name">Library fees कुल जमा — ${repInr(libGrand)}</div></div>`;
       lines.push("दोनों मिलाकर कुल: " + repInr(grand + libGrand));
       html += `<div class="item"><div class="name">दोनों मिलाकर कुल — ${repInr(grand + libGrand)}</div></div>`;
     }
   }
   box.innerHTML = html;
-  repSet("feecol", "Fee Collection Report", lines, csv);
+  repSet("feecol", "फीस संग्रह रिपोर्ट", lines, csv);
 }
 
 // ---------- Batch Timetable ----------
@@ -9035,14 +9064,14 @@ $("salarySheetMonth").onchange = renderSalarySheet;
 $("salarySheetPrint").onclick = () => {
   const month = $("salarySheetMonth").value || thisMonth();
   const rows = staffMonthRows(month);
-  const lines = ["तथागत PSC Academy, Ramanujganj", "Salary Sheet — " + month, ""];
+  const lines = [DOC_HEAD, "वेतन सूची — " + month, ""];
   rows.forEach(r => lines.push(
-    `${r.x.name} (${r.label}): salary ₹${r.salary} + bonus ₹${r.bonus} - कटौती ₹${r.deduction + r.absentDed} - advance कटौती ₹${r.recovery} - दी ₹${r.salaryPaid} = बाकी ₹${r.balance}` +
-    (r.advBalance ? ` · advance बाकी ₹${r.advBalance}` : "")));
-  lines.push("", "कुल salary ₹" + rows.reduce((a,r)=>a+r.salary,0) +
+    `${r.x.name} (${r.kind === "teacher" ? "शिक्षण कर्मचारी" : "गैर-शिक्षण कर्मचारी"}): वेतन ₹${r.salary} + बोनस ₹${r.bonus} - कटौती ₹${r.deduction + r.absentDed} - अग्रिम कटौती ₹${r.recovery} - दी ₹${r.salaryPaid} = बाकी ₹${r.balance}` +
+    (r.advBalance ? ` · अग्रिम बाकी ₹${r.advBalance}` : "")));
+  lines.push("", "कुल वेतन ₹" + rows.reduce((a,r)=>a+r.salary,0) +
     " · कुल दी ₹" + rows.reduce((a,r)=>a+r.salaryPaid+r.advanceGiven,0) +
     " · कुल बाकी ₹" + rows.reduce((a,r)=>a+r.balance,0) +
-    " · कुल advance बाकी ₹" + rows.reduce((a,r)=>a+r.advBalance,0));
+    " · कुल अग्रिम बाकी ₹" + rows.reduce((a,r)=>a+r.advBalance,0));
   $("printArea").innerHTML = `<pre style="font-family:inherit;font-size:14px;white-space:pre-wrap;padding:24px">${esc(lines.join("\n"))}</pre>`;
   window.print();
 };
@@ -9052,27 +9081,28 @@ function salarySlipText(p) {
   const baseSalary = e.kind === "teacher"
     ? Number(teacherPrivate[x?.id]?.monthly_salary || 0) : staffSalary(x?.id);
   let salaryDueLine = "";
-  const lines = ["तथागत PSC Academy, Ramanujganj", "Salary Slip",
+  const lines = [DOC_HEAD, "वेतन पर्ची",
     "नाम: " + (x?.name || "—"),
-    "प्रकार: " + e.label,
+    "प्रकार: " + (e.kind === "teacher" ? "शिक्षण कर्मचारी"
+      : "गैर-शिक्षण कर्मचारी" + (x?.post ? " · " + x.post : "")),
     "महीना: " + p.month,
-    "भुगतान: " + (p.type === "advance" ? "Advance / Loan" : "Salary")];
+    "भुगतान: " + (p.type === "advance" ? "अग्रिम / ऋण" : "वेतन")];
   if (p.type === "salary") {
-    if (baseSalary) lines.push("महीने की salary (Base): ₹" + baseSalary.toLocaleString("en-IN"));
+    if (baseSalary) lines.push("मासिक वेतन (मूल): ₹" + baseSalary.toLocaleString("en-IN"));
     lines.push("इस बार की रकम: ₹" + payBase(p).toLocaleString("en-IN"));
     (Array.isArray(p.heads) ? p.heads : []).forEach(h =>
-      lines.push((h.type === "allowance" ? "Allowance — " : "Deduction — ") + h.name +
+      lines.push((h.type === "allowance" ? "भत्ता — " : "कटौती — ") + h.name +
         ": ₹" + Number(h.amount).toLocaleString("en-IN")));
     if (Number(p.bonus) && !(p.heads || []).length)
-      lines.push("Bonus: ₹" + Number(p.bonus).toLocaleString("en-IN"));
+      lines.push("बोनस: ₹" + Number(p.bonus).toLocaleString("en-IN"));
     if (Number(p.deduction) && !(p.heads || []).length)
       lines.push("कटौती: ₹" + Number(p.deduction).toLocaleString("en-IN"));
     if (Number(p.absent_deduction))
       lines.push("ग़ैरहाज़िरी की कटौती: ₹" + Number(p.absent_deduction).toLocaleString("en-IN"));
     if (Number(p.advance_recovery))
-      lines.push("Advance कटौती: ₹" + Number(p.advance_recovery).toLocaleString("en-IN"));
+      lines.push("अग्रिम कटौती: ₹" + Number(p.advance_recovery).toLocaleString("en-IN"));
     const bal = x ? advanceBalance(e.kind, x.id) : 0;
-    if (bal) lines.push("Advance बाकी: ₹" + bal.toLocaleString("en-IN"));
+    if (bal) lines.push("अग्रिम बाकी: ₹" + bal.toLocaleString("en-IN"));
     // Is mahine ka kul dena, pehle di aur baki Due — saaf alag line me
     if (baseSalary > 0 && x) {
       const upTo = (staffPayments.some(v => v.id === p.id) ? staffPayments : [...staffPayments, p]).filter(v => v.type === "salary" && v.month === p.month
@@ -9086,21 +9116,21 @@ function salarySlipText(p) {
       lines.push("कुल देना है: ₹" + Math.max(kul, 0).toLocaleString("en-IN"));
       if (paidBefore > 0) lines.push("पहले दी: ₹" + paidBefore.toLocaleString("en-IN"));
       const baki = Math.max(kul - paidUpTo, 0);
-      salaryDueLine = "बाकी Due: " + (baki > 0
-        ? "₹" + baki.toLocaleString("en-IN") : "Salary पूरी हो गई है");
+      salaryDueLine = "बाकी: " + (baki > 0
+        ? "₹" + baki.toLocaleString("en-IN") : "वेतन पूरा हो गया है");
     }
   } else {
     const led = employeeAdvances.find(a => a.id === p.advance_ledger_id);
     if (led && Number(led.monthly_recovery))
       lines.push("हर महीने कटेगा: ₹" + Number(led.monthly_recovery).toLocaleString("en-IN"));
     const bal = x ? advanceBalance(e.kind, x.id) : 0;
-    if (bal) lines.push("कुल advance बाकी: ₹" + bal.toLocaleString("en-IN"));
+    if (bal) lines.push("कुल अग्रिम बाकी: ₹" + bal.toLocaleString("en-IN"));
   }
-  lines.push("दी गई रकम (Net): ₹" + Number(p.amount).toLocaleString("en-IN"));
+  lines.push("दी गई रकम (शुद्ध): ₹" + Number(p.amount).toLocaleString("en-IN"));
   if (salaryDueLine) lines.push(salaryDueLine);
-  lines.push("तारीख़: " + p.paid_on, "तरीका: " + p.method,
-    "Receipt नंबर: " + (p.receipt_no || ""));
-  if (p.note) lines.push("Note: " + p.note);
+  lines.push("तारीख़: " + p.paid_on, "तरीका: " + docMethod(p.method),
+    "रसीद क्रमांक: " + (p.receipt_no || ""));
+  if (p.note) lines.push("टिप्पणी: " + p.note);
   return lines.join("\n");
 }
 window.showSalarySlip = id => {
@@ -9108,16 +9138,16 @@ window.showSalarySlip = id => {
   const txt = salarySlipText(p);
   window._lastReceiptText = txt;
   const sendMobile = empOfPayment(p).x?.mobile || "";
-  openDoc("Salary Slip", `<div class="receipt">${docHeadHtml()}
-    <div class="muted">Salary Slip</div>
+  openDoc("वेतन पर्ची", `<div class="receipt">${docHeadHtml()}
+    <div class="muted">वेतन पर्ची</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : `<div class="rrow"><span>${esc(l)}</span></div>`;
     }).join("")}
     <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">Slip print कीजिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">Slip share कीजिए</button>
+      <button class="btn small" onclick="printReceipt()">पर्ची छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">पर्ची साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(sendMobile, txt)}
     </div>${docImageNote()}${docSendNotice(sendMobile)}</div>`);
@@ -9140,38 +9170,37 @@ window.showJoiningLetter = async (kind, id, showSalary) => {
   const salary = kind === "teacher"
     ? Number(teacherPrivate[id]?.monthly_salary || 0) : staffSalary(id);
   const withSalary = showSalary !== false && isSuperAdmin() && salary > 0;
-  const terms = (joiningTermsText || DEFAULT_JOINING_TERMS)
-    .split("\n").map(t => t.trim()).filter(Boolean);
-  const post = kind === "teacher" ? "Teacher (Teaching Staff)"
-    : (x.post || "Non-Teaching Staff");
-  const lines = ["तथागत PSC Academy, Ramanujganj",
-    "Joining / Appointment Letter",
+  const terms = termsLines(joiningTermsText, DEFAULT_JOINING_TERMS, OLD_JOINING_TERMS);
+  const post = kind === "teacher" ? "शिक्षक (शिक्षण कर्मचारी)"
+    : (x.post || "गैर-शिक्षण कर्मचारी");
+  const lines = [DOC_HEAD,
+    "नियुक्ति पत्र",
     "तारीख़: " + today(),
     "",
     "नाम: " + x.name,
-    "पद: " + post + " · " + employmentLabel(x.employment_type)];
-  if (batchLine) lines.push("Batch: " + batchLine);
+    "पद: " + post + " · " + (x.employment_type === "part_time" ? "अंशकालिक" : "पूर्णकालिक")];
+  if (batchLine) lines.push("बैच: " + batchLine);
   if (x.joining_date) lines.push("जुड़ने की तारीख़: " + x.joining_date);
-  if (withSalary) lines.push("महीने की salary: ₹" + salary.toLocaleString("en-IN"));
-  lines.push("", "Terms & Conditions:");
+  if (withSalary) lines.push("मासिक वेतन: ₹" + salary.toLocaleString("en-IN"));
+  lines.push("", "नियम और शर्तें:");
   terms.forEach((t, i) => lines.push((i + 1) + ". " + t));
-  lines.push("", "ऊपर के terms मानकर आप तथागत PSC Academy से जुड़ रहे हैं।",
+  lines.push("", "ऊपर की शर्तें मानकर आप तथागत पीएससी अकादमी से जुड़ रहे हैं।",
     "", "हस्ताक्षर: _______________",
-    "तथागत PSC Academy, Ramanujganj");
+    "तथागत पीएससी अकादमी, रामानुजगंज");
   const txt = lines.join("\n");
   window._lastReceiptText = txt;
-  openDoc("Joining Letter", `<div class="receipt">${docHeadHtml()}
-    <div class="muted">Joining / Appointment Letter</div>
+  openDoc("नियुक्ति पत्र", `<div class="receipt">${docHeadHtml()}
+    <div class="muted">नियुक्ति पत्र</div>
     <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px;text-align:left">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
     <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">Letter print कीजिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">Letter share कीजिए</button>
+      <button class="btn small" onclick="printReceipt()">पत्र छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">पत्र साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(x.mobile, txt)}
       ${isSuperAdmin() && salary > 0
-        ? `<button class="btn small ghost" onclick="showJoiningLetter('${kind}','${id}',${withSalary ? "false" : "true"})">${withSalary ? "Salary छिपाइए" : "Salary दिखाइए"}</button>` : ""}
+        ? `<button class="btn small ghost" onclick="showJoiningLetter('${kind}','${id}',${withSalary ? "false" : "true"})">${withSalary ? "वेतन छिपाइए" : "वेतन दिखाइए"}</button>` : ""}
       ${isSuperAdmin()
-        ? `<button class="btn small ghost" onclick="goEditTerms()">Terms बदलिए</button>` : ""}
+        ? `<button class="btn small ghost" onclick="goEditTerms()">शर्तें बदलिए</button>` : ""}
     </div>${docImageNote()}${docSendNotice(x.mobile)}</div>`);
 };
 window.goEditTerms = () => {
@@ -12015,41 +12044,41 @@ $("familyFeeSave").onclick = async () => {
 // Combined receipt: family kul + har student ka apna hissa/baki saaf.
 function combinedReceiptText(rows, opts) {
   const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN");
-  const lines = ["तथागत PSC Academy, Ramanujganj", "Family Fees Receipt",
-    "Family का नाम: " + (opts.familyName || "Family"),
+  const lines = [DOC_HEAD, "परिवार फीस रसीद",
+    "परिवार का नाम: " + (opts.familyName || "परिवार"),
     "महीना: " + opts.month, ""];
   rows.forEach(r => {
     const baki = Math.max(r.due - (r.paidBefore || 0) - r.paid, 0);
     lines.push(r.student.name + " (" + batchName(r.student.batch_id) + ")",
-      "कुल fees: " + inr(r.due),
+      "कुल फीस: " + inr(r.due),
       "जमा रकम: " + inr(r.paid) + " — अपना हिस्सा");
     if (r.paidBefore) lines.push("पहले जमा: " + inr(r.paidBefore));
-    lines.push("बाकी Due: " + (baki > 0 ? inr(baki) : "Fees पूरी जमा है"));
-    if (r.receiptNo) lines.push("Receipt नंबर: " + r.receiptNo);
+    lines.push("बाकी: " + (baki > 0 ? inr(baki) : "फीस पूरी जमा है"));
+    if (r.receiptNo) lines.push("रसीद क्रमांक: " + r.receiptNo);
     lines.push("");
   });
   const totalPaid = rows.reduce((a, r) => a + r.paid, 0);
   const totalBaki = rows.reduce((a, r) =>
     a + Math.max(r.due - (r.paidBefore || 0) - r.paid, 0), 0);
   lines.push("कुल जमा: " + inr(totalPaid),
-    "कुल बाकी Due: " + (totalBaki > 0 ? inr(totalBaki) : "Fees पूरी जमा है"),
-    "तारीख़: " + opts.paidOn, "तरीका: " + opts.method, "धन्यवाद!");
+    "कुल बाकी: " + (totalBaki > 0 ? inr(totalBaki) : "फीस पूरी जमा है"),
+    "तारीख़: " + opts.paidOn, "तरीका: " + docMethod(opts.method), "धन्यवाद!");
   return lines.join("\n");
 }
 function showCombinedReceipt(rows, opts) {
   const txt = combinedReceiptText(rows, opts);
   window._lastReceiptText = txt;
-  openDoc("Family Fees Receipt",
+  openDoc("परिवार फीस रसीद",
     `<div class="receipt">${docHeadHtml()}
-    <div class="muted">Family Fees Receipt</div>
+    <div class="muted">परिवार फीस रसीद</div>
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : l ? `<div class="rrow"><span><b>${esc(l)}</b></span></div>` : "";
     }).join("")}
     <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">Receipt print कीजिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">Receipt share कीजिए</button>
+      <button class="btn small" onclick="printReceipt()">रसीद छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">रसीद साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(opts.mobile || "", txt)}
     </div>${docImageNote()}${docSendNotice(opts.mobile || "")}</div>`);
@@ -13786,13 +13815,13 @@ const examDayLabel = d => {
 const examTimeLabel = r => r.start_time
   ? r.start_time + (r.end_time ? "–" + r.end_time : "") : "";
 function examSheetText(sh) {
-  return ["तथागत PSC Academy, Ramanujganj", "परीक्षा तिथि-पत्रक", "",
+  return [DOC_HEAD, "परीक्षा तिथि-पत्रक", "",
     sh.title, "बैच: " + batchName(sh.batch_id), "",
     ...sh.rows.map(r => `${r.subject} — ${examDayLabel(r.date)}` +
       (examTimeLabel(r) ? " · " + examTimeLabel(r) : "")),
     ...(sh.note ? ["", "विशेष सूचना: " + sh.note] : []),
     "", "कृपया समय पर पहुँचिए।", "धन्यवाद!",
-    "तथागत PSC Academy · संपर्क: 89594 83233"].join("\n");
+    "तथागत पीएससी अकादमी · संपर्क: 89594 83233"].join("\n");
 }
 function renderExamSheets() {
   const box = $("examSheetList"); if (!box) return;
@@ -13947,7 +13976,7 @@ if ($("certStudentSearch")) $("certStudentSearch").oninput = () => {
     : '<p class="muted">कोई विद्यार्थी नहीं मिला।</p>';
 };
 function certificateText(s, type, reason, date) {
-  return ["तथागत PSC Academy, Ramanujganj", CERT_TYPES[type] || "प्रमाण-पत्र", "",
+  return [DOC_HEAD, CERT_TYPES[type] || "प्रमाण-पत्र", "",
     "यह प्रमाणित किया जाता है कि",
     "नाम: " + s.name,
     "बैच: " + batchName(s.batch_id),
@@ -13956,8 +13985,8 @@ function certificateText(s, type, reason, date) {
     ...(reason ? ["", reason] : []),
     "", "को " + (CERT_TYPES[type] || "प्रमाण-पत्र") + " दिया जाता है।",
     "", "तारीख़: " + repDateLabel(date),
-    "हस्ताक्षर: तथागत PSC Academy",
-    "", "धन्यवाद!", "तथागत PSC Academy · संपर्क: 89594 83233"].join("\n");
+    "हस्ताक्षर: तथागत पीएससी अकादमी",
+    "", "धन्यवाद!", "तथागत पीएससी अकादमी · संपर्क: 89594 83233"].join("\n");
 }
 window.showCertificate = () => {
   const s = students.find(x => x.id === certStudentId);
@@ -13977,7 +14006,7 @@ window.showCertificate = () => {
     ${reason ? `<p>${esc(reason)}</p>` : ""}
     <p>को ${esc(CERT_TYPES[type] || "प्रमाण-पत्र")} दिया जाता है।</p>
     <p class="muted">तारीख़: ${esc(repDateLabel(date))}</p>
-    <p style="margin-top:26px">हस्ताक्षर: तथागत PSC Academy</p></div>
+    <p style="margin-top:26px">हस्ताक्षर: तथागत पीएससी अकादमी</p></div>
     <div class="row" style="margin-top:12px">
       <button class="btn small" onclick="printReceipt()">प्रमाण-पत्र छापिए</button>
       <button class="btn small ghost" onclick="shareReceipt()">प्रमाण-पत्र साझा कीजिए</button>
@@ -14020,7 +14049,7 @@ window.renderAdmitList = () => {
     : '<p class="muted">इस बैच में सक्रिय विद्यार्थी नहीं हैं।</p>';
 };
 function admitCardText(s, src) {
-  return ["तथागत PSC Academy, Ramanujganj", "प्रवेश-पत्र", "",
+  return [DOC_HEAD, "प्रवेश-पत्र", "",
     src.title,
     "नाम: " + s.name,
     "बैच: " + batchName(src.batch_id),
@@ -14029,7 +14058,7 @@ function admitCardText(s, src) {
     ...src.rows.map(r => `${r.subject} — ${examDayLabel(r.date)}` +
       (examTimeLabel(r) ? " · " + examTimeLabel(r) : "")),
     "", "कृपया समय पर पहुँचिए। प्रवेश-पत्र साथ लाइए।",
-    "धन्यवाद!", "तथागत PSC Academy · संपर्क: 89594 83233"].join("\n");
+    "धन्यवाद!", "तथागत पीएससी अकादमी · संपर्क: 89594 83233"].join("\n");
 }
 function admitCardHtml(s, src) {
   return `<div class="receipt">${docHeadHtml()}

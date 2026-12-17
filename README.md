@@ -615,3 +615,21 @@ darj hue hogi, baaki system chalega.
 - Baki jaanch me mile kuchh aur mudde report me diye gaye hain
   (kul jama RLS se bhi band karna, badi list ki seema, aadi) —
   ve agle charan ke hain, vyavastha chalti rahegi.
+
+## Section 43 — Patra/dastavej hamesha Devanagari (17 Dec 2026)
+Tathagata ka niyam: patra aur dastavej hamesha poori Devanagari
+me, English anuvaad band. Pehle English mode me admission letter
+shabd-dar-shabd badalkar bigad jata tha ("Batches of months of
+fees", "Monthly fees (देना is)"). Ab:
+- Sab dastavej (pravesh patra, niyukti patra, pehchan-patra,
+  fees/library raseed, parivar raseed, vetan parchi/suchi,
+  parinaam patra, medha suchi, fees report, report patra,
+  pariksha tithi-patrak, praman-patra, pravesh-patra) poori
+  Devanagari me bante hain — screen, print, chhavi, WhatsApp/SMS
+  sab par wahi. Naam/batch/vishay jaise likhe hain waise rahenge.
+- Dastavej screen aur print hisse par bhasha-anuvaad nahi chalta
+  (data-no-i18n), isliye English mode me bhi patra nahi bigdega.
+- Default shartein (pravesh + niyukti) poori Devanagari; purani
+  mili-juli default sahेजी ho to nayi Devanagari default lagegi,
+  apni likhi shartein waise hi rahengi.
+- Koi migration nahi chahiye.
