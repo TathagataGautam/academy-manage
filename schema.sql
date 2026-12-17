@@ -20,6 +20,7 @@ create table public.batches (
   days text,
   fee_amount numeric(10,2) not null default 0,
   monthly_fee numeric(10,2) not null default 0,  -- mahine ki fees, pre-fill ke liye (schema_fees_prefill.sql)
+  subjects jsonb not null default '[]'::jsonb,  -- batch ke subject [{"name":"Maths","max":50}] (schema_batch_subjects.sql)
   fee_cycle text not null default 'monthly' check (fee_cycle in ('monthly','yearly')),
   start_date date,
   active boolean not null default true,
@@ -3871,3 +3872,7 @@ alter table public.sms_queue add constraint sms_queue_kind_check
      'library_reminder',
      'salary_paid','salary_partial','advance_paid',
      'birthday','absent_alert'));
+
+-- ---------- Batch Subjects (schema_batch_subjects.sql, 17 Dec 2026) ----------
+alter table public.batches
+  add column if not exists subjects jsonb not null default '[]'::jsonb;

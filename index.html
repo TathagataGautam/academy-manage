@@ -946,6 +946,11 @@ input[type="time"]{min-height:44px}
           <div><label>महीने की fees (₹)</label><input id="batchFee" inputmode="numeric" placeholder="जैसे 1500"></div>
           <div class="muted" style="align-self:end;padding-bottom:10px">यह fees हर महीने अपने आप student चुनते ही आ जाएगी।</div>
         </div>
+        <label>विषय — टिक कीजिए, टेस्ट बनाते समय अपने आप आएँगे</label>
+        <div class="day-pick" id="batchSubjPick"></div>
+        <div id="batchSubjects"></div>
+        <button class="btn small ghost" id="batchSubjAdd" type="button">+ विषय जोड़िए</button>
+        <div class="muted" style="margin-top:6px">हर विषय के पूरे नंबर भी तय कीजिए — टेस्ट में वही आएँगे, वहाँ बदल भी सकते हैं।</div>
         <div class="row"><button class="btn" id="batchSave">Save</button>
         <button class="btn ghost" id="batchCancel">रद्द</button></div>
         <div class="err" id="batchErr"></div>
@@ -968,9 +973,11 @@ input[type="time"]{min-height:44px}
           <div><label>Batch *</label><select id="testBatch"></select></div>
           <div><label>तारीख़</label><input id="testDate" type="date"></div>
         </div>
-        <label>Subject और उनके पूरे नंबर (MM) — एक या ज़्यादा</label>
+        <label>Subject टिक करके चुनिए — पूरे नंबर (MM) साथ आएँगे, बदल भी सकते हैं</label>
+        <div class="day-pick" id="testSubjPick"></div>
         <div id="testSubjects"></div>
         <button class="btn small ghost" id="testSubjAdd" type="button">+ Subject जोड़िए</button>
+        <button class="btn small ghost" id="testSubjFromBatch" type="button">सब Subject टिक कीजिए</button>
         <label>Note (चाहें तो)</label><input id="testNote" placeholder="जैसे Chapter 5 तक">
         <div class="row"><button class="btn" id="testSave">Test Save कीजिए</button>
         <button class="btn ghost" id="testCancel">रद्द</button></div>
@@ -2402,6 +2409,15 @@ const I18N = [
 ["Test का नाम *","Test name *"],
 ["Subject और उनके पूरे नंबर (MM) — एक या ज़्यादा","Subjects and their full marks (MM) — one or more"],
 ["+ Subject जोड़िए","Add subject"],["Note (चाहें तो)","Note (optional)"],
+["विषय — टिक कीजिए, टेस्ट बनाते समय अपने आप आएँगे","Subjects — tick them, they will come automatically when creating a test"],
+["+ विषय जोड़िए","Add subject"],
+["हर विषय के पूरे नंबर भी तय कीजिए — टेस्ट में वही आएँगे, वहाँ बदल भी सकते हैं।","Also set the full marks for each subject — the same will come in the test, and can be changed there."],
+["Batch के Subject लाइए","Load batch subjects"],
+["Subject टिक करके चुनिए — पूरे नंबर (MM) साथ आएँगे, बदल भी सकते हैं","Tick to choose subjects — full marks (MM) will come with them, and can be changed"],
+["सब Subject टिक कीजिए","Tick all subjects"],
+["इस batch में विषय तय नहीं हैं — Batch बदलिए में विषय टिक कीजिए।","No subjects are set for this batch — tick subjects while editing the batch."],
+["इस batch में विषय तय नहीं हैं — Batch बदलिए में विषय टिक कीजिए, या नीचे नया Subject जोड़िए।","No subjects are set for this batch — tick subjects while editing the batch, or add a new subject below."],
+["विषय का नाम और उसके पूरे नंबर (MM) लिखिए, या वह पंक्ति हटाइए।","Enter the subject name with its full marks (MM), or remove that row."],
 ["Test Save कीजिए","Save test"],["Marks भरिए","Enter marks"],
 ["हर student के subject-wise नंबर भरिए। जो नहीं आया, उसके आगे ","Enter subject-wise marks for every student. Tick "],
 [" tick कर दीजिए। कुल नंबर और प्रतिशत अपने आप बनेंगे। खाली छोड़ेंगे तो उस student का result नहीं बनेगा।"," for whoever was absent. Total and percentage are calculated automatically. Leave blank and that student gets no result."],
@@ -6330,6 +6346,43 @@ async function renderFeesLists() {
 // bana/marks bhar sakta hai — RLS bhi yahi rokta hai.
 const testNoticeHtml = () => '<div class="notice">कृपया पहले test add करें।</div>';
 const testSubjectsOf = t => Array.isArray(t?.subjects) ? t.subjects : [];
+// Batch ke subject: aam subject pehle se tick ke liye, naya batch par
+// paanch aam subject bhare aate hain — hatana/jodna dono ho sakta hai.
+const COMMON_SUBJECTS = ["Hindi","English","Maths","Science","Social Science",
+  "Sanskrit","Computer","Reasoning","General Knowledge","EVS"];
+const DEFAULT_BATCH_SUBJECTS = ["Hindi","English","Maths","Science","Social Science"]
+  .map(name => ({ name, max: 50 }));
+const batchSubjectsOf = b => Array.isArray(b?.subjects)
+  ? b.subjects.filter(x => x && x.name) : [];
+function readSubjectRows(boxId) {
+  return [...$(boxId).querySelectorAll(".subj-row")].map(r => ({
+    name: r.querySelector(".subj-name").value.trim(),
+    max: Number(r.querySelector(".subj-max").value || 0),
+  })).filter(x => x.name || x.max);
+}
+function setSubjectRows(boxId, list) {
+  $(boxId).innerHTML = (list && list.length)
+    ? list.map(x => subjRowHtml(x.name, x.max)).join("") : subjRowHtml("", 50);
+}
+function syncBatchSubjPick() {
+  const pick = $("batchSubjPick"); if (!pick) return;
+  const have = new Set(readSubjectRows("batchSubjects").map(x => x.name.toLowerCase()));
+  pick.innerHTML = COMMON_SUBJECTS.map(n =>
+    `<button type="button" class="day-btn${have.has(n.toLowerCase()) ? " on" : ""}" data-subj="${esc(n)}">${esc(n)}</button>`).join("");
+  pick.querySelectorAll(".day-btn").forEach(btn => btn.onclick = () => {
+    const name = btn.dataset.subj;
+    const rows = [...$("batchSubjects").querySelectorAll(".subj-row")];
+    const hit = rows.find(r => r.querySelector(".subj-name").value.trim().toLowerCase() === name.toLowerCase());
+    if (hit) hit.remove();
+    else $("batchSubjects").insertAdjacentHTML("beforeend", subjRowHtml(name, 50));
+    syncBatchSubjPick();
+  });
+}
+function setBatchSubjects(list) {
+  setSubjectRows("batchSubjects", list && list.length ? list : []);
+  if (!(list && list.length)) $("batchSubjects").innerHTML = "";
+  syncBatchSubjPick();
+}
 const testMaxTotal = t => testSubjectsOf(t).reduce((a, x) => a + Number(x.max || 0), 0);
 const marksOfTest = testId => testMarks.filter(m => m.test_id === testId && !m.deleted_at);
 const canManageBatch = bid => isAdmin() || (!!bid && myBatchIdSet().has(bid));
@@ -6386,9 +6439,9 @@ function renderTests() {
 if ($("testBatchFilter")) $("testBatchFilter").onchange = renderTests;
 function subjRowHtml(name, max) {
   return `<div class="subj-row">
-    <div class="sname"><label>Subject</label><input class="subj-name" value="${esc(name || "")}" placeholder="जैसे Maths"></div>
+    <div class="sname"><label>Subject</label><input class="subj-name" value="${esc(name || "")}" placeholder="जैसे Maths" oninput="syncBatchSubjPick();syncTestSubjPick()"></div>
     <div class="smax"><label>पूरे नंबर (MM)</label><input class="subj-max" inputmode="numeric" value="${max ?? ""}" placeholder="50"></div>
-    <button type="button" class="btn small ghost" onclick="this.closest('.subj-row').remove()">✕</button>
+    <button type="button" class="btn small ghost" onclick="this.closest('.subj-row').remove();syncBatchSubjPick();syncTestSubjPick()">✕</button>
   </div>`;
 }
 window.openTestForm = () => {
@@ -6397,7 +6450,8 @@ window.openTestForm = () => {
   $("testDate").value = today();
   const mine = [...myBatchIdSet()];
   if (!isAdmin() && mine.length === 1) $("testBatch").value = mine[0];
-  $("testSubjects").innerHTML = subjRowHtml("", 50);
+  $("testSubjects").innerHTML = ""; // subject tick karke chunenge, sab majboori me nahi
+  syncTestSubjPick();
   $("testFormNotice").innerHTML = (testsReady && !testsError) ? "" : testNoticeHtml();
   showTestPart("part-testForm");
   $("testTitle").focus();
@@ -6410,8 +6464,40 @@ window.editTest = id => {
   $("testErr").textContent = "";
   $("testSubjects").innerHTML = testSubjectsOf(t)
     .map(x => subjRowHtml(x.name, x.max)).join("") || subjRowHtml("", 50);
+  syncTestSubjPick();
   $("testFormNotice").innerHTML = (testsReady && !testsError) ? "" : testNoticeHtml();
   showTestPart("part-testForm");
+};
+function syncTestSubjPick() {
+  const pick = $("testSubjPick"); if (!pick) return;
+  const b = batches.find(x => x.id === $("testBatch")?.value);
+  const subs = batchSubjectsOf(b);
+  const have = new Set(readSubjectRows("testSubjects").map(x => x.name.toLowerCase()));
+  pick.innerHTML = subs.length ? subs.map(x =>
+    `<button type="button" class="day-btn${have.has(x.name.toLowerCase()) ? " on" : ""}" data-subj="${esc(x.name)}" data-max="${Number(x.max) || 50}">${esc(x.name)}</button>`).join("")
+    : '<span class="muted">इस batch में विषय तय नहीं हैं — Batch बदलिए में विषय टिक कीजिए, या नीचे नया Subject जोड़िए।</span>';
+  pick.querySelectorAll(".day-btn").forEach(btn => btn.onclick = () => {
+    const name = btn.dataset.subj;
+    const rows = [...$("testSubjects").querySelectorAll(".subj-row")];
+    const hit = rows.find(r => r.querySelector(".subj-name").value.trim().toLowerCase() === name.toLowerCase());
+    if (hit) hit.remove();
+    else $("testSubjects").insertAdjacentHTML("beforeend", subjRowHtml(name, Number(btn.dataset.max) || 50));
+    syncTestSubjPick();
+  });
+}
+if ($("testBatch")) $("testBatch").onchange = () => {
+  if (!$("testId").value) $("testSubjects").innerHTML = ""; // naya batch, naye tick
+  syncTestSubjPick();
+};
+if ($("testSubjFromBatch")) $("testSubjFromBatch").onclick = () => {
+  const b = batches.find(x => x.id === $("testBatch").value);
+  const subs = batchSubjectsOf(b);
+  if (!subs.length)
+    return toast("इस batch में विषय तय नहीं हैं — Batch बदलिए में विषय टिक कीजिए।");
+  const have = new Set(readSubjectRows("testSubjects").map(x => x.name.toLowerCase()));
+  subs.filter(x => !have.has(x.name.toLowerCase())).forEach(x =>
+    $("testSubjects").insertAdjacentHTML("beforeend", subjRowHtml(x.name, x.max)));
+  syncTestSubjPick();
 };
 if ($("testAddBtn")) $("testAddBtn").onclick = () => window.openTestForm();
 if ($("testSubjAdd")) $("testSubjAdd").onclick = () =>
@@ -8459,7 +8545,7 @@ function renderBatches() {
   $("batchList").innerHTML = batches.length ? batches.map(b => `
     <div class="item"><div>
       <div class="name">${esc(b.name)} <span class="badge ${b.active ? "" : "off"}">${b.active ? "चल रहा है" : "बंद"}</span></div>
-      <div class="sub">${esc(b.timing || "")}${b.days ? " · " + esc(b.days) : ""} · Fees ₹${batchMonthlyFee(b).toLocaleString("en-IN")}/महीना${batchMonthlyFee(b) ? "" : " (fees set नहीं है)"} · ${students.filter(s=>s.batch_id===b.id&&s.active&&!s.deleted_at).length} student</div>
+      <div class="sub">${esc(b.timing || "")}${b.days ? " · " + esc(b.days) : ""} · Fees ₹${batchMonthlyFee(b).toLocaleString("en-IN")}/महीना${batchMonthlyFee(b) ? "" : " (fees set नहीं है)"} · ${students.filter(s=>s.batch_id===b.id&&s.active&&!s.deleted_at).length} student${batchSubjectsOf(b).length ? " · विषय: " + batchSubjectsOf(b).map(x => esc(x.name)).join(", ") : ""}</div>
     </div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
       <button class="btn small ghost" onclick="editBatch('${b.id}')">बदलिए</button>
       <button class="btn small ${b.active ? "amber" : ""}" onclick="toggleBatch('${b.id}')">${b.active ? "बंद कीजिए" : "चालू कीजिए"}</button></div>` : ""}
@@ -8476,9 +8562,14 @@ $("batchAddBtn").onclick = () => {
   $("batchId").value = "";
   ["batchName", "batchFee"].forEach(i => $(i).value = "");
   setBatchWhen("", "सोम–शनि"); // naya batch: din pehle se सोम–शनि tick
+  setBatchSubjects(DEFAULT_BATCH_SUBJECTS); // aam subject pehle se bhare
   openBatchForm(null);
 };
 $("batchCancel").onclick = closeBatchForm;
+if ($("batchSubjAdd")) $("batchSubjAdd").onclick = () => {
+  $("batchSubjects").insertAdjacentHTML("beforeend", subjRowHtml("", 50));
+  syncBatchSubjPick();
+};
 window.editBatch = id => {
   const b = batches.find(x => x.id === id); if (!b) return;
   if (batchEditOpenId === id && !$("batchForm").classList.contains("hidden"))
@@ -8487,6 +8578,7 @@ window.editBatch = id => {
   $("batchId").value = b.id; $("batchName").value = b.name;
   setBatchWhen(b.timing, b.days);
   $("batchFee").value = batchMonthlyFee(b) || "";
+  setBatchSubjects(batchSubjectsOf(b));
   openBatchForm($("batchFormSlot-" + id)); // just usi batch ke neeche
 };
 $("batchSave").onclick = async () => {
@@ -8498,7 +8590,13 @@ $("batchSave").onclick = async () => {
   if (start && end && end <= start)
     return $("batchErr").textContent = "ख़त्म समय शुरू समय से बाद का रखिए।";
   const monthlyFee = Number($("batchFee").value || 0);
+  const subjects = readSubjectRows("batchSubjects");
+  if (subjects.some(x => !x.name || !(x.max > 0)))
+    return $("batchErr").textContent = "विषय का नाम और उसके पूरे नंबर (MM) लिखिए, या वह पंक्ति हटाइए।";
+  if (new Set(subjects.map(x => x.name.toLowerCase())).size !== subjects.length)
+    return $("batchErr").textContent = "एक ही subject दो बार लिखा है — नाम अलग रखिए।";
   const rec = { name, timing: batchTimingText(), days: batchDaysText(),
+    subjects,
     monthly_fee: monthlyFee,
     fee_amount: monthlyFee, fee_cycle: "monthly",
     updated_at: new Date().toISOString() };
@@ -8509,9 +8607,11 @@ $("batchSave").onclick = async () => {
     : sb.from("batches").insert(r).select().single();
   if (id) before = batches.find(b => b.id === id);
   ({ data: after, error } = await saveBatch(rec));
-  if (error && /monthly_fee/.test(error.message || "")) {
-    // migration (schema_fees_prefill.sql) na chala ho to purane column se save karo
-    const { monthly_fee, ...oldRec } = rec;
+  if (error && /monthly_fee|subjects/.test(error.message || "")) {
+    // migration na chala ho to jo column nahi hai use hata kar save karo
+    const oldRec = { ...rec };
+    if (/monthly_fee/.test(error.message)) delete oldRec.monthly_fee;
+    if (/subjects/.test(error.message)) delete oldRec.subjects;
     ({ data: after, error } = await saveBatch(oldRec));
   }
   if (error) return $("batchErr").textContent = error.message;

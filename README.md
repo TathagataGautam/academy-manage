@@ -333,3 +333,21 @@ ek tap. Sandesh shisht Devanagari, naam sahit, academy number aur
 Regards ke saath; ek din me ek student ko dobara nahi jayega.
 Lagatar 5 din wala ho to usi din wahi bada sandesh jayega, do
 sandesh nahi. Chhutti (leave) wale ko sandesh nahi jata.
+
+## Section 32 — Batch Subjects (17 Dec 2026)
+
+Batch form me subject tick karke assign hote hain — aam subject
+(Hindi, English, Maths, Science, Social Science, Sanskrit, Computer,
+Reasoning, General Knowledge, EVS) pehle se tick ke liye aate hain,
+naya batch par paanch aam subject bhare milte hain. Har subject ke
+poore number (MM) bhi wahin tay hote hain; subject hatana aur naya
+jodna dono hota hai. Batch list me subject ke naam dikhte hain.
+
+Test banate samay batch ke subject tick karke chune jate hain — sab
+majboori me nahi aate. Tick karte hi subject MM ke saath aa jata hai,
+wahan MM badalna, subject hatana aur naya subject jodna bhi hota hai.
+"Sab Subject tick kijiye" ek tap me saare le aata hai. Purana test
+badalte samay batch badalne se chune subject nahi udte.
+
+Migration: `schema_batch_subjects.sql` (batches.subjects jsonb).
+Na chala ho to batch save ho jayega, sirf subject save nahi honge.
