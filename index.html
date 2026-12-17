@@ -956,6 +956,90 @@ input[type="time"]{min-height:44px}
         <div class="err" id="batchErr"></div>
       </div>
     </div>
+
+    <div class="card" id="promoteCard">
+      <h2>🎓 नया सत्र — विद्यार्थी आगे बढ़ाइए</h2>
+      <p class="muted">पुराना बैच चुनिए, विद्यार्थी टिक कीजिए और एक साथ अगले बैच में आगे बढ़ा दीजिए। पुरानी उपस्थिति, फीस और टेस्ट का अभिलेख पुराने बैच में सुरक्षित रहेगा; नई उपस्थिति तय तारीख़ से और नई फीस तय महीने से लगेगी।</p>
+      <div class="row">
+        <div><label>पुराना बैच *</label><select id="promoFrom"></select></div>
+        <div><label>अगला बैच *</label><select id="promoTo"></select></div>
+      </div>
+      <div class="row">
+        <div><label>किस तारीख़ से अगला बैच *</label><input id="promoDate" type="date"></div>
+        <div><label>अगले बैच की फीस किस महीने से *</label><input id="promoFeeMonth" type="month"></div>
+      </div>
+      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="promoClassUp" style="width:auto" checked> कक्षा भी एक आगे बढ़ाइए (जैसे कक्षा 5 से कक्षा 6)</label>
+      <label>कारण</label><input id="promoReason" value="नया सत्र">
+      <div class="row" style="margin-top:10px">
+        <button class="btn small ghost" id="promoAll" type="button">सब टिक कीजिए</button>
+        <button class="btn small ghost" id="promoNone" type="button">सब टिक हटाइए</button>
+        <span class="muted" id="promoCount"></span>
+      </div>
+      <div id="promoList" style="margin-top:8px"></div>
+      <div id="promoPreview" class="notice hidden"></div>
+      <button class="btn" id="promoSave" style="width:100%">चुने विद्यार्थी आगे बढ़ाइए</button>
+      <div class="err" id="promoErr"></div>
+    </div>
+    <div class="card" id="bulkCard">
+      <h2>👥 एक साथ बहुत विद्यार्थी जोड़िए</h2>
+      <p class="muted">सूची चिपकाइए या फ़ाइल चुनिए। पहले झलक दिखेगी — गलती वाली पंक्ति अलग बताई जाएगी और दोहरा नाम या नंबर हो तो चेतावनी आएगी। जाँचकर ही जोड़िए।</p>
+      <div class="row">
+        <div><label>बैच न लिखा हो तो यह बैच</label><select id="bulkBatch"></select></div>
+        <div><label>प्रवेश तारीख़ न लिखी हो तो यह तारीख़</label><input id="bulkDate" type="date"></div>
+      </div>
+      <label>फ़ाइल चुनिए</label><input id="bulkFile" type="file" accept=".csv,.txt,text/csv,text/plain">
+      <label>या सूची यहाँ चिपकाइए</label>
+      <textarea id="bulkText" rows="8" style="width:100%" placeholder="नाम, मोबाइल, कक्षा, बैच&#10;राहुल कुमार, 9876543210, 5, Prayas 2027"></textarea>
+      <p class="muted">पहली पंक्ति में शीर्षक हो तो ये नाम चलेंगे: नाम, प्रवेश क्रमांक, कक्षा, बैच, मोबाइल, पिता का नाम, माता का नाम, पिता मोबाइल, माता मोबाइल, जन्म तारीख़, लिंग, वर्ग, धर्म, पता, फीस, छूट, प्रवेश तारीख़, ईमेल। अंग्रेज़ी शीर्षक भी चलेंगे। शीर्षक न हो तो क्रम यही मानेंगे: नाम, मोबाइल, कक्षा, बैच।</p>
+      <div class="row">
+        <button class="btn small" id="bulkPreviewBtn" type="button">झलक देखिए</button>
+        <button class="btn small ghost" id="bulkTemplate" type="button">नमूना सूची उतारिए</button>
+      </div>
+      <div id="bulkSummary" style="margin-top:10px"></div>
+      <div id="bulkPreview" style="margin-top:8px;overflow-x:auto"></div>
+      <button class="btn hidden" id="bulkSave" style="width:100%">चुने विद्यार्थी जोड़िए</button>
+      <div class="err" id="bulkErr"></div>
+    </div>
+    <div class="card" id="examSheetCard">
+      <h2>🗓️ परीक्षा तिथि-पत्रक</h2>
+      <p class="muted">परीक्षा का नाम और बैच चुनिए, विषय के साथ तारीख़ और समय लिखिए। फिर अभिभावकों को एक स्पर्श में संदेश भेजिए, या व्हाट्सऐप और छवि से भेजिए।</p>
+      <div id="examSheetNotice"></div>
+      <input type="hidden" id="examSheetId">
+      <div class="row">
+        <div><label>परीक्षा का नाम *</label><input id="examSheetTitle" placeholder="जैसे वार्षिक परीक्षा 2027"></div>
+        <div><label>बैच *</label><select id="examBatch"></select></div>
+      </div>
+      <label>विषय, तारीख़ और समय</label>
+      <div id="examRows"></div>
+      <button class="btn small ghost" id="examRowAdd" type="button">+ विषय जोड़िए</button>
+      <label>विशेष सूचना (चाहें तो)</label><input id="examNote" placeholder="जैसे प्रवेश पत्र साथ लाइए">
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="examSheetSave" type="button">तिथि-पत्रक सहेजिए</button>
+        <button class="btn ghost" id="examSheetView" type="button">देखिए और भेजिए</button>
+        <button class="btn ghost hidden" id="examSheetCancel" type="button">रद्द</button>
+      </div>
+      <div class="err" id="examSheetErr"></div>
+      <h2 style="margin-top:16px">सहेजे हुए तिथि-पत्रक</h2>
+      <div id="examSheetList"></div>
+    </div>
+    <div class="card" id="holidayCard">
+      <h2>🏖️ छुट्टी की सूचना — सब अभिभावकों को</h2>
+      <p class="muted">अकादमी बंद हो तो तारीख़ और कारण लिखकर एक साथ सब अभिभावकों को संदेश भेजिए। एक ही नंबर पर एक ही संदेश जाएगा। सूचना पट्ट पर भी लग जाएगी।</p>
+      <div class="row">
+        <div><label>छुट्टी की तारीख़</label><input id="holidayFrom" type="date"></div>
+        <div><label>अंतिम तारीख़ (एक दिन हो तो खाली छोड़िए)</label><input id="holidayTo" type="date"></div>
+      </div>
+      <div class="row">
+        <div><label>कारण</label><input id="holidayReason" placeholder="जैसे त्योहार"></div>
+        <div><label>किसे भेजिए</label><select id="holidayBatch"><option value="">सब बैच</option></select></div>
+      </div>
+      <button class="btn" onclick="sendHolidaySms()">📩 सब अभिभावकों को छुट्टी का संदेश भेजिए</button>
+      <div class="err" id="holidayErr"></div>
+    </div>
+    <div class="card" id="myCard">
+      <h2>🕐 मेरा समय-सारणी और वेतन</h2>
+      <div id="myBox"></div>
+    </div>
     <div class="card" id="testCard">
       <div class="inner-part" id="part-testList">
         <h2>📝 Test / Exam — Result</h2>
@@ -1190,8 +1274,11 @@ input[type="time"]{min-height:44px}
       <div id="upiNotice"></div>
       <div class="row">
         <div><label>Academy UPI ID</label><input id="academyUpiId" autocomplete="off" placeholder="जैसे 8959483233@upi"></div>
+        <div><label>या UPI मोबाइल नंबर (मोबाइल से UPI)</label><input id="academyUpiMobile" inputmode="tel" autocomplete="off" placeholder="जैसे 8959483233"></div>
         <div><label>UPI पर दिखने वाला नाम</label><input id="academyUpiName" autocomplete="off" placeholder="Tathagata PSC Academy"></div>
       </div>
+      <p class="muted">UPI ID या मोबाइल नंबर — कोई एक भरिए। सिर्फ़ मोबाइल नंबर भरेंगे तो भुगतान नंबर@upi पर जाएगा। ऊपर लिखा नाम ही भुगतान लिंक और QR में दिखेगा।</p>
+      <div class="muted" id="upiPreview"></div>
       <button class="btn small" id="upiSave">UPI Save कीजिए</button>
       <div class="err" id="upiErr"></div>
       <h2 style="margin-top:16px">📄 Joining Letter — Terms &amp; Conditions</h2>
@@ -1488,11 +1575,13 @@ const isMissingTable = e => !!e && (e.code === "PGRST205" || e.code === "42P01" 
 const loadErrorNotice = (what, file, errMsg) => errMsg
   ? '<div class="notice">' + what + ' load नहीं हुआ — असली error: ' + esc(errMsg) + '</div>'
   : '<div class="notice">' + what + ' अभी चालू नहीं है।</div>';
-let timetable = [], timetableReady = false, timetableError = "";           // batch timetable
+let timetable = [], timetableReady = false, timetableError = "";
+let examSheets = [], examSheetsReady = false; // परीक्षा तिथि-पत्रक           // batch timetable
 let families = [], onlinePayments = [], portalReady = false; // family + online UPI payment
 let smsQueue = [], parentLinks = [], smsReady = false; // SIM SMS queue + parent slip link
 let smsSending = false;                        // app se ek samay ek SMS ja raha hai
-let academyUpiId = "", academyUpiName = "";           // app_settings se (Admin Settings me bhare)
+let academyUpiId = "", academyUpiName = "", academyUpiMobile = "";
+const effectiveUpiId = () => academyUpiId || (academyUpiMobile ? academyUpiMobile + "@upi" : "");           // app_settings se (Admin Settings me bhare)
 let portalStudentId = null, portalSection = null;     // portal me chuna student / khuli screen
 let portalAttendance = [];                            // portal student ki is mahine attendance
 let currentTestId = null;                             // marks/result screen wala test
@@ -2686,6 +2775,118 @@ const I18N = [
 ["इस समय में कोई fees जमा नहीं हुई।","No fees were collected in this period."],
 ["हाज़िर दिन","Present days"],
 ["Report नहीं बनी","Report could not be made"],
+// Naya satra / samooh pravesh / tithi-patrak / chhutti / smaran / apna vetan / UPI (17 Dec 2026)
+["🎓 नया सत्र — विद्यार्थी आगे बढ़ाइए","🎓 New session — move students to the next batch"],
+["नया सत्र — विद्यार्थी आगे बढ़ाइए","New session — move students to the next batch"],
+["पुराना बैच चुनिए, विद्यार्थी टिक कीजिए और एक साथ अगले बैच में आगे बढ़ाइए। पुरानी उपस्थिति, फीस और टेस्ट अभिलेख पुराने बैच में ही सुरक्षित रहेगा — नई उपस्थिति चुनी तारीख़ से और नई फीस चुने महीने से अगले बैच की लगेगी।","Choose the old batch, tick the students and move them together to the next batch. Old attendance, fees and test records stay safe in the old batch — new attendance starts from the chosen date and new fees from the chosen month in the next batch."],
+["पुराना बैच","Old batch"],["अगला बैच","Next batch"],["— बैच चुनिए —","— Select a batch —"],
+["किस तारीख़ से","From which date"],["फीस किस महीने से","Fees from which month"],
+["कक्षा भी एक आगे बढ़ाइए (जैसे कक्षा 5 से 6)","Also move the class one step up (for example Class 5 to 6)"],
+["कारण","Reason"],["नया सत्र","New session"],["सब चुनिए","Select all"],["कोई नहीं","None"],
+["चुने विद्यार्थियों को आगे बढ़ाइए","Move the selected students"],
+["👥 एक साथ बहुत विद्यार्थी जोड़िए","👥 Add many students at once"],
+["एक साथ बहुत विद्यार्थी जोड़िए","Add many students at once"],
+["सूची चिपकाइए या फ़ाइल चुनिए — पहले झलक दिखेगी। गलती वाली पंक्ति अलग दिखेगी और दोहरे विद्यार्थी की चेतावनी मिलेगी, फिर टिक करके जोड़िए।","Paste a list or choose a file — a preview appears first. Rows with errors are shown separately and duplicate students are warned about; then tick and add."],
+["जिस पंक्ति में बैच न लिखा हो, उसका बैच","Batch for rows where no batch is written"],
+["प्रवेश तारीख़ (जिसमें न लिखी हो)","Admission date (where not written)"],
+["सूची वाली फ़ाइल चुनिए","Choose the list file"],
+["यहाँ सूची चिपकाइए","Paste the list here"],
+["झलक देखिए","Show preview"],["नमूना सूची उतारिए","Download the sample list"],
+["टिक किए विद्यार्थी जोड़िए","Add the ticked students"],
+["शीर्षक पंक्ति में ये नाम चलेंगे: नाम, मोबाइल, कक्षा, बैच, पिता का नाम, पिता मोबाइल, माता का नाम, माता मोबाइल, जन्म तारीख़, लिंग, वर्ग, धर्म, पता, फीस, छूट, प्रवेश तारीख़, प्रवेश क्रमांक, ईमेल। अंग्रेज़ी शीर्षक भी चलेंगे। शीर्षक न हो तो क्रम यही माना जाएगा: नाम, मोबाइल, कक्षा, बैच।","These headings work in the heading row: name, mobile, class, batch, father's name, father's mobile, mother's name, mother's mobile, date of birth, gender, category, religion, address, fees, discount, admission date, admission number, email. Hindi headings also work. Without a heading row, this order is assumed: name, mobile, class, batch."],
+["🗓️ परीक्षा तिथि-पत्रक","🗓️ Exam date sheet"],["परीक्षा तिथि-पत्रक","Exam date sheet"],
+["परीक्षा का नाम, बैच और विषय-तारीख़-समय लिखिए — फिर एक दबाव में सब अभिभावकों को संदेश भेजिए, या व्हाट्सऐप और छवि से भेजिए।","Write the exam name, batch and subject-date-time rows — then send a message to all parents in one tap, or send it by WhatsApp and as an image."],
+["परीक्षा का नाम","Exam name"],["जैसे अर्धवार्षिक परीक्षा","For example Half-Yearly Exam"],
+["एक विषय और जोड़िए","Add one more subject"],
+["विशेष सूचना (चाहें तो)","Special note (optional)"],
+["जैसे प्रवेश पत्र साथ लाइए","For example bring the admit card"],
+["तिथि-पत्रक सहेजिए","Save the date sheet"],["देखिए और भेजिए","View and send"],
+["🏖️ छुट्टी की सूचना — सब अभिभावकों को","🏖️ Holiday notice — to all parents"],
+["छुट्टी की सूचना — सब अभिभावकों को","Holiday notice — to all parents"],
+["अकादमी बंद हो तो तारीख़ और कारण लिखकर एक साथ सब अभिभावकों को संदेश भेजिए। एक ही नंबर पर एक ही संदेश जाएगा। सूचना पट्ट पर भी लग जाएगी।","When the academy is closed, write the date and reason and send a message to all parents at once. One number receives only one message. It is also put on the notice board."],
+["छुट्टी की तारीख़","Holiday date"],["अंतिम तारीख़ (एक दिन हो तो खाली छोड़िए)","Last date (leave empty for a single day)"],
+["जैसे त्योहार","For example a festival"],["किसे भेजिए","Send to whom"],["सब बैच","All batches"],
+["📩 सब अभिभावकों को छुट्टी का संदेश भेजिए","📩 Send the holiday message to all parents"],
+["🕐 मेरा समय-सारणी और वेतन","🕐 My timetable and salary"],
+["मेरा समय-सारणी और वेतन","My timetable and salary"],
+["विषय","Subject"],["जैसे गणित","For example Mathematics"],["शुरू समय","Start time"],["ख़त्म समय","End time"],
+["प्रवेश क्रमांक","Admission number"],["कक्षा","Class"],
+["पहले पुराना बैच चुनिए — उस बैच के सक्रिय विद्यार्थी यहाँ आएँगे।","First choose the old batch — its active students will appear here."],
+["विद्यार्थी चुने गए","students selected"],
+["उपस्थिति","Attendance"],["से अगले बैच में लगेगी, उससे पहले की पुराने बैच में ही रहेगी।","attendance will be marked in the next batch, and before that it stays in the old batch."],
+["फीस","Fees"],["महीने से अगले बैच की लगेगी। पुराना अभिलेख सुरक्षित रहेगा।","fees will apply from this month in the next batch. The old record stays safe."],
+["यह काम सिर्फ़ एडमिन और प्राचार्य कर सकते हैं।","Only the Admin and Principal can do this."],
+["पुराना बैच चुनिए।","Choose the old batch."],["अगला बैच चुनिए।","Choose the next batch."],
+["अगला बैच पुराने बैच से अलग होना चाहिए।","The next batch must be different from the old batch."],
+["तारीख़ लिखिए।","Write the date."],["फीस का महीना लिखिए।","Write the fees month."],
+["कम से कम एक विद्यार्थी टिक कीजिए।","Tick at least one student."],
+["इन विद्यार्थियों का इस तारीख़ का बैच-परिवर्तन पहले से है:","These students already have a batch change on this date:"],
+["— तारीख़ जाँचिए।","— please check the date."],
+["विद्यार्थी","students"],["से","from"],["में आगे बढ़ाऊँ?","move to"],["पुराना अभिलेख सुरक्षित रहेगा।","The old record will stay safe."],
+["विद्यार्थी अगले बैच में आगे बढ़ गए","students moved to the next batch"],["नहीं हुए:","not done:"],
+["पहले सूची चिपकाइए या फ़ाइल चुनिए।","First paste a list or choose a file."],
+["नाम नहीं है","Name is missing"],["मोबाइल नंबर सही नहीं है","The mobile number is not correct"],
+["पिता का मोबाइल सही नहीं है","The father's mobile is not correct"],
+["माता का मोबाइल सही नहीं है","The mother's mobile is not correct"],
+["बैच नहीं मिला:","Batch not found:"],["जन्म तारीख़ सही नहीं है","The date of birth is not correct"],
+["प्रवेश तारीख़ सही नहीं है","The admission date is not correct"],["फीस सही नहीं है","The fees amount is not correct"],
+["छूट सही नहीं है","The discount is not correct"],["ईमेल सही नहीं है","The email is not correct"],
+["लिंग समझ नहीं आया, खाली रहेगा","Gender was not understood; it will stay empty"],
+["दोहरा प्रवेश क्रमांक — पहले से है:","Duplicate admission number — already exists:"],
+["दोहरा विद्यार्थी लगता है — वही नाम और मोबाइल पहले से है","Looks like a duplicate student — the same name and mobile already exist"],
+["ठीक:","Correct:"],["चेतावनी:","Warning:"],["गलती:","Errors:"],
+["चेतावनी वाली पंक्ति अपने आप नहीं चुनी गई है — सही हो तो टिक कीजिए। गलती वाली पंक्ति नहीं जुड़ेगी, पहले सूची ठीक कीजिए।","Warning rows are not selected automatically — tick them if they are correct. Error rows will not be added; fix the list first."],
+["चुनिए","Select"],["पंक्ति","Row"],["स्थिति","Status"],["✅ ठीक","✅ Correct"],
+["जोड़ने के लिए कम से कम एक पंक्ति टिक कीजिए।","Tick at least one row to add."],
+["विद्यार्थी जोड़ूँ?","Add these students?"],["विद्यार्थी जुड़ गए","students added"],["नहीं जुड़े:","not added:"],
+["तिथि-पत्रक सहेजना अभी चालू नहीं है — फिर भी बनाकर भेज सकते हैं।","Saving date sheets is not active yet — you can still make one and send it."],
+["विषय","subjects"],["से","from"],["अभी कोई तिथि-पत्रक नहीं सहेजा है।","No date sheet has been saved yet."],
+["परीक्षा का नाम लिखिए।","Write the exam name."],["बैच चुनिए।","Choose a batch."],
+["कम से कम एक विषय और तारीख़ लिखिए।","Write at least one subject and date."],
+["हर पंक्ति में विषय और तारीख़ दोनों लिखिए।","Write both subject and date in every row."],
+["का ख़त्म समय शुरू समय से बाद का रखिए।","end time must be after the start time."],
+["तिथि-पत्रक सहेजना अभी चालू नहीं है — “देखिए और भेजिए” से अभी भेज सकते हैं।","Saving date sheets is not active yet — you can send it now from “View and send”."],
+["तिथि-पत्रक बदला:","Date sheet changed:"],["तिथि-पत्रक बनाया:","Date sheet created:"],
+["तिथि-पत्रक सहेज गया","Date sheet saved"],["तिथि-पत्रक हटाऊँ?","Delete this date sheet?"],
+["तिथि-पत्रक हटाया:","Date sheet deleted:"],["तिथि-पत्रक हट गया","Date sheet deleted"],
+["विशेष सूचना:","Special note:"],["व्हाट्सऐप से एक-एक करके","One by one on WhatsApp"],
+["मोबाइल नंबर नहीं है","No mobile number"],["इस बैच में सक्रिय विद्यार्थी नहीं हैं।","There are no active students in this batch."],
+["सब अभिभावकों को संदेश भेजिए","Send a message to all parents"],
+["इस बैच में मोबाइल नंबर वाला विद्यार्थी नहीं है।","No student in this batch has a mobile number."],
+["अभिभावकों को तिथि-पत्रक का संदेश भेजूँ?","Send the date sheet message to these parents?"],
+["तिथि-पत्रक संदेश बन गए","date sheet messages created"],
+["— सिम से जा रहे हैं","— going from the SIM"],["— ऐप खोलते ही जाएँगे","— they will go when the app opens"],
+["कोई नया संदेश नहीं बना — आज के पहले से गए हैं, या संदेश बंद है।","No new message was created — today's have already gone, or messages are off."],
+["छुट्टी की तारीख़ लिखिए।","Write the holiday date."],
+["अंतिम तारीख़ पहली तारीख़ से बाद की रखिए।","Keep the last date after the first date."],
+["मोबाइल नंबर वाला सक्रिय विद्यार्थी नहीं मिला।","No active student with a mobile number was found."],
+["अभिभावकों को छुट्टी का संदेश भेजूँ?","Send the holiday message to these parents?"],
+["छुट्टी की सूचना —","Holiday notice —"],["छुट्टी सूचना लगाई:","Holiday notice posted:"],
+["छुट्टी संदेश बन गए","holiday messages created"],
+["कोई नया संदेश नहीं बना — यही सूचना पहले से गई है, या संदेश बंद है।","No new message was created — this notice has already gone, or messages are off."],
+["आज","Today"],["तारीख़ है।","is the date."],["विद्यार्थियों की इस महीने की फीस बाकी है — अभिभावकों को स्मरण संदेश भेजूँ?","students have this month's fees due — send a reminder message to the parents?"],
+["फीस स्मरण संदेश बन गए","fees reminder messages created"],
+["का मोबाइल नंबर नहीं है — पहले नंबर डालिए।","has no mobile number — add the number first."],
+["पुस्तक वापसी स्मरण बन गया","Book return reminder created"],
+["— सिम से जा रहा है","— going from the SIM"],["— ऐप खोलते ही जाएगा","— it will go when the app opens"],
+["आज का स्मरण पहले से गया है, या संदेश बंद है।","Today's reminder has already gone, or messages are off."],
+["पुस्तक वापसी स्मरण बन गए","book return reminders created"],
+["आपका शिक्षक या कर्मचारी अभिलेख इस लॉगिन से जुड़ा नहीं है — एडमिन से कहिए कि आपका ईमेल अभिलेख में जोड़ें।","Your teacher or staff record is not linked to this login — ask the Admin to add your email to the record."],
+["🕐 मेरी समय-सारणी","🕐 My timetable"],["आपके नाम कोई कक्षा नहीं लगी है।","No class is assigned in your name."],
+["💰 मेरा वेतन","💰 My salary"],["महीने का वेतन","Monthly salary"],["अग्रिम बाकी","Advance balance"],
+["अग्रिम","Advance"],["वेतन","Salary"],["बोनस","Bonus"],["कटौती","Deduction"],
+["अनुपस्थिति कटौती","Absence deduction"],["अग्रिम कटौती","Advance deduction"],
+["अभी वेतन की कोई प्रविष्टि नहीं है।","There is no salary entry yet."],
+["यहाँ सिर्फ़ आपकी अपनी समय-सारणी और आपका अपना वेतन दिखता है — किसी और का नहीं।","Only your own timetable and your own salary are shown here — nobody else's."],
+["या UPI मोबाइल नंबर (मोबाइल से UPI)","Or UPI mobile number (UPI from mobile)"],
+["जैसे 8959483233","For example 8959483233"],
+["UPI ID या मोबाइल नंबर — कोई एक भरिए। सिर्फ़ मोबाइल नंबर भरेंगे तो भुगतान नंबर@upi पर जाएगा। ऊपर लिखा नाम ही भुगतान लिंक और QR में दिखेगा।","Fill either the UPI ID or the mobile number. If you fill only the mobile number, payment will go to number@upi. The name written above is what will show in the payment link and QR."],
+["UPI मोबाइल नंबर 10 अंकों का डालिए।","Enter a 10-digit UPI mobile number."],
+["भुगतान जाएगा:","Payment will go to:"],["नाम दिखेगा:","Name shown:"],
+["अभी ऑनलाइन भुगतान बंद है।","Online payment is off right now."],
+["📩 वापसी स्मरण","📩 Return reminder"],
+["ग़ैरहाज़िरी सूचना","Absence notice"],["परीक्षा तिथि-पत्रक","Exam date sheet"],
+["छुट्टी की सूचना","Holiday notice"],["पुस्तक वापसी स्मरण","Book return reminder"],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2861,6 +3062,25 @@ async function applyReverse(row, redo) {
       await sb.from("student_gaps").update({deleted_at: new Date().toISOString()}).eq("id", from.gap.id);
     return;
   }
+  if (tbl === "student_promotion") {
+    for (const stu of to?.students || []) {
+      const clean = {...stu}; delete clean.created_at;
+      const { error } = await sb.from("students").upsert(clean);
+      if (error) throw error;
+    }
+    if ((to?.changes || []).length) {
+      for (const c of to.changes) {
+        const clean = {...c, deleted_at: null}; delete clean.created_at;
+        const { error } = await sb.from("student_batch_changes").upsert(clean);
+        if (error) throw error;
+      }
+    } else {
+      for (const c of from?.changes || [])
+        await sb.from("student_batch_changes")
+          .update({deleted_at: new Date().toISOString()}).eq("id", c.id);
+    }
+    return;
+  }
   if (tbl === "student_batch_change") {  // student ka batch + history record ek saath
     const stu = to?.student, chg = to?.change;
     if (stu) { const clean = {...stu}; delete clean.created_at;
@@ -2873,7 +3093,15 @@ async function applyReverse(row, redo) {
       await sb.from("student_batch_changes").update({deleted_at: new Date().toISOString()}).eq("id", from.change.id);
     return;
   }
-  if (tbl === "app_settings") {  // logo/terms: key se upsert ya delete
+  if (tbl === "app_settings") {  // logo/terms/UPI: key se upsert ya delete
+    if (Array.isArray(to) || Array.isArray(from)) {
+      for (const r of (to || [])) {
+        if (r.value == null) await sb.from(tbl).delete().eq("key", r.key);
+        else await sb.from(tbl).upsert({ key: r.key, value: r.value,
+          updated_at: new Date().toISOString() });
+      }
+      return;
+    }
     const key = (to || from)?.key;
     if (!key) return;
     if (!to || to.value == null)
@@ -3241,6 +3469,7 @@ async function afterLogin(user) {
   ["repCardMonth","repStuAttMonth","repStaffAttMonth"].forEach(id => { if ($(id)) $(id).value = thisMonth(); });
   if ($("repFeeFrom")) $("repFeeFrom").value = thisMonth() + "-01";
   if ($("repFeeTo")) $("repFeeTo").value = today(); $("feeRepYear").value = today().slice(0,4); $("testDate").value = today();
+  $("promoDate").value = today(); $("promoFeeMonth").value = thisMonth(); $("bulkDate").value = today(); $("holidayFrom").value = today();
   $("enqFollow").value = today(); $("leaveFrom").value = today(); $("leaveTo").value = today();
   $("visDate").value = today();
   $("issueDue").value = new Date(Date.now() + 14*24*3600*1000).toLocaleDateString("en-CA");
@@ -3261,7 +3490,7 @@ const SECTIONS = {
   attendance: ["attCard"],
   fees: ["feeCollectCard","familyFeeCard","onlinePayCard","feeDueCard","feeHeadsCard","feeRecentCard","feeReportCard"],
   library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
-  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","historyCard"],
+  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","promoteCard","bulkCard","examSheetCard","holidayCard","myCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","historyCard"],
 };
 const DASH_WIDGETS = ["dashAbsentCard","dashAbsent5Card","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard"];
 let focusSel = { dashboard: null, students: null, attendance: null, fees: null, library: null, more: null };
@@ -4322,7 +4551,7 @@ function showView(v, keepFocus) {
   buildMenus();
   if (v === "dashboard") renderDashboard();
   if (v === "library") renderLibrary();
-  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); renderTests(); renderTimetable(); renderSmsCard(); }
+  if (v === "more") { renderHisab(); renderStaff(); renderCombinedAttendance(); renderUsers(); renderHistory(); renderActiveScreen(); renderPro(); renderTests(); renderTimetable(); renderSmsCard(); renderPromote(); renderExamSheets(); renderMyCard(); }
   if (v === "fees") renderFeeReport();
   applyFocus(v);   // render ke baad bhi sirf chuni screen / menu khula rahe
 }
@@ -4341,12 +4570,17 @@ const MENU = [
   { g: "Student", ic: "🎒", subs: [
     ["सब Student", "students", "stuListCard"],
     ["नया Student", "students", "stuFormCard", "addStudent", "admin"],
+    ["नया सत्र — विद्यार्थी आगे बढ़ाइए", "more", "promoteCard", null, "admin"],
+    ["एक साथ बहुत विद्यार्थी जोड़िए", "more", "bulkCard", null, "admin"],
     ["Active / Inactive", "more", "activeCard", null, "admin"],
     ["Alumni (पुराने student)", "more", "alumniList", null, "admin"],
     ["ID Card", "students", "stuListCard"] ] },
   { g: "Test / Exam", ic: "📝", subs: [
     ["Test / Result", "more", "testCard", "testList"],
-    ["नया Test बनाइए", "more", "testCard", "newTest"] ] },
+    ["नया Test बनाइए", "more", "testCard", "newTest"],
+    ["परीक्षा तिथि-पत्रक", "more", "examSheetCard"],
+    ["छुट्टी की सूचना — सब अभिभावकों को", "more", "holidayCard", null, "admin"],
+    ["मेरा समय-सारणी और वेतन", "more", "myCard", null, "emp"] ] },
   { g: "Fees", ic: "💰", need: "admin", subs: [
     ["Fees जमा कीजिए", "fees", "feeCollectCard"],
     ["Family Fees — भाई-बहन एक साथ", "fees", "familyFeeCard"],
@@ -4451,7 +4685,7 @@ function openAccFor(el) {
     if (head) head.setAttribute("aria-expanded", "true");
   }
 }
-const menuAllowed = need => !need || (need === "admin" ? isAdmin()
+const menuAllowed = need => !need || (need === "emp" ? ["teacher","staff"].includes(me?.role) : need === "admin" ? isAdmin()
   : need === "library" ? canLibraryManage()
   : need === "libraryAtt" ? canLibraryAtt()
   : isSuperAdmin());
@@ -4728,6 +4962,10 @@ async function refreshAllInner() {
     tests = ts.data || []; testMarks = tm.data || [];
     timetableError = tt.error && !isMissingTable(tt.error) ? tt.error.message : "";
     timetableReady = !isMissingTable(tt.error); timetable = tt.data || [];
+    const es = await sb.from("exam_sheets").select("*").is("deleted_at", null)
+      .order("created_at", { ascending: false }).limit(200);
+    examSheetsReady = !es.error; examSheets = es.data || [];
+    await loadMySalary();
   }
   { // Portal/Family/Online payment (migration na chala ho to notice)
     const [fam, pay, upi] = await Promise.all([
@@ -4736,17 +4974,24 @@ async function refreshAllInner() {
         .is("deleted_at", null).order("created_at", { ascending: false }).limit(200)
         : Promise.resolve({ data: [], error: null }),
       sb.from("app_settings").select("*")
-        .in("key", ["academy_upi_id", "academy_upi_name"]),
+        .in("key", ["academy_upi_id", "academy_upi_name", "academy_upi_mobile"]),
     ]);
     portalReady = !fam.error && !pay.error;
     families = fam.data || []; onlinePayments = pay.data || [];
     const upiRows = upi.data || [];
     academyUpiId = upiRows.find(r => r.key === "academy_upi_id")?.value || "";
     academyUpiName = upiRows.find(r => r.key === "academy_upi_name")?.value || "";
+  academyUpiMobile = upiRows.find(r => r.key === "academy_upi_mobile")?.value || "";
+    academyUpiMobile = upiRows.find(r => r.key === "academy_upi_mobile")?.value || "";
     if ($("academyUpiId") && document.activeElement !== $("academyUpiId"))
       $("academyUpiId").value = academyUpiId;
     if ($("academyUpiName") && document.activeElement !== $("academyUpiName"))
       $("academyUpiName").value = academyUpiName;
+    if ($("academyUpiMobile") && document.activeElement !== $("academyUpiMobile"))
+      $("academyUpiMobile").value = academyUpiMobile;
+    if ($("upiPreview")) $("upiPreview").textContent = effectiveUpiId()
+      ? "भुगतान जाएगा: " + effectiveUpiId() + " · नाम दिखेगा: " + (academyUpiName || "Tathagata PSC Academy")
+      : "अभी ऑनलाइन भुगतान बंद है।";
     if ($("upiNotice")) $("upiNotice").innerHTML = portalReady ? "" :
       '<div class="notice">Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।</div>';
   }
@@ -4766,6 +5011,8 @@ async function refreshAllInner() {
   renderCombinedAttendance();
   renderAttendance(); renderFeeForm(); renderLibrary(); renderHisab(); renderDashboard();
   renderTests(); renderTimetable(); renderFeeReport();
+  renderPromote(); renderExamSheets(); renderMyCard();
+  checkFeeAutoReminder(); checkBookReturnReminder();
   renderFamilyFees(); renderOnlinePayments(); renderSmsCard();
   processSmsQueue();   // app me ho to pending SMS SIM se apne aap jayenge
   checkBirthdaySms();  // aaj ke janmdin SMS apne aap (dedupe: din me ek baar)
@@ -5270,7 +5517,9 @@ function fillBatchSelects() {
    ["ttBatch", "— batch चुनिए —"], ["feeRepBatch", "सब batch"],
    ["repCardBatch", "सब batch"], ["repStuBatch", "सब batch"],
    ["repParentBatch", "सब batch"], ["repStuAttBatch", "सब batch"],
-   ["repFeeBatch", "सब batch"]].forEach(([id, first]) => {
+   ["repFeeBatch", "सब batch"], ["promoFrom", "— बैच चुनिए —"],
+   ["promoTo", "— बैच चुनिए —"], ["bulkBatch", "— बैच चुनिए —"],
+   ["examBatch", "— बैच चुनिए —"], ["holidayBatch", "सब बैच"]].forEach(([id, first]) => {
     const el = $(id); if (!el) return;
     const cur = el.value;
     el.innerHTML = `<option value="">${first}</option>` + opts;
@@ -7405,7 +7654,10 @@ function renderTimetable() {
   $("ttToday").innerHTML = `<h2>आज की class — ${DAY_NAMES[new Date().getDay()]}</h2>` +
     (todayList.length ? todayList.map(x => ttItemHtml(x, false)).join("")
       : '<p class="muted">आज कोई class नहीं है।</p>');
-  const list = timetable.filter(x => x.active && !x.deleted_at);
+  let list = timetable.filter(x => x.active && !x.deleted_at);
+  if (me && me.role === "teacher") { const mine = myTeacherRecord(), mb = myBatchIdSet();
+    list = list.filter(x => (mine && x.teacher_id === mine.id) ||
+      (!x.teacher_id && mb.has(x.batch_id))); }
   box.innerHTML = list.length ? DAY_ORDER.map(dow => {
     const dayList = list.filter(x => x.day_of_week === dow)
       .sort((a, b) => String(a.start_time || "").localeCompare(String(b.start_time || "")));
@@ -8936,7 +9188,7 @@ function renderIssues() {
     <div class="item"><div>
       <div class="name">${esc(bookTitle(i.book_id))}</div>
       <div class="sub">${esc(libMemberName(i.member_id))} · दी ${esc(i.issue_date)} · वापस ${esc(i.due_date)}${i.due_date < today() ? ' <span class="badge off">देर हो गई</span>' : ""}</div>
-    </div>${canLibraryManage() ? `<button class="btn small" onclick="returnBook('${i.id}')">वापस लीजिए</button>` : ""}</div>`;
+    </div>${canLibraryManage() ? `<div class="row">${i.due_date < today() ? `<button class="btn small ghost" onclick="smsBookReturn('${i.id}')">📩 वापसी स्मरण</button>` : ""}<button class="btn small" onclick="returnBook('${i.id}')">वापस लीजिए</button></div>` : ""}</div>`;
   $("overdueList").innerHTML = overdue.length ? overdue.map(row).join("")
     : '<p class="muted">कोई किताब देर से नहीं है।</p>';
   $("issuedList").innerHTML = open.length ? open.map(row).join("")
@@ -10823,7 +11075,8 @@ const SMS_KIND_LABEL = { admission: "Admission", fees_paid: "Fees जमा",
   library_partial: "Library fees partial", library_reminder: "Library reminder",
   salary_paid: "Salary दी", salary_partial: "Salary partial दी",
   advance_paid: "Advance दिया", birthday: "जन्मदिन शुभकामना",
-  absent_alert: "ग़ैरहाज़िरी सूचना" };
+  absent_alert: "ग़ैरहाज़िरी सूचना", exam_sheet: "परीक्षा तिथि-पत्रक",
+  holiday: "छुट्टी की सूचना", book_return: "पुस्तक वापसी स्मरण" };
 function smsWho(row) {
   return students.find(x => x.id === row.student_id)?.name
     || libMembers.find(x => x.id === row.library_member_id)?.name
@@ -11028,21 +11281,31 @@ $("upiSave").onclick = async () => {
   if (!isSuperAdmin()) return $("upiErr").textContent = "UPI सिर्फ़ Admin बदल सकता है।";
   const upiId = $("academyUpiId").value.trim();
   const upiName = $("academyUpiName").value.trim();
+  let upiMobile = $("academyUpiMobile").value.replace(/\D/g, "");
+  if (upiMobile.length === 12 && upiMobile.startsWith("91")) upiMobile = upiMobile.slice(2);
+  if (upiMobile && upiMobile.length !== 10)
+    return $("upiErr").textContent = "UPI मोबाइल नंबर 10 अंकों का डालिए।";
   if (upiId && !/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(upiId))
     return $("upiErr").textContent = "सही UPI ID डालिए (जैसे naam@bank) या खाली छोड़कर online payment बंद रखिए।";
   $("upiErr").textContent = "";
   const before = [{ key: "academy_upi_id", value: academyUpiId || null },
-    { key: "academy_upi_name", value: academyUpiName || null }];
+    { key: "academy_upi_name", value: academyUpiName || null },
+    { key: "academy_upi_mobile", value: academyUpiMobile || null }];
   const rows = [{ key: "academy_upi_id", value: upiId || null },
+    { key: "academy_upi_mobile", value: upiMobile || null },
     { key: "academy_upi_name", value: upiName || "Tathagata PSC Academy" }]
     .map(r => ({ ...r, updated_at: new Date().toISOString() }));
   const { data: after, error } = await sb.from("app_settings")
     .upsert(rows).select();
   if (error) return $("upiErr").textContent =
     "Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा। (" + error.message + ")";
-  academyUpiId = upiId; academyUpiName = upiName || "Tathagata PSC Academy";
+  academyUpiId = upiId; academyUpiMobile = upiMobile;
+  academyUpiName = upiName || "Tathagata PSC Academy";
+  if ($("upiPreview")) $("upiPreview").textContent = effectiveUpiId()
+    ? "भुगतान जाएगा: " + effectiveUpiId() + " · नाम दिखेगा: " + academyUpiName
+    : "अभी ऑनलाइन भुगतान बंद है।";
   await logAction("update", "app_settings", null,
-    "Academy UPI बदला: " + (upiId || "(बंद)"), before, after);
+    "Academy UPI बदला: " + (effectiveUpiId() || "(बंद)"), before, after);
   toast("UPI save हो गया — portal में online payment दिखेगा", true);
 };
 // ---------- Student/Parent portal (sirf apna data, RLS) ----------
@@ -11068,7 +11331,7 @@ async function refreshPortal() {
       sb.from("online_payment_requests").select("*").is("deleted_at", null)
         .order("created_at", { ascending: false }).limit(100),
       sb.from("app_settings").select("*")
-        .in("key", ["academy_upi_id", "academy_upi_name"]),
+        .in("key", ["academy_upi_id", "academy_upi_name", "academy_upi_mobile"]),
       sb.from("fees_payments").select("*").is("deleted_at", null)
         .order("created_at", { ascending: false }).limit(1000),
     ]);
@@ -11091,6 +11354,7 @@ async function refreshPortal() {
   const upiRows = upi.data || [];
   academyUpiId = upiRows.find(r => r.key === "academy_upi_id")?.value || "";
   academyUpiName = upiRows.find(r => r.key === "academy_upi_name")?.value || "";
+  academyUpiMobile = upiRows.find(r => r.key === "academy_upi_mobile")?.value || "";
   const mine = portalStudentsList();
   if (!mine.some(x => x.id === portalStudentId))
     portalStudentId = mine[0]?.id || null;
@@ -11323,13 +11587,13 @@ function portalPayHtml(s) {
   if (!total)
     return `<h2>📱 Online Fees भरिए</h2>
       <p class="muted">Fees पूरी जमा है 🎉</p>${history}`;
-  if (!academyUpiId)
+  if (!effectiveUpiId())
     return `<h2>📱 Online Fees भरिए</h2>
       <div class="notice">Online payment अभी चालू नहीं है — academy में fees जमा कीजिए या Admin से बात कीजिए।</div>
       ${rows.map(b => `<div class="prof-row"><span>${esc(b.s.name)}</span><b>बाकी ₹${b.balance.toLocaleString("en-IN")}</b></div>`).join("")}
       ${history}`;
   const note = "Fees " + rows.map(b => b.s.name).join(", ") + " " + thisMonth();
-  const upiLink = "upi://pay?pa=" + encodeURIComponent(academyUpiId) +
+  const upiLink = "upi://pay?pa=" + encodeURIComponent(effectiveUpiId()) +
     "&pn=" + encodeURIComponent(academyUpiName || "Tathagata PSC Academy") +
     "&am=" + encodeURIComponent(total) + "&cu=INR&tn=" +
     encodeURIComponent(note);
@@ -11351,7 +11615,7 @@ function portalPayHtml(s) {
       <a class="btn" href="${esc(upiLink)}">UPI से payment कीजिए</a>
       <button class="btn ghost" onclick="copyAcademyUpi()">UPI ID copy कीजिए</button>
     </div>
-    <p class="muted" style="margin-top:8px">UPI ID: <b>${esc(academyUpiId)}</b> · ${esc(academyUpiName || "Tathagata PSC Academy")}</p>
+    <p class="muted" style="margin-top:8px">UPI ID: <b>${esc(effectiveUpiId())}</b> · ${esc(academyUpiName || "Tathagata PSC Academy")}</p>
     <div class="notice">Payment करने के बाद नीचे UTR भरकर "Payment किया" दबाइए। Admin bank/UPI में पैसा देखकर confirm करेगा — तभी fees entry और receipt बनेगी। यह auto-confirm नहीं है, इसलिए UTR सही भरना ज़रूरी है।</div>
     <label>UTR / Transaction ID *</label><input id="portalUtr" autocomplete="off" placeholder="जैसे 123456789012">
     <div class="row">
@@ -11364,9 +11628,9 @@ function portalPayHtml(s) {
 }
 window.copyAcademyUpi = async () => {
   try {
-    await navigator.clipboard.writeText(academyUpiId);
+    await navigator.clipboard.writeText(effectiveUpiId());
     toast("UPI ID copy हो गई");
-  } catch (e) { toast(academyUpiId); }
+  } catch (e) { toast(effectiveUpiId()); }
 };
 window.submitPortalPayment = async () => {
   const s = portalStudent(); if (!s) return;
@@ -11403,6 +11667,673 @@ window.submitPortalPayment = async () => {
   portalOpen("pay");
 };
 
+
+
+// ---------- Naya satra / samooh pravesh / pariksha tithi-patrak /
+// chhutti suchna / fees aur pustak smaran / apna samay-saarini-vetan ----------
+// (17 Dec 2026) Text poori Devanagari / complete English niyam se.
+const promoSelected = new Set();
+let promoFromSeen = "";
+function promoStudents() {
+  const from = $("promoFrom")?.value;
+  return students.filter(s => s.active && !s.deleted_at && s.batch_id === from)
+    .sort(repStuSort);
+}
+function renderPromote() {
+  const list = $("promoList"); if (!list) return;
+  if (!$("promoDate").value) $("promoDate").value = today();
+  if (!$("promoFeeMonth").value) $("promoFeeMonth").value = thisMonth();
+  const from = $("promoFrom").value;
+  if (from !== promoFromSeen) {
+    promoFromSeen = from; promoSelected.clear();
+    promoStudents().forEach(s => promoSelected.add(s.id));
+  }
+  const rows = promoStudents();
+  list.innerHTML = rows.length ? rows.map(s => `
+    <label class="item" style="cursor:pointer"><div>
+      <div class="name">${esc(s.name)}</div>
+      <div class="sub">${s.admission_no ? "प्रवेश क्रमांक " + esc(s.admission_no) + " · " : ""}${s.class_name ? "कक्षा " + esc(s.class_name) + " · " : ""}${esc(s.mobile || "")}</div>
+    </div><input type="checkbox" style="width:auto" ${promoSelected.has(s.id) ? "checked" : ""}
+      onchange="promoToggle('${s.id}',this.checked)"></label>`).join("")
+    : '<p class="muted">पहले पुराना बैच चुनिए — उस बैच के सक्रिय विद्यार्थी यहाँ आएँगे।</p>';
+  promoPreview();
+}
+window.promoToggle = (id, on) => { on ? promoSelected.add(id) : promoSelected.delete(id); promoPreview(); };
+function promoPreview() {
+  const n = promoStudents().filter(s => promoSelected.has(s.id)).length;
+  if ($("promoCount")) $("promoCount").textContent = n + " विद्यार्थी चुने गए";
+  const box = $("promoPreview"); if (!box) return;
+  const to = $("promoTo").value;
+  if (!n || !to) { box.classList.add("hidden"); return; }
+  box.innerHTML = `<b>${esc(batchName($("promoFrom").value))} → ${esc(batchName(to))}</b> · ${n} विद्यार्थी` +
+    `<br>उपस्थिति ${esc($("promoDate").value)} से अगले बैच में लगेगी, उससे पहले की पुराने बैच में ही रहेगी।` +
+    `<br>फीस ${esc($("promoFeeMonth").value)} महीने से अगले बैच की लगेगी। पुराना अभिलेख सुरक्षित रहेगा।`;
+  box.classList.remove("hidden");
+}
+["promoFrom","promoTo","promoDate","promoFeeMonth"].forEach(id => {
+  const el = $(id); if (el) el.onchange = renderPromote;
+});
+if ($("promoAll")) $("promoAll").onclick = () => {
+  promoStudents().forEach(s => promoSelected.add(s.id)); renderPromote(); };
+if ($("promoNone")) $("promoNone").onclick = () => { promoSelected.clear(); renderPromote(); };
+const classUp = c => String(c || "").replace(/\d+/, m => String(Number(m) + 1));
+if ($("promoSave")) $("promoSave").onclick = async () => {
+  const err = m => $("promoErr").textContent = m;
+  if (!isAdmin()) return err("यह काम सिर्फ़ एडमिन और प्राचार्य कर सकते हैं।");
+  const from = $("promoFrom").value, to = $("promoTo").value;
+  const date = $("promoDate").value, feeMonth = $("promoFeeMonth").value;
+  if (!from) return err("पुराना बैच चुनिए।");
+  if (!to) return err("अगला बैच चुनिए।");
+  if (from === to) return err("अगला बैच पुराने बैच से अलग होना चाहिए।");
+  if (!date) return err("तारीख़ लिखिए।");
+  if (!feeMonth) return err("फीस का महीना लिखिए।");
+  const chosen = promoStudents().filter(s => promoSelected.has(s.id));
+  if (!chosen.length) return err("कम से कम एक विद्यार्थी टिक कीजिए।");
+  const dup = chosen.filter(s => batchChangesOf(s.id).some(c => c.change_date === date));
+  if (dup.length) return err("इन विद्यार्थियों का इस तारीख़ का बैच-परिवर्तन पहले से है: " +
+    dup.map(s => s.name).join(", ") + " — तारीख़ जाँचिए।");
+  if (!confirm(`${chosen.length} विद्यार्थी ${batchName(from)} से ${batchName(to)} में आगे बढ़ाऊँ?\nपुराना अभिलेख सुरक्षित रहेगा।`)) return;
+  const beforeStu = [], afterStu = [], changes = [], failed = [];
+  for (const s of chosen) {
+    let change = null;
+    if (batchChangeReady) {
+      const { data, error } = await sb.from("student_batch_changes").insert({
+        student_id: s.id, from_batch_id: from, to_batch_id: to,
+        from_batch_name: batchName(from), to_batch_name: batchName(to),
+        change_date: date, fee_from_month: feeMonth,
+        reason: $("promoReason").value.trim() || "नया सत्र", created_by: me.id,
+      }).select().single();
+      if (error) { failed.push(s.name); continue; }
+      change = data;
+    }
+    const patch = { batch_id: to, updated_at: new Date().toISOString() };
+    if ($("promoClassUp").checked && s.class_name) patch.class_name = classUp(s.class_name);
+    const { data: after, error } = await sb.from("students")
+      .update(patch).eq("id", s.id).select().single();
+    if (error) {
+      if (change) await sb.from("student_batch_changes")
+        .update({ deleted_at: new Date().toISOString() }).eq("id", change.id);
+      failed.push(s.name); continue;
+    }
+    beforeStu.push(s); afterStu.push(after);
+    if (change) changes.push(change);
+  }
+  if (afterStu.length)
+    await logAction("update", "student_promotion", null,
+      `नया सत्र: ${afterStu.length} विद्यार्थी ${batchName(from)} से ${batchName(to)} में आगे बढ़े (${date} से, फीस ${feeMonth} महीने से)`,
+      { students: beforeStu, changes: [] }, { students: afterStu, changes });
+  promoSelected.clear(); promoFromSeen = "";
+  await refreshAll();
+  toast(afterStu.length + " विद्यार्थी अगले बैच में आगे बढ़ गए" +
+    (failed.length ? " · नहीं हुए: " + failed.join(", ") : ""), !!afterStu.length);
+};
+
+// ---------- Ek saath bahut vidyarthi (soochi chipkaiye / file) ----------
+let bulkRows = [];
+const BULK_ALIAS = {
+  name: ["name","student name","student","नाम","विद्यार्थी","विद्यार्थी का नाम"],
+  admission_no: ["admission no","admission number","admission_no","id","प्रवेश क्रमांक","क्रमांक"],
+  class_name: ["class","class_name","कक्षा"],
+  batch: ["batch","batch name","बैच"],
+  mobile: ["mobile","phone","mobile number","मोबाइल","मोबाइल नंबर","फ़ोन"],
+  parent_name: ["parent","parent name","guardian","अभिभावक","अभिभावक का नाम"],
+  father_name: ["father","father name","पिता","पिता का नाम"],
+  mother_name: ["mother","mother name","माता","माता का नाम"],
+  father_mobile: ["father mobile","पिता मोबाइल"],
+  mother_mobile: ["mother mobile","माता मोबाइल"],
+  dob: ["dob","date of birth","birth date","जन्म तारीख़","जन्म-तिथि"],
+  gender: ["gender","sex","लिंग"],
+  category: ["category","caste","वर्ग","जाति"],
+  religion: ["religion","धर्म"],
+  address: ["address","पता"],
+  fee_amount: ["fee","fees","fee amount","फीस","शुल्क"],
+  discount: ["discount","छूट"],
+  admission_date: ["admission date","प्रवेश तारीख़"],
+  portal_email: ["email","portal email","ईमेल"],
+};
+function parseDelimited(text) {
+  const clean = String(text || "").replace(/^\ufeff/, "").trim();
+  if (!clean) return [];
+  const first = clean.split(/\r?\n/)[0];
+  const delim = ["\t", ";", ","].sort((a, b) =>
+    first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], cell = "", quoted = false;
+  for (let i = 0; i < clean.length; i++) {
+    const c = clean[i];
+    if (quoted) {
+      if (c === '"' && clean[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === delim) { row.push(cell.trim()); cell = ""; }
+    else if (c === "\n") { row.push(cell.trim()); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  row.push(cell.trim()); rows.push(row);
+  return rows.filter(r => r.some(x => x !== ""));
+}
+const bulkDate = v => {
+  v = String(v || "").trim(); if (!v) return null;
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  m = v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  return "";
+};
+const bulkMobile = v => {
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return d;
+};
+function bulkPreview() {
+  const err = m => $("bulkErr").textContent = m;
+  err("");
+  const grid = parseDelimited($("bulkText").value);
+  if (!grid.length) { bulkRows = []; $("bulkPreview").innerHTML = "";
+    $("bulkSummary").innerHTML = ""; $("bulkSave").classList.add("hidden");
+    return err("पहले सूची चिपकाइए या फ़ाइल चुनिए।"); }
+  const aliasOf = {};
+  Object.entries(BULK_ALIAS).forEach(([f, names]) =>
+    names.forEach(n => aliasOf[n.toLowerCase()] = f));
+  const head = grid[0].map(h => aliasOf[String(h).trim().toLowerCase()] || null);
+  const hasHead = head.includes("name");
+  const fields = hasHead ? head : ["name","mobile","class_name","batch"];
+  const dataRows = hasHead ? grid.slice(1) : grid;
+  const seenAdm = new Map(), seenKey = new Map();
+  students.filter(s => !s.deleted_at).forEach(s => {
+    if (s.admission_no) seenAdm.set(String(s.admission_no).trim().toLowerCase(), s.name);
+    const mob = bulkMobile(s.mobile || s.father_mobile || s.mother_mobile);
+    if (mob) seenKey.set(s.name.trim().toLowerCase() + "|" + mob, s.name);
+  });
+  bulkRows = dataRows.map((cells, i) => {
+    const raw = {};
+    fields.forEach((f, j) => { if (f) raw[f] = (cells[j] || "").trim(); });
+    const errors = [], warns = [];
+    const name = raw.name || "";
+    if (!name) errors.push("नाम नहीं है");
+    const mobile = bulkMobile(raw.mobile);
+    if (raw.mobile && mobile.length !== 10) errors.push("मोबाइल नंबर सही नहीं है");
+    const fMob = bulkMobile(raw.father_mobile), mMob = bulkMobile(raw.mother_mobile);
+    if (raw.father_mobile && fMob.length !== 10) errors.push("पिता का मोबाइल सही नहीं है");
+    if (raw.mother_mobile && mMob.length !== 10) errors.push("माता का मोबाइल सही नहीं है");
+    let batchId = $("bulkBatch").value || null;
+    if (raw.batch) {
+      const b = batches.find(x => x.active && !x.deleted_at &&
+        x.name.trim().toLowerCase() === raw.batch.trim().toLowerCase());
+      if (b) batchId = b.id; else errors.push("बैच नहीं मिला: " + raw.batch);
+    }
+    const dob = raw.dob ? bulkDate(raw.dob) : null;
+    if (raw.dob && !dob) errors.push("जन्म तारीख़ सही नहीं है");
+    const admDate = raw.admission_date ? bulkDate(raw.admission_date)
+      : ($("bulkDate").value || today());
+    if (raw.admission_date && !admDate) errors.push("प्रवेश तारीख़ सही नहीं है");
+    const fee = raw.fee_amount ? Number(String(raw.fee_amount).replace(/[^\d.]/g, "")) : null;
+    if (raw.fee_amount && !(fee >= 0)) errors.push("फीस सही नहीं है");
+    const discount = raw.discount ? Number(String(raw.discount).replace(/[^\d.]/g, "")) : 0;
+    if (raw.discount && !(discount >= 0)) errors.push("छूट सही नहीं है");
+    const email = (raw.portal_email || "").toLowerCase();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push("ईमेल सही नहीं है");
+    const g = String(raw.gender || "").toLowerCase();
+    const gender = ["male","boy","लड़का","पुरुष"].includes(g) ? "male"
+      : ["female","girl","लड़की","महिला"].includes(g) ? "female" : null;
+    if (raw.gender && !gender) warns.push("लिंग समझ नहीं आया, खाली रहेगा");
+    // Dohra: pravesh kramank, ya naam+mobile — pehle se hai ya isi soochi me
+    const admKey = String(raw.admission_no || "").trim().toLowerCase();
+    const key = name && mobile ? name.trim().toLowerCase() + "|" + mobile : "";
+    if (admKey && seenAdm.has(admKey))
+      warns.push("दोहरा प्रवेश क्रमांक — पहले से है: " + seenAdm.get(admKey));
+    if (key && seenKey.has(key))
+      warns.push("दोहरा विद्यार्थी लगता है — वही नाम और मोबाइल पहले से है");
+    if (admKey && !seenAdm.has(admKey)) seenAdm.set(admKey, name);
+    if (key && !seenKey.has(key)) seenKey.set(key, name);
+    const rec = { name, admission_no: raw.admission_no || null,
+      class_name: raw.class_name || null, batch_id: batchId,
+      mobile: mobile || null, parent_name: raw.parent_name || null,
+      father_name: raw.father_name || null, mother_name: raw.mother_name || null,
+      father_mobile: fMob || null, mother_mobile: mMob || null,
+      dob, gender, category: raw.category || null,
+      religion: raw.religion || null, address: raw.address || null,
+      fee_amount: fee, discount: discount || 0,
+      admission_date: admDate, portal_email: email || null,
+      active: true, updated_at: new Date().toISOString() };
+    return { line: i + (hasHead ? 2 : 1), rec, errors, warns,
+      pick: !errors.length && !warns.length };
+  });
+  const ok = bulkRows.filter(r => !r.errors.length && !r.warns.length).length;
+  const warn = bulkRows.filter(r => !r.errors.length && r.warns.length).length;
+  const bad = bulkRows.filter(r => r.errors.length).length;
+  $("bulkSummary").innerHTML =
+    `<span class="badge">ठीक: ${ok}</span> <span class="badge due">चेतावनी: ${warn}</span> ` +
+    `<span class="badge off">गलती: ${bad}</span>` +
+    `<div class="muted" style="margin-top:6px">चेतावनी वाली पंक्ति अपने आप नहीं चुनी गई है — सही हो तो टिक कीजिए। गलती वाली पंक्ति नहीं जुड़ेगी, पहले सूची ठीक कीजिए।</div>`;
+  $("bulkPreview").innerHTML = `<table class="rep-table"><thead><tr>
+    <th>चुनिए</th><th>पंक्ति</th><th>नाम</th><th>मोबाइल</th><th>कक्षा</th><th>बैच</th><th>स्थिति</th>
+    </tr></thead><tbody>${bulkRows.map((r, i) => `<tr>
+      <td><input type="checkbox" style="width:auto" ${r.pick ? "checked" : ""}
+        ${r.errors.length ? "disabled" : ""} onchange="bulkToggle(${i},this.checked)"></td>
+      <td>${r.line}</td><td class="rep-name">${esc(r.rec.name || "—")}</td>
+      <td>${esc(r.rec.mobile || "")}</td><td>${esc(r.rec.class_name || "")}</td>
+      <td>${esc(batchName(r.rec.batch_id))}</td>
+      <td>${r.errors.length ? "❌ " + esc(r.errors.join("; "))
+        : r.warns.length ? "⚠️ " + esc(r.warns.join("; ")) : "✅ ठीक"}</td></tr>`).join("")}
+    </tbody></table>`;
+  $("bulkSave").classList.toggle("hidden", !bulkRows.some(r => !r.errors.length));
+}
+window.bulkToggle = (i, on) => { if (bulkRows[i]) bulkRows[i].pick = on; };
+if ($("bulkPreviewBtn")) $("bulkPreviewBtn").onclick = bulkPreview;
+if ($("bulkFile")) $("bulkFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $("bulkText").value = await f.text();
+  bulkPreview();
+};
+if ($("bulkTemplate")) $("bulkTemplate").onclick = () => {
+  const csv = "नाम,मोबाइल,कक्षा,बैच,पिता का नाम,पिता मोबाइल,माता का नाम,जन्म तारीख़,लिंग,वर्ग,पता\n" +
+    "राहुल कुमार,9876543210,5,,राम कुमार,9876543211,सीता देवी,2016-04-12,लड़का,OBC,रामानुजगंज\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "Tathagata-PSC-Academy-Vidyarthi-Soochi-Namoona.csv";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+if ($("bulkSave")) $("bulkSave").onclick = async () => {
+  const err = m => $("bulkErr").textContent = m;
+  if (!isAdmin()) return err("यह काम सिर्फ़ एडमिन और प्राचार्य कर सकते हैं।");
+  const chosen = bulkRows.filter(r => r.pick && !r.errors.length);
+  if (!chosen.length) return err("जोड़ने के लिए कम से कम एक पंक्ति टिक कीजिए।");
+  if (!confirm(chosen.length + " विद्यार्थी जोड़ूँ?")) return;
+  const inserted = [], failed = [];
+  for (let i = 0; i < chosen.length; i += 100) {
+    const chunk = chosen.slice(i, i + 100).map(r => r.rec);
+    let { data, error } = await sb.from("students").insert(chunk).select();
+    if (error && /portal_email/.test(error.message || "")) {
+      const old = chunk.map(({ portal_email, ...r }) => r);
+      ({ data, error } = await sb.from("students").insert(old).select());
+    }
+    if (error) { // ek-ek karke, taaki ek galti se sab na ruke
+      for (const rec of chunk) {
+        let r = await sb.from("students").insert(rec).select().single();
+        if (r.error && /portal_email/.test(r.error.message || "")) {
+          const { portal_email, ...old } = rec;
+          r = await sb.from("students").insert(old).select().single();
+        }
+        if (r.error) failed.push(rec.name); else inserted.push(r.data);
+      }
+    } else inserted.push(...(data || []));
+  }
+  if (inserted.length)
+    await logAction("insert", "students", inserted[0].id,
+      `एक साथ ${inserted.length} विद्यार्थी जोड़े`, inserted, null);
+  bulkRows = []; $("bulkText").value = ""; $("bulkFile").value = "";
+  $("bulkPreview").innerHTML = ""; $("bulkSummary").innerHTML = "";
+  $("bulkSave").classList.add("hidden");
+  await refreshAll();
+  toast(inserted.length + " विद्यार्थी जुड़ गए" +
+    (failed.length ? " · नहीं जुड़े: " + failed.join(", ") : ""), !!inserted.length);
+};
+
+// ---------- Pariksha tithi-patrak ----------
+function examRowHtml(r) {
+  r = r || {};
+  return `<div class="row exam-row">
+    <div><label>विषय</label><input class="exam-subject" value="${esc(r.subject || "")}" placeholder="जैसे गणित"></div>
+    <div><label>तारीख़</label><input class="exam-date" type="date" value="${esc(r.date || "")}"></div>
+    <div><label>शुरू समय</label><input class="exam-start" type="time" value="${esc(r.start_time || "")}"></div>
+    <div><label>ख़त्म समय</label><input class="exam-end" type="time" value="${esc(r.end_time || "")}"></div>
+    <button class="btn small ghost" type="button" onclick="this.closest('.exam-row').remove()">हटाइए</button>
+  </div>`;
+}
+function examRowsFromForm() {
+  return [...document.querySelectorAll("#examRows .exam-row")].map(el => ({
+    subject: el.querySelector(".exam-subject").value.trim(),
+    date: el.querySelector(".exam-date").value,
+    start_time: el.querySelector(".exam-start").value,
+    end_time: el.querySelector(".exam-end").value,
+  })).filter(r => r.subject || r.date);
+}
+function examSheetFromForm() {
+  return { id: $("examSheetId").value || null,
+    title: $("examSheetTitle").value.trim(),
+    batch_id: $("examBatch").value || null,
+    rows: examRowsFromForm().sort((a, b) =>
+      String(a.date).localeCompare(String(b.date)) ||
+      String(a.start_time).localeCompare(String(b.start_time))),
+    note: $("examNote").value.trim() || null };
+}
+function examSheetCheck(sh) {
+  if (!sh.title) return "परीक्षा का नाम लिखिए।";
+  if (!sh.batch_id) return "बैच चुनिए।";
+  if (!sh.rows.length) return "कम से कम एक विषय और तारीख़ लिखिए।";
+  const bad = sh.rows.find(r => !r.subject || !r.date);
+  if (bad) return "हर पंक्ति में विषय और तारीख़ दोनों लिखिए।";
+  const badTime = sh.rows.find(r => r.start_time && r.end_time && r.end_time <= r.start_time);
+  if (badTime) return badTime.subject + " का ख़त्म समय शुरू समय से बाद का रखिए।";
+  return "";
+}
+const examDayLabel = d => {
+  const dt = new Date(d + "T00:00:00");
+  return isNaN(dt) ? d : DAY_NAMES[dt.getDay()] + ", " + repDateLabel(d);
+};
+const examTimeLabel = r => r.start_time
+  ? r.start_time + (r.end_time ? "–" + r.end_time : "") : "";
+function examSheetText(sh) {
+  return ["तथागत PSC Academy, Ramanujganj", "परीक्षा तिथि-पत्रक", "",
+    sh.title, "बैच: " + batchName(sh.batch_id), "",
+    ...sh.rows.map(r => `${r.subject} — ${examDayLabel(r.date)}` +
+      (examTimeLabel(r) ? " · " + examTimeLabel(r) : "")),
+    ...(sh.note ? ["", "विशेष सूचना: " + sh.note] : []),
+    "", "कृपया समय पर पहुँचिए।", "धन्यवाद!",
+    "तथागत PSC Academy · संपर्क: 89594 83233"].join("\n");
+}
+function renderExamSheets() {
+  const box = $("examSheetList"); if (!box) return;
+  $("examSheetNotice").innerHTML = examSheetsReady ? "" :
+    '<div class="notice">तिथि-पत्रक सहेजना अभी चालू नहीं है — फिर भी बनाकर भेज सकते हैं।</div>';
+  if (!$("examRows").children.length) $("examRows").innerHTML = examRowHtml();
+  box.innerHTML = examSheets.length ? examSheets.map(sh => `
+    <div class="item"><div>
+      <div class="name">${esc(sh.title)}</div>
+      <div class="sub">${esc(batchName(sh.batch_id))} · ${(sh.rows || []).length} विषय${sh.rows?.[0] ? " · " + esc(repDateLabel(sh.rows[0].date)) + " से" : ""}</div>
+    </div><div class="row" style="flex:0 0 auto">
+      <button class="btn small" onclick="showExamSheet('${sh.id}')">देखिए और भेजिए</button>
+      <button class="btn small ghost" onclick="editExamSheet('${sh.id}')">बदलिए</button>
+      ${isAdmin() ? `<button class="btn small danger" onclick="deleteExamSheet('${sh.id}')">हटाइए</button>` : ""}
+    </div></div>`).join("")
+    : '<p class="muted">अभी कोई तिथि-पत्रक नहीं सहेजा है।</p>';
+}
+if ($("examRowAdd")) $("examRowAdd").onclick = () =>
+  $("examRows").insertAdjacentHTML("beforeend", examRowHtml());
+if ($("examBatch")) $("examBatch").onchange = () => {
+  // Batch ke vishay pehle se aa jayein, tariq aap bharenge
+  const b = batches.find(x => x.id === $("examBatch").value);
+  const subs = Array.isArray(b?.subjects) ? b.subjects : [];
+  if (subs.length && !examRowsFromForm().some(r => r.subject))
+    $("examRows").innerHTML = subs.map(x =>
+      examRowHtml({ subject: typeof x === "string" ? x : x.name })).join("");
+};
+window.editExamSheet = id => {
+  const sh = examSheets.find(x => x.id === id); if (!sh) return;
+  $("examSheetId").value = sh.id; $("examSheetTitle").value = sh.title;
+  $("examBatch").value = sh.batch_id || ""; $("examNote").value = sh.note || "";
+  $("examRows").innerHTML = (sh.rows || []).map(examRowHtml).join("") || examRowHtml();
+  $("examSheetCancel").classList.remove("hidden");
+  $("examSheetErr").textContent = ""; window.scrollTo(0, 0);
+};
+if ($("examSheetCancel")) $("examSheetCancel").onclick = () => {
+  $("examSheetId").value = ""; $("examSheetTitle").value = "";
+  $("examNote").value = ""; $("examRows").innerHTML = examRowHtml();
+  $("examSheetCancel").classList.add("hidden");
+};
+if ($("examSheetSave")) $("examSheetSave").onclick = async () => {
+  const err = m => $("examSheetErr").textContent = m;
+  const sh = examSheetFromForm();
+  const bad = examSheetCheck(sh); if (bad) return err(bad);
+  if (!examSheetsReady)
+    return err("तिथि-पत्रक सहेजना अभी चालू नहीं है — “देखिए और भेजिए” से अभी भेज सकते हैं।");
+  const rec = { title: sh.title, batch_id: sh.batch_id, rows: sh.rows,
+    note: sh.note, updated_at: new Date().toISOString() };
+  let before = null, after, error;
+  if (sh.id) { before = examSheets.find(x => x.id === sh.id);
+    ({ data: after, error } = await sb.from("exam_sheets")
+      .update(rec).eq("id", sh.id).select().single());
+  } else ({ data: after, error } = await sb.from("exam_sheets")
+      .insert({ ...rec, created_by: me.id }).select().single());
+  if (error) return err(error.message);
+  await logAction(sh.id ? "update" : "insert", "exam_sheets", after.id,
+    (sh.id ? "तिथि-पत्रक बदला: " : "तिथि-पत्रक बनाया: ") + sh.title, before, after);
+  $("examSheetId").value = after.id;
+  await refreshAll(); toast("तिथि-पत्रक सहेज गया", true);
+};
+window.deleteExamSheet = async id => {
+  const sh = examSheets.find(x => x.id === id); if (!sh) return;
+  if (!confirm(`"${sh.title}" तिथि-पत्रक हटाऊँ?`)) return;
+  const { data: after, error } = await sb.from("exam_sheets")
+    .update({ deleted_at: new Date().toISOString(),
+      updated_at: new Date().toISOString() }).eq("id", id).select().single();
+  if (error) return toast(error.message);
+  await logAction("delete", "exam_sheets", id, "तिथि-पत्रक हटाया: " + sh.title, sh, after);
+  await refreshAll(); toast("तिथि-पत्रक हट गया", true);
+};
+window.showExamSheet = id => {
+  const sh = id ? examSheets.find(x => x.id === id) : examSheetFromForm();
+  if (!sh) return;
+  const bad = examSheetCheck(sh);
+  if (bad) return $("examSheetErr").textContent = bad;
+  const txt = examSheetText(sh);
+  window._lastReceiptText = txt;
+  const kids = students.filter(s => s.active && !s.deleted_at && s.batch_id === sh.batch_id);
+  const withMob = kids.filter(s => smsMobileOf(s));
+  openDoc("परीक्षा तिथि-पत्रक", `<div class="receipt">${docHeadHtml()}
+    <div class="muted">परीक्षा तिथि-पत्रक</div>
+    <h3 style="margin:8px 0">${esc(sh.title)}</h3>
+    <div class="rrow"><span>बैच</span><b>${esc(batchName(sh.batch_id))}</b></div>
+    ${sh.rows.map(r => `<div class="rrow"><span>${esc(r.subject)}</span>
+      <b>${esc(examDayLabel(r.date))}${examTimeLabel(r) ? " · " + esc(examTimeLabel(r)) : ""}</b></div>`).join("")}
+    ${sh.note ? `<div class="notice">विशेष सूचना: ${esc(sh.note)}</div>` : ""}
+    <div class="row" style="margin-top:12px">
+      <button class="btn small" onclick="sendExamSheetSms('${sh.id || ""}')">📩 सब अभिभावकों को संदेश भेजिए (${withMob.length})</button>
+      <button class="btn small ghost" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
+      ${docImageButtons()}
+    </div>${docImageNote()}
+    <h3 style="margin-top:14px">व्हाट्सऐप से एक-एक करके</h3>
+    ${kids.length ? kids.map(s => `<div class="item"><div class="name">${esc(s.name)}</div>
+      <div class="row">${docSendButtons(smsMobileOf(s), txt) ||
+        '<span class="muted">मोबाइल नंबर नहीं है</span>'}</div></div>`).join("")
+      : '<p class="muted">इस बैच में सक्रिय विद्यार्थी नहीं हैं।</p>'}
+    </div>`);
+};
+if ($("examSheetView")) $("examSheetView").onclick = () => showExamSheet($("examSheetId").value || null);
+window.sendExamSheetSms = async id => {
+  const sh = id ? examSheets.find(x => x.id === id) : examSheetFromForm();
+  if (!sh) return;
+  const kids = students.filter(s => s.active && !s.deleted_at &&
+    s.batch_id === sh.batch_id && smsMobileOf(s));
+  if (!kids.length) return toast("इस बैच में मोबाइल नंबर वाला विद्यार्थी नहीं है।");
+  if (!confirm(`${kids.length} अभिभावकों को तिथि-पत्रक का संदेश भेजूँ?`)) return;
+  const body = sh.rows.map(r => `${r.subject}: ${examDayLabel(r.date)}` +
+    (examTimeLabel(r) ? " " + examTimeLabel(r) : "")).join("\n");
+  let made = 0;
+  for (const s of kids) {
+    const row = await queueSms({ kind: "exam_sheet", noLink: true, student: s,
+      mobile: smsMobileOf(s), month: thisMonth(),
+      dedupe: `exam-sheet:${sh.id || sh.title}:${s.id}:${today()}`,
+      build: () => hiPure(`प्रिय अभिभावक, ${s.name} की ${sh.title} (${batchName(sh.batch_id)}) की तिथियाँ:\n${body}` +
+        (sh.note ? `\nविशेष सूचना: ${sh.note}` : "") +
+        `\nकृपया समय पर भेजिए।\nसादर: तथागत PSC Academy`) });
+    if (row) made++;
+  }
+  toast(made ? made + " तिथि-पत्रक संदेश बन गए" +
+    (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे")
+    : "कोई नया संदेश नहीं बना — आज के पहले से गए हैं, या संदेश बंद है।");
+};
+
+// ---------- Chhutti suchna: sab abhibhavak ko ek saath SMS ----------
+function holidayText(from, to, reason) {
+  const when = from === to ? examDayLabel(from)
+    : examDayLabel(from) + " से " + examDayLabel(to) + " तक";
+  return hiPure(`प्रिय अभिभावक, ${when} अकादमी बंद रहेगी` +
+    (reason ? ` (${reason})` : "") +
+    `। कृपया बच्चे को न भेजिए।\nसादर: तथागत PSC Academy`);
+}
+window.sendHolidaySms = async () => {
+  const err = m => $("holidayErr").textContent = m;
+  if (!isAdmin()) return err("यह काम सिर्फ़ एडमिन और प्राचार्य कर सकते हैं।");
+  const from = $("holidayFrom").value, to = $("holidayTo").value || from;
+  const reason = $("holidayReason").value.trim();
+  if (!from) return err("छुट्टी की तारीख़ लिखिए।");
+  if (to < from) return err("अंतिम तारीख़ पहली तारीख़ से बाद की रखिए।");
+  const batchId = $("holidayBatch").value;
+  const kids = students.filter(s => s.active && !s.deleted_at &&
+    (!batchId || s.batch_id === batchId) && smsMobileOf(s));
+  // Ek parivaar / ek number par ek hi SMS
+  const byMob = new Map();
+  kids.forEach(s => { const m = smsMobileOf(s); if (!byMob.has(m)) byMob.set(m, s); });
+  const list = [...byMob.values()];
+  if (!list.length) return err("मोबाइल नंबर वाला सक्रिय विद्यार्थी नहीं मिला।");
+  if (!confirm(`${list.length} अभिभावकों को छुट्टी का संदेश भेजूँ?\n\n${holidayText(from, to, reason)}`)) return;
+  let made = 0;
+  for (const s of list) {
+    const row = await queueSms({ kind: "holiday", noLink: true, student: s,
+      mobile: smsMobileOf(s), month: from.slice(0, 7),
+      dedupe: `holiday:${from}:${to}:${smsMobileOf(s)}`,
+      build: () => holidayText(from, to, reason) });
+    if (row) made++;
+  }
+  // Notice board par bhi lag jaye, portal me dikhe
+  if (proReady.notices) {
+    const { data } = await sb.from("notices").insert({
+      title: "छुट्टी की सूचना — " + repDateLabel(from) +
+        (to !== from ? " से " + repDateLabel(to) + " तक" : ""),
+      body: holidayText(from, to, reason), notice_date: from,
+      audience: "students", created_by: me.id }).select().single();
+    if (data) await logAction("insert", "notices", data.id,
+      "छुट्टी सूचना लगाई: " + repDateLabel(from), null, data);
+  }
+  await refreshAll();
+  toast(made ? made + " छुट्टी संदेश बन गए" +
+    (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे")
+    : "कोई नया संदेश नहीं बना — यही सूचना पहले से गई है, या संदेश बंद है।");
+};
+
+// ---------- Fees antim tariq se pehle apne aap smaran (5 tariq) ----------
+let feeAutoCheckedOn = "";
+async function checkFeeAutoReminder() {
+  if (!isAdmin() || !smsReady || !smsAutoOn()) return;
+  const day = Number(today().slice(8, 10));
+  if (day < 5 || day > 7) return;             // 5 ko, antim tariq 7 se pehle
+  if (feeAutoCheckedOn === today()) return;
+  feeAutoCheckedOn = today();
+  const month = thisMonth();
+  const rows = dueRows(feePaymentsCache, month)
+    .filter(r => r.s.active && smsMobileOf(r.s) &&
+      !smsQueue.some(q => q.dedupe_key === `reminder-auto:${r.s.id}:${month}`));
+  if (!rows.length) return;
+  // App me ho to apne aap; website par pehle poochhiye (din me ek baar)
+  if (!inSmsApp()) {
+    const key = "fee-auto-asked-" + today();
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+    if (!confirm(`आज ${day} तारीख़ है। ${rows.length} विद्यार्थियों की इस महीने की फीस बाकी है — अभिभावकों को स्मरण संदेश भेजूँ?`))
+      return;
+  }
+  let made = 0;
+  for (const r of rows) {
+    const row = await queueSms({ kind: "fees_reminder", student: r.s,
+      mobile: smsMobileOf(r.s), month,
+      dedupe: `reminder-auto:${r.s.id}:${month}`,
+      build: link => smsText([
+        r.partial
+          ? `${r.s.name} की ${smsMonthLabel(month)} fees partial जमा है, ${smsRs(r.balance)} बाकी है। कृपया 7 तारीख़ तक जमा कर दें।`
+          : `${r.s.name} की ${smsMonthLabel(month)} fees ${smsRs(r.balance)} बाकी है। कृपया 7 तारीख़ तक जमा कर दें।`,
+      ], link) });
+    if (row) made++;
+  }
+  if (made) toast(made + " फीस स्मरण संदेश बन गए" +
+    (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे"));
+}
+
+// ---------- Library pustak vapsi smaran ----------
+const bookReturnText = (m, i) => hiPure(
+  `प्रिय ${m.name}, पुस्तकालय की किताब "${bookTitle(i.book_id)}" वापस करने की तारीख़ ` +
+  `${repDateLabel(i.due_date)} थी, समय बीत गया है। कृपया किताब जल्द वापस कीजिए।` +
+  `\nसादर: तथागत लाइब्रेरी`);
+window.smsBookReturn = async issueId => {
+  const i = bookIssues.find(x => x.id === issueId); if (!i) return;
+  const m = libMembers.find(x => x.id === i.member_id); if (!m) return;
+  if (!smsMobileOf(m)) return toast(m.name + " का मोबाइल नंबर नहीं है — पहले नंबर डालिए।");
+  const row = await queueSms({ kind: "book_return", noLink: true, member: m,
+    mobile: smsMobileOf(m), month: thisMonth(),
+    dedupe: `book-return:${i.id}:${today()}`,
+    build: () => bookReturnText(m, i) });
+  toast(row ? "पुस्तक वापसी स्मरण बन गया" +
+    (inSmsApp() ? " — सिम से जा रहा है" : " — ऐप खोलते ही जाएगा")
+    : "आज का स्मरण पहले से गया है, या संदेश बंद है।");
+};
+let bookAutoCheckedOn = "";
+async function checkBookReturnReminder() {
+  if (!(isAdmin() || canLibraryManage()) || !smsReady || !smsAutoOn()) return;
+  if (bookAutoCheckedOn === today()) return;
+  bookAutoCheckedOn = today();
+  const overdue = bookIssues.filter(i => i.status === "issued" && i.due_date < today());
+  let made = 0;
+  for (const i of overdue) {
+    const m = libMembers.find(x => x.id === i.member_id);
+    if (!m || !smsMobileOf(m)) continue;
+    // Ek kitab par hafte me ek baar se zyada smaran nahi
+    const week = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
+    const row = await queueSms({ kind: "book_return", noLink: true, member: m,
+      mobile: smsMobileOf(m), month: thisMonth(),
+      dedupe: `book-return-auto:${i.id}:${week}`,
+      build: () => bookReturnText(m, i) });
+    if (row) made++;
+  }
+  if (made) toast(made + " पुस्तक वापसी स्मरण बन गए" +
+    (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे"));
+}
+
+// ---------- Teacher/staff: apna samay-saarini aur apna vetan ----------
+// Dusre ka nahi dikhega: jaankari sirf apne record ki aati hai aur
+// database niyam bhi sirf apni pankti deta hai (migration).
+let mySalary = { payments: [], advances: [], base: null, ready: false };
+async function loadMySalary() {
+  mySalary = { payments: [], advances: [], base: null, ready: false };
+  const mine = myTeacherRecord();
+  const myStaff = staff.find(x => x.profile_id === me?.id && !x.deleted_at) || null;
+  const person = mine || myStaff;
+  if (!person || isAdmin()) return;
+  const col = mine ? "teacher_id" : "staff_id";
+  const [pay, adv, priv] = await Promise.all([
+    sb.from("staff_payments").select("*").eq(col, person.id)
+      .is("deleted_at", null).order("month", { ascending: false }),
+    sb.from("employee_advances").select("*").eq(col, person.id)
+      .is("deleted_at", null).order("given_on", { ascending: false }),
+    sb.from(mine ? "teacher_private" : "staff_private").select("*")
+      .eq(col, person.id).is("deleted_at", null).maybeSingle(),
+  ]);
+  mySalary = { payments: pay.data || [], advances: adv.data || [],
+    base: priv.data?.salary ?? null, ready: !pay.error };
+}
+function renderMyCard() {
+  const box = $("myBox"); if (!box) return;
+  const mine = myTeacherRecord();
+  const myStaff = staff.find(x => x.profile_id === me?.id && !x.deleted_at) || null;
+  const person = mine || myStaff;
+  if (!person) {
+    box.innerHTML = '<p class="muted">आपका शिक्षक या कर्मचारी अभिलेख इस लॉगिन से जुड़ा नहीं है — एडमिन से कहिए कि आपका ईमेल अभिलेख में जोड़ें।</p>';
+    return;
+  }
+  const myBatches = myBatchIdSet();
+  const tt = timetable.filter(x => x.active && !x.deleted_at &&
+    ((mine && x.teacher_id === mine.id) || (!x.teacher_id && myBatches.has(x.batch_id))));
+  const ttHtml = DAY_ORDER.map(dow => {
+    const day = tt.filter(x => x.day_of_week === dow)
+      .sort((a, b) => String(a.start_time || "").localeCompare(String(b.start_time || "")));
+    if (!day.length) return "";
+    return `<h3 style="margin:12px 0 4px">${DAY_NAMES[dow]}</h3>` +
+      day.map(x => ttItemHtml(x, false)).join("");
+  }).join("");
+  const advBal = mySalary.advances.reduce((a, x) => a + Number(x.amount || 0), 0) -
+    mySalary.payments.reduce((a, x) => a + Number(x.advance_recovery || 0), 0);
+  box.innerHTML = `
+    <h2>🕐 मेरी समय-सारणी</h2>
+    ${ttHtml || '<p class="muted">आपके नाम कोई कक्षा नहीं लगी है।</p>'}
+    <h2 style="margin-top:18px">💰 मेरा वेतन</h2>
+    ${mySalary.base != null ? `<div class="item"><div class="name">महीने का वेतन</div>
+      <div class="sub">₹${Number(mySalary.base).toLocaleString("en-IN")}</div></div>` : ""}
+    ${advBal > 0 ? `<div class="item"><div class="name">अग्रिम बाकी</div>
+      <div class="sub">₹${advBal.toLocaleString("en-IN")}</div></div>` : ""}
+    ${mySalary.payments.length ? mySalary.payments.map(p => `
+      <div class="item"><div>
+        <div class="name">${esc(smsMonthLabel(p.month))} — ${p.type === "advance" ? "अग्रिम" : "वेतन"} ₹${Number(p.amount || 0).toLocaleString("en-IN")}</div>
+        <div class="sub">${esc(p.paid_on || "")}${p.method ? " · " + esc(p.method) : ""}${
+          Number(p.bonus) ? " · बोनस ₹" + Number(p.bonus).toLocaleString("en-IN") : ""}${
+          Number(p.deduction) ? " · कटौती ₹" + Number(p.deduction).toLocaleString("en-IN") : ""}${
+          Number(p.absent_deduction) ? " · अनुपस्थिति कटौती ₹" + Number(p.absent_deduction).toLocaleString("en-IN") : ""}${
+          Number(p.advance_recovery) ? " · अग्रिम कटौती ₹" + Number(p.advance_recovery).toLocaleString("en-IN") : ""}</div>
+      </div></div>`).join("")
+      : '<p class="muted">अभी वेतन की कोई प्रविष्टि नहीं है।</p>'}
+    <p class="muted">यहाँ सिर्फ़ आपकी अपनी समय-सारणी और आपका अपना वेतन दिखता है — किसी और का नहीं।</p>`;
+}
 
 // ---------- History + CSV ----------
 async function renderHistory() {

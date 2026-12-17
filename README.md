@@ -351,3 +351,50 @@ badalte samay batch badalne se chune subject nahi udte.
 
 Migration: `schema_batch_subjects.sql` (batches.subjects jsonb).
 Na chala ho to batch save ho jayega, sirf subject save nahi honge.
+
+
+## Section 33 — Naya satra, samooh pravesh, tithi-patrak, chhutti, smaran, apna vetan, UPI number (17 Dec 2026)
+
+1. **Naya satra** (Student menu): purana batch chunein, vidyarthi tick
+   karein (sab pehle se tick), agla batch + tariq + fees mahina chunein,
+   ek saath sab aage badhenge. Har vidyarthi ka batch-parivartan
+   record banta hai — purani upasthiti/fees/test purane batch me
+   surakshit, nayi upasthiti chuni tariq se, nayi fees chune mahine se.
+   Kaksha bhi ek aage badhana tick se hota hai. Undo/Redo chalega.
+2. **Ek saath bahut vidyarthi** (Student menu): soochi chipkayein ya
+   CSV/TXT file chunein. Pehle jhalak: theek / chetaavni / galti
+   panti alag-alag. Dohra vidyarthi (wahi pravesh kramank, ya wahi
+   naam+mobile, ya soochi ke andar dohra) chetaavni ke saath aata hai
+   aur apne aap chuna nahi hota. Galti wali panti nahi judegi.
+   Namoona soochi download bhi hai. Undo se sab hat jayenge.
+3. **Pariksha tithi-patrak** (Test/Exam menu): naam, batch,
+   vishay-tariq-samay ki panti (batch ke vishay pehle se aa jate
+   hain). Sahjein, dekhein, chhaapein, chhavi banayein, ek dabav me
+   sab abhibhavak ko SMS, ya ek-ek karke WhatsApp. Student/parent
+   portal me apne batch ka tithi-patrak dikhega.
+4. **Chhutti suchna** (Test/Exam menu): tariq (ek din ya samay-seema)
+   aur karan likhkar sab abhibhavak ko ek saath SMS — ek number par
+   ek hi. Batch chunein to sirf usi batch ko. Suchna-patt par bhi
+   lag jati hai.
+5. **Fees smaran apne aap**: 5 tariq ko (7 antim tariq se pehle)
+   jinki fees baki hai, unhe smaran SMS — app khule to apne aap,
+   website par pehle poochhkar. Ek mahine me ek vidyarthi ko dobara
+   nahi jayega.
+6. **Pustak vapsi smaran**: samay beet jaye to sadasya ko SMS apne
+   aap (ek kitab par hafte me ek baar se zyada nahi); der wali soochi
+   me haath se bhejne ka button bhi hai.
+7. **Teacher/staff apna drishya** (Test/Exam menu): apne login me
+   sirf apni samay-saarini aur apna vetan (mahine ka vetan, agrim
+   baki, har bhugtan). Dusre ka kuch nahi dikhega — database niyam
+   bhi sirf apni panti deta hai. Samay-saarini screen par bhi
+   teacher ko sirf apni class dikhegi.
+8. **UPI number**: Settings me UPI ID ke saath "UPI mobile number"
+   bhi hai — sirf number bharein to bhugtan number@upi par jayega.
+   "UPI par dikhne wala naam" jo bharein, wahi bhugtan link aur QR
+   me dikhega; neeche jhalak me dikh jata hai ki paisa kahan jayega
+   aur naam kya dikhega.
+
+Migration: `schema_exam_sheet.sql` (exam_sheets table, SMS ke naye
+prakar exam_sheet/holiday/book_return, teacher/staff ke apne vetan
+ke niyam). Na chala ho to tithi-patrak sahjna band rahega (banana-
+bhejna chalega) aur naye SMS nahi banenge; baaki system chalega.
