@@ -9,7 +9,8 @@
 --   library se li hui kitaabein.
 -- Sirf apne bachche ki jaankari — link wala niyam waisa hi hai.
 
-create or replace function public.parent_view(p_token text)
+drop function if exists public.parent_view(text);
+create function public.parent_view(p_token text)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
