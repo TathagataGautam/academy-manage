@@ -633,3 +633,62 @@ fees", "Monthly fees (देना is)"). Ab:
   mili-juli default sahेजी ho to nayi Devanagari default lagegi,
   apni likhi shartein waise hi rahengi.
 - Koi migration nahi chahiye.
+
+## Section 44 — 18 sudhaar (18 Dec 2026)
+
+Tathagata ki 18 Dec ki soochi ke 18 sudhaar:
+
+1. **Abhibhavak link = poora dashboard**: profile, kul + is mahine ki
+   upasthiti (gol ghare/card), vishayvaar test report + haal ke test,
+   fees report + raseed, tithi-patrak, samay-saarini, soochnaein,
+   vyavhaar tippani, medha soochi, library seat/fees/li hui kitaabein.
+   Migration `schema_parent_dashboard.sql` chalana hai; na chala ho to
+   purani jaankari dikhegi, naye hisse khali rahenge.
+2. **Dharm drop-down** (Hindu/Muslim/Isai/Sikh/Bauddh/Jain/Nastik/Anya);
+   purani value list me na ho to "Anya" me waisi hi sambhalti hai.
+3. **Pravesh kramank**: upar saaf label + udaharan; naye student par
+   agla kramank (jaise 101-26) apne aap bharta hai, dohra kramank
+   save nahi hota.
+4. **Varg drop-down** (Samanya/OBC/SC/ST/EWS/Anya); purane Obc/UR/St
+   jaise likhe apne aap sahi vikalp me aate hain.
+5. **Fees drop-down**: "Batch ki fees" ya "Nayi fees daliye"; nayi
+   chune par rakam ka khana khulta hai, batch fees hint me dikhti hai.
+6. **Photo crop**: student/teacher/staff photo chunte hi gola khulta
+   hai — ungli se khiskaiye, paimaane se bada-chhota kijiye, sirf
+   chehra rakhe; photo 300x300 hokar 30 KB ke andar chhoti ho jati hai.
+7. **Niyukti patra dono bhasha me seedha banta hai**: Hindi me poora
+   Hindi, English chune par poora English (shabd-dar-shabd anuvaad
+   kabhi nahi). English shartein Settings me alag se badli ja sakti
+   hain (`joining_terms_en`).
+8. **Pravesh patra ki shartein hamesha Hindi Devanagari** — app
+   English me ho tab bhi, kyunki bahut se abhibhavakon ko English
+   samajh nahi aata.
+9. **Niyukti shartein naram/shisht** bhasha me (Hindi + English dono);
+   purani default sahेजी ho to nayi naram default apne aap lagegi,
+   apni likhi shartein waise hi rahengi.
+10. **Sadasya jodne ka button**: form ab saamne khulta hai aur wahi
+    scroll ho jata hai (pehle page upar chala jata tha, form neeche
+    khulta tha aur dikhta hi nahi tha).
+11-13. **Tooti bhasha ka mool ilaaj**: anuvaad ab hamesha MOOL paath
+    se hota hai, badle hue paath par dobara nahi chalta. Pehle har
+    bhasha-badlaav par paath aur bigadta tha ("chhutti (chhutti)...",
+    "of/then/be", "hataye gone"). Neeche ke button, "sab batch",
+    khoj wali panti, library upasthiti wali panti — sab saaf.
+14. **Glitch (video)**: do kaaran the — anuvaad 40ms der se chalta
+    tha (pehle English, phir Hindi jhilmilata tha) aur menu har baar
+    dobara banta tha. Ab anuvaad turant (paint se pehle) hota hai aur
+    wahi menu dobara nahi banta.
+15. **Student ke naam par dashboard**: upasthiti gol ghare/card,
+    vishayvaar test, fees card — eSkooly jaise roop me, neeche poori
+    jaankari pehle jaisi.
+16-17. **Login/forgot email**: code me link ka pata sahi hai
+    (manage.tathagatapsc.in). Email na aane ka kaaran muft email seva
+    ki seema hai (bahut kam email, sirf team ke pate par) — iska
+    ilaaj vyavastha ke bahar hai (email pushti band karna ya apni
+    email seva jodna). App me "pushti email phir bhejiye" vikalp aur
+    saaf sandesh jod diye gaye hain; takneeki shabd nahi dikhte.
+18. Glitch video dekhkar hi 14 theek kiya gaya (menu khulna-band hona
+    aur bhasha jhilmilana).
+
+Migration: sirf `schema_parent_dashboard.sql` (parent_view dobara).
+Baaki sab bina migration ke chalega.
