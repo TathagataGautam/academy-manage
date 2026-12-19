@@ -11,17 +11,23 @@
 :root{--accent:#15803d;--accent-dark:#14532d;--accent-soft:#e6f5ec;--bg:#f2f6f3;--card:#fff;--text:#1c2b1e;--muted:#66766a;--red:#b91c1c;--amber:#b45309;--border:#e2eae3;--shadow:0 1px 3px rgba(20,60,35,.06),0 4px 14px rgba(20,60,35,.05);--radius:18px;--gold:#c8a23a;--info:#2563eb;--green:#15803d;--surface:#fff;--surface-soft:#f8faf8;--on-accent:#fff;--danger-soft:#fee2e2;--amber-soft:#fef3c7;--accent-hover:#d7efdf;--chart-alt:#9fc7ab;--skel-a:var(--skel-a);--skel-b:var(--skel-b)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;padding-bottom:76px}
-header{background:var(--surface);color:var(--text);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
-header h1{min-width:0;font-size:clamp(12.5px,3.9vw,17px);line-height:1.25;color:var(--accent-dark);letter-spacing:.1px;white-space:nowrap}
-header .brand-text{min-width:0}
-header .who{flex:0 0 auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+/* Header do panti me (19 Dec 2026, Tathagata): pehli panti me logo +
+   academy ka poora naam ek seedhi line me, dusri panti me button wala
+   border (search/Quick add/bell/dark/Hindi/Logout) — naam ke upar
+   button kabhi na aayen, naam kata na dikhe. */
+header{background:var(--surface);color:var(--text);padding:10px 18px 8px;display:flex;flex-direction:column;align-items:stretch;gap:8px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
+header h1{min-width:0;font-size:clamp(14px,4.4vw,19px);line-height:1.25;color:var(--accent-dark);letter-spacing:.1px;white-space:nowrap}
+header .brand-text{min-width:0;flex:1 1 auto}
+header .who{flex:0 0 auto;font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;border-top:1px solid var(--border);padding-top:8px}
 #whoName{font-size:12px;color:var(--muted);line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:520px){header{padding:10px;gap:6px}header button{padding:6px 10px;font-size:12.5px}#langBtn{min-width:48px}header .who{gap:6px}.brand{gap:8px}.brand-logo{width:32px;height:32px}}
+@media(max-width:520px){header{padding:8px 10px;gap:6px}header button{padding:6px 10px;min-height:36px;font-size:12.5px}#langBtn{min-width:48px}header .who{gap:6px;padding-top:6px;justify-content:space-between}.brand{gap:8px}.brand-logo{width:34px;height:34px}}
 header button{background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:13px}
 header button:hover{background:var(--accent-hover)}
 #langBtn{background:var(--accent);color:var(--on-accent);border-color:var(--accent);min-width:64px}
-main{max-width:1020px;margin:0 auto;padding:16px}
-.card{scroll-margin-top:76px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+html,body{max-width:100%;overflow-x:hidden}
+main{width:100%;max-width:1020px;margin:0 auto;padding:16px}
+.card{scroll-margin-top:76px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow);width:100%}
+@media(max-width:520px){main{padding:12px}.card{padding:16px 14px;margin-bottom:12px}}
 h2{font-size:16px;margin-bottom:10px;color:var(--accent-dark);font-weight:800;border-left:4px solid var(--gold);padding-left:8px}
 :focus-visible{outline:3px solid var(--accent-soft);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -286,6 +292,10 @@ input[type="time"]{min-height:44px}
 .kpi .sub2{font-size:12.5px;font-weight:700;margin-top:5px}
 .act-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
 .act-row:last-child{border-bottom:0}
+.act-row>div{min-width:0;flex:1 1 auto}
+.act-row .btn{flex:0 0 auto;margin-top:0;white-space:nowrap}
+.act-dot{flex:0 0 auto}
+@media(max-width:380px){.act-row{gap:8px}.act-row .btn{padding:6px 9px;font-size:12.5px}}
 .act-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%}
 .batch-bar-row{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}
 .batch-bar{height:14px;border-radius:7px;background:#f3d9d9;overflow:hidden}
@@ -2958,7 +2968,7 @@ const I18N = [
 ["पुरानी attendance और जमा fees पुराने batch में ही रहेंगी। नई attendance नए batch में लगेगी।", "Old attendance and paid fees stay in the old batch. New attendance will be marked in the new batch."],
 // Test / exam marks
 ["Test / exam","Test / exam"],["Test / result","Tests / results"],
-["नया Test बनाइए","Create a new test"],["आज की class","Today's classes"],["आने वाले टेस्ट","Upcoming tests"],["आने वाला कोई टेस्ट नहीं है।","No upcoming tests."],["आज क्या करना है","What to do today"],["आज की वसूली","Collected today"],["इस महीने की वसूली","Collected this month"],["कुल बकाया","Total due"],["आज की उपस्थिति","Attendance today"],["नए प्रवेश — इस महीने","New admissions this month"],["खुली पूछताछ","Open enquiries"],["सब ठीक है ✅ आज कोई काम बाकी नहीं।","All good ✅ Nothing pending today."],["Batch-wise वसूली — इस महीने","Batch-wise collection — this month"],["इस महीने अभी कोई वसूली नहीं है।","No collection yet this month."],["याद दिलाइए","Remind"],["सूची देखिए","See list"],["जाँचिए","Check"],
+["नया Test बनाइए","Create a new test"],["आज की class","Today's classes"],["आने वाले टेस्ट","Upcoming tests"],["आने वाला कोई टेस्ट नहीं है।","No upcoming tests."],["आज क्या करना है","What to do today"],["आज की वसूली","Collected today"],["इस महीने की वसूली","Collected this month"],["कुल बकाया","Total due"],["आज की उपस्थिति","Attendance today"],["नए प्रवेश — इस महीने","New admissions this month"],["खुली पूछताछ","Open enquiries"],["सब ठीक है ✅ आज कोई काम बाकी नहीं।","All good ✅ Nothing pending today."],["Batch-wise वसूली — इस महीने","Batch-wise collection — this month"],["इस महीने अभी कोई वसूली नहीं है।","No collection yet this month."],["याद दिलाइए","Remind"],["सूची देखिए","See list"],["जाँचिए","Check"],["उपस्थिति लगाइए","Mark attendance"],["बैच की उपस्थिति अभी नहीं लगी","Attendance not taken yet for the batches"],
 ["Timetable","Timetable"],["Batch timetable","Batch timetable"],["Fees report","Fees report"],
 ["📝 Test / exam — result","📝 Test / exam — results"],
 ["Test का नाम *","Test name *"],
@@ -3645,6 +3655,16 @@ const T = {
   "dash.feesDue": {hi:"इस महीने फीस बाकी", en:"Fees Remaining This Month"},
   "dash.recent": {hi:"हाल की गतिविधि", en:"Recent Activity"},
   "dash.greet": {hi:"नमस्ते, {name} · {date}", en:"Namaste, {name} · {date}"},
+  "dash.actInst": {hi:"{n} विद्यार्थियों की किस्त आज देय है", en:"Instalment due today for {n} students"},
+  "dash.actAbs5": {hi:"{n} विद्यार्थी लगातार 5 दिन अनुपस्थित हैं", en:"{n} students absent for 5 days in a row"},
+  "dash.actAttPending": {hi:"{n} बैच की उपस्थिति अभी नहीं लगी", en:"Attendance not taken yet for {n} batches"},
+  "dash.actOnline": {hi:"{n} ऑनलाइन भुगतान की पुष्टि बाकी है", en:"{n} online payments waiting for confirmation"},
+  "dash.actBookOver": {hi:"लाइब्रेरी की {n} किताबें देर से वापस हैं", en:"{n} library books are overdue"},
+  "dash.actRemind": {hi:"याद दिलाइए", en:"Remind"},
+  "dash.actSeeList": {hi:"सूची देखिए", en:"See list"},
+  "dash.actMarkAtt": {hi:"उपस्थिति लगाइए", en:"Mark attendance"},
+  "dash.actCheck": {hi:"जाँचिए", en:"Check"},
+  "dash.actNone": {hi:"सब ठीक है ✅ आज कोई काम बाकी नहीं।", en:"All good ✅ Nothing pending today."},
   "att.title": {hi:"विद्यार्थी उपस्थिति", en:"Student Attendance"},
   "att.help": {hi:"सारे बैच एक ही पृष्ठ पर हैं — तारीख़ चुनिए, हर बैच में उपस्थिति लगाइए, एक ही सहेजने से सब सहेजा जाएगा।", en:"All batches are on one page — choose the date, mark attendance in each batch, and one save saves everything."},
   "att.prevDay": {hi:"← कल", en:"← Yesterday"},
@@ -6499,26 +6519,29 @@ async function renderDashboard() {
     !_attBatchIds.has(b.id));
   const _onlinePend = onlinePayments.filter(r => r.status === "pending");
   const _bookOver = bookIssues.filter(i => i.status === "issued" && i.due_date < today());
+  // Poora vaakya t() key se (19 Dec 2026) — shabd-dar-shabd anuvaad se
+  // "8 batch of Attendance Not taken yet" / "Attendance apply" banta tha.
+  // data-no-i18n: bhasha badalne par refreshAll se ye dobara banta hai.
   const _act = (color, text, btn, onclick) =>
     `<div class="act-row"><span class="act-dot" style="background:${color}"></span>
-     <div style="flex:1">${text}</div>
-     <button class="btn small ghost" onclick="${onclick}">${btn}</button></div>`;
+     <div style="flex:1" data-no-i18n>${text}</div>
+     <button class="btn small ghost" data-no-i18n onclick="${onclick}">${btn}</button></div>`;
   const _acts = [];
   if (_instDue.length) _acts.push(_act("#b91c1c",
-    _instDue.length + " विद्यार्थियों की किस्त आज देय है", "याद दिलाइए",
+    t("dash.actInst", {n: _instDue.length}), t("dash.actRemind"),
     "showView('fees',true);focusSection('fees','instCard','किस्तें');buildMenus()"));
   if (_abs5.length) _acts.push(_act("#b91c1c",
-    _abs5.length + " विद्यार्थी लगातार 5 दिन अनुपस्थित हैं", "सूची देखिए",
+    t("dash.actAbs5", {n: _abs5.length}), t("dash.actSeeList"),
     "document.getElementById('dashAbsent5Card').scrollIntoView({behavior:'smooth'})"));
   if (_attPending.length) _acts.push(_act("#b45309",
-    _attPending.length + " बैच की उपस्थिति अभी नहीं लगी", "उपस्थिति लगाइए", "goAttendance()"));
+    t("dash.actAttPending", {n: _attPending.length}), t("dash.actMarkAtt"), "goAttendance()"));
   if (_onlinePend.length) _acts.push(_act("#b45309",
-    _onlinePend.length + " ऑनलाइन भुगतान की पुष्टि बाकी है", "जाँचिए",
+    t("dash.actOnline", {n: _onlinePend.length}), t("dash.actCheck"),
     "showView('fees',true);focusSection('fees','onlinePayCard','ऑनलाइन भुगतान');buildMenus()"));
   if (_bookOver.length) _acts.push(_act("#b45309",
-    "लाइब्रेरी की " + _bookOver.length + " किताबें देर से वापस हैं", "सूची देखिए", "goLibrary()"));
+    t("dash.actBookOver", {n: _bookOver.length}), t("dash.actSeeList"), "goLibrary()"));
   if ($("dashActions")) $("dashActions").innerHTML = _acts.length ? _acts.join("")
-    : '<p class="muted">सब ठीक है ✅ आज कोई काम बाकी नहीं।</p>';
+    : `<p class="muted" data-no-i18n>${t("dash.actNone")}</p>`;
   if ($("dashBatchChart")) {
     if (!isSuperAdmin()) $("dashBatchChart").innerHTML =
       '<p class="muted">कुल जमा सिर्फ़ Admin को दिखता है।</p>';
