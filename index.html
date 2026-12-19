@@ -261,7 +261,7 @@ input[type="time"]{min-height:44px}
 .idcard .photo{overflow:hidden}
 .idcard .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .badge.pending{background:#fef3c7;color:var(--amber)}
-/* Student/Parent portal + family fees + online UPI payment */
+/* Student/parent portal + family fees + online UPI payment */
 .portal-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .portal-menu .btn{margin-top:0;padding:15px 10px}
 @media(min-width:700px){.portal-menu{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -372,7 +372,7 @@ input[type="time"]{min-height:44px}
     <button class="btn" id="loginBtn" style="width:100%">Login कीजिए</button>
     <div class="err" id="loginErr"></div>
     <p style="margin:12px 0 0"><a href="#" id="forgotLink">Password भूल गए?</a></p>
-    <p style="margin:10px 0 0"><a href="#" id="signupLink">Teacher/Staff/Student/Parent? नया account बनाइए</a></p>
+    <p style="margin:10px 0 0"><a href="#" id="signupLink">Teacher/staff/student/parent? नया account बनाइए</a></p>
     <p style="margin:10px 0 0"><a href="#" id="resendLink">पुष्टि ईमेल नहीं आया? फिर भेजिए</a></p>
     <div id="resendBox" class="hidden">
       <label>अपना ईमेल डालिए — पुष्टि का लिंक फिर भेजा जाएगा</label>
@@ -381,11 +381,11 @@ input[type="time"]{min-height:44px}
       <div class="err" id="resendMsg"></div>
     </div>
     <div id="signupBox" class="hidden">
-      <p class="muted" style="margin-top:10px">पहले Admin आपको add करेगा — Teacher/Staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाइए; system email मिलाकर आपको उसी record से जोड़ देगा। Student / Parent can see only their own child profile. जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।</p>
+      <p class="muted" style="margin-top:10px">पहले Admin आपको add करेगा — Teacher/staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाइए; system email मिलाकर आपको उसी record से जोड़ देगा। Student / parent can see only their own child profile. जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।</p>
       <label>पूरा नाम *</label><input id="signupName" autocomplete="name">
       <label>Email *</label><input id="signupEmail" type="email" autocomplete="username">
       <label>मैं कौन हूँ</label>
-      <select id="signupRole"><option value="teacher">Teacher</option><option value="staff">Staff</option><option value="student">Student / Parent</option></select>
+      <select id="signupRole"><option value="teacher">Teacher</option><option value="staff">Staff</option><option value="student">Student / parent</option></select>
       <label>Password बनाइए (कम से कम 8 अक्षर, अंक भी) *</label>
       <input id="signupPass" type="password" autocomplete="new-password">
       <label>फिर से वही Password *</label>
@@ -459,7 +459,7 @@ input[type="time"]{min-height:44px}
       <h2>Student</h2>
       <input id="stuSearch" placeholder="नाम या प्रवेश क्रमांक से खोजिए…">
       <label>Batch से छाँटिए</label><select id="stuBatchFilter"><option value="">सब बैच</option></select>
-      <p class="muted">यहाँ Active student दिखते हैं। नाम खोजने पर Inactive student भी आएगा — नाम दबाकर उसका पूरा record बिना Active किए देखिए और fees भी जमा कीजिए। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाइए।</p>
+      <p class="muted">यहाँ Active student दिखते हैं। नाम खोजने पर Inactive student भी आएगा — नाम दबाकर उसका पूरा record बिना Active किए देखिए और fees भी जमा कीजिए। Inactive / Delete के लिए ज़्यादा → Active / inactive screen पर जाइए।</p>
       <div id="stuList"></div>
       <button class="btn" id="stuAddBtn">+ नया Student</button>
     </div>
@@ -474,7 +474,7 @@ input[type="time"]{min-height:44px}
       </div></div>
       <label>पिता/माता का नाम</label><input id="stuParent">
       <label>Mobile (parent का)</label><input id="stuMobile" inputmode="tel">
-      <label>Portal email (Student/Parent login के लिए)</label><input id="stuPortalEmail" type="email" autocomplete="off" placeholder="parent/student का email">
+      <label>Portal email (Student/parent login के लिए)</label><input id="stuPortalEmail" type="email" autocomplete="off" placeholder="parent/student का email">
       <p class="muted">Admin यहाँ email भरेगा — student/parent login screen पर उसी email से अपना password बनाएगा और सिर्फ़ अपना profile देखेगा। भाई-बहन हों तो एक ही parent email सब पर डाल सकते हैं।</p>
       <label>Class</label><input id="stuClass">
       <label>बैच</label><select id="stuBatch"></select>
@@ -531,7 +531,7 @@ input[type="time"]{min-height:44px}
     <div class="card menu-card" id="tabMenuCard-attendance"><div id="tabMenu-attendance"></div></div>
     <div class="backbar hidden" id="back-attendance"><button class="btn small ghost" onclick="resetFocus('attendance')">← मेनू</button><span class="back-title" id="backTitle-attendance"></span></div>
     <div class="card" id="attCard">
-      <h2>Student Attendance</h2>
+      <h2>Student attendance</h2>
       <p class="muted">सारे batch एक ही page पर हैं — तारीख़ चुनिए, हर batch में हाज़िरी लगाइए, एक ही Save से सब save होगा।</p>
       <label>तारीख़</label><input id="attDate" type="date">
       <label>Student खोजिए</label><input id="attSearch" placeholder="नाम के अक्षर लिखिए…">
@@ -575,7 +575,7 @@ input[type="time"]{min-height:44px}
       <div class="err" id="feeErr"></div>
     </div>
     <div class="card" id="familyFeeCard">
-      <h2>👨‍👩‍👧‍👦 Family Fees — भाई-बहन एक साथ</h2>
+      <h2>👨‍👩‍👧‍👦 Family fees — भाई-बहन एक साथ</h2>
       <p class="muted">एक payment में सब भाई-बहन की fees जमा होगी, पर हर student के हिस्से की अलग entry बनेगी — इसलिए हर एक के personal profile और receipt में उसका अपना हिस्सा साफ़ दिखेगा।</p>
       <div id="familyFeeNotice"></div>
       <label>Family — नाम के 3 अक्षर लिखिए</label>
@@ -587,11 +587,11 @@ input[type="time"]{min-height:44px}
       </div>
       <div id="familyFeeRows"></div>
       <div id="familyFeeTotal" class="fee-break hidden"></div>
-      <button class="btn" id="familyFeeSave" style="width:100%">Family Fees Save कीजिए</button>
+      <button class="btn" id="familyFeeSave" style="width:100%">Family fees Save कीजिए</button>
       <div class="err" id="familyFeeErr"></div>
     </div>
     <div class="card" id="onlinePayCard">
-      <h2>📱 Online Payment Confirm कीजिए</h2>
+      <h2>📱 Online payment confirm कीजिए</h2>
       <p class="muted">Parent academy के UPI पर payment करके UTR भरता है। यह auto-confirm नहीं है — पहले अपने bank/UPI app में पैसा और UTR मिलाइए, फिर यहाँ Confirm दबाइए। Confirm होते ही हर student के हिस्से की अलग fees entry और receipt बनेगी, जिसे WhatsApp/SMS/image से भेज सकते हैं।</p>
       <div id="onlinePayNotice"></div>
       <div id="onlinePayList" style="margin-top:10px"></div>
@@ -634,15 +634,15 @@ input[type="time"]{min-height:44px}
       <div id="instSummary" style="margin-top:8px"></div>
       <div id="instList" style="margin-top:8px"></div>
     </div>
-    <div class="card" id="feeHeadsCard"><h2>Fee Heads (Particulars) तय कीजिए</h2>
+    <div class="card" id="feeHeadsCard"><h2>Fee heads (particulars) तय कीजिए</h2>
       <p class="muted">Admission, Registration, Books, Notes, Test Series, Fine, Other — सब batch के लिए या किसी एक batch के लिए रकम तय कीजिए। किसी एक batch को चुनिए तो उसकी महीने की fees भी यहीं से भरकर save कर सकते हैं। Fees जमा करते समय ये अपने आप आएँगे, वहाँ बदल भी सकते हैं। जो head इस महीने नहीं लेना, जमा करते समय 0 कर दीजिए।</p>
       <div id="feeHeadsNotice"></div>
       <label>किसके लिए</label><select id="headBatch"><option value="">सब बैच के लिए</option></select>
       <div id="headInputs"></div>
-      <button class="btn" id="headSave">Fee Heads Save कीजिए</button>
+      <button class="btn" id="headSave">Fee heads Save कीजिए</button>
       <div class="err" id="headErr"></div></div>
     <div class="card" id="feeRecentCard"><h2>हाल की जमा fees</h2><div id="feeRecent"></div></div>
-    <div class="card" id="feeReportCard"><h2>📊 Fees Report</h2>
+    <div class="card" id="feeReportCard"><h2>📊 Fees report</h2>
       <div class="row">
         <div><label>Report किसकी</label><select id="feeRepType"><option value="month">महीने की</option><option value="year">पूरे साल की</option></select></div>
         <div id="feeRepMonthBox"><label>महीना</label><input id="feeRepMonth" type="month"></div>
@@ -653,7 +653,7 @@ input[type="time"]{min-height:44px}
       <div class="row" style="margin-top:10px">
         <button class="btn small" id="feeRepDoc">Report print / share कीजिए</button>
       </div>
-      <p class="muted">कुल आना चाहिए था = उस महीने जो student थे, उन्हीं की तय fees (छूट घटाकर; बीच महीने में आया या गया student दिन के हिसाब से; gap के दिन घटाकर) + उससे पहले का बाकी। आज नए student जुड़ने से पुराने महीने का आना चाहिए था नहीं बदलेगा। जमा में Fee Heads और late fee भी जुड़े होते हैं, इसलिए वे नीचे अलग से दिखाए हैं।</p>
+      <p class="muted">कुल आना चाहिए था = उस महीने जो student थे, उन्हीं की तय fees (छूट घटाकर; बीच महीने में आया या गया student दिन के हिसाब से; gap के दिन घटाकर) + उससे पहले का बाकी। आज नए student जुड़ने से पुराने महीने का आना चाहिए था नहीं बदलेगा। जमा में Fee heads और late fee भी जुड़े होते हैं, इसलिए वे नीचे अलग से दिखाए हैं।</p>
     </div>
   </section>
 
@@ -741,7 +741,7 @@ input[type="time"]{min-height:44px}
         <label>किताब का नाम *</label><input id="bookTitle">
         <div class="row">
           <div><label>लेखक</label><input id="bookAuthor"></div>
-          <div><label>Exam / Category</label><input id="bookCategory" placeholder="CGPSC, Navodaya…"></div>
+          <div><label>Exam / category</label><input id="bookCategory" placeholder="CGPSC, Navodaya…"></div>
           <div><label>कुल copy</label><input id="bookCopies" inputmode="numeric"></div>
         </div>
         <div class="row"><button class="btn" id="bookSave">Save</button>
@@ -781,13 +781,13 @@ input[type="time"]{min-height:44px}
     </div>
 
     <div class="card" id="libAttCard">
-      <h2>✅ Library Attendance</h2>
+      <h2>✅ Library attendance</h2>
       <div id="libAttNotice"></div>
       <p class="muted">लाइब्रेरी सदस्य की हाज़िरी — सब पहले से हाज़िर (P) चुने हैं, सिर्फ़ ग़ैरहाज़िर (A) / छुट्टी (L) वाले को दबाइए। यह स्क्रीन सिर्फ़ एडमिन/प्राचार्य और लाइब्रेरी उपस्थिति का टिक पाए शिक्षक को दिखेगी।</p>
       <label>तारीख़</label><input id="libAttDate" type="date">
       <div id="libAttList" style="margin-top:8px"></div>
       <div id="libAttSummary" class="muted" style="margin-top:8px"></div>
-      <button class="btn" id="libAttSave" style="width:100%">Library Attendance Save कीजिए</button>
+      <button class="btn" id="libAttSave" style="width:100%">Library attendance Save कीजिए</button>
       <div class="err" id="libAttErr"></div>
     </div>
   </section>
@@ -797,12 +797,12 @@ input[type="time"]{min-height:44px}
     <div class="card menu-card" id="moreMenuCard"><div id="moreMenu"></div></div>
     <div class="backbar hidden" id="back-more"><button class="btn small ghost" onclick="resetFocus('more')">← मेनू</button><span class="back-title" id="backTitle-more"></span></div>
     <div class="card hidden" id="activeCard">
-      <h2>🔘 Active / Inactive</h2>
+      <h2>🔘 Active / inactive</h2>
       <p class="muted">Student, Teacher और Staff को Inactive करना, वापस Active करना और Delete (Trash) — सिर्फ़ यहीं से होगा, ताकि list में गलती से न दब जाए। हर काम पर पहले पूछा जाएगा।</p>
       <input id="activeSearch" placeholder="नाम से खोजिए…">
       <div class="acc-sec" id="accActiveStudents"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">Student</span><span class="badge acc-count" id="activeStudentsCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="activeStudents" style="margin-top:6px"></div></div></div></div>
       <div class="acc-sec" id="accActiveTeachers"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">Teacher</span><span class="badge acc-count" id="activeTeachersCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="activeTeachers" style="margin-top:6px"></div></div></div></div>
-      <div class="acc-sec" id="accActiveStaff"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">Non-Teaching Staff</span><span class="badge acc-count" id="activeStaffCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="activeStaff" style="margin-top:6px"></div></div></div></div>
+      <div class="acc-sec" id="accActiveStaff"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">Non-teaching staff</span><span class="badge acc-count" id="activeStaffCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="activeStaff" style="margin-top:6px"></div></div></div></div>
       <div class="acc-sec" id="accAlumni"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">🎓 Alumni (पुराने / Pass-out student)</span><span class="badge acc-count" id="alumniCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner">
       <p class="muted" style="margin-top:8px">जो student पढ़ाई पूरी करके चले गए, उन्हें यहाँ Alumni बनाइए — record सुरक्षित रहेगा, fees/attendance की list में नहीं आएँगे।</p>
       <div id="alumniList"></div>
@@ -916,16 +916,16 @@ input[type="time"]{min-height:44px}
       </div>
     </div>
     <div class="card" id="combAttCard">
-      <h2>👥 Staff Attendance — Teaching + Non-Teaching</h2>
+      <h2>👥 Staff attendance — teaching + non-teaching</h2>
       <div id="combAttNotice"></div>
       <p class="muted">Teacher और non-teaching staff की attendance एक साथ लगाइए, एक ही Save से दोनों save होंगी। यह attendance सिर्फ़ Admin और Principal लगा सकते हैं — कोई अपनी खुद की हाज़िरी नहीं बदल सकता।</p>
       <label>तारीख़</label><input id="combAttDate" type="date">
-      <h2 style="margin-top:16px">🎓 Teaching Staff (Teacher)</h2>
+      <h2 style="margin-top:16px">🎓 Teaching staff (teacher)</h2>
       <div id="teacherAttList" style="margin-top:6px"></div>
       <button class="btn" id="teacherAttSave" style="width:100%;margin-top:10px">Teacher Attendance Save कीजिए</button>
-      <h2 style="margin-top:16px">🧹 Non-Teaching Staff</h2>
+      <h2 style="margin-top:16px">🧹 Non-teaching staff</h2>
       <div id="staffAttList" style="margin-top:6px"></div>
-      <button class="btn" id="staffAttSave" style="width:100%;margin-top:10px">Non-Teaching Staff Attendance Save कीजिए</button>
+      <button class="btn" id="staffAttSave" style="width:100%;margin-top:10px">Non-teaching staff Attendance Save कीजिए</button>
       <div id="combAttSummary" class="muted" style="margin-top:10px"></div>
       <button class="btn" id="combAttSave" style="width:100%">दोनों की Attendance Save कीजिए</button>
       <div class="err" id="combAttErr"></div>
@@ -952,7 +952,7 @@ input[type="time"]{min-height:44px}
         </div>
         <div class="row">
           <div><label>जुड़ने की तारीख़</label><input id="teaJoining" type="date"></div>
-          <div><label>Full time / Part time</label><select id="teaEmployment"><option value="full_time">Full time</option><option value="part_time">Part time</option></select></div>
+          <div><label>Full time / part time</label><select id="teaEmployment"><option value="full_time">Full time</option><option value="part_time">Part time</option></select></div>
         </div>
         <label>पता (Address)</label><input id="teaAddress">
         <div id="teaPrivateBox">
@@ -982,10 +982,10 @@ input[type="time"]{min-height:44px}
     </div>
     <div class="card" id="staffCard">
       <div class="inner-part" id="part-staff">
-      <h2>🧹 Non-Teaching Staff</h2>
+      <h2>🧹 Non-teaching staff</h2>
       <div id="staffNotice"></div>
       <input id="staffSearch" placeholder="नाम / पद से खोजिए…">
-      <p class="muted">यहाँ सिर्फ़ Active staff दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाइए।</p>
+      <p class="muted">यहाँ सिर्फ़ Active staff दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / inactive screen पर जाइए।</p>
       <div id="staffList"></div>
       <button class="btn" id="staffAddBtn">+ नया Staff</button>
       <div class="hidden" id="staffForm">
@@ -1021,7 +1021,7 @@ input[type="time"]{min-height:44px}
           <div><label>जन्म तारीख़ (DOB)</label><input id="staffDob" type="date"></div>
           <div><label>लिंग</label><select id="staffGender"><option value="">— चुनिए —</option><option value="male">पुरुष</option><option value="female">महिला</option><option value="other">अन्य</option></select></div>
         </div>
-        <label>Full time / Part time</label>
+        <label>Full time / part time</label>
         <select id="staffEmployment"><option value="full_time">Full time</option><option value="part_time">Part time</option></select>
         <label>पता (Address)</label><input id="staffAddress">
         <input id="staffEmail" type="email">
@@ -1050,9 +1050,9 @@ input[type="time"]{min-height:44px}
       </div>
       <div class="inner-part" id="staffPayBox">
         <h2 style="margin-top:18px">Salary / Advance दीजिए</h2>
-        <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं। Teaching (Teacher) और Non-Teaching Staff दोनों की salary यहीं से जाएगी।</p>
+        <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं। Teaching (Teacher) और Non-teaching staff दोनों की salary यहीं से जाएगी।</p>
         <div id="staffPlusNotice"></div>
-        <label>Teacher / Staff — नाम के 3 अक्षर लिखिए</label><div class="pick"><input id="staffPayStaffSearch" placeholder="नाम के 3 अक्षर लिखिए…" autocomplete="off"><input type="hidden" id="staffPayStaff"><div class="pick-list hidden" id="staffPayStaffList"></div><div class="pick-chosen hidden" id="staffPayStaffChosen"></div></div>
+        <label>Teacher / staff — नाम के 3 अक्षर लिखिए</label><div class="pick"><input id="staffPayStaffSearch" placeholder="नाम के 3 अक्षर लिखिए…" autocomplete="off"><input type="hidden" id="staffPayStaff"><div class="pick-list hidden" id="staffPayStaffList"></div><div class="pick-chosen hidden" id="staffPayStaffChosen"></div></div>
         <div class="row">
           <div><label>किस महीने की</label><input id="staffPayMonth" type="month"></div>
           <div><label>प्रकार</label><select id="staffPayType">
@@ -1258,7 +1258,7 @@ input[type="time"]{min-height:44px}
     </div>
     <div class="card" id="testCard">
       <div class="inner-part" id="part-testList">
-        <h2>📝 Test / Exam — Result</h2>
+        <h2>📝 Test / exam — result</h2>
         <div id="testNotice"></div>
         <label>Batch से छाँटिए</label><select id="testBatchFilter"><option value="">सब बैच</option></select>
         <div id="testList" style="margin-top:8px"></div>
@@ -1305,7 +1305,7 @@ input[type="time"]{min-height:44px}
     </div>
     <div class="card" id="timetableCard">
       <div class="inner-part" id="part-ttList">
-        <h2>🕐 Batch Timetable</h2>
+        <h2>🕐 Batch timetable</h2>
         <div id="ttNotice"></div>
         <div id="ttToday"></div>
         <div id="ttList" style="margin-top:8px"></div>
@@ -1337,19 +1337,19 @@ input[type="time"]{min-height:44px}
       </div>
     </div>
     <div class="card hidden" id="userCard">
-      <h2>👑 User / Rights — सिर्फ़ Admin</h2>
-      <p class="muted">Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दीजिए, और login Active/Inactive कीजिए। Teacher/Staff को पहले आप email के साथ add करते हैं — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को आपने add नहीं किया, वह यहाँ Pending दिखेगा — चाहें तो add करके जोड़ दीजिए, या हटा दीजिए। अपना role/active यहाँ से नहीं बदलेगा, ताकि आप स्वयं lock न हो जाएँ। Teacher/Staff के नीचे batch tick कीजिए — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हैं। Admin और Principal को सब batch अपने आप मिलते हैं।</p>
+      <h2>👑 User / rights — सिर्फ़ Admin</h2>
+      <p class="muted">Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दीजिए, और login Active/Inactive कीजिए। Teacher/staff को पहले आप email के साथ add करते हैं — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को आपने add नहीं किया, वह यहाँ Pending दिखेगा — चाहें तो add करके जोड़ दीजिए, या हटा दीजिए। अपना role/active यहाँ से नहीं बदलेगा, ताकि आप स्वयं lock न हो जाएँ। Teacher/staff के नीचे batch tick कीजिए — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हैं। Admin और Principal को सब batch अपने आप मिलते हैं।</p>
       <div id="userBatchNotice"></div><div id="userList"></div>
       <div class="err" id="userErr"></div>
     </div>
 
     <div class="card hidden" id="enquiryCard">
-      <h2>📞 Admission Enquiry</h2>
+      <h2>📞 Admission enquiry</h2>
       <div id="enquiryNotice"></div>
       <input type="hidden" id="enqId">
       <div class="row"><div><label>नाम *</label><input id="enqName"></div>
       <div><label>Mobile</label><input id="enqMobile" inputmode="tel"></div></div>
-      <div class="row"><div><label>Batch / Course</label><select id="enqBatch"><option value="">— बैच चुनिए —</option></select></div>
+      <div class="row"><div><label>Batch / course</label><select id="enqBatch"><option value="">— बैच चुनिए —</option></select></div>
       <div><label>Follow-up तारीख़</label><input id="enqFollow" type="date"></div></div>
       <div class="row"><div><label>स्थिति</label><select id="enqStatus">
         <option value="new">नई enquiry</option><option value="contacted">बात हो गई</option>
@@ -1368,7 +1368,7 @@ input[type="time"]{min-height:44px}
     <div class="card hidden" id="leaveCard">
       <h2>🌴 Leave (छुट्टी)</h2>
       <div id="leaveNotice"></div>
-      <p class="muted">Teacher/Staff अपनी छुट्टी यहाँ माँगें, Admin/Principal मंज़ूर या नामंज़ूर करेंगे।</p>
+      <p class="muted">Teacher/staff अपनी छुट्टी यहाँ माँगें, Admin/Principal मंज़ूर या नामंज़ूर करेंगे।</p>
       <div class="row"><div><label>किसकी छुट्टी</label><select id="leavePerson"></select></div>
       <div><label>कारण</label><input id="leaveReason" placeholder="जैसे घर का काम, तबीयत…"></div></div>
       <div class="row"><div><label>कब से</label><input id="leaveFrom" type="date"></div>
@@ -1378,7 +1378,7 @@ input[type="time"]{min-height:44px}
       <div id="leaveList" style="margin-top:8px"></div>
     </div>
     <div class="card hidden" id="payrollHeadsCard">
-      <h2>🧾 Payroll Heads — Allowance / Deduction</h2>
+      <h2>🧾 Payroll heads — allowance / deduction</h2>
       <p class="muted">HRA, यात्रा भत्ता, PF, देर से आने की कटौती जैसे head एक बार तय कीजिए — salary देते समय tick करते ही Bonus/कटौती में अपने आप जुड़ जाएँगे। यह सिर्फ़ Admin को दिखता है।</p>
       <div id="payrollHeadsNotice"></div>
       <input type="hidden" id="phId">
@@ -1391,7 +1391,7 @@ input[type="time"]{min-height:44px}
       <div id="phList" style="margin-top:8px"></div>
     </div>
     <div class="card hidden" id="noticeCard">
-      <h2>📢 Notice / Event</h2>
+      <h2>📢 Notice / event</h2>
       <div id="noticeNotice"></div>
       <input type="hidden" id="noticeId">
       <label>शीर्षक *</label><input id="noticeTitle" placeholder="जैसे रविवार को test, छुट्टी की सूचना…">
@@ -1406,7 +1406,7 @@ input[type="time"]{min-height:44px}
       <div id="noticeList" style="margin-top:8px"></div>
     </div>
     <div class="card hidden" id="visitorCard">
-      <h2>🚪 Visitor Register</h2>
+      <h2>🚪 Visitor register</h2>
       <div id="visitorNotice"></div>
       <input type="hidden" id="visId">
       <div class="row"><div><label>Visitor का नाम *</label><input id="visName"></div>
@@ -1422,9 +1422,9 @@ input[type="time"]{min-height:44px}
       <div id="visList" style="margin-top:8px"></div>
     </div>
     <div class="card hidden" id="inventoryCard">
-      <h2>📦 Inventory / Stock</h2>
+      <h2>📦 Inventory / stock</h2>
       <div id="inventoryNotice"></div>
-      <p class="muted">किताबें, copy, register, marker जैसी चीज़ों का stock रखिए — आया तो Stock In, गया तो Stock Out, बची संख्या अपने आप सही रहेगी।</p>
+      <p class="muted">किताबें, copy, register, marker जैसी चीज़ों का stock रखिए — आया तो Stock in, गया तो Stock out, बची संख्या अपने आप सही रहेगी।</p>
       <input type="hidden" id="invId">
       <div class="row"><div><label>चीज़ का नाम *</label><input id="invName" placeholder="जैसे Maths copy, Register"></div>
       <div><label>Category</label><input id="invCategory" placeholder="Books, Stationery…"></div></div>
@@ -1438,7 +1438,7 @@ input[type="time"]{min-height:44px}
       <h2 style="margin-top:16px">हाल का stock आना-जाना</h2><div id="invMoveList"></div>
     </div>
     <div class="card" id="smsCard">
-      <h2>📩 SMS / Parent Link</h2>
+      <h2>📩 SMS / parent link</h2>
       <p class="muted">SMS app से SIM द्वारा जाता है। हर SMS एक ही गिनता है।</p>
       <div id="smsNotice"></div>
       <div id="smsStatus" style="margin-top:8px"></div>
@@ -1457,7 +1457,7 @@ input[type="time"]{min-height:44px}
       <div id="parentLinkList"></div>
     </div>
     <div class="card hidden" id="settingsCard">
-      <h2>Settings / Data</h2>
+      <h2>Settings / data</h2>
       <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है। Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।</p>
       <h2 style="margin-top:16px">💾 पूरी प्रति</h2>
       <p class="muted">सारी जानकारी एक फ़ाइल में उतारिए और Drive में रखिए। यह फ़ाइल किसी और को मत भेजिए।</p>
@@ -1497,19 +1497,19 @@ input[type="time"]{min-height:44px}
         <button class="btn ghost small" data-csv="students">Student CSV</button>
         <button class="btn ghost small" data-csv="fees_payments">Fees CSV</button>
         <button class="btn ghost small" data-csv="attendance">Attendance CSV</button>
-        <button class="btn ghost small" data-csv="library_members">Library Member CSV</button>
+        <button class="btn ghost small" data-csv="library_members">Library member CSV</button>
         <button class="btn ghost small" data-csv="books">किताब CSV</button>
         <button class="btn ghost small" data-csv="staff">Staff CSV</button>
         <button class="btn ghost small" data-csv="staff_payments">Salary CSV</button>
-        <button class="btn ghost small" data-csv="teacher_attendance">Teacher Attendance CSV</button>
-        <button class="btn ghost small" data-csv="staff_attendance">Staff Attendance CSV</button>
+        <button class="btn ghost small" data-csv="teacher_attendance">Teacher attendance CSV</button>
+        <button class="btn ghost small" data-csv="staff_attendance">Staff attendance CSV</button>
         <button class="btn ghost small" data-csv="income_entries">Income CSV</button>
         <button class="btn ghost small" data-csv="expenses">Expense CSV</button>
         <button class="btn ghost small" data-csv="enquiries">Enquiry CSV</button>
         <button class="btn ghost small" data-csv="visitors">Visitor CSV</button>
         <button class="btn ghost small" data-csv="inventory_items">Stock CSV</button>
       </div>
-      <h2 style="margin-top:16px">🖼️ Academy Logo</h2>
+      <h2 style="margin-top:16px">🖼️ Academy logo</h2>
       <p class="muted">Logo एक बार upload कर दीजिए — फिर हमेशा वही logo ऊपर header में, ID card, letter, receipt, salary slip और उनकी image में लगेगा। बदलना हो तो नया logo चुनकर Save कर दीजिए, हटाना हो तो ‘Logo हटाइए’ दबाइए — तब तय (पुराना) logo लगेगा।</p>
       <div id="logoNotice"></div>
       <div class="photo-field"><div class="photo-preview logo-preview" id="logoPreview">🖼️</div>
@@ -1520,8 +1520,8 @@ input[type="time"]{min-height:44px}
       <span class="muted" id="logoInfo"></span></div>
       </div></div>
       <div class="err" id="logoErr"></div>
-      <h2 style="margin-top:16px">📱 Online Fees — Academy UPI</h2>
-      <p class="muted">यहाँ academy की UPI ID भरिए — student/parent portal में fees due पर UPI link और QR दिखेगा। Parent payment करके UTR भरेगा; fees entry तभी बनेगी जब आप bank/UPI में पैसा देखकर Fees → Online Payment Confirm में confirm करेंगे। यह auto-confirm नहीं है। UPI ID खाली छोड़िए तो online payment बंद रहेगा।</p>
+      <h2 style="margin-top:16px">📱 Online fees — academy UPI</h2>
+      <p class="muted">यहाँ academy की UPI ID भरिए — student/parent portal में fees due पर UPI link और QR दिखेगा। Parent payment करके UTR भरेगा; fees entry तभी बनेगी जब आप bank/UPI में पैसा देखकर Fees → Online payment confirm में confirm करेंगे। यह auto-confirm नहीं है। UPI ID खाली छोड़िए तो online payment बंद रहेगा।</p>
       <div id="upiNotice"></div>
       <div class="upi-grid">
         <div><label>Academy UPI ID</label><input id="academyUpiId" autocomplete="off" placeholder="8959483233@upi"></div>
@@ -1532,8 +1532,8 @@ input[type="time"]{min-height:44px}
       <div class="muted" id="upiPreview"></div>
       <button class="btn small" id="upiSave">UPI Save कीजिए</button>
       <div class="err" id="upiErr"></div>
-      <h2 style="margin-top:16px">📄 Joining Letter — Terms &amp; Conditions</h2>
-      <p class="muted">Teacher/Staff add होने पर joining letter इन्हीं terms के साथ बनेगा। एक line में एक term लिखिए — बदलकर Save कर दीजिए, save रहेगा।</p>
+      <h2 style="margin-top:16px">📄 Joining letter — Terms &amp; conditions</h2>
+      <p class="muted">Teacher/staff add होने पर joining letter इन्हीं terms के साथ बनेगा। एक line में एक term लिखिए — बदलकर Save कर दीजिए, save रहेगा।</p>
       <div id="termsNotice"></div>
       <label>नियुक्ति पत्र की शर्तें — हिंदी</label>
       <textarea id="joiningTerms" rows="9" style="width:100%"></textarea>
@@ -1541,7 +1541,7 @@ input[type="time"]{min-height:44px}
       <textarea id="joiningTermsEn" rows="9" style="width:100%" data-no-i18n></textarea>
       <button class="btn small" id="termsSave">Terms Save कीजिए</button>
       <div class="err" id="termsErr"></div>
-      <h2 style="margin-top:16px">📄 Admission Letter — Terms &amp; Conditions</h2>
+      <h2 style="margin-top:16px">📄 Admission letter — Terms &amp; conditions</h2>
       <p class="muted">प्रवेश पत्र की शर्तें हमेशा हिंदी देवनागरी में रहेंगी, क्योंकि बहुत से अभिभावकों को अंग्रेज़ी समझ नहीं आती — ऐप अंग्रेज़ी में हो तब भी। एक पंक्ति में एक शर्त लिखिए।</p>
       <div id="admTermsNotice"></div>
       <textarea id="admissionTerms" rows="9" style="width:100%"></textarea>
@@ -1566,7 +1566,7 @@ input[type="time"]{min-height:44px}
     </div>
     <div class="card" id="reportsCard">
       <div class="inner-part" id="part-repCard">
-      <h2 id="repCardHead">🎓 Student Report Card</h2>
+      <h2 id="repCardHead">🎓 Student report card</h2>
       <p class="muted">Batch-wise अलग-अलग, हर batch में admission तारीख़ के क्रम में। चुने महीने के test अंक, attendance और fees एक साथ।</p>
       <div class="row">
         <div><label>महीना</label><input id="repCardMonth" type="month"></div>
@@ -1581,10 +1581,10 @@ input[type="time"]{min-height:44px}
       </div>
       <div class="inner-part" id="part-repStuInfo">
       <h2 id="repStuInfoHead">🎒 Student जानकारी Report</h2>
-      <p class="muted">Batch-wise अलग-अलग सूची, admission तारीख़ के क्रम में — नाम, Admission No., class, जन्म-तिथि, admission तारीख़, mobile, पता।</p>
+      <p class="muted">Batch-wise अलग-अलग सूची, admission तारीख़ के क्रम में — नाम, Admission no., class, जन्म-तिथि, admission तारीख़, mobile, पता।</p>
       <div class="row">
         <div><label>Batch</label><select id="repStuBatch"><option value="">सब बैच</option></select></div>
-        <div><label>कौन से student</label><select id="repStuStatus"><option value="active">सिर्फ़ Active</option><option value="all">Active + Inactive सब</option></select></div>
+        <div><label>कौन से student</label><select id="repStuStatus"><option value="active">सिर्फ़ Active</option><option value="all">Active + inactive सब</option></select></div>
       </div>
       <div class="row" style="margin-top:8px">
         <button class="btn small" onclick="renderReport('stuinfo')">Report देखिए</button>
@@ -1598,7 +1598,7 @@ input[type="time"]{min-height:44px}
       <p class="muted">Batch-wise अलग-अलग — पिता और माता का नाम, mobile और काम।</p>
       <div class="row">
         <div><label>Batch</label><select id="repParentBatch"><option value="">सब बैच</option></select></div>
-        <div><label>कौन से student</label><select id="repParentStatus"><option value="active">सिर्फ़ Active</option><option value="all">Active + Inactive सब</option></select></div>
+        <div><label>कौन से student</label><select id="repParentStatus"><option value="active">सिर्फ़ Active</option><option value="all">Active + inactive सब</option></select></div>
       </div>
       <div class="row" style="margin-top:8px">
         <button class="btn small" onclick="renderReport('parent')">Report देखिए</button>
@@ -1608,7 +1608,7 @@ input[type="time"]{min-height:44px}
       <div id="repParentBody" style="margin-top:10px"></div>
       </div>
       <div class="inner-part" id="part-repStuAtt">
-      <h2 id="repStuAttHead">✅ Student मासिक Attendance Report</h2>
+      <h2 id="repStuAttHead">✅ Student मासिक Attendance report</h2>
       <p class="muted">Batch-wise अलग-अलग, दिन-wise P / A / L — सब student एक साथ नहीं मिलेंगे।</p>
       <div class="row">
         <div><label>महीना</label><input id="repStuAttMonth" type="month"></div>
@@ -1622,7 +1622,7 @@ input[type="time"]{min-height:44px}
       <div id="repStuAttBody" style="margin-top:10px"></div>
       </div>
       <div class="inner-part" id="part-repStaffAtt">
-      <h2 id="repStaffAttHead">👥 Staff मासिक Attendance Report</h2>
+      <h2 id="repStaffAttHead">👥 Staff मासिक Attendance report</h2>
       <p class="muted">Teaching और Non-Teaching अलग-अलग, दिन-wise P / A / L / H।</p>
       <div class="row">
         <div><label>महीना</label><input id="repStaffAttMonth" type="month"></div>
@@ -1635,7 +1635,7 @@ input[type="time"]{min-height:44px}
       <div id="repStaffAttBody" style="margin-top:10px"></div>
       </div>
       <div class="inner-part" id="part-repFeeCol">
-      <h2 id="repFeeColHead">💰 Fee Collection Report</h2>
+      <h2 id="repFeeColHead">💰 Fee collection report</h2>
       <p class="muted">तारीख़-wise जमा entry, हर दिन का कुल अलग — alphabetical क्रम नहीं।</p>
       <div class="row">
         <div><label>तारीख़ से</label><input id="repFeeFrom" type="date"></div>
@@ -1663,7 +1663,7 @@ input[type="time"]{min-height:44px}
   <!-- STUDENT / PARENT PORTAL: sirf apna profile, ek samay ek screen -->
   <section id="view-portal" class="hidden">
     <div class="card" id="portalHomeCard">
-      <h2>🎒 Student / Parent Portal</h2>
+      <h2>🎒 Student / parent portal</h2>
       <p class="muted">यहाँ सिर्फ़ आपके बच्चे की जानकारी दिखेगी — attendance, fees, test result, timetable, notice और library seat।</p>
       <div id="portalNotice"></div>
       <div id="portalStudents" class="portal-students"></div>
@@ -1671,15 +1671,15 @@ input[type="time"]{min-height:44px}
       <div class="portal-menu">
         <button class="btn" onclick="portalOpen('profile')">👤 मेरा Profile</button>
         <button class="btn ghost" onclick="portalOpen('attendance')">✅ Attendance</button>
-        <button class="btn ghost" onclick="portalOpen('fees')">💰 Fees / Receipt</button>
-        <button class="btn ghost" onclick="portalOpen('tests')">📝 Test Result</button>
+        <button class="btn ghost" onclick="portalOpen('fees')">💰 Fees / receipt</button>
+        <button class="btn ghost" onclick="portalOpen('tests')">📝 Test result</button>
         <button class="btn ghost" onclick="portalOpen('timetable')">🕐 Timetable</button>
         <button class="btn ghost" onclick="portalOpen('notices')">📢 Notice</button>
-        <button class="btn ghost" onclick="portalOpen('library')">📚 Library Seat</button>
-        <button class="btn" onclick="portalOpen('pay')">📱 Online Fees भरिए</button>
+        <button class="btn ghost" onclick="portalOpen('library')">📚 Library seat</button>
+        <button class="btn" onclick="portalOpen('pay')">📱 Online fees भरिए</button>
       </div>
     </div>
-    <div class="backbar hidden" id="portalBack"><button class="btn small ghost" onclick="portalHome()">← Portal Menu</button><span class="back-title" id="portalBackTitle"></span></div>
+    <div class="backbar hidden" id="portalBack"><button class="btn small ghost" onclick="portalHome()">← Portal menu</button><span class="back-title" id="portalBackTitle"></span></div>
     <div class="card hidden" id="portalScreenCard"><div id="portalScreen"></div></div>
   </section>
 
@@ -2019,22 +2019,22 @@ const I18N = [
 ["तथागत PSC Academy","Tathagata PSC Academy"],
 ["तथागत Library","Tathagata Library"],
 ["ज़्यादा","More"],
-["सब Student","All Students"],["Active / Inactive","Active / Inactive"],
+["सब Student","All students"],["Active / inactive","Active / inactive"],
 ["Alumni (पुराने student)","Alumni (past students)"],
-["Advance Fees","Advance Fees"],["Teaching Staff","Teaching Staff"],
-["Non-Teaching Staff","Non-Teaching Staff"],["Staff Attendance","Staff Attendance"],
-["Salary","Salary"],["Leave (छुट्टी)","Leave"],["Payroll Heads","Payroll Heads"],
-["Members","Members"],["Seat Map","Seat Map"],["Library Fees","Library Fees"],
-["Overview","Overview"],["Charts","Charts"],["Report","Report"],["Student Attendance","Student Attendance"],
+["Advance fees","Advance fees"],["Teaching staff","Teaching staff"],
+["Non-teaching staff","Non-teaching staff"],["Staff attendance","Staff attendance"],
+["Salary","Salary"],["Leave (छुट्टी)","Leave"],["Payroll heads","Payroll heads"],
+["Members","Members"],["Seat map","Seat map"],["Library fees","Library fees"],
+["Overview","Overview"],["Charts","Charts"],["Report","Report"],["Student attendance","Student attendance"],
 
 ["Income","Income"],
 ["Reports (साल का हिसाब)","Reports (yearly accounts)"],
-["Academy","Academy"],["Admission Enquiry","Admission Enquiry"],
-["Notice / Event","Notice / Event"],["Visitor Register","Visitor Register"],
-["Inventory / Stock","Inventory / Stock"],["Batch","Batches"],
+["Academy","Academy"],["Admission enquiry","Admission enquiry"],
+["Notice / event","Notice / event"],["Visitor register","Visitor register"],
+["Inventory / stock","Inventory / stock"],["Batch","Batches"],
 ["Timetable (जल्द आएगा)","Timetable (coming soon)"],
-["Settings","Settings"],["User / Rights","Users / Rights"],
-["Settings / Data (CSV)","Settings / Data (CSV)"],["History","History"],
+["Settings","Settings"],["User / rights","Users / rights"],
+["Settings / data (CSV)","Settings / data (CSV)"],["History","History"],
 ["पूरी प्रति","Full backup"],["💾 पूरी प्रति","💾 Full backup"],
 ["पूरी प्रति उतारिए","Download full backup"],["वापस चढ़ाइए","Restore"],
 ["प्रति वापस चढ़ाइए (पहले उतारी हुई फ़ाइल चुनिए)","Restore a backup (choose the file downloaded earlier)"],
@@ -2101,8 +2101,8 @@ const I18N = [
 ["Login नहीं हुआ: ","Login failed: "],
 ["आपका profile नहीं बना है — Admin से कहिए।","Your profile has not been created — ask the Admin."],
 ["आपका login बंद है — Admin से कहिए।","Your login is disabled — ask the Admin."],
-["Teacher/Staff? नया account बनाइए","Teacher/Staff? Create a new account"],
-["पहले Admin आपको Teacher/Staff में email के साथ add करेगा — वही असली entry है। फिर यहाँ उसी email से अपना password बनाइए; system email मिलाकर आपको उसी record से जोड़ देगा और Admin के दिए batch के rights मिल जाएँगे। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।","First the Admin adds you as Teacher/Staff with your email — that is the real entry. Then create your password here with the same email; the system will match the email, link you to that record and give you the batch rights the Admin assigned. An email the Admin has not added gets no access."],
+["Teacher/staff? नया account बनाइए","Teacher/staff? Create a new account"],
+["पहले Admin आपको Teacher/staff में email के साथ add करेगा — वही असली entry है। फिर यहाँ उसी email से अपना password बनाइए; system email मिलाकर आपको उसी record से जोड़ देगा और Admin के दिए batch के rights मिल जाएँगे। जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।","First the Admin adds you as teacher/staff with your email — that is the real entry. Then create your password here with the same email; the system will match the email, link you to that record and give you the batch rights the Admin assigned. An email the Admin has not added gets no access."],
 ["पूरा नाम *","Full name *"],["मैं कौन हूँ","I am a"],
 ["Password बनाइए (कम से कम 8 अक्षर, अंक भी) *","Create a password (at least 8 characters, with a number) *"],
 ["फिर से वही Password *","Repeat the same password *"],
@@ -2114,21 +2114,21 @@ const I18N = [
 ["Account बन गया। Email पर आया confirm link खोलिए, फिर login कीजिए — Admin ने यही email add किया होगा तो सीधे अंदर आ जाएँगे।","Account created. Open the confirmation link sent to your email, then log in — if the Admin added this same email, you will get straight in."],
 ["इस email से account पहले से बना है — login कीजिए, या Password भूल गए? से नया password बनाइए।","An account with this email already exists — log in, or use Forgot password to set a new one."],
 ["Account नहीं बना: ","Account could not be created: "],
-["Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email Teacher/Staff में add करवाइए, फिर login होगा।","The Admin has not added you — first ask the Admin to add your name with this same email as Teacher/Staff, then you can log in."],
+["Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email teacher/staff में add करवाइए, फिर login होगा।","The Admin has not added you — first ask the Admin to add your name with this same email as teacher/staff, then you can log in."],
 ["Pending — Admin ने add नहीं किया","Pending — not added by Admin"],
 ["Add करके जोड़िए","Add and link"],["हटा दीजिए","Remove"],
 ["यह account हटा दिया गया है — Admin से कहिए।","This account has been removed — ask the Admin."],
 ["Login email","Login email"],
 ["आपका यह add करना ही असली entry है। Teacher login screen पर इसी email से अपना password बनाएगा — system email मिलाकर उसे इसी record से जोड़ देगा और ऊपर tick किए batch के attendance rights उसे मिल जाएँगे।","Your adding them is the real entry. The teacher will create their own password on the login screen with this same email — the system will match the email, link them to this record and give them attendance rights for the batches ticked above."],
-["Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए)","Login email (only for staff like Clerk/Librarian)"],
+["Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए)","Login email (only for staff like clerk/librarian)"],
 ["आपका यह add करना ही असली entry है। Staff login screen पर इसी email से अपना password बनाएगा — system email मिलाकर उसे इसी record से जोड़ देगा।","Your adding them is the real entry. The staff member will create their own password on the login screen with this same email — the system will match the email and link them to this record."],
 ["Photo (अपने आप 20–30 KB में छोटी हो जाएगी)","Photo (auto-compressed to 20–30 KB)"],
 ["Photo हटाइए","Remove photo"],["Photo तैयार है","Photo ready"],
 ["Photo नहीं लगी: ","Photo could not be added: "],
 [" — यह हिस्सा अभी चालू नहीं है।"," — this part is not active yet."],
 ["Photo save हो गई","Photo saved"],
-["नया login Teacher/Staff स्वयं login screen पर उसी email से password बनाकर बनाएगा; यहाँ उसका role चुनिए।","A new Teacher/Staff signs up themselves from the login screen (with their own password) — their profile shows here as Pending; choose their role, tick batches, activate and Save, only then can they log in."],
-["Teacher/Staff को पहले आप email के साथ add करते हैं — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को आपने add नहीं किया, वह यहाँ Pending दिखेगा — चाहें तो add करके जोड़ दीजिए, या हटा दीजिए।","You add Teacher/Staff first with their email — that is the real entry. They create their password on the login screen with the same email and get linked automatically. An email you have not added shows here as Pending — add and link it, or remove it."],
+["नया login teacher/staff स्वयं login screen पर उसी email से password बनाकर बनाएगा; यहाँ उसका role चुनिए।","A new teacher/staff signs up themselves from the login screen (with their own password) — their profile shows here as pending; choose their role, tick batches, activate and Save, only then can they log in."],
+["Teacher/staff को पहले आप email के साथ add करते हैं — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को आपने add नहीं किया, वह यहाँ Pending दिखेगा — चाहें तो add करके जोड़ दीजिए, या हटा दीजिए।","You add teacher/staff first with their email — that is the real entry. They create their password on the login screen with the same email and get linked automatically. An email you have not added shows here as pending — add and link it, or remove it."],
 // Dashboard
 ["Fees collection — पिछले 6 महीने","Fees collection — last 6 months"],
 ["Student attendance — पिछले 7 दिन","Student attendance — last 7 days"],
@@ -2144,8 +2144,8 @@ const I18N = [
 ["अभी कोई activity नहीं है।","No activity yet."],
 ["हाज़िर","Present"],
 // Profile screen
-["Profile","Profile"],["Student Profile","Student Profile"],
-["Teacher Profile","Teacher Profile"],["Staff Profile","Staff Profile"],
+["Profile","Profile"],["Student profile","Student profile"],
+["Teacher profile","Teacher profile"],["Staff profile","Staff profile"],
 ["जानकारी","Details"],["पिता","Father"],["माता","Mother"],
 ["जन्म तारीख़","Date of birth"],["लड़का","Boy"],["लड़की","Girl"],
 ["Admission तारीख़","Admission date"],["पिछला बाकी","Previous balance"],
@@ -2160,12 +2160,12 @@ const I18N = [
 ["जानकारी आ रही है…","Loading details…"],
 ["नाम पर click कीजिए — profile खुलेगा।","Tap a name to open the profile."],["तय fees","Fixed fees"],
 // Students
-["नाम या Admission No. से खोजिए…","Search by name or Admission No.…"],
-["सब","All"],["+ नया Student","+ New Student"],["नया Student","New Student"],
+["नाम या Admission no. से खोजिए…","Search by name or admission no.…"],
+["सब","All"],["+ नया Student","+ New student"],["नया Student","New student"],
 ["नाम *","Name *"],["पिता/माता का नाम","Parent's name"],
 ["Mobile (parent का)","Mobile (parent's)"],
 ["Fees (₹) — खाली छोड़िए तो batch की fees","Fees (₹) — leave empty for batch fees"],
-["और जानकारी (Admission No., माता-पिता, DOB…)","More details (Admission No., parents, DOB…)"],
+["और जानकारी (Admission no., माता-पिता, DOB…)","More details (admission no., parents, DOB…)"],
 ["पिता का नाम","Father's name"],["माता का नाम","Mother's name"],
 ["पिता Mobile","Father's mobile"],["माता Mobile","Mother's mobile"],
 ["पिता का काम","Father's occupation"],["माता का काम","Mother's occupation"],
@@ -2183,20 +2183,20 @@ const I18N = [
 ["Active हो गया","Activated"],["Inactive हो गया","Deactivated"],
 ["Active हुआ","activated"],["Inactive हुआ","deactivated"],
 ["को हटाना है तो नाम लिखकर पक्का कीजिए।"," — type the name to confirm deletion."],
-["Record Trash में जाएगा, वहाँ से Restore हो सकेगा।","The record will go to Trash and can be restored from there."],
+["Record Trash में जाएगा, वहाँ से Restore हो सकेगा।","The record will go to trash and can be restored from there."],
 ["Fees/attendance का हिसाब हो तो Inactive करना सही रहेगा।","If there is a fees/attendance record, marking Inactive is better."],
 ["नाम मेल नहीं खाया — नहीं हटाया।","The name did not match — not deleted."],
-["Student हटाया: ","Student deleted: "],["Trash में चला गया","Moved to Trash"],
+["Student हटाया: ","Student deleted: "],["Trash में चला गया","Moved to trash"],
 ["Student वापस आया: ","Student restored: "],["वापस आ गया","Restored"],
 ["— बैच चुनिए —","— select batch —"],["कोई batch नहीं","No batch"],
 // Attendance
 ["सारे batch एक ही page पर हैं — तारीख़ चुनिए, हर batch में हाज़िरी लगाइए, एक ही Save से सब save होगा।","All batches are on one page — pick the date, mark attendance in each batch, and save everything with one Save."],
 ["तारीख़","Date"],["सबकी Attendance Save कीजिए","Save attendance for all"],
-["इस batch की Attendance Save कीजिए","Save this batch attendance"],["इस batch की attendance save हो गई","This batch attendance saved"],["Teacher Attendance Save कीजिए","Save teacher attendance"],["Non-Teaching Staff Attendance Save कीजिए","Save non-teaching staff attendance"],["Teacher attendance save हो गई","Teacher attendance saved"],["Non-teaching staff attendance save हो गई","Non-teaching staff attendance saved"],["Staff attendance नहीं हुई: ","Staff attendance could not be saved: "],
+["इस batch की Attendance Save कीजिए","Save this batch attendance"],["इस batch की attendance save हो गई","This batch attendance saved"],["Teacher Attendance Save कीजिए","Save teacher attendance"],["Non-teaching staff Attendance Save कीजिए","Save non-teaching staff attendance"],["Teacher attendance save हो गई","Teacher attendance saved"],["Non-teaching staff attendance save हो गई","Non-teaching staff attendance saved"],["Staff attendance नहीं हुई: ","Staff attendance could not be saved: "],
 ["ग़ैरहाज़िर","Absent"],["छुट्टी","Leave"],["आधा दिन","Half day"],
 ["सब हाज़िर","All present"],["लग चुकी ✓","Marked ✓"],["बाकी है","Pending"],
 ["इस batch में कोई Active student नहीं है।","No active student in this batch."],
-["आपको किसी batch की attendance का right नहीं मिला है — Admin से कहिए कि User / Rights में आपके batch tick करें।","You have not been given attendance rights for any batch — ask the Admin to tick your batches in User / Rights."],
+["आपको किसी batch की attendance का right नहीं मिला है — Admin से कहिए कि User / rights में आपके batch tick करें।","You have not been given attendance rights for any batch — ask the Admin to tick your batches in the users / rights screen."],
 ["Batch-wise attendance rights अभी चालू नहीं हैं। तब तक सिर्फ़ Admin/Principal attendance लगा सकते हैं।","Batch-wise attendance rights are not active yet. Until then only the Admin/Principal can mark attendance."],
 ["कोई batch नहीं है — पहले batch बनाइए।","There is no batch — create a batch first."],
 ["batch की attendance लग चुकी","batches marked"],["student हाज़िर चुने हैं","students marked present"],
@@ -2220,7 +2220,7 @@ const I18N = [
 ["महीने की fees (₹)","Monthly fees (₹)"],["समय","Timings"],
 ["Library setting save कीजिए","Save library settings"],["Seat map","Seat map"],
 ["हरी seat खाली है — tap करके member जोड़िए। लाल seat भरी है।","Green seats are free — tap one to add a member. Red seats are occupied."],
-["Library Member","Library members"],["+ नया Member","+ New Member"],
+["Library Member","Library members"],["+ नया Member","+ New member"],
 ["Academy का student है तो चुनिए (बाहर का हो तो खाली छोड़िए)","Select if an academy student (leave empty for outsiders)"],
 ["Seat नंबर","Seat number"],["शुरू तारीख़","Start date"],
 ["Fees (₹/महीना)","Fees (₹/month)"],
@@ -2228,7 +2228,7 @@ const I18N = [
 ["Library fees Save कीजिए","Save library fees"],
 ["इस महीने library fees बाकी","Library fees due this month"],["हाल की जमा","Recent payments"],
 ["किताबें","Books"],["किताब / लेखक / exam से खोजिए…","Search by book / author / exam…"],
-["+ नई किताब","+ New Book"],["किताब का नाम *","Book title *"],
+["+ नई किताब","+ New book"],["किताब का नाम *","Book title *"],
 ["लेखक","Author"],["कुल copy","Total copies"],
 ["किताब दीजिए / वापस लीजिए","Issue / return a book"],
 ["किताब (जो उपलब्ध है)","Book (available)"],["देने की तारीख़","Issue date"],
@@ -2256,7 +2256,7 @@ const I18N = [
 ["उसकी seat किसी और को मिल गई है — पहले seat बदलिए, फिर Active कीजिए।","Their seat has been given to someone else — change the seat first, then activate."],
 ["Inactive (seat खाली)","deactivated (seat freed)"],
 ["Inactive — seat खाली","Deactivated — seat freed"],
-["हटाना है तो नाम लिखिए। Record Trash में जाएगा।"," — type the name to delete. The record will go to Trash."],
+["हटाना है तो नाम लिखिए। Record Trash में जाएगा।"," — type the name to delete. The record will go to trash."],
 ["Library member हटाया: ","Library member deleted: "],
 ["Library member वापस आया (Inactive): ","Library member restored (Inactive): "],
 ["वापस आ गया — Active करना हो तो button दबाइए","Restored — press the button to activate"],
@@ -2285,7 +2285,7 @@ const I18N = [
 ["कोई किताब देर से नहीं है।","No book is overdue."],
 ["कोई किताब बाहर नहीं गई है।","No book is issued out."],
 // Hisab
-["🧾 हिसाब — Income / Expense","🧾 Accounts — Income / Expense"],["हिसाब","Accounts"],
+["🧾 हिसाब — Income / Expense","🧾 Accounts — income / expense"],["हिसाब","Accounts"],
 ["Fees और Library fees की income अपने आप जुड़ती है। नीचे सिर्फ़ वो income जोड़िए जो fees/library से अलग आई हो (admission, पुरानी fees वगैरह) — वरना दोहरी गिनती होगी।","Fees and library fee income are added automatically. Below, add only income that came separately from fees/library (admission, old fees, etc.) — otherwise it will be counted twice."],
 ["Income जोड़िए","Add income"],["और आमदनी","Other income"],
 ["जैसे admission fees, किताब बिक्री…","e.g. admission fees, book sale…"],
@@ -2326,7 +2326,7 @@ const I18N = [
 ["कोई session नहीं है।","There is no session."],
 ["Save हो गया","Saved"],
 ["हटाना सिर्फ़ Admin कर सकता है।","Only the Admin can delete."],
-["यह entry हटाऊँ? Trash में जाएगी, Undo से वापस आएगी।","Delete this entry? It will go to Trash and can be brought back with Undo."],
+["यह entry हटाऊँ? Trash में जाएगी, Undo से वापस आएगी।","Delete this entry? It will go to trash and can be brought back with Undo."],
 ["Hisab entry हटाई: ","Accounts entry deleted: "],["हट गया","Deleted"],
 ["रकम लिखिए।","Enter the amount."],
 ["Income जोड़ी: ","Income added: "],
@@ -2352,16 +2352,16 @@ const I18N = [
 ["मई","May"],["जून","June"],["जुलाई","July"],["अगस्त","August"],
 ["सितंबर","September"],["अक्टूबर","October"],["नवंबर","November"],["दिसंबर","December"],
 // Staff attendance
-["👥 Staff Attendance — Teaching + Non-Teaching","👥 Staff Attendance — Teaching + Non-Teaching"],
+["👥 Staff attendance — teaching + non-teaching","👥 Staff attendance — teaching + non-teaching"],
 ["Teacher और non-teaching staff की attendance एक साथ लगाइए, एक ही Save से दोनों save होंगी। यह attendance सिर्फ़ Admin और Principal लगा सकते हैं — कोई अपनी खुद की हाज़िरी नहीं बदल सकता।","Mark teacher and non-teaching staff attendance together; one Save saves both. Only the Admin and Principal can mark this attendance — nobody can change their own attendance."],
-["🎓 Teaching Staff (Teacher)","🎓 Teaching Staff (Teachers)"],
-["🧹 Non-Teaching Staff","🧹 Non-Teaching Staff"],
+["🎓 Teaching staff (teacher)","🎓 Teaching staff (teachers)"],
+["🧹 Non-teaching staff","🧹 Non-teaching staff"],
 ["दोनों की Attendance Save कीजिए","Save attendance for both"],
 ["Teacher attendance अभी चालू नहीं है। तब तक सिर्फ़ non-teaching staff की attendance save होगी।","Teacher attendance is not active yet. Until then only non-teaching staff attendance will save."],
 ["इस महीने हाज़िर ","Present this month: "],[" दिन"," days"],
 ["कोई Active teacher नहीं है।","No active teacher."],
 ["कोई Active non-teaching staff नहीं है।","No active non-teaching staff."],
-["चुना हुआ: Teacher ","Selected: Teachers "],
+["चुना हुआ: Teacher ","Selected: teachers "],
 [" हाज़िर · Non-teaching staff "," present · Non-teaching staff "],
 [" हाज़िर (आधा दिन भी हाज़िर में गिना है; महीने के दिन में आधा दिन = 0.5)"," present (half day counts as present; in monthly days, half day = 0.5)"],
 ["कोई Active teacher/staff नहीं है।","There is no active teacher/staff."],
@@ -2370,7 +2370,7 @@ const I18N = [
 ["Staff attendance save: ","Staff attendance saved: "],
 ["दोनों की attendance save हो गई","Attendance saved for both"],
 // Teachers / staff / batches
-["+ नया Teacher","+ New Teacher"],["Login email","Login email"],
+["+ नया Teacher","+ New teacher"],["Login email","Login email"],
 ["कौन-से batch पढ़ाता है","Which batches they teach"],
 ["कोई batch नहीं","No batch"],["कोई teacher नहीं है।","No teacher yet."],
 ["Teacher बदला: ","Teacher updated: "],["Teacher जोड़ा: ","Teacher added: "],
@@ -2381,11 +2381,11 @@ const I18N = [
 ["नहीं हटाया।","Not deleted."],
 ["Teacher हटाया: ","Teacher deleted: "],["Teacher हट गया","Teacher deleted"],
 ["नाम / पद से खोजिए…","Search by name / post…"],
-["+ नया Staff","+ New Staff"],["पद (Post)","Post"],
+["+ नया Staff","+ New staff"],["पद (Post)","Post"],
 ["चपरासी (Peon)","Peon"],["सफ़ाई कर्मचारी","Cleaning staff"],["अन्य","Other"],
 ["जैसे चपरासी, सफ़ाई, Clerk…","e.g. Peon, Cleaning, Clerk…"],
 ["जुड़ने की तारीख़","Joining date"],
-["Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए)","Login email (only for staff like Clerk/Librarian)"],
+["Login email (सिर्फ़ Clerk/Librarian जैसे staff के लिए)","Login email (only for staff like clerk/librarian)"],
 ["महीने की salary (₹) — यह सिर्फ़ Admin को दिखेगी","Monthly salary (₹) — visible only to the Admin"],
 ["Salary / Advance दीजिए","Pay salary / advance"],
 ["यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं।","This section is visible only to the Admin, not even the Principal."],
@@ -2399,7 +2399,7 @@ const I18N = [
 ["Staff बदला: ","Staff updated: "],["Staff जोड़ा: ","Staff added: "],
 ["Staff save हो गया, salary नहीं: ","Staff saved, but salary was not: "],
 ["Salary तय: ","Salary fixed: "],["Staff save हो गया","Staff saved"],
-["हटाना है तो नाम लिखिए। Record Trash में जाएगा, salary/attendance का हिसाब सुरक्षित रहेगा।"," — type the name to delete. The record will go to Trash; salary/attendance records will stay safe."],
+["हटाना है तो नाम लिखिए। Record Trash में जाएगा, salary/attendance का हिसाब सुरक्षित रहेगा।"," — type the name to delete. The record will go to trash; salary/attendance records will stay safe."],
 ["Staff हटाया: ","Staff deleted: "],
 ["Staff वापस आया (Inactive): ","Staff restored (Inactive): "],
 ["salary ₹","Salary ₹"],["दी ₹","Paid ₹"],["पूरा हो गया","Fully paid"],
@@ -2407,7 +2407,7 @@ const I18N = [
 ["अभी कोई salary/advance नहीं दिया।","No salary/advance paid yet."],
 ["Staff चुनिए।","Select a staff member."],
 [" दी: "," paid: "],["Payment save हो गया · Receipt ","Payment saved · Receipt "],
-["+ नया Batch","+ New Batch"],["Batch का नाम *","Batch name *"],
+["+ नया Batch","+ New batch"],["Batch का नाम *","Batch name *"],
 ["दिन","Days"],["सोम–शनि","Mon–Sat"],["हर दिन","Every day"],
 ["सोम","Mon"],["मंगल","Tue"],["बुध","Wed"],["गुरु","Thu"],["शुक्र","Fri"],["शनि","Sat"],["रवि","Sun"],
 ["Fees का समय","Fee cycle"],
@@ -2420,11 +2420,11 @@ const I18N = [
 ["Batch save हो गया","Batch saved"],[" चालू"," started"],[" बंद"," closed"],
 ["Batch चालू","Batch started"],["Batch बंद","Batch closed"],
 // Users / rights
-["👑 User / Rights — सिर्फ़ Admin","👑 User / Rights — Admin only"],
-["Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दीजिए, और login Active/Inactive कीजिए। नया login Teacher/Staff स्वयं login screen पर उसी email से password बनाकर बनाएगा; यहाँ उसका role चुनिए। अपना role/active यहाँ से नहीं बदलेगा, ताकि आप स्वयं lock न हो जाएँ। Teacher/Staff के नीचे batch tick कीजिए — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हैं। Admin और Principal को सब batch अपने आप मिलते हैं।","The Admin is at the top — from here, give anyone the rights of Principal, Admin, Teacher or Staff, and activate/deactivate logins. A new Teacher/Staff creates their own password on the login screen with the same email; choose their role here. Your own role/active status will not change from here, so you cannot lock yourself out. Tick batches under a Teacher/Staff member — they can see and mark student attendance only for ticked batches. One teacher can be given several batches. The Admin and Principal get all batches automatically."],
+["👑 User / rights — सिर्फ़ Admin","👑 User / rights — Admin only"],
+["Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दीजिए, और login Active/Inactive कीजिए। नया login teacher/staff स्वयं login screen पर उसी email से password बनाकर बनाएगा; यहाँ उसका role चुनिए। अपना role/active यहाँ से नहीं बदलेगा, ताकि आप स्वयं lock न हो जाएँ। Teacher/staff के नीचे batch tick कीजिए — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हैं। Admin और Principal को सब batch अपने आप मिलते हैं।","The Admin is at the top — from here, give anyone the rights of Principal, Admin, Teacher or Staff, and activate/deactivate logins. A new teacher/staff creates their own password on the login screen with the same email; choose their role here. Your own role/active status will not change from here, so you cannot lock yourself out. Tick batches under a teacher/staff member — they can see and mark student attendance only for ticked batches. One teacher can be given several batches. The Admin and Principal get all batches automatically."],
 ["Batch rights अभी चालू नहीं हैं। तब तक batch tick save नहीं होंगे।","Batch rights are not active yet. Until then batch ticks will not save."],
 ["आप स्वयं","You"],["अपना role/active यहाँ से नहीं बदलेगा","Your own role/active status will not change from here"],
-["role चुनिए, Active/Inactive कीजिए, फिर Save","Choose the role, set Active/Inactive, then Save"],
+["role चुनिए, Active/Inactive कीजिए, फिर Save","Choose the role, set active/inactive, then Save"],
 ["सब batch (अपने आप)","All batches (automatic)"],
 ["Attendance के batch:","Attendance batches:"],
 ["कोई user profile नहीं मिला।","No user profile found."],
@@ -2434,7 +2434,7 @@ const I18N = [
 ["Rights save हो गए","Rights saved"],
 ["Batch rights बदले: ","Batch rights changed: "],
 // Settings / history / misc
-["Settings / Data","Settings / Data"],
+["Settings / data","Settings / data"],
 ["यह हिस्सा सिर्फ़ Admin को दिखता है। Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।","This section is visible only to the Admin. Fee rule: by the 7th of the month, after that a ₹100 late fee."],
 ["किताब CSV","Books CSV"],
 ["History (किसने, कब, क्या)","History (who, when, what)"],
@@ -2470,7 +2470,7 @@ const I18N = [
 ["Receipt","Receipt"],["Receipt print कीजिए","Print receipt"],["Receipt share कीजिए","Share receipt"],
 ["Receipt copy हो गई — जहाँ चाहें paste कर दीजिए।","Receipt copied — paste it anywhere."],
 ["तथागत PSC Academy, Ramanujganj","Tathagata PSC Academy, Ramanujganj"],
-["Fees Receipt","Fees receipt"],["Library Fees Receipt","Library fees receipt"],
+["Fees Receipt","Fees receipt"],["Library fees Receipt","Library fees receipt"],
 ["Student का नाम","Student name"],["Member का नाम","Member name"],["महीना: ","Month: "],
 ["जमा रकम: ₹","Amount paid: ₹"],["तारीख़: ","Date: "],["तरीका: ","Method: "],
 ["Receipt नंबर: ","Receipt number: "],["धन्यवाद!","Thank you!"],
@@ -2482,15 +2482,15 @@ const I18N = [
 ["fees set नहीं है","fees not set"],["उपलब्ध","available"],["सब बाहर","all out"],
 ["(आधा दिन भी हाज़िर में गिना है; महीने के दिन में आधा दिन = 0.5)","(half day counts as present; in monthly days, half day = 0.5)"],
 // eSkooly gaps (16 Dec 2026)
-["Fee Heads (Particulars) तय कीजिए","Set fee heads (particulars)"],
-["Admission, Registration, Books, Notes, Test Series, Fine, Other — सब batch के लिए या किसी एक batch के लिए रकम तय कीजिए। किसी एक batch को चुनिए तो उसकी महीने की fees भी यहीं से भरकर save कर सकते हैं। Fees जमा करते समय ये अपने आप आएँगे, वहाँ बदल भी सकते हैं। जो head इस महीने नहीं लेना, जमा करते समय 0 कर दीजिए।","Set amounts for Admission, Registration, Books, Notes, Test Series, Fine and Other — for all batches or one batch. Choose one batch and its monthly fees can also be filled and saved right here. They will come automatically when collecting fees, and can be changed there. Set a head to 0 while collecting if it is not to be taken this month."],
+["Fee heads (particulars) तय कीजिए","Set fee heads (particulars)"],
+["Admission, Registration, Books, Notes, Test Series, Fine, Other — सब batch के लिए या किसी एक batch के लिए रकम तय कीजिए। किसी एक batch को चुनिए तो उसकी महीने की fees भी यहीं से भरकर save कर सकते हैं। Fees जमा करते समय ये अपने आप आएँगे, वहाँ बदल भी सकते हैं। जो head इस महीने नहीं लेना, जमा करते समय 0 कर दीजिए।","Set amounts for admission, registration, books, notes, test series, fine and other — for all batches or one batch. Choose one batch and its monthly fees can also be filled and saved right here. They will come automatically when collecting fees, and can be changed there. Set a head to 0 while collecting if it is not to be taken this month."],
 ["महीने की fees save हो गई","Monthly fees saved"],
 ["किसके लिए","For whom"],["सब batch के लिए","For all batches"],
-["Fee Heads Save कीजिए","Save fee heads"],
-["Fee Heads अभी चालू नहीं हैं। तब तक heads जमा करते समय हाथ से भर सकते हैं।","Fee heads are not active yet. Until then, fill heads by hand while collecting."],
+["Fee heads Save कीजिए","Save fee heads"],
+["Fee heads अभी चालू नहीं हैं। तब तक heads जमा करते समय हाथ से भर सकते हैं।","Fee heads are not active yet. Until then, fill heads by hand while collecting."],
 ["यह हिस्सा अभी चालू नहीं है।","This part is not active yet."],
-["Fee Heads save हो गए","Fee heads saved"],["Fee head तय: ","Fee head set: "],
-["Fee Heads — जो इस महीने नहीं लेना, 0 कर दीजिए","Fee heads — set 0 for a head not to be taken this month"],
+["Fee heads save हो गए","Fee heads saved"],["Fee head तय: ","Fee head set: "],
+["Fee heads — जो इस महीने नहीं लेना, 0 कर दीजिए","Fee heads — set 0 for a head not to be taken this month"],
 ["पिछला बाकी (Previous Balance) ₹","Previous balance ₹"],["पिछला बाकी ₹","Previous balance ₹"],
 ["पिछला बाकी: ₹","Previous balance: ₹"],["आंशिक जमा","Partially paid"],
 ["बाकी आगे ले जाइए","Carry balance forward"],
@@ -2503,7 +2503,7 @@ const I18N = [
 ["advance दिया ₹","advance given ₹"],["salary दी ₹","salary paid ₹"],
 ["महीने की Salary Sheet — सब staff","Monthly salary sheet — all staff"],
 ["Salary Sheet print कीजिए","Print salary sheet"],["Salary Sheet — ","Salary sheet — "],
-["Salary Slip","Salary slip"],["Slip print कीजिए","Print slip"],["Slip share कीजिए","Share slip"],
+["Salary slip","Salary slip"],["Slip print कीजिए","Print slip"],["Slip share कीजिए","Share slip"],
 ["दी गई रकम (Net): ₹","Amount paid (net): ₹"],["प्रकार: ","Type: "],
 ["कुल (","Total ("],["कुल salary ₹","Total salary ₹"],["कुल दी ₹","Total paid ₹"],["कुल बाकी ₹","Total balance ₹"],
 ["आज ग़ैरहाज़िर student","Students absent today"],
@@ -2519,7 +2519,7 @@ const I18N = [
 ["आज/कल किसी का जन्मदिन नहीं है।","No birthdays today or tomorrow."],
 ["🎂 शुभकामना भेजिए","🎂 Send wishes"],
 ["🎂 जन्मदिन SMS — संदेश बदलिए","🎂 Birthday SMS — edit the message"],
-["जन्मदिन का SMS अपने आप नहीं जाएगा। Dashboard में जन्मदिन के सामने “🎂 शुभकामना भेजिए” बटन दबाएँगे, तभी जाएगा। नाम की जगह {naam} लिखिए — भेजते समय पूरा नाम अपने आप भर जाएगा। देवनागरी में 70 अक्षर तक एक SMS गिनता है, उससे लंबा हो तो 2 SMS गिनेगा।","The birthday SMS will not go automatically. It goes only when you press the “🎂 Send wishes” button next to the birthday on the Dashboard. Write {naam} where the name should come — the full name fills in automatically when sending, exactly as written. Up to 70 characters in Devanagari counts as one SMS; longer counts as two."],
+["जन्मदिन का SMS अपने आप नहीं जाएगा। Dashboard में जन्मदिन के सामने “🎂 शुभकामना भेजिए” बटन दबाएँगे, तभी जाएगा। नाम की जगह {naam} लिखिए — भेजते समय पूरा नाम अपने आप भर जाएगा। देवनागरी में 70 अक्षर तक एक SMS गिनता है, उससे लंबा हो तो 2 SMS गिनेगा।","The birthday SMS will not go automatically. It goes only when you press the “🎂 Send wishes” button next to the birthday on the dashboard. Write {naam} where the name should come — the full name fills in automatically when sending, exactly as written. Up to 70 characters in Devanagari counts as one SMS; longer counts as two."],
 ["जन्मदिन का संदेश","Birthday message"],
 ["जन्मदिन संदेश Save कीजिए","Save birthday message"],
 ["जन्मदिन का संदेश खाली नहीं हो सकता।","The birthday message cannot be empty."],
@@ -2546,7 +2546,7 @@ const I18N = [
 ["आज का जन्मदिन संदेश पहले से गया है।","Today's birthday message has already gone."],
 ["संदेश अभी चालू नहीं है।","Messages are not active yet."],
 ["आज","Today"],["कल","Tomorrow"],
-["ID Card","ID card"],["Admission Letter","Admission letter"],
+["ID Card","ID card"],["Admission letter","Admission letter"],
 ["ID Card print कीजिए","Print ID card"],["Letter print कीजिए","Print letter"],["Letter share कीजिए","Share letter"],
 ["Photo","Photo"],["(बाद में लगेगी)","(to be added later)"],
 ["प्रिय अभिभावक,","Dear parent,"],["प्रवेश पत्र","Admission letter"],["पहचान-पत्र","ID card"],["महीने के अनुसार जमा","Collected by month"],["बैच के अनुसार जमा","Collected by batch"],
@@ -2571,8 +2571,8 @@ const I18N = [
 [" से ", " to "],
 ["Advance fees: ", "Advance fees: "],
 ["Advance / साल भर की छूट: ₹", "Advance / full-year discount: ₹"],
-["यहाँ सिर्फ़ Active student दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाइए — गलती से नहीं होगा।", "Only active students are shown here. For inactive/delete, go to More → Active / Inactive — so it never happens by mistake."],
-["यहाँ सिर्फ़ Active staff दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाइए।", "Only active staff are shown here. For inactive/delete, go to More → Active / Inactive."],
+["यहाँ सिर्फ़ Active student दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / inactive screen पर जाइए — गलती से नहीं होगा।", "Only active students are shown here. For inactive/delete, go to More → Active / inactive — so it never happens by mistake."],
+["यहाँ सिर्फ़ Active staff दिखते हैं। Inactive / Delete के लिए ज़्यादा → Active / inactive screen पर जाइए।", "Only active staff are shown here. For inactive/delete, go to More → Active / inactive."],
 ["Student, Teacher और Staff को Inactive करना, वापस Active करना और Delete (Trash) — सिर्फ़ यहीं से होगा, ताकि list में गलती से न दब जाए। हर काम पर पहले पूछा जाएगा।", "Making students, teachers and staff inactive, active again, and deleting (trash) happens only from here, so it is never tapped by mistake in a list. You will be asked before every action."],
 ["नाम से खोजिए…", "Search by name…"],
 ["🎓 Alumni (पुराने / Pass-out student)", "🎓 Alumni (former / pass-out students)"],
@@ -2591,8 +2591,8 @@ const I18N = [
 ["Alumni बन गया।", "Marked as alumni."],
 ["Teacher वापस आया (Inactive): ", "Teacher restored (inactive): "],
 ["यह हिस्सा अभी चालू नहीं है। बाकी system चलता रहेगा।", "This part is not active yet. The rest of the system keeps working."],
-["📞 Admission Enquiry", "📞 Admission Enquiry"],
-["Batch / Course", "Batch / Course"],
+["📞 Admission enquiry", "📞 Admission enquiry"],
+["Batch / course", "Batch / course"],
 ["Follow-up तारीख़", "Follow-up date"],
 ["स्थिति", "Status"],
 ["नई enquiry", "New enquiry"],
@@ -2615,7 +2615,7 @@ const I18N = [
 ["Enquiry से admission हुआ: ", "Admitted from enquiry: "],
 ["Admission हो गया 🎉", "Admission done 🎉"],
 ["🌴 Leave (छुट्टी)", "🌴 Leave"],
-["Teacher/Staff अपनी छुट्टी यहाँ माँगें, Admin/Principal मंज़ूर या नामंज़ूर करेंगे।", "Teachers/staff request leave here; Admin/Principal approves or rejects."],
+["Teacher/staff अपनी छुट्टी यहाँ माँगें, Admin/Principal मंज़ूर या नामंज़ूर करेंगे।", "Teachers/staff request leave here; Admin/Principal approves or rejects."],
 ["किसकी छुट्टी", "Whose leave"],
 ["कारण", "Reason"],
 ["जैसे घर का काम, तबीयत…", "e.g. family work, health…"],
@@ -2633,7 +2633,7 @@ const I18N = [
 ["छुट्टी की अर्ज़ी चली गई", "Leave request sent"],
 ["छुट्टी मंज़ूर", "Leave approved"],
 ["छुट्टी नामंज़ूर", "Leave rejected"],
-["🧾 Payroll Heads — Allowance / Deduction", "🧾 Payroll Heads — Allowance / Deduction"],
+["🧾 Payroll heads — allowance / deduction", "🧾 Payroll heads — allowance / deduction"],
 ["HRA, यात्रा भत्ता, PF, देर से आने की कटौती जैसे head एक बार तय कीजिए — salary देते समय tick करते ही Bonus/कटौती में अपने आप जुड़ जाएँगे। यह सिर्फ़ Admin को दिखता है।", "Set heads like HRA, travel allowance, PF or late deduction once — tick them while paying salary and bonus/deduction fills automatically. Only the Admin sees this."],
 ["Head का नाम *", "Head name *"],
 ["जैसे HRA, PF, यात्रा भत्ता", "e.g. HRA, PF, travel allowance"],
@@ -2647,7 +2647,7 @@ const I18N = [
 ["Payroll head बंद: ", "Payroll head off: "],
 ["Payroll head चालू: ", "Payroll head on: "],
 ["Payroll heads — tick कीजिए, Bonus/कटौती अपने आप भरेगी", "Payroll heads — tick to fill bonus/deduction automatically"],
-["📢 Notice / Event", "📢 Notice / Event"],
+["📢 Notice / event", "📢 Notice / event"],
 ["शीर्षक *", "Title *"],
 ["जैसे रविवार को test, छुट्टी की सूचना…", "e.g. Sunday test, holiday notice…"],
 ["विवरण", "Details"],
@@ -2659,7 +2659,7 @@ const I18N = [
 ["शीर्षक ज़रूरी है।", "Title is required."],
 ["Notice: ", "Notice: "],
 ["Notice लग गया", "Notice posted"],
-["🚪 Visitor Register", "🚪 Visitor Register"],
+["🚪 Visitor register", "🚪 Visitor register"],
 ["Visitor का नाम *", "Visitor name *"],
 ["काम / कारण", "Work / reason"],
 ["जैसे admission enquiry, fees", "e.g. admission enquiry, fees"],
@@ -2678,8 +2678,8 @@ const I18N = [
 ["Visitor save हो गया", "Visitor saved"],
 ["Visitor गया", "Visitor left"],
 ["Out समय लग गया: ", "Out time marked: "],
-["📦 Inventory / Stock", "📦 Inventory / Stock"],
-["किताबें, copy, register, marker जैसी चीज़ों का stock रखिए — आया तो Stock In, गया तो Stock Out, बची संख्या अपने आप सही रहेगी।", "Keep stock of books, copies, registers, markers — Stock In when it arrives, Stock Out when it goes, and the remaining count stays correct."],
+["📦 Inventory / stock", "📦 Inventory / stock"],
+["किताबें, copy, register, marker जैसी चीज़ों का stock रखिए — आया तो Stock in, गया तो Stock out, बची संख्या अपने आप सही रहेगी।", "Keep stock of books, copies, registers, markers — Stock in when it arrives, Stock out when it goes, and the remaining count stays correct."],
 ["चीज़ का नाम *", "Item name *"],
 ["जैसे Maths copy, Register", "e.g. Maths copy, register"],
 ["इकाई", "Unit"],
@@ -2694,8 +2694,8 @@ const I18N = [
 ["अभी stock आना-जाना नहीं हुआ।", "No stock movement yet."],
 ["चीज़ का नाम ज़रूरी है।", "Item name is required."],
 ["Stock चीज़: ", "Stock item: "],
-[" कितना आया (Stock In)? संख्या लिखिए। बचा stock: ", " — how much came in (Stock In)? Write the number. Stock left: "],
-[" कितना गया (Stock Out)? संख्या लिखिए। बचा stock: ", " — how much went out (Stock Out)? Write the number. Stock left: "],
+[" कितना आया (Stock in)? संख्या लिखिए। बचा stock: ", " — how much came in (Stock in)? Write the number. Stock left: "],
+[" कितना गया (Stock out)? संख्या लिखिए। बचा stock: ", " — how much went out (Stock out)? Write the number. Stock left: "],
 ["संख्या सही नहीं — कुछ नहीं हुआ।", "Invalid number — nothing happened."],
 ["Stock सिर्फ़ ", "Stock is only "],
 [" है — इतना नहीं जा सकता।", " — that much cannot go out."],
@@ -2721,8 +2721,8 @@ const I18N = [
 ["Emergency contact — नाम", "Emergency contact — name"],["Emergency contact — mobile", "Emergency contact — mobile"],
 ["जैसे M.Sc, B.Ed", "e.g. M.Sc, B.Ed"],["जैसे 5 साल", "e.g. 5 years"],["जैसे 3 साल", "e.g. 3 years"],
 ["जैसे 12th, B.A", "e.g. 12th, B.A"],["जैसे naam@upi", "e.g. name@upi"],
-["यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं। Teaching (Teacher) और Non-Teaching Staff दोनों की salary यहीं से जाएगी।", "Only the Admin sees this, not even the Principal. Salary for both Teaching (Teacher) and Non-Teaching Staff is paid from here."],
-["Teacher / Staff — नाम के 3 अक्षर लिखिए", "Teacher / Staff — type 3 letters of the name"],
+["यह हिस्सा सिर्फ़ Admin को दिखता है, Principal को भी नहीं। Teaching (Teacher) और Non-teaching staff दोनों की salary यहीं से जाएगी।", "Only the Admin sees this, not even the Principal. Salary for both teaching staff (teachers) and non-teaching staff is paid from here."],
+["Teacher / staff — नाम के 3 अक्षर लिखिए", "Teacher / staff — type 3 letters of the name"],
 ["ग़ैरहाज़िरी की कटौती (₹) — सुझाव है, बदल सकते हैं, 0 भी कर सकते हैं", "Absent deduction (₹) — a suggestion, you can change it or make it 0"],
 ["Advance / Loan कटौती (₹) — बाकी से अपने आप सुझाव", "Advance / Loan recovery (₹) — suggested from the balance"],
 ["हर महीने कितना कटेगा (₹) — Advance देते समय तय कीजिए", "Monthly recovery (₹) — decide while giving the advance"],
@@ -2736,7 +2736,7 @@ const I18N = [
 [" (नीचे बदल सकते हैं, 0 भी कर सकते हैं)", " (change it below, or make it 0)"],
 ["Advance / Loan बाकी ₹", "Advance / Loan balance ₹"],[" को ₹", " — ₹"],[" दिया", " given"],
 [", हर महीने ₹", ", monthly recovery ₹"],[" कटना तय", " fixed"],[" — बाकी ₹", " — balance ₹"],
-["Teacher / Staff चुनिए।", "Choose a teacher / staff."],
+["Teacher / staff चुनिए।", "Choose a teacher / staff."],
 ["कटौती के बाद Net 0 या कम हो रहा है — रकम जाँचिए।", "Net is 0 or less after deductions — check the amount."],
 ["Advance बाकी सिर्फ़ ₹", "Advance balance is only ₹"],
 [" है — कटौती उससे ज़्यादा नहीं हो सकती।", " — recovery cannot be more than that."],
@@ -2746,26 +2746,26 @@ const I18N = [
 ["ग़ैरहाज़िरी की कटौती: ₹", "Absent deduction: ₹"],["Advance कटौती: ₹", "Advance recovery: ₹"],
 ["Advance बाकी: ₹", "Advance balance: ₹"],["हर महीने कटेगा: ₹", "Monthly recovery: ₹"],
 ["कुल advance बाकी: ₹", "Total advance balance: ₹"],["भुगतान: ", "Payment: "],
-["✅ Library Attendance", "✅ Library Attendance"],["Library Attendance", "Library Attendance"],
+["✅ Library attendance", "✅ Library attendance"],["Library attendance", "Library attendance"],
 ["Library member की हाज़िरी — सब पहले से हाज़िर (P) चुने हैं, सिर्फ़ ग़ैरहाज़िर (A) / छुट्टी (L) वाले को tap कीजिए। यह screen सिर्फ़ Admin/Principal और Library attendance का tick पाए teacher को दिखेगी।", "Library member attendance — everyone is Present (P) by default, tap only Absent (A) / Leave (L). Only Admin/Principal and a teacher with the Library attendance tick sees this screen."],
-["Library Attendance Save कीजिए", "Save library attendance"],
+["Library attendance Save कीजिए", "Save library attendance"],
 ["कोई Active library member नहीं है।", "No active library members."],
 ["Seat नहीं", "No seat"],["इस तारीख़ की attendance लग चुकी ✓ · ", "Attendance marked for this date ✓ · "],
 ["अभी नहीं लगी · ", "Not marked yet · "],[" member हाज़िर चुने हैं", " members marked present"],
 ["Library attendance save हो गई", "Library attendance saved"],
-["Library attendance का right नहीं है — Admin से User / Rights में tick करवाइए।", "No library attendance right — ask the Admin to tick it in User / Rights."],
-["Library manage का right नहीं है — Admin से User / Rights में tick करवाइए।", "No library manage right — ask the Admin to tick it in User / Rights."],
-["Library fees collect करने का right नहीं है — Admin से User / Rights में Library manage tick करवाइए।", "No right to collect library fees — ask the Admin to tick Library manage in User / Rights."],
+["Library attendance का right नहीं है — Admin से User / rights में tick करवाइए।", "No library attendance right — ask the Admin to tick it in the users / rights screen."],
+["Library manage का right नहीं है — Admin से User / rights में tick करवाइए।", "No library manage right — ask the Admin to tick it in the users / rights screen."],
+["Library fees collect करने का right नहीं है — Admin से User / rights में Library manage tick करवाइए।", "No right to collect library fees — ask the Admin to tick library manage in the users / rights screen."],
 ["Library rights (tick वाला ही देखेगा):", "Library rights (only the ticked teacher sees it):"],
 ["📚 Library manage (member / seat / किताबें / issue / library fees collect)", "📚 Library manage (members / seats / books / issue / collect library fees)"],
 ["✅ Library attendance", "✅ Library attendance"],
 ["Student attendance ऊपर batch tick से मिलेगी। बाकी (fees, हिसाब, salary) उसे नहीं दिखेगा।", "Student attendance comes from the batch ticks above. The rest (fees, accounts, salary) stays hidden."],
 ["Library: ", "Library: "],["सब अपने आप", "Everything automatically"],
 ["Library rights बदले: ", "Library rights changed: "],["कोई library right नहीं", "no library right"],
-["📄 Joining Letter — Terms & Conditions", "📄 Joining Letter — Terms & Conditions"],
-["Teacher/Staff add होने पर joining letter इन्हीं terms के साथ बनेगा। एक line में एक term लिखिए — बदलकर Save कर दीजिए, save रहेगा।", "The joining letter for a new teacher/staff is made with these terms. One term per line — change and save, it stays saved."],
-["Terms Save कीजिए", "Save terms"],["Joining Letter", "Joining Letter"],
-["🖼️ Academy Logo", "🖼️ Academy Logo"],
+["📄 Joining letter — terms & conditions", "📄 Joining letter — terms & conditions"],
+["Teacher/staff add होने पर joining letter इन्हीं terms के साथ बनेगा। एक line में एक term लिखिए — बदलकर Save कर दीजिए, save रहेगा।", "The joining letter for a new teacher/staff is made with these terms. One term per line — change and save, it stays saved."],
+["Terms Save कीजिए", "Save terms"],["Joining letter", "Joining letter"],
+["🖼️ Academy logo", "🖼️ Academy logo"],
 ["Logo एक बार upload कर दीजिए — फिर हमेशा वही logo ऊपर header में, ID card, letter, receipt, salary slip और उनकी image में लगेगा। बदलना हो तो नया logo चुनकर Save कर दीजिए, हटाना हो तो ‘Logo हटाइए’ दबाइए — तब तय (पुराना) logo लगेगा।", "Upload the logo once — the same logo will then always appear in the header, ID card, letters, receipts, salary slips and their images. To change it, pick a new logo and save; to remove it, tap Remove logo — the built-in logo will be used."],
 ["Logo की photo चुनिए (अपने आप छोटी हो जाएगी)", "Pick the logo image (it will be shrunk automatically)"],
 ["Logo Save कीजिए", "Save logo"],["Logo हटाइए", "Remove logo"],
@@ -2889,11 +2889,11 @@ const I18N = [
 ["पुराने batch की fees ₹", "old batch fees ₹"],
 ["थी", "was"],
 ["पुरानी attendance और जमा fees पुराने batch में ही रहेंगी। नई attendance नए batch में लगेगी।", "Old attendance and paid fees stay in the old batch. New attendance will be marked in the new batch."],
-// Test / Exam marks
-["Test / Exam","Test / Exam"],["Test / Result","Tests / Results"],
+// Test / exam marks
+["Test / exam","Test / exam"],["Test / result","Tests / results"],
 ["नया Test बनाइए","Create a new test"],["आज की class","Today's classes"],
-["Timetable","Timetable"],["Batch Timetable","Batch Timetable"],["Fees Report","Fees Report"],
-["📝 Test / Exam — Result","📝 Test / Exam — Results"],
+["Timetable","Timetable"],["Batch timetable","Batch timetable"],["Fees report","Fees report"],
+["📝 Test / exam — result","📝 Test / exam — results"],
 ["Test का नाम *","Test name *"],
 ["Subject और उनके पूरे नंबर (MM) — एक या ज़्यादा","Subjects and their full marks (MM) — one or more"],
 ["+ Subject जोड़िए","Add subject"],["Note (चाहें तो)","Note (optional)"],
@@ -2913,7 +2913,7 @@ const I18N = [
 ["Result","Result"],["Marks भरिए / बदलिए","Enter / change marks"],
 ["अभी कोई test नहीं बना है — पहला test बनाइए।","No test yet — create the first one."],
 ["कृपया पहले test add करें।","Please add a test first."],
-["इस batch का test बनाने का right नहीं है — Admin से User / Rights में इस batch का tick करवाइए।","You do not have the right to create a test for this batch — ask the Admin to tick this batch for you in Users / Rights."],
+["इस batch का test बनाने का right नहीं है — Admin से User / rights में इस batch का tick करवाइए।","You do not have the right to create a test for this batch — ask the Admin to tick this batch for you in the users / rights screen."],
 ["Test का नाम लिखिए।","Enter the test name."],["Batch चुनिए।","Choose a batch."],
 ["कम से कम एक subject का नाम और उसके पूरे नंबर (MM) लिखिए।","Enter at least one subject name with its full marks (MM)."],
 ["एक ही subject दो बार लिखा है — नाम अलग रखिए।","The same subject is written twice — keep the names different."],
@@ -2935,20 +2935,20 @@ const I18N = [
 ["आपका बच्चा","Your child"],["अनुपस्थित","Absent"],
 
 ["ग़ैरहाज़िर था","Was absent"],["कुल नंबर","Total marks"],
-["प्रतिशत","Percentage"],["Rank","Rank"],["Result Card","Result card"],
+["प्रतिशत","Percentage"],["Rank","Rank"],["Result card","Result card"],
 ["Result print कीजिए","Print result"],["Result share कीजिए","Share result"],
 ["Test history","Test history"],
 ["अभी कोई test result नहीं है।","No test result yet."],
 ["student का result","students' results"],
 // Fees report
-["📊 Fees Report","📊 Fees Report"],["Report किसकी","Report for"],
+["📊 Fees report","📊 Fees report"],["Report किसकी","Report for"],
 ["महीने की","A month"],["पूरे साल की","A full year"],
 ["Report print / share कीजिए","Print / share report"],
-["कुल आना चाहिए था = उस महीने जो student थे, उन्हीं की तय fees (छूट घटाकर; बीच महीने में आया या गया student दिन के हिसाब से; gap के दिन घटाकर) + उससे पहले का बाकी। आज नए student जुड़ने से पुराने महीने का आना चाहिए था नहीं बदलेगा। जमा में Fee Heads और late fee भी जुड़े होते हैं, इसलिए वे नीचे अलग से दिखाए हैं।","Total expected = fixed fees of the students who were there that month (after discount; mid-month joiners/leavers by days; gap days removed) + the balance from before. Students joining today will not change an old month's expected. Collections also include Fee Heads and late fee, so those are shown separately below."],
+["कुल आना चाहिए था = उस महीने जो student थे, उन्हीं की तय fees (छूट घटाकर; बीच महीने में आया या गया student दिन के हिसाब से; gap के दिन घटाकर) + उससे पहले का बाकी। आज नए student जुड़ने से पुराने महीने का आना चाहिए था नहीं बदलेगा। जमा में Fee heads और late fee भी जुड़े होते हैं, इसलिए वे नीचे अलग से दिखाए हैं।","Total expected = fixed fees of the students who were there that month (after discount; mid-month joiners/leavers by days; gap days removed) + the balance from before. Students joining today will not change an old month's expected. Collections also include Fee heads and late fee, so those are shown separately below."],
 ["कुल आना चाहिए था","Total expected"],["जमा हुई","Collected"],
 ["बाकी रकम","Remaining amount"],["छूट (discount)","Discount"],
 ["Late fee (जमा entry में)","Late fee (in collection entries)"],
-["Fee Heads जमा","Fee Heads collected"],
+["Fee heads जमा","Fee heads collected"],
 ["Advance / साल भर की छूट","Advance / yearly discount"],
 ["Library fees — कुल आना चाहिए था","Library fees — total expected"],
 ["Library fees जमा","Library fees collected"],
@@ -2958,7 +2958,7 @@ const I18N = [
 ["जमा","Collected"],["बाकी","Remaining"],["आना चाहिए था","Expected"],
 ["Report आ रही है…","Loading report…"],
 // Timetable
-["🕐 Batch Timetable","🕐 Batch Timetable"],["+ Class जोड़िए","Add a class"],
+["🕐 Batch timetable","🕐 Batch timetable"],["+ Class जोड़िए","Add a class"],
 ["Class जोड़िए","Add class"],["Class बदलिए","Edit class"],
 ["दिन *","Day *"],["शुरू समय","Start time"],["ख़त्म समय","End time"],
 ["Subject","Subject"],["Teacher","Teacher"],
@@ -2974,19 +2974,19 @@ const I18N = [
 ["Class save हो गई","Class saved"],["Class बदल गई","Class updated"],
 ["Class हट गई","Class deleted"],
 ["आपकी class","Your class"],
-// Student/Parent portal + Family + Online UPI payment
-["Teacher/Staff/Student/Parent? नया account बनाइए","Teacher/Staff/Student/Parent? Create a new account"],
-["पहले Admin आपको add करेगा — Teacher/Staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाइए; system email मिलाकर आपको उसी record से जोड़ देगा। Student / Parent can see only their own child profile. जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।","First the Admin adds you — as Teacher/Staff with your email, or with a portal email on the student record. That is the real entry. Then create your password here with the same email; the system will match the email and link you to that record. Student / Parent can see only their own child profile. An email the Admin has not added gets no access."],
-["Student / Parent","Student / Parent"],
-["Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाइए (Teacher/Staff में, या Student के record में portal email), फिर login होगा।","The Admin has not added you — first ask the Admin to add your name with this same email (as Teacher/Staff, or as the portal email on the student record), then you can log in."],
-["Portal email (Student/Parent login के लिए)","Portal email (for student/parent login)"],
+// Student/parent portal + Family + Online UPI payment
+["Teacher/staff/student/parent? नया account बनाइए","Teacher/staff/student/parent? Create a new account"],
+["पहले Admin आपको add करेगा — Teacher/staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाइए; system email मिलाकर आपको उसी record से जोड़ देगा। Student / parent can see only their own child profile. जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।","First the Admin adds you — as teacher/staff with your email, or with a portal email on the student record. That is the real entry. Then create your password here with the same email; the system will match the email and link you to that record. Student / parent can see only their own child profile. An email the Admin has not added gets no access."],
+["Student / parent","Student / parent"],
+["Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाइए (Teacher/staff में, या Student के record में portal email), फिर login होगा।","The Admin has not added you — first ask the Admin to add your name with this same email (as teacher/staff, or as the portal email on the student record), then you can log in."],
+["Portal email (Student/parent login के लिए)","Portal email (for student/parent login)"],
 ["parent/student का email","Parent/student email"],
 ["Admin यहाँ email भरेगा — student/parent login screen पर उसी email से अपना password बनाएगा और सिर्फ़ अपना profile देखेगा। भाई-बहन हों तो एक ही parent email सब पर डाल सकते हैं।","The Admin fills the email here — the student/parent creates their own password on the login screen with the same email and sees only their own profile. For siblings, the same parent email can go on each child."],
 ["सही portal email डालिए या खाली छोड़िए।","Enter a valid portal email or leave it empty."],
 ["Portal login","Portal login"],["जुड़ा हुआ है","Linked"],
 ["अभी password नहीं बनाया","Password not created yet"],
 ["Portal email नहीं भरा है","Portal email not filled"],
-["भाई-बहन / Family","Siblings / Family"],["भाई-बहन / Family जोड़िए","Link siblings / family"],
+["भाई-बहन / Family","Siblings / family"],["भाई-बहन / Family जोड़िए","Link siblings / family"],
 ["Family से जोड़िए","Link to family"],["Family से हटाइए","Remove from family"],
 ["Family से जोड़ दीजिए","Link to family"],["Family fees जमा कीजिए","Collect family fees"],
 ["Family का कुल बाकी","Family total due"],["अपना हिस्सा","Own share"],
@@ -2994,18 +2994,18 @@ const I18N = [
 ["Online UPI से जमा","Paid by online UPI"],
 ["Family payment के साथ जमा — यह इस student का अपना हिस्सा है","Paid with a family payment — this is this student's own share"],
 ["Online UPI से जमा — Admin ने confirm किया","Paid by online UPI — confirmed by the Admin"],
-["👨‍👩‍👧‍👦 Family Fees — भाई-बहन एक साथ","👨‍👩‍👧‍👦 Family Fees — siblings together"],
-["Family Fees — भाई-बहन एक साथ","Family Fees — siblings together"],
+["👨‍👩‍👧‍👦 Family fees — भाई-बहन एक साथ","👨‍👩‍👧‍👦 Family fees — siblings together"],
+["Family fees — भाई-बहन एक साथ","Family fees — siblings together"],
 ["एक payment में सब भाई-बहन की fees जमा होगी, पर हर student के हिस्से की अलग entry बनेगी — इसलिए हर एक के personal profile और receipt में उसका अपना हिस्सा साफ़ दिखेगा।","All siblings' fees are collected in one payment, but a separate entry is made for each student's share — so each personal profile and receipt clearly shows their own share."],
 ["Family — नाम के 3 अक्षर लिखिए","Family — type 3 letters of the name"],
 ["Family / student के नाम के 3 अक्षर लिखिए…","Type 3 letters of the family / student name…"],
-["Family Fees Save कीजिए","Save family fees"],["Family चुनिए।","Select a family."],
-["कुल जमा करना है","Total to collect"],["Family Fees Receipt","Family Fees Receipt"],
+["Family fees Save कीजिए","Save family fees"],["Family चुनिए।","Select a family."],
+["कुल जमा करना है","Total to collect"],["Family fees receipt","Family fees receipt"],
 ["Family का नाम","Family name"],["कुल जमा","Total paid"],
 ["कुल बाकी Due","Total balance due"],
 ["Family fees जमा हो गई — हर student के profile में अपना हिस्सा दिखेगा","Family fees received — each student's profile shows their own share"],
-["📱 Online Payment Confirm कीजिए","📱 Confirm online payments"],
-["Online Payment Confirm","Confirm online payment"],
+["📱 Online payment confirm कीजिए","📱 Confirm online payments"],
+["Online payment confirm","Confirm online payment"],
 ["Parent academy के UPI पर payment करके UTR भरता है। यह auto-confirm नहीं है — पहले अपने bank/UPI app में पैसा और UTR मिलाइए, फिर यहाँ Confirm दबाइए। Confirm होते ही हर student के हिस्से की अलग fees entry और receipt बनेगी, जिसे WhatsApp/SMS/image से भेज सकते हैं।","The parent pays on the academy UPI and enters the UTR. This is not auto-confirm — first match the money and UTR in your bank/UPI app, then press Confirm here. On confirmation, a separate fees entry and receipt is made for each student's share, which you can send by WhatsApp/SMS/image."],
 ["कोई online payment confirm करने के लिए बाकी नहीं है।","No online payment is waiting for confirmation."],
 ["Confirm कीजिए","Confirm"],["Reject कीजिए","Reject"],["Pending","Pending"],
@@ -3013,16 +3013,16 @@ const I18N = [
 ["Payment confirm हो गया — fees entry और receipt बन गई","Payment confirmed — fees entry and receipt created"],
 ["Payment reject हो गया","Payment rejected"],
 ["इस payment को reject करूँ? Parent को फिर से payment की जानकारी भरनी होगी।","Reject this payment? The parent will have to submit the payment details again."],
-["📱 Online Fees — Academy UPI","📱 Online Fees — Academy UPI"],
-["यहाँ academy की UPI ID भरिए — student/parent portal में fees due पर UPI link और QR दिखेगा। Parent payment करके UTR भरेगा; fees entry तभी बनेगी जब आप bank/UPI में पैसा देखकर Fees → Online Payment Confirm में confirm करेंगे। यह auto-confirm नहीं है। UPI ID खाली छोड़िए तो online payment बंद रहेगा।","Fill the academy UPI ID here — the student/parent portal will show a UPI link and QR against fees due. The parent pays and enters the UTR; the fees entry is made only when you see the money in your bank/UPI and confirm it in Fees → Confirm online payment. This is not auto-confirm. Leave the UPI ID empty to keep online payment off."],
+["📱 Online fees — academy UPI","📱 Online fees — academy UPI"],
+["यहाँ academy की UPI ID भरिए — student/parent portal में fees due पर UPI link और QR दिखेगा। Parent payment करके UTR भरेगा; fees entry तभी बनेगी जब आप bank/UPI में पैसा देखकर Fees → Online payment confirm में confirm करेंगे। यह auto-confirm नहीं है। UPI ID खाली छोड़िए तो online payment बंद रहेगा।","Fill the academy UPI ID here — the student/parent portal will show a UPI link and QR against fees due. The parent pays and enters the UTR; the fees entry is made only when you see the money in your bank/UPI and confirm it in Fees → Confirm online payment. This is not auto-confirm. Leave the UPI ID empty to keep online payment off."],
 ["Academy UPI ID","Academy UPI ID"],["UPI पर दिखने वाला नाम","Name shown on UPI"],
 ["जैसे 8959483233@upi","e.g. 8959483233@upi"],["UPI Save कीजिए","Save UPI"],
 ["सही UPI ID डालिए (जैसे naam@bank) या खाली छोड़कर online payment बंद रखिए।","Enter a valid UPI ID (like name@bank) or leave it empty to keep online payment off."],
 ["UPI save हो गया — portal में online payment दिखेगा","UPI saved — online payment will show in the portal"],
 ["UPI सिर्फ़ Admin बदल सकता है।","Only the Admin can change the UPI."],
 ["Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।","Portal / Family / Online payment is not active yet. The rest of the system will keep working."],
-["🎒 Student / Parent Portal","🎒 Student / Parent Portal"],
-["उपस्थिति रिपोर्ट","Attendance Report"],["कुल उपस्थिति","Overall attendance"],
+["🎒 Student / parent portal","🎒 Student / parent portal"],
+["उपस्थिति रिपोर्ट","Attendance report"],["कुल उपस्थिति","Overall attendance"],
 ["कुल दिन","Total days"],["इस महीने","This month"],["आज","Today"],["कल","Yesterday"],
 ["हाज़िर ✓","Present ✓"],["ग़ैरहाज़िर","Absent"],["छुट्टी","Leave"],["आधा दिन","Half day"],
 ["नहीं लगी","Not marked"],["हाज़िर","Present"],
@@ -3031,7 +3031,7 @@ const I18N = [
 ["फीस रिपोर्ट","Fees report"],["बाकी","Due"],["जमा ✓","Paid ✓"],
 ["की फीस बाकी है","fees are due"],["की फीस","fees"],
 ["पुस्तकालय सीट","Library seat"],["सूचनाएँ","Notices"],["कक्षा","Class"],
-["प्रवेश क्रमांक","Admission No."],["🙋 मेरा डैशबोर्ड","🙋 My Dashboard"],
+["प्रवेश क्रमांक","Admission no."],["🙋 मेरा डैशबोर्ड","🙋 My dashboard"],
 ["आज की कक्षा","Today's classes"],["मेरी समय-सारणी","My timetable"],
 ["आज आपकी कोई कक्षा नहीं लगी है।","You have no class today."],
 ["आपके नाम कोई कक्षा नहीं लगी है।","No class is assigned to you."],
@@ -3040,14 +3040,14 @@ const I18N = [
 ["अग्रिम बाकी है","Advance balance"],["अग्रिम","Advance"],
 ["अभी वेतन की कोई प्रविष्टि नहीं है।","No salary entry yet."],
 ["शिक्षक","Teacher"],["कर्मचारी","Staff"],["जुड़ने की तारीख़","Date of joining"],
-["Student / Parent Portal","Student / Parent Portal"],
+["Student / parent portal","Student / parent portal"],
 ["यहाँ सिर्फ़ आपके बच्चे की जानकारी दिखेगी — attendance, fees, test result, timetable, notice और library seat।","Only your child's information is shown here — attendance, fees, test results, timetable, notices and library seat."],
-["👤 मेरा Profile","👤 My Profile"],["✅ Attendance","✅ Attendance"],
-["💰 Fees / Receipt","💰 Fees / Receipt"],["📝 Test Result","📝 Test Results"],
+["👤 मेरा Profile","👤 My profile"],["✅ Attendance","✅ Attendance"],
+["💰 Fees / receipt","💰 Fees / receipt"],["📝 Test result","📝 Test results"],
 ["🕐 Timetable","🕐 Timetable"],["📢 Notice","📢 Notices"],
-["📚 Library Seat","📚 Library Seat"],["📱 Online Fees भरिए","📱 Pay fees online"],
-["← Portal Menu","← Portal Menu"],["मेरा Profile","My Profile"],
-["Online Fees भरिए","Pay fees online"],["Attendance %","Attendance %"],
+["📚 Library seat","📚 Library seat"],["📱 Online fees भरिए","📱 Pay fees online"],
+["← Portal menu","← Portal menu"],["मेरा Profile","My profile"],
+["Online fees भरिए","Pay fees online"],["Attendance %","Attendance %"],
 ["इस महीने attendance %","Attendance % this month"],
 ["अभी attendance नहीं लगी है।","Attendance has not been marked yet."],
 ["Fees पूरी जमा है 🎉","Fees fully paid 🎉"],
@@ -3062,7 +3062,7 @@ const I18N = [
 ["QR scan करके या UPI button दबाकर payment कीजिए।","Scan the QR or tap the UPI button to pay."],
 ["Payment करने के बाद नीचे UTR भरकर \"Payment किया\" दबाइए। Admin bank/UPI में पैसा देखकर confirm करेगा — तभी fees entry और receipt बनेगी। यह auto-confirm नहीं है, इसलिए UTR सही भरना ज़रूरी है।","After paying, enter the UTR below and tap \"I have paid\". The Admin will see the money in the bank/UPI and confirm — only then are the fees entry and receipt made. This is not auto-confirm, so entering the correct UTR is important."],
 ["Payment किया — UTR भेजिए","I have paid — send UTR"],
-["UTR / Transaction ID *","UTR / Transaction ID *"],
+["UTR / transaction ID *","UTR / transaction ID *"],
 ["Payment करने वाले का नाम","Payer's name"],["Payment करने वाले का mobile","Payer's mobile"],
 ["UTR भरना ज़रूरी है — payment के बाद UPI app में UTR/Transaction ID दिखता है।","The UTR is required — it is shown in the UPI app after payment."],
 ["यह UTR पहले से भेजा जा चुका है — दोबारा मत भेजिए। Admin confirm करेगा तो receipt यहाँ दिखेगी।","This UTR has already been submitted — do not send it again. When the Admin confirms, the receipt will show here."],
@@ -3078,7 +3078,7 @@ const I18N = [
 ["Family से हट गया","Removed from family"],
 ["को family से हटाऊँ? उसकी fees फिर अलग से जमा होगी।"," — remove from the family? Their fees will then be collected separately."],
 ["अभी family से नहीं जुड़ा है। भाई-बहन चुनकर जोड़िए — फिर family fees एक साथ जमा होगी और portal में सब बच्चे एक साथ दिखेंगे।","Not linked to a family yet. Select a sibling to link — then family fees can be collected together and all children will show together in the portal."],
-["Student / Parent login सिर्फ़ अपने profile के लिए है — batch/library rights नहीं मिलते।","Student / Parent login is only for their own profile — no batch/library rights."],
+["Student / parent login सिर्फ़ अपने profile के लिए है — batch/library rights नहीं मिलते।","Student / parent login is only for their own profile — no batch/library rights."],
 ["जुड़े student","Linked students"],
 ["Role बदलने से student/parent का portal बंद हो सकता है — पक्का है?","Changing the role may close the student/parent portal — are you sure?"],
 ["यह student","this student"],["परिवार","Family"],
@@ -3091,7 +3091,7 @@ const I18N = [
 ["यह student पहले से","This student is already in"],
 ["में है। और भाई-बहन जोड़ने के लिए नीचे खोजकर चुनिए।",". Search below to link another sibling."],
 ["भाई-बहन खोजकर चुनिए — दोनों एक family में जुड़ जाएँगे। फिर family fees एक साथ जमा होगी, पर हर profile में अपना हिस्सा अलग दिखेगा।","Search and select a sibling — both will join one family. Family fees can then be collected together, while each profile still shows its own share separately."],
-["📄 Admission Letter — Terms & Conditions","📄 Admission Letter — Terms & Conditions"],
+["📄 Admission letter — terms & conditions","📄 Admission letter — terms & conditions"],
 ["Student के admission letter में इन्हीं terms के साथ उसकी महीने की fees (batch fees − छूट = देना है) भी साफ़ दिखेगी। एक line में एक term लिखिए — बदलकर Save कर दीजिए, save रहेगा।","The student's admission letter will show these terms along with the monthly fees (batch fees − discount = payable). Write one term per line — change and Save, it will stay saved."],
 ["Admission Terms Save कीजिए","Save admission terms"],
 ["Admission terms बदलने का यह हिस्सा अभी चालू नहीं है। तब तक default terms से admission letter बनेगा।","Changing admission terms is not active yet. Until then the admission letter will use the default terms."],
@@ -3107,7 +3107,7 @@ const I18N = [
 ["Student इस महीने academy में नहीं था — इस महीने की fees नहीं लगेगी","Student was not in the academy this month — no fees for this month"],
 ["इस महीने की fees माफ़","this month's fees waived"],
 // SMS (SIM) + parent slip link
-["📩 SMS / Parent Link","📩 SMS / Parent Link"],
+["📩 SMS / parent link","📩 SMS / parent link"],
 ["SMS app से SIM द्वारा जाता है। हर SMS एक ही गिनता है।","SMS goes from your SIM through the app. Every SMS counts as one."],
 ["Auto SMS चालू रखिए (प्रवेश / फीस / स्मरण / वेतन पर)","Keep auto SMS on (on admission / fees / reminder / salary)"],
 ["इस फ़ोन के SIM से SMS भेजिए (सिर्फ़ app में)","Send SMS from this phone's SIM (app only)"],
@@ -3115,19 +3115,19 @@ const I18N = [
 ["सहेजिए","Save"],
 ["ग़लत हाथ में गया link यहाँ से बंद कीजिए।","Close a link that went to the wrong hands here."],
 ["Parent link के दिन सिर्फ़ Admin बदल सकता है।","Only the Admin can change the parent link days."],
-["प्रवेश का अधिकार नहीं है — Admin से User / Rights में tick करवाइए।","You do not have the admission right — ask the Admin to tick it in User / Rights."],
+["प्रवेश का अधिकार नहीं है — Admin से User / rights में tick करवाइए।","You do not have the admission right — ask the Admin to tick it in the users / rights screen."],
 ["🎒 Admission का अधिकार (नया student जोड़ना)","🎒 Admission right (add a new student)"],
-["मेरा डैशबोर्ड","My Dashboard"],
+["मेरा डैशबोर्ड","My dashboard"],
 ["साझा कीजिए","Share"],["रद्द किया गया","Cancelled"],
-["role चुनिए, batch tick कीजिए, Active कीजिए, फिर Save","Choose the role, tick batches, set Active, then Save"],
+["role चुनिए, batch tick कीजिए, Active कीजिए, फिर Save","Choose the role, tick batches, set active, then Save"],
 ["SIM से","from SIM"],["हाथ से","manually"],
-["📖 उपयोग मार्गदर्शिका","📖 User Guide"],
+["📖 उपयोग मार्गदर्शिका","📖 User guide"],
 ["पूरी प्रति, SMS, login और अधिकार — सबका सरल तरीका एक जगह।","Backup, SMS, login and rights — the simple way, all in one place."],
 ["मार्गदर्शिका खोलिए","Open the guide"],["मार्गदर्शिका उतारिए","Download the guide"],
-["उपयोग मार्गदर्शिका","User Guide"],
+["उपयोग मार्गदर्शिका","User guide"],
 ["सारी जानकारी एक फ़ाइल में उतारिए और Drive में रखिए। यह फ़ाइल किसी और को मत भेजिए।","Download all the information into one file and keep it in Drive. Do not send this file to anyone else."],
 ["वापस चढ़ाने से अभी की जानकारी हटेगी नहीं।","Restoring will not delete any current information."],
-["SMS / Parent Link","SMS / Parent Link"],
+["SMS / parent link","SMS / parent link"],
 ["हर SMS छोटा रखा गया है ताकि एक SMS एक ही गिने — देवनागरी में 70 अक्षर तक एक SMS, उससे लंबा हो तो 2 गिन जाता है। नीचे हर SMS की लंबाई और संख्या दिखती है। Link बिना https के छोटा आता है, खोलने पर बिना login अपनी slip दिखती है। Android app में SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।","Every SMS is kept short so one SMS counts as one — up to 70 characters in Devanagari is one SMS, longer counts as two. The length and count of every SMS is shown below. The link comes short, without https, and opens the slip without login. In the Android app the SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
 ["Auto SMS चालू रखिए (admission / fees / reminder / salary पर)","Keep auto SMS on (on admission / fees / reminder / salary)"],
 ["इस phone के SIM से SMS भेजिए (सिर्फ़ app में)","Send SMS from this phone's SIM (app only)"],
@@ -3207,14 +3207,14 @@ const I18N = [
 ["Library rights अभी चालू नहीं हैं। तब तक Library tick save नहीं होंगे।","Library rights are not active yet. Until then library ticks will not save."],
 ["SMS अभी चालू नहीं है।","SMS is not active yet."],
 // Reports (17 Dec 2026)
-["Student Report Card","Student Report Card"],
-["Student जानकारी Report","Student Information Report"],
-["Parents जानकारी Report","Parents Information Report"],
-["Student मासिक Attendance Report","Student Monthly Attendance Report"],
-["Staff मासिक Attendance Report","Staff Monthly Attendance Report"],
-["Fee Collection Report","Fee Collection Report"],
+["Student report card","Student report card"],
+["Student जानकारी Report","Student information report"],
+["Parents जानकारी Report","Parents information report"],
+["Student मासिक Attendance report","Student monthly attendance report"],
+["Staff मासिक Attendance report","Staff monthly attendance report"],
+["Fee collection report","Fee collection report"],
 ["Batch-wise अलग-अलग, हर batch में admission तारीख़ के क्रम में। चुने महीने के test अंक, attendance और fees एक साथ।","Separate batch-wise sections, in admission-date order within each batch. Test marks, attendance and fees of the selected month together."],
-["Batch-wise अलग-अलग सूची, admission तारीख़ के क्रम में — नाम, Admission No., class, जन्म-तिथि, admission तारीख़, mobile, पता।","Separate batch-wise lists in admission-date order — name, admission number, class, date of birth, admission date, mobile and address."],
+["Batch-wise अलग-अलग सूची, admission तारीख़ के क्रम में — नाम, Admission no., class, जन्म-तिथि, admission तारीख़, mobile, पता।","Separate batch-wise lists in admission-date order — name, admission number, class, date of birth, admission date, mobile and address."],
 ["Batch-wise अलग-अलग — पिता और माता का नाम, mobile और काम।","Separate batch-wise sections — father's and mother's name, mobile and occupation."],
 ["Batch-wise अलग-अलग, दिन-wise P / A / L — सब student एक साथ नहीं मिलेंगे।","Separate batch-wise sections with day-wise P / A / L — students of all batches are never mixed together."],
 ["Teaching और Non-Teaching अलग-अलग, दिन-wise P / A / L / H।","Teaching and non-teaching staff separately, with day-wise P / A / L / H."],
@@ -3223,7 +3223,7 @@ const I18N = [
 ["Print / share / image","Print / share / image"],
 ["कौन से student","Which students"],
 ["सिर्फ़ Active","Active only"],
-["Active + Inactive सब","Active + inactive, all"],
+["Active + inactive सब","Active + inactive, all"],
 ["तारीख़ से","From date"],
 ["तारीख़ तक","To date"],
 ["दिन का कुल","Day total"],
@@ -3331,9 +3331,9 @@ const I18N = [
 ["प्रमाण-पत्र / प्रवेश-पत्र","Certificate / Admit card"],
 ["विद्यार्थी चुनिए, प्रमाण-पत्र का प्रकार चुनिए, फिर छवि, छपाई या व्हाट्सऐप से भेजिए।","Choose the student and the certificate type, then send it as an image, print it, or send it on WhatsApp."],
 ["विद्यार्थी खोजिए (नाम के पहले अक्षर लिखिए)","Search the student (type the first letters of the name)"],
-["प्रमाण-पत्र का प्रकार","Certificate type"],["योग्यता प्रमाण-पत्र","Certificate of Merit"],
-["भागीदारी प्रमाण-पत्र","Certificate of Participation"],["पाठ्यक्रम पूर्ण प्रमाण-पत्र","Course Completion Certificate"],
-["चरित्र प्रमाण-पत्र","Character Certificate"],["अन्य","Other"],
+["प्रमाण-पत्र का प्रकार","Certificate type"],["योग्यता प्रमाण-पत्र","Certificate of merit"],
+["भागीदारी प्रमाण-पत्र","Certificate of participation"],["पाठ्यक्रम पूर्ण प्रमाण-पत्र","Course completion certificate"],
+["चरित्र प्रमाण-पत्र","Character certificate"],["अन्य","Other"],
 ["कारण / उपलब्धि (चाहें तो)","Reason / achievement (optional)"],
 ["जैसे दिसंबर टेस्ट में प्रथम स्थान","For example first place in the December test"],
 ["प्रमाण-पत्र बनाइए","Make the certificate"],
@@ -3497,9 +3497,9 @@ const I18N = [
 ["फोटो काटिए — सिर्फ़ चेहरा","Crop the photo — face only"],
 ["फोटो को उँगली से खिसकाइए और नीचे वाले पैमाने से बड़ा-छोटा कीजिए, ताकि गोले में सिर्फ़ चेहरा आए। फोटो अपने आप छोटी (30 KB के अंदर) हो जाएगी।","Drag the photo with your finger and use the slider below to zoom, so only the face is inside the circle. The photo will be made smaller automatically (within 30 KB)."],
 ["बड़ा / छोटा कीजिए","Zoom"],["यही फोटो लगाइए","Use this photo"],
-["Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दीजिए, और login Active/Inactive कीजिए। Teacher/Staff को पहले आप email के साथ add करते हैं — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को आपने add नहीं किया, वह यहाँ Pending दिखेगा — चाहें तो add करके जोड़ दीजिए, या हटा दीजिए। अपना role/active यहाँ से नहीं बदलेगा, ताकि आप स्वयं lock न हो जाएँ। Teacher/Staff के नीचे batch tick कीजिए — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हैं। Admin और Principal को सब batch अपने आप मिलते हैं।", "Admin is at the top — from here, give anyone the Principal, Admin, Teacher or Staff role, and make logins active or inactive. You add a teacher or staff member first, with their email — that is the real entry. They create their password on the login screen with the same email and get linked automatically. An email you have not added shows here as Pending — add and link it, or remove it. Your own role and active status will not change from here, so you cannot lock yourself out. Tick batches below each teacher or staff member — they can see and mark student attendance only for ticked batches. One teacher can be given many batches. Admin and Principal get all batches automatically."],
+["Admin सबसे ऊपर है — यहाँ से किसी को भी Principal, Admin, Teacher या Staff का right दीजिए, और login Active/Inactive कीजिए। Teacher/staff को पहले आप email के साथ add करते हैं — वही असली entry है। वह login screen पर उसी email से password बनाता है और अपने आप जुड़ जाता है। जिस email को आपने add नहीं किया, वह यहाँ Pending दिखेगा — चाहें तो add करके जोड़ दीजिए, या हटा दीजिए। अपना role/active यहाँ से नहीं बदलेगा, ताकि आप स्वयं lock न हो जाएँ। Teacher/staff के नीचे batch tick कीजिए — जिस batch का tick है, सिर्फ़ उसी की student attendance वह देख और लगा सकेगा। एक teacher को कई batch भी दे सकते हैं। Admin और Principal को सब batch अपने आप मिलते हैं।", "Admin is at the top — from here, give anyone the Principal, Admin, Teacher or Staff role, and make logins active or inactive. You add a teacher or staff member first, with their email — that is the real entry. They create their password on the login screen with the same email and get linked automatically. An email you have not added shows here as pending — add and link it, or remove it. Your own role and active status will not change from here, so you cannot lock yourself out. Tick batches below each teacher or staff member — they can see and mark student attendance only for ticked batches. One teacher can be given many batches. Admin and Principal get all batches automatically."],
 ["अपना ईमेल डालिए — पुष्टि का लिंक फिर भेजा जाएगा", "Enter your email — the confirmation link will be sent again"],
-["यहाँ Active student दिखते हैं। नाम खोजने पर Inactive student भी आएगा — नाम दबाकर उसका पूरा record बिना Active किए देखिए और fees भी जमा कीजिए। Inactive / Delete के लिए ज़्यादा → Active / Inactive screen पर जाइए।", "Active students show here. Searching a name also brings up inactive students — tap the name to see the full record and collect fees without making them active. For inactive / delete, go to More → Active / Inactive."],
+["यहाँ Active student दिखते हैं। नाम खोजने पर Inactive student भी आएगा — नाम दबाकर उसका पूरा record बिना Active किए देखिए और fees भी जमा कीजिए। Inactive / Delete के लिए ज़्यादा → Active / inactive screen पर जाइए।", "Active students show here. Searching a name also brings up inactive students — tap the name to see the full record and collect fees without making them active. For inactive / delete, go to More → Active / inactive."],
 ["वर्ग", "Category"],
 ["फ़ाइल चुनिए", "Choose file"],
 ["पुराना बैच चुनिए, विद्यार्थी टिक कीजिए और एक साथ अगले बैच में आगे बढ़ा दीजिए। पुरानी उपस्थिति, फीस और टेस्ट का अभिलेख पुराने बैच में सुरक्षित रहेगा; नई उपस्थिति तय तारीख़ से और नई फीस तय महीने से लगेगी।", "Choose the old batch, tick the students and move them together to the next batch. Old attendance, fees and test records stay safe in the old batch; new attendance applies from the chosen date and new fees from the chosen month."],
@@ -3551,25 +3551,25 @@ const I18N_EN_SET = new Set(I18N.map(pair => pair[1].trim()));
 const WORD_HI = {"fees": "फीस", "fee": "फीस", "batch": "बैच", "batches": "बैच", "admin": "एडमिन", "library": "लाइब्रेरी", "save": "सहेजिए", "student": "विद्यार्थी", "students": "विद्यार्थी", "email": "ईमेल", "attendance": "उपस्थिति", "staff": "कर्मचारी", "teacher": "शिक्षक", "teachers": "शिक्षक", "active": "सक्रिय", "login": "लॉगिन", "logout": "लॉगआउट", "salary": "वेतन", "sms": "एसएमएस", "family": "परिवार", "inactive": "निष्क्रिय", "upi": "यूपीआई", "admission": "प्रवेश", "add": "जोड़िए", "advance": "अग्रिम", "seat": "सीट", "seats": "सीट", "payment": "भुगतान", "payments": "भुगतान", "entry": "प्रविष्टि", "entries": "प्रविष्टि", "academy": "अकादमी", "password": "पासवर्ड", "link": "लिंक", "record": "अभिलेख", "records": "अभिलेख", "tick": "टिक", "member": "सदस्य", "members": "सदस्य", "date": "तारीख़", "id": "आईडी", "logo": "लोगो", "parent": "अभिभावक", "parents": "अभिभावक", "profile": "प्रोफ़ाइल", "test": "टेस्ट", "tests": "टेस्ट", "band": "बंद", "confirm": "पुष्टि", "stock": "स्टॉक", "alumni": "पूर्व विद्यार्थी", "utr": "यूटीआर", "system": "प्रणाली", "share": "साझा", "terms": "शर्तें", "receipt": "रसीद", "receipts": "रसीद", "online": "ऑनलाइन", "heads": "मद", "head": "मद", "enquiry": "पूछताछ", "enquiries": "पूछताछ", "visitor": "आगंतुक", "visitors": "आगंतुक", "screen": "स्क्रीन", "principal": "प्राचार्य", "session": "सत्र", "teaching": "शिक्षण", "user": "उपयोगकर्ता", "users": "उपयोगकर्ता", "rights": "अधिकार", "right": "अधिकार", "copy": "प्रतिलिपि", "whatsapp": "व्हाट्सऐप", "print": "छापिए", "letter": "पत्र", "letters": "पत्र", "result": "परिणाम", "results": "परिणाम", "trash": "हटाए गए", "permanent": "स्थायी", "reminder": "रिमाइंडर", "list": "सूची", "portal": "पोर्टल", "payroll": "वेतन", "report": "रिपोर्ट", "reports": "रिपोर्ट", "notice": "सूचना", "timetable": "समय-सारणी", "account": "खाता", "photo": "फोटो", "wise": "वार", "slip": "पर्ची", "gap": "अंतराल", "class": "कक्षा", "classes": "कक्षा", "marks": "अंक", "app": "ऐप", "psc": "पीएससी", "non": "गैर", "income": "आय", "csv": "सीएसवी", "role": "भूमिका", "roles": "भूमिका", "late": "विलंब", "setting": "सेटिंग", "settings": "सेटिंग", "tap": "टैप", "expense": "ख़र्च", "expenses": "ख़र्च", "image": "छवि", "images": "छवि", "bank": "बैंक", "sim": "सिम", "data": "जानकारी", "mobile": "मोबाइल", "button": "बटन", "history": "इतिहास", "download": "डाउनलोड", "card": "कार्ड", "out": "बाहर", "number": "नंबर", "pending": "लंबित", "leave": "छुट्टी", "register": "रजिस्टर", "access": "पहुँच", "clerk": "क्लर्क", "set": "सेट", "bonus": "बोनस", "deduction": "कटौती", "deductions": "कटौती", "net": "शुद्ध", "sheet": "शीट", "delete": "हटाइए", "hra": "एचआरए", "pf": "पीएफ", "note": "नोट", "notes": "नोट्स", "manage": "प्रबंधन", "line": "पंक्ति", "term": "शर्त", "upload": "अपलोड", "phone": "फ़ोन", "change": "बदलाव", "subject": "विषय", "subjects": "विषय", "mm": "पूर्णांक", "auto": "स्वतः", "reject": "अस्वीकार", "partial": "आंशिक", "event": "कार्यक्रम", "events": "कार्यक्रम", "inventory": "भंडार", "activity": "गतिविधि", "no": "नहीं", "dob": "जन्म-तिथि", "map": "नक्शा", "bijli": "बिजली", "category": "श्रेणी", "hisab": "हिसाब", "undo": "पूर्ववत", "redo": "फिर से", "previous": "पिछला", "balance": "शेष", "allowance": "भत्ता", "allowances": "भत्ता", "menu": "मेनू", "emergency": "आपातकालीन", "contact": "संपर्क", "naam": "नाम", "loan": "ऋण", "collect": "जमा", "joining": "नियुक्ति", "conditions": "शर्तें", "due": "बाकी", "attach": "संलग्न", "exam": "परीक्षा", "personal": "व्यक्तिगत", "qr": "क्यूआर", "transaction": "लेन-देन", "default": "डिफ़ॉल्ट", "one": "एक", "management": "प्रबंधन", "overview": "अवलोकन", "charts": "चार्ट", "chart": "चार्ट", "reset": "रीसेट", "check": "जाँचिए", "spam": "स्पैम", "junk": "जंक", "folder": "फ़ोल्डर", "kb": "केबी", "collection": "संग्रह", "call": "कॉल", "click": "क्लिक", "st": "एसटी", "sc": "एससी", "obc": "ओबीसी", "general": "सामान्य", "restore": "बहाल", "overdue": "अतिदेय", "rent": "किराया", "kiraya": "किराया", "internet": "इंटरनेट", "duplicate": "दोहरा", "new": "नया", "manual": "मैनुअल", "total": "कुल", "post": "पद", "peon": "चपरासी", "lock": "लॉक", "defaulters": "बाकी वाले", "defaulter": "बाकी वाला", "paste": "चिपकाइए", "ramanujganj": "रामानुजगंज", "particulars": "विवरण", "registration": "पंजीकरण", "books": "किताबें", "book": "किताब", "series": "श्रृंखला", "fine": "जुर्माना", "other": "अन्य", "present": "उपस्थित", "absent": "अनुपस्थित", "pass": "उत्तीर्ण", "course": "पाठ्यक्रम", "demo": "डेमो", "marker": "मार्कर", "maths": "गणित", "math": "गणित", "piece": "नग", "packet": "पैकेट", "qualification": "योग्यता", "experience": "अनुभव", "address": "पता", "aadhaar": "आधार", "ifsc": "आईएफ़एससी", "ledger": "खाता-बही", "base": "मूल", "issue": "जारी", "header": "शीर्षक", "text": "पाठ", "use": "उपयोग", "rank": "स्थान", "merit": "मेधा", "discount": "छूट", "room": "कमरा", "can": "सकते", "see": "देख", "only": "सिर्फ़", "their": "अपने", "own": "अपने", "child": "बच्चे", "confirmed": "पुष्ट", "rejected": "अस्वीकृत", "scan": "स्कैन", "standard": "मानक", "details": "विवरण", "android": "एंड्रॉयड", "website": "वेबसाइट", "regards": "सादर", "dashboard": "डैशबोर्ड", "home": "मुख्य", "month": "महीना", "months": "महीने", "year": "साल", "years": "साल", "day": "दिन", "days": "दिन", "today": "आज", "tomorrow": "कल", "yesterday": "कल", "january": "जनवरी", "february": "फ़रवरी", "march": "मार्च", "april": "अप्रैल", "may": "मई", "june": "जून", "july": "जुलाई", "august": "अगस्त", "september": "सितंबर", "october": "अक्टूबर", "november": "नवंबर", "december": "दिसंबर", "monday": "सोमवार", "tuesday": "मंगलवार", "wednesday": "बुधवार", "thursday": "गुरुवार", "friday": "शुक्रवार", "saturday": "शनिवार", "sunday": "रविवार", "mon": "सोम", "tue": "मंगल", "wed": "बुध", "thu": "गुरु", "fri": "शुक्र", "sat": "शनि", "sun": "रवि", "ward": "वार्ड", "durga": "दुर्गा", "mandap": "मंडप", "jail": "जेल", "road": "रोड", "balrampur": "बलरामपुर", "chhattisgarh": "छत्तीसगढ़", "tathagata": "तथागत", "half": "आधा", "full": "पूरा", "guard": "गार्ड", "driver": "चालक", "librarian": "पुस्तकालयाध्यक्ष", "accountant": "लेखाकार", "safai": "सफ़ाई", "grammar": "व्याकरण", "english": "अंग्रेज़ी", "hindi": "हिंदी", "science": "विज्ञान", "social": "सामाजिक", "reasoning": "तर्क", "evs": "ईवीएस", "pdf": "पीडीएफ", "excel": "एक्सेल", "google": "गूगल", "play": "प्ले", "store": "स्टोर", "chrome": "क्रोम", "ok": "ठीक", "yes": "हाँ", "cancel": "रद्द", "close": "बंद", "open": "खोलिए", "edit": "बदलिए", "view": "देखिए", "search": "खोजिए", "filter": "छाँटिए", "sort": "क्रम", "back": "वापस", "next": "आगे", "submit": "जमा", "amount": "रकम", "paid": "जमा", "unpaid": "बाकी", "payable": "देय", "received": "प्राप्त", "father": "पिता", "mother": "माता", "guardian": "अभिभावक", "gender": "लिंग", "male": "पुरुष", "female": "महिला", "boy": "लड़का", "girl": "लड़की", "boys": "लड़के", "girls": "लड़कियाँ", "religion": "धर्म", "caste": "जाति", "author": "लेखक", "title": "शीर्षक", "copies": "प्रतियाँ", "available": "उपलब्ध", "issued": "जारी", "returned": "वापस", "contacted": "संपर्क किया", "visit": "भेंट", "admitted": "प्रवेश हुआ", "interested": "इच्छुक", "sick": "बीमारी", "casual": "आकस्मिक", "item": "वस्तु", "items": "वस्तु", "quantity": "मात्रा", "unit": "इकाई", "purpose": "उद्देश्य", "timing": "समय", "timings": "समय", "document": "दस्तावेज़", "documents": "दस्तावेज़", "file": "फ़ाइल", "files": "फ़ाइल", "size": "आकार", "name": "नाम", "names": "नाम", "type": "प्रकार", "status": "स्थिति", "all": "सब", "more": "ज़्यादा", "less": "कम", "first": "पहले", "last": "अंतिम", "start": "शुरू", "end": "ख़त्म", "from": "से", "to": "तक", "in": "अंदर", "on": "पर", "off": "बंद", "by": "द्वारा", "for": "के लिए", "with": "साथ", "without": "बिना", "please": "कृपया", "thank": "धन्यवाद", "welcome": "स्वागत", "hello": "नमस्ते", "namaste": "नमस्ते", "group": "समूह", "groups": "समूह", "individual": "व्यक्तिगत", "combined": "एक साथ", "separate": "अलग", "each": "हर", "every": "हर", "both": "दोनों", "together": "एक साथ", "alone": "अकेले", "morning": "सुबह", "evening": "शाम", "night": "रात", "afternoon": "दोपहर", "time": "समय", "times": "समय", "hour": "घंटा", "hours": "घंटे", "minute": "मिनट", "minutes": "मिनट", "week": "सप्ताह", "weekly": "साप्ताहिक", "daily": "रोज़", "monthly": "मासिक", "yearly": "वार्षिक", "annual": "वार्षिक", "current": "वर्तमान", "old": "पुराना", "past": "पुराना", "future": "आगामी", "upcoming": "आगामी", "recent": "हाल का", "important": "ज़रूरी", "required": "ज़रूरी", "optional": "वैकल्पिक", "free": "निःशुल्क", "price": "मूल्य", "cost": "ख़र्च", "rate": "दर", "percent": "प्रतिशत", "percentage": "प्रतिशत", "average": "औसत", "maximum": "अधिकतम", "minimum": "न्यूनतम", "sum": "योग", "count": "संख्या", "numbers": "नंबर", "serial": "क्रम", "order": "क्रम", "level": "स्तर", "grade": "श्रेणी", "section": "खंड", "part": "भाग", "chapter": "अध्याय", "topic": "विषय", "question": "प्रश्न", "questions": "प्रश्न", "answer": "उत्तर", "answers": "उत्तर", "solution": "हल", "practice": "अभ्यास", "revision": "दोहराव", "syllabus": "पाठ्यक्रम", "lesson": "पाठ", "lecture": "व्याख्यान", "offline": "ऑफ़लाइन", "live": "लाइव", "recorded": "रिकॉर्ड", "video": "वीडियो", "audio": "ऑडियो", "voice": "आवाज़", "message": "संदेश", "messages": "संदेश", "notification": "सूचना", "alert": "चेतावनी", "warning": "चेतावनी", "error": "त्रुटि", "success": "सफल", "failed": "असफल", "loading": "लोड हो रहा है", "wait": "प्रतीक्षा", "processing": "प्रक्रिया", "done": "हो गया", "complete": "पूरा", "completed": "पूरा", "incomplete": "अधूरा", "ready": "तैयार", "not": "नहीं", "is": "है", "are": "हैं", "was": "था", "were": "थे", "will": "होगा", "would": "होगा", "should": "चाहिए", "must": "ज़रूरी", "might": "सकता", "do": "कीजिए", "does": "करता", "did": "किया", "have": "है", "has": "है", "had": "था", "get": "लीजिए", "give": "दीजिए", "take": "लीजिए", "make": "बनाइए", "made": "बनाया", "create": "बनाइए", "created": "बनाया", "update": "बदलाव", "updated": "बदला गया", "remove": "हटाइए", "removed": "हटाया गया", "select": "चुनिए", "selected": "चुना गया", "choose": "चुनिए", "enter": "डालिए", "entered": "डाला गया", "fill": "भरिए", "filled": "भरा गया", "write": "लिखिए", "read": "पढ़िए", "send": "भेजिए", "sent": "भेजा गया", "receive": "प्राप्त", "show": "दिखाइए", "hide": "छिपाइए", "visible": "दिखाई दे रहा", "hidden": "छिपा", "enable": "चालू कीजिए", "disable": "बंद कीजिए", "enabled": "चालू", "disabled": "बंद", "allow": "अनुमति", "permission": "अनुमति", "approve": "मंज़ूर कीजिए", "approved": "मंज़ूर", "verify": "जाँचिए", "verified": "जाँचा गया", "validate": "जाँचिए", "cancelled": "रद्द", "retry": "फिर प्रयास", "try": "प्रयास", "again": "फिर", "refresh": "ताज़ा कीजिए", "reload": "फिर लोड कीजिए", "clear": "साफ़ कीजिए", "apply": "लागू कीजिए", "applied": "लागू", "changed": "बदला गया", "modify": "बदलिए", "deleted": "हटाया गया", "archive": "संग्रह", "export": "निर्यात", "import": "आयात", "backup": "बैकअप", "sync": "मिलाइए", "connect": "जोड़िए", "connected": "जुड़ा", "disconnect": "अलग कीजिए", "network": "नेटवर्क", "server": "सर्वर", "database": "जानकारी-भंडार", "cloud": "क्लाउड", "local": "स्थानीय", "remote": "दूरस्थ", "security": "सुरक्षा", "privacy": "गोपनीयता", "public": "सार्वजनिक", "private": "निजी", "official": "आधिकारिक", "trusted": "भरोसेमंद", "safe": "सुरक्षित", "secure": "सुरक्षित", "fast": "तेज़", "slow": "धीमा", "easy": "आसान", "simple": "सरल", "advanced": "उन्नत", "basic": "मूल", "special": "विशेष", "specific": "विशेष", "particular": "विशेष", "regular": "नियमित", "normal": "सामान्य", "custom": "अपनी पसंद", "automatic": "स्वतः", "smart": "स्मार्ट", "digital": "डिजिटल", "electronic": "इलेक्ट्रॉनिक", "computer": "कंप्यूटर", "laptop": "लैपटॉप", "tablet": "टैबलेट", "device": "उपकरण", "keyboard": "कीबोर्ड", "mouse": "माउस", "printer": "प्रिंटर", "camera": "कैमरा", "page": "पृष्ठ", "pages": "पृष्ठ", "form": "फ़ॉर्म", "field": "खाना", "fields": "खाना", "box": "खाना", "input": "डालिए", "output": "परिणाम", "option": "विकल्प", "options": "विकल्प", "choice": "पसंद", "choices": "पसंद", "preference": "पसंद", "configuration": "व्यवस्था", "setup": "व्यवस्था", "install": "लगाइए", "installed": "लगा हुआ", "uninstall": "हटाइए", "upgrade": "उन्नत कीजिए", "version": "संस्करण", "latest": "नवीनतम", "final": "अंतिम", "initial": "शुरुआती", "beginning": "शुरुआत", "ending": "समाप्ति", "finish": "ख़त्म", "waiting": "प्रतीक्षा", "unavailable": "उपलब्ध नहीं", "busy": "व्यस्त", "closed": "बंद", "locked": "लॉक", "unlocked": "खुला", "shown": "दिखाया गया", "displayed": "दिखाया गया", "listed": "सूची में", "sorted": "क्रम में", "filtered": "छाँटा गया", "searched": "खोजा गया", "found": "मिला", "missing": "गायब", "empty": "खाली", "blank": "खाली", "valid": "सही", "invalid": "ग़लत", "correct": "सही", "wrong": "ग़लत", "true": "सही", "false": "ग़लत", "cut": "काटिए", "location": "स्थान", "place": "स्थान", "city": "शहर", "district": "ज़िला", "state": "राज्य", "country": "देश", "pin": "पिन", "code": "कोड", "second": "सेकंड", "cash": "नकद", "printing": "छपाई", "cgpsc": "सीजीपीएससी", "cgssb": "सीजीएसएसबी", "navodaya": "नवोदय", "sainik": "सैनिक", "prayas": "प्रयास", "stationery": "स्टेशनरी", "or": "या", "then": "तो", "here": "यहाँ", "be": "हो", "this": "यह", "gone": "गए", "members": "सदस्य", "alphabetical": "वर्णक्रम", "authenticator": "ऑथेंटिकेटर"};
 const WORD_EN = {"कृपया": "Please", "पहले": "first", "टेस्ट": "test", "जोड़ें": "add", "जोड़िए": "add", "कीजिए": "do", "नहीं": "no", "है": "is", "हैं": "are", "जमा": "submit", "बाकी": "remaining", "महीना": "month", "महीने": "month", "फीस": "fees", "विद्यार्थी": "student", "शिक्षक": "teacher", "कर्मचारी": "staff", "उपस्थिति": "attendance", "लाइब्रेरी": "library", "बैच": "batch", "प्रवेश": "admission", "वेतन": "salary", "रसीद": "receipt", "सूचना": "notice", "परिणाम": "result", "अंक": "marks", "नाम": "name", "नंबर": "number", "तारीख़": "date", "कुल": "total", "आज": "today", "कल": "tomorrow", "दिन": "day", "साल": "year", "समय": "time", "जानकारी": "information", "अभिभावक": "parent", "पिता": "father", "माता": "mother", "पता": "address", "संपर्क": "contact", "शुल्क": "fee", "छूट": "discount", "किताब": "book", "किताबें": "books", "सदस्य": "member", "सीट": "seat", "सक्रिय": "active", "निष्क्रिय": "inactive", "बंद": "close", "चालू": "active", "अभी": "now", "फिर": "again", "नया": "new", "नई": "new", "पुराना": "old", "सब": "all", "हर": "every", "एक": "one", "दो": "two", "तीन": "three", "चार": "four", "पाँच": "five", "छह": "six", "सात": "seven", "आठ": "eight", "नौ": "nine", "दस": "ten", "सिर्फ़": "only", "और": "and", "या": "or", "से": "from", "में": "in", "पर": "on", "का": "of", "की": "of", "के": "of", "को": "to", "लिए": "for", "साथ": "with", "बाद": "after", "ऊपर": "above", "नीचे": "below", "यहाँ": "here", "वहाँ": "there", "यह": "this", "वह": "that", "आप": "you", "आपका": "your", "आपकी": "your", "अपने": "own", "अपना": "own", "अपनी": "own", "बच्चे": "child", "बच्चा": "child", "भाई": "brother", "बहन": "sister", "परिवार": "family", "तथागत": "Tathagata", "अकादमी": "Academy", "पुस्तकालय": "library", "शर्तें": "terms", "पत्र": "letter", "प्रोफ़ाइल": "profile", "खाता": "account", "भुगतान": "payment", "ऑनलाइन": "online", "लिंक": "link", "विवरण": "details", "सादर": "Regards", "जनवरी": "January", "फ़रवरी": "February", "मार्च": "March", "अप्रैल": "April", "मई": "May", "जून": "June", "जुलाई": "July", "अगस्त": "August", "सितंबर": "September", "अक्टूबर": "October", "नवंबर": "November", "दिसंबर": "December", "सोमवार": "Monday", "मंगलवार": "Tuesday", "बुधवार": "Wednesday", "गुरुवार": "Thursday", "शुक्रवार": "Friday", "शनिवार": "Saturday", "रविवार": "Sunday", "सुबह": "morning", "शाम": "evening", "रात": "night", "दोपहर": "afternoon", "हाज़िर": "present", "ग़ैरहाज़िर": "absent", "छुट्टी": "leave", "आधा": "half", "पूरा": "full", "पूरी": "full", "पूरे": "full", "आंशिक": "partial", "अग्रिम": "advance", "पिछला": "previous", "अगला": "next", "शेष": "balance", "आय": "income", "ख़र्चा": "expense", "ख़र्च": "expense", "हिसाब": "accounts", "रिपोर्ट": "report", "सूची": "list", "मेधा": "merit", "शीर्ष": "top", "खोजिए": "search", "चुनिए": "select", "लिखिए": "write", "भरिए": "fill", "भेजिए": "send", "बनाइए": "create", "बदलिए": "edit", "हटाइए": "delete", "डालिए": "enter", "रखिए": "keep", "देखिए": "view", "खोलिए": "open", "दबाइए": "press", "कहिए": "say", "सहेजिए": "save", "सहेजें": "save", "रद्द": "cancel", "वापस": "back", "आगे": "next", "ज़्यादा": "more", "कम": "less", "सही": "correct", "ग़लत": "wrong", "ज़रूरी": "required", "खाली": "empty", "उपलब्ध": "available", "तय": "fixed", "अलग": "separate", "बीच": "between", "कारण": "reason", "प्रकार": "type", "श्रेणी": "category", "लिंग": "gender", "जन्म": "birth", "धर्म": "religion", "योग्यता": "qualification", "अनुभव": "experience", "पद": "post", "नियुक्ति": "joining", "भत्ता": "allowance", "कटौती": "deduction", "बोनस": "bonus", "ऋण": "loan", "बैंक": "bank", "आधार": "Aadhaar", "मोबाइल": "mobile", "ईमेल": "email", "पासवर्ड": "password", "लॉगिन": "login", "एडमिन": "Admin", "प्राचार्य": "Principal", "भूमिका": "role", "अधिकार": "rights", "प्रणाली": "system", "स्क्रीन": "screen", "बटन": "button", "मेनू": "menu", "डैशबोर्ड": "dashboard", "छवि": "image", "फोटो": "photo", "लोगो": "logo", "सेटिंग": "settings", "इतिहास": "history", "पूर्ववत": "undo", "छापिए": "print", "साझा": "share", "डाउनलोड": "download", "अपलोड": "upload", "प्रतिलिपि": "copy", "कार्ड": "card", "पर्ची": "slip", "शीट": "sheet", "मद": "heads", "विषय": "subject", "कक्षा": "class", "परीक्षा": "exam", "पूछताछ": "enquiry", "आगंतुक": "visitor", "भंडार": "inventory", "स्टॉक": "stock", "वस्तु": "item", "मात्रा": "quantity", "कार्यक्रम": "event", "गतिविधि": "activity", "सत्र": "session", "स्थायी": "permanent", "रिमाइंडर": "reminder", "लंबित": "pending", "पुष्टि": "confirm", "अस्वीकार": "reject", "अस्वीकृत": "rejected", "पुष्ट": "confirmed", "अतिदेय": "overdue", "किराया": "rent", "बिजली": "electricity", "गया": "gone", "गई": "gone", "गए": "gone", "हुआ": "done", "हुई": "done", "हो": "be", "होगा": "will be", "होगी": "will be", "रहेगा": "will remain", "रहेगी": "will remain", "चाहिए": "should", "सकते": "can", "सकता": "can", "सकती": "can", "कर": "do", "करके": "by doing", "करना": "to do", "करने": "to do", "किया": "did", "दी": "gave", "दिया": "gave", "दीजिए": "give", "लीजिए": "take", "आया": "came", "आई": "came", "आ": "come", "जाएगा": "will go", "जाएगी": "will go", "बना": "made", "बन": "become", "बदल": "change", "बदला": "changed", "हट": "remove", "हटाया": "removed", "जुड़": "join", "जुड़ा": "joined", "जोड़ा": "added", "जोड़": "add", "लग": "apply", "लगी": "applied", "लगेगा": "will apply", "लगेगी": "will apply", "दिखेगा": "will show", "दिखेगी": "will show", "दिखता": "shows", "रहा": "remaining", "रही": "remaining", "था": "was", "थी": "was", "अब": "now", "तो": "then", "ही": "only", "भी": "also", "तक": "till", "जैसे": "like", "कब": "when", "किस": "which", "किसी": "some", "कोई": "any", "जो": "which", "जिस": "which", "यही": "this", "वही": "that", "उसी": "same", "उसका": "his", "उसकी": "her", "उसके": "his", "उसे": "him", "उससे": "from him", "इसी": "this", "इस": "this", "उस": "that", "कितना": "how much", "कितनी": "how much", "कितने": "how many", "कहाँ": "where", "कैसे": "how", "क्यों": "why", "क्या": "what", "कौन": "who", "किसका": "whose", "किसकी": "whose", "किसके": "whose", "मेरा": "my", "मेरी": "my", "मेरे": "my", "हमारा": "our", "हमारी": "our", "हमारे": "our", "तुम्हारा": "your", "तुम्हारी": "your", "तुम्हारे": "your", "उनका": "their", "उनकी": "their", "उनके": "their", "सबका": "everyone's", "सबकी": "everyone's", "सबके": "everyone's", "रकम": "amount", "पैसा": "money", "रुपया": "rupee", "रुपये": "rupees", "नकद": "cash", "उधार": "credit", "किस्त": "instalment", "किस्तें": "instalments", "विलंब": "late", "जुर्माना": "fine", "माफ़": "waived", "रियायत": "concession", "निकासी": "withdrawal", "शाखा": "branch", "फ़ोन": "phone", "वेबसाइट": "website", "पृष्ठ": "page", "फ़ॉर्म": "form", "खाना": "field", "विकल्प": "option", "पसंद": "choice", "व्यवस्था": "setup", "संस्करण": "version", "नवीनतम": "latest", "शुरुआती": "initial", "शुरुआत": "beginning", "समाप्ति": "ending", "ख़त्म": "finish", "अधूरा": "incomplete", "प्रतीक्षा": "waiting", "प्रक्रिया": "processing", "तैयार": "ready", "व्यस्त": "busy", "निःशुल्क": "free", "खुला": "open", "लॉक": "locked", "छिपा": "hidden", "दिखाया": "shown", "गायब": "missing", "हाँ": "yes", "ठीक": "ok", "लागू": "apply", "बदलाव": "update", "दिखाइए": "show", "छिपाइए": "hide", "रीसेट": "reset", "साफ़": "clear", "छाँटिए": "filter", "क्रम": "sort", "चिपकाइए": "paste", "काटिए": "cut", "पढ़िए": "read", "प्राप्त": "receive", "कॉल": "call", "संदेश": "message", "स्थान": "location", "शहर": "city", "ज़िला": "district", "राज्य": "state", "देश": "country", "पिन": "pin", "कोड": "code", "सप्ताह": "week", "घंटा": "hour", "मिनट": "minute", "सेकंड": "second", "लगाइए": "apply", "ताकि": "so that", "न": "not", "जाएँ": "go", "देख": "see", "लगा": "applied", "सकेगा": "will be able", "कई": "many", "दे": "give", "मिलते": "get"};
 const HI_PHRASES = [
-  ["Student / Parent can see only their own child profile.", "विद्यार्थी / अभिभावक केवल अपने बच्चे की प्रोफ़ाइल देख सकते हैं।"],
+  ["Student / parent can see only their own child profile.", "विद्यार्थी / अभिभावक केवल अपने बच्चे की प्रोफ़ाइल देख सकते हैं।"],
   ["Save कीजिए", "सहेजिए"], ["save कीजिए", "सहेजिए"], ["Save करें", "सहेजें"], ["save करें", "सहेजें"],
   ["add करें", "जोड़ें"], ["Add करें", "जोड़ें"], ["add कीजिए", "जोड़िए"], ["Add कीजिए", "जोड़िए"],
   ["print कीजिए", "छापिए"], ["Print कीजिए", "छापिए"], ["check कीजिए", "जाँचिए"], ["Check कीजिए", "जाँचिए"],
-  ["late fee", "विलंब शुल्क"], ["Late fee", "विलंब शुल्क"], ["Late Fee", "विलंब शुल्क"],
+  ["late fee", "विलंब शुल्क"], ["Late fee", "विलंब शुल्क"], ["Late fee", "विलंब शुल्क"],
   ["full time", "पूर्णकालिक"], ["Full time", "पूर्णकालिक"], ["Full Time", "पूर्णकालिक"],
   ["part time", "अंशकालिक"], ["Part time", "अंशकालिक"], ["Part Time", "अंशकालिक"],
   ["B.Ed", "बी.एड"], ["M.Sc", "एम.एससी"], ["B.A", "बी.ए"], ["M.A", "एम.ए"], ["B.Sc", "बी.एससी"],
   ["12th", "बारहवीं"], ["10th", "दसवीं"], ["follow-up", "अनुवर्ती"], ["Follow-up", "अनुवर्ती"],
   ["month-wise", "महीने के अनुसार"], ["batch-wise", "बैच के अनुसार"], ["year-wise", "साल के अनुसार"],
   ["day-wise", "दिन के अनुसार"], ["student-wise", "विद्यार्थी के अनुसार"], ["subject-wise", "विषय के अनुसार"],
-  ["Terms & Conditions", "नियम और शर्तें"], ["terms & conditions", "नियम और शर्तें"],
+  ["Terms & conditions", "नियम और शर्तें"], ["terms & conditions", "नियम और शर्तें"],
 ];
 const EN_PHRASES = [
   ["कृपया पहले टेस्ट जोड़ें।", "Please add a test first."],
   ["कृपया पहले टेस्ट जोड़िए।", "Please add a test first."],
   ["तथागत पीएससी अकादमी", "Tathagata PSC Academy"],
   ["तथागत लाइब्रेरी", "Tathagata Library"],
-  ["नियम और शर्तें", "Terms and Conditions"],
+  ["नियम और शर्तें", "Terms and conditions"],
 ];
 function hiPure(txt) {
   let out = String(txt ?? "");
@@ -4391,7 +4391,7 @@ async function afterLogin(user) {
     $("loginErr").textContent = prof.rejected
       ? "यह account हटा दिया गया है — Admin से कहिए।"
       : prof.approved === false
-        ? "Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाइए (Teacher/Staff में, या Student के record में portal email), फिर login होगा।"
+        ? "Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाइए (Teacher/staff में, या Student के record में portal email), फिर login होगा।"
         : "आपका login बंद है — Admin से कहिए।";
     await sb.auth.signOut(); return;
   }
@@ -4402,7 +4402,7 @@ async function afterLogin(user) {
   $("logoutBtn").classList.remove("hidden");
   hideBoot();
   $("view-login").classList.add("hidden");
-  if (me.role === "student") {   // Student/Parent: sirf apna portal, admin tab nahi
+  if (me.role === "student") {   // Student/parent: sirf apna portal, admin tab nahi
     document.body.classList.add("portal-mode");
     $("bottomNav").classList.add("hidden");
     ["dashboard","students","attendance","fees","library","more","doc","profile"]
@@ -4993,7 +4993,7 @@ async function makeDocImageBlob() {
   for (const line0 of body) {
     const line = line0.trim();
     if (!line) { blocks.push({ type: "gap", h: 22 }); continue; }
-    if (/^(Terms & Conditions|नियम और शर्तें):?$/i.test(line)) { blocks.push({ type: "heading", text: line.replace(/:$/, "") }); continue; }
+    if (/^(Terms & conditions|नियम और शर्तें):?$/i.test(line)) { blocks.push({ type: "heading", text: line.replace(/:$/, "") }); continue; }
     const term = line.match(/^(\d+)\.\s+(.*)$/);
     if (term) { blocks.push({ type: "term", n: term[1], text: term[2] }); continue; }
     const ci = line.indexOf(": ");
@@ -5343,7 +5343,7 @@ window.showStudentProfile = async id => {
     ? '<div class="notice">यह student अभी Inactive है — पूरा record यहीं दिख रहा है, Active करने की ज़रूरत नहीं है। बाकी fees भी यहीं से जमा हो जाएगी।</div>' : "";
   const head = profHead(s.name, `${badge} ${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`, s);
   const details = `<div class="prof-sec"><h3>जानकारी</h3>
-    ${profRow("Admission No.", esc(s.admission_no || "—"))}
+    ${profRow("Admission no.", esc(s.admission_no || "—"))}
     ${profRow("Batch", esc(batchName(s.batch_id)))}
     ${s.class_name ? profRow("Class", esc(s.class_name)) : ""}
     ${s.dob ? profRow("जन्म तारीख़", esc(s.dob)) : ""}
@@ -5367,7 +5367,7 @@ window.showStudentProfile = async id => {
     <button class="btn small ghost" onclick="openFamilyLink('${s.id}')">भाई-बहन / Family जोड़िए</button>
     ${s.family_id ? `<button class="btn small ghost" onclick="goFamilyFees('${s.family_id}')">Family fees जमा कीजिए</button>` : ""}` : ""}
   </div>`;
-  openProfile("student", id, "Student Profile",
+  openProfile("student", id, "Student profile",
     head + inactiveNote + details +
     (isAdmin() ? `<div class="prof-sec" id="profDocs">${docSectionHtml("student", s.id, "stu")}</div>` : "") +
     (canManageBatch(s.batch_id) ? `<div class="prof-sec" id="profBehaviour">${behaviourSectionHtml(s)}</div>` : "") +
@@ -5463,10 +5463,10 @@ window.showTeacherProfile = async id => {
     .eq("teacher_id", id).gte("date", mStart).lt("date", d.toLocaleDateString("en-CA"))
     .is("deleted_at", null);
   const cnt = st => (att || []).filter(a => a.status === st).length;
-  openProfile("teacher", id, "Teacher Profile",
+  openProfile("teacher", id, "Teacher profile",
     profHead(t.name, `<span class="badge ${t.active ? "" : "off"}">${t.active ? "Active" : "Inactive"}</span> Teacher`, t) +
     `<div class="prof-sec"><h3>जानकारी</h3>
-      ${profRow("प्रकार", "Teaching Staff (Teacher) · " + employmentLabel(t.employment_type))}
+      ${profRow("प्रकार", "Teaching staff (teacher) · " + employmentLabel(t.employment_type))}
       ${profRow("पढ़ाता है", esc(myB || "कोई batch नहीं"))}
       ${t.qualification ? profRow("Qualification", esc(t.qualification)) : ""}
       ${t.experience ? profRow("Experience", esc(t.experience)) : ""}
@@ -5487,13 +5487,13 @@ window.showTeacherProfile = async id => {
     </div>
     ${isAdmin() ? `<div class="row" style="margin-top:14px">
       <button class="btn small" onclick="editTeacherFromProfile('${t.id}')">बदलिए</button>
-      <button class="btn small ghost" onclick="showJoiningLetter('teacher','${t.id}')">Joining Letter</button></div>` : ""}`);
+      <button class="btn small ghost" onclick="showJoiningLetter('teacher','${t.id}')">Joining letter</button></div>` : ""}`);
 };
 window.editTeacherFromProfile = async id => {
   profileReturn = null; currentProfile = null;
   $("view-profile").classList.add("hidden");
   showView("more", true);
-  focusSection("more", "teacherCard", "Teaching Staff");
+  focusSection("more", "teacherCard", "Teaching staff");
   buildMenus();
   await editTeacher(id);
 };
@@ -5506,10 +5506,10 @@ window.showStaffProfile = async id => {
         .gte("date", mStart).lt("date", d.toLocaleDateString("en-CA")).is("deleted_at", null)
     : { data: [] };
   const cnt = st => (att || []).filter(a => a.status === st).length;
-  openProfile("staff", id, "Staff Profile",
+  openProfile("staff", id, "Staff profile",
     profHead(x.name, `<span class="badge ${x.active && !x.deleted_at ? "" : "off"}">${x.deleted_at ? "Trash" : x.active ? "Active" : "Inactive"}</span>${x.post ? " " + esc(x.post) : ""}`, x) +
     `<div class="prof-sec"><h3>जानकारी</h3>
-      ${profRow("प्रकार", "Non-Teaching Staff · " + employmentLabel(x.employment_type))}
+      ${profRow("प्रकार", "Non-teaching staff · " + employmentLabel(x.employment_type))}
       ${x.post ? profRow("पद (Post)", esc(x.post)) : ""}
       ${x.qualification ? profRow("Qualification", esc(x.qualification)) : ""}
       ${x.experience ? profRow("Experience", esc(x.experience)) : ""}
@@ -5530,13 +5530,13 @@ window.showStaffProfile = async id => {
     </div>
     ${isAdmin() ? `<div class="row" style="margin-top:14px">
       <button class="btn small" onclick="editStaffFromProfile('${x.id}')">बदलिए</button>
-      <button class="btn small ghost" onclick="showJoiningLetter('staff','${x.id}')">Joining Letter</button></div>` : ""}`);
+      <button class="btn small ghost" onclick="showJoiningLetter('staff','${x.id}')">Joining letter</button></div>` : ""}`);
 };
 window.editStaffFromProfile = id => {
   profileReturn = null; currentProfile = null;
   $("view-profile").classList.add("hidden");
   showView("more", true);
-  focusSection("more", "staffCard", "Non-Teaching Staff");
+  focusSection("more", "staffCard", "Non-teaching staff");
   buildMenus();
   editStaff(id);
 };
@@ -5568,10 +5568,10 @@ document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
 window.goCollectFees = () => { pendingOrigin = currentView; showView("fees", true); focusSection("fees", "feeCollectCard", "Fees जमा कीजिए"); buildMenus(); setTimeout(() => $("feeStudentSearch").focus(), 60); };
 window.goAddStudent = () => { if (!pendingOrigin) pendingOrigin = currentView; showView("students", true); if (canAdmission()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };
-window.goAttendance = () => { pendingOrigin = currentView; showView("attendance", true); focusSection("attendance", "attCard", "Student Attendance"); buildMenus(); };
+window.goAttendance = () => { pendingOrigin = currentView; showView("attendance", true); focusSection("attendance", "attCard", "Student attendance"); buildMenus(); };
 window.goLibrary = () => { pendingOrigin = currentView; showView("library", true);
-  if (canLibraryManage()) focusSection("library", "libMainCard", "Seat Map");
-  else focusSection("library", "libAttCard", "Library Attendance");
+  if (canLibraryManage()) focusSection("library", "libMainCard", "Seat map");
+  else focusSection("library", "libAttCard", "Library attendance");
   buildMenus(); };
 
 // ---------- Heading / subheading menu (har tab + desktop sidebar) ----------
@@ -5581,11 +5581,11 @@ const MENU = [
     ["नया Student", "students", "stuFormCard", "addStudent", "admission"],
     ["नया सत्र — विद्यार्थी आगे बढ़ाइए", "more", "promoteCard", null, "admin"],
     ["एक साथ बहुत विद्यार्थी जोड़िए", "more", "bulkCard", null, "admin"],
-    ["Active / Inactive", "more", "activeCard", null, "admin"],
+    ["Active / inactive", "more", "activeCard", null, "admin"],
     ["Alumni (पुराने student)", "more", "alumniList", null, "admin"],
     ["ID Card", "students", "stuListCard"] ] },
-  { g: "Test / Exam", ic: "📝", subs: [
-    ["Test / Result", "more", "testCard", "testList"],
+  { g: "Test / exam", ic: "📝", subs: [
+    ["Test / result", "more", "testCard", "testList"],
     ["नया Test बनाइए", "more", "testCard", "newTest"],
     ["परीक्षा तिथि-पत्रक", "more", "examSheetCard"],
     ["प्रमाण-पत्र / प्रवेश-पत्र", "more", "certCard", null, "admin"],
@@ -5593,30 +5593,30 @@ const MENU = [
     ["मेरा डैशबोर्ड", "more", "myCard", null, "emp"] ] },
   { g: "Fees", ic: "💰", need: "admin", subs: [
     ["Fees जमा कीजिए", "fees", "feeCollectCard"],
-    ["Family Fees — भाई-बहन एक साथ", "fees", "familyFeeCard"],
-    ["Online Payment Confirm", "fees", "onlinePayCard"],
-    ["Advance Fees", "fees", "feeCollectCard", "advance"],
+    ["Family fees — भाई-बहन एक साथ", "fees", "familyFeeCard"],
+    ["Online payment confirm", "fees", "onlinePayCard"],
+    ["Advance fees", "fees", "feeCollectCard", "advance"],
     ["Fees बाकी वाले (Defaulters)", "fees", "feeDueCard"],
     ["फीस की किश्त", "fees", "instCard"],
-    ["Fee Heads (Particulars) तय कीजिए", "fees", "feeHeadsCard", null, "admin"],
+    ["Fee heads (particulars) तय कीजिए", "fees", "feeHeadsCard", null, "admin"],
     ["हाल की जमा fees", "fees", "feeRecentCard"],
-    ["Fees Report", "fees", "feeReportCard"],
-    ["SMS / Parent Link", "more", "smsCard"] ] },
+    ["Fees report", "fees", "feeReportCard"],
+    ["SMS / parent link", "more", "smsCard"] ] },
   { g: "Staff", ic: "👥", subs: [
-    ["Teaching Staff", "more", "teacherCard", null, "admin"],
-    ["Non-Teaching Staff", "more", "staffCard", null, "admin"],
-    ["Staff Attendance", "more", "combAttCard", null, "admin"],
+    ["Teaching staff", "more", "teacherCard", null, "admin"],
+    ["Non-teaching staff", "more", "staffCard", null, "admin"],
+    ["Staff attendance", "more", "combAttCard", null, "admin"],
     ["Salary", "more", "staffPayBox", null, "super"],
     ["Leave (छुट्टी)", "more", "leaveCard"],
-    ["Payroll Heads", "more", "payrollHeadsCard", null, "super"] ] },
+    ["Payroll heads", "more", "payrollHeadsCard", null, "super"] ] },
   { g: "Library", ic: "📚", subs: [
     ["Members", "library", "libMemberCard", null, "library"],
-    ["Seat Map", "library", "libMainCard", null, "library"],
-    ["Library Fees", "library", "libFeesCard", null, "library"],
+    ["Seat map", "library", "libMainCard", null, "library"],
+    ["Library fees", "library", "libFeesCard", null, "library"],
     ["जुर्माना बाकी", "library", "libFeesCard", null, "library"],
     ["किताबें", "library", "bookCard", null, "library"],
     ["किताब दीजिए / वापस लीजिए", "library", "issueCard", null, "library"],
-    ["Library Attendance", "library", "libAttCard", null, "libraryAtt"] ] },
+    ["Library attendance", "library", "libAttCard", null, "libraryAtt"] ] },
   { g: "हिसाब", ic: "🧾", need: "admin", subs: [
     ["हिसाब", "more", "hisabCard"],
     ["Income", "more", "incHead"],
@@ -5624,24 +5624,24 @@ const MENU = [
     ["Permanent ख़र्चा", "more", "recHead"],
     ["Reports (साल का हिसाब)", "more", "yearlyHead"] ] },
   { g: "Reports", ic: "📊", need: "admin", subs: [
-    ["Student Report Card", "more", "repCardHead", "rep:card"],
+    ["Student report card", "more", "repCardHead", "rep:card"],
     ["Student जानकारी Report", "more", "repStuInfoHead", "rep:stuinfo"],
     ["Parents जानकारी Report", "more", "repParentHead", "rep:parent"],
-    ["Student मासिक Attendance Report", "more", "repStuAttHead", "rep:stuatt"],
-    ["Staff मासिक Attendance Report", "more", "repStaffAttHead", "rep:staffatt"],
-    ["Fee Collection Report", "more", "repFeeColHead", "rep:feecol"] ] },
+    ["Student मासिक Attendance report", "more", "repStuAttHead", "rep:stuatt"],
+    ["Staff मासिक Attendance report", "more", "repStaffAttHead", "rep:staffatt"],
+    ["Fee collection report", "more", "repFeeColHead", "rep:feecol"] ] },
   { g: "Academy", ic: "🏫", subs: [
-    ["Admission Enquiry", "more", "enquiryCard", null, "admin"],
-    ["Notice / Event", "more", "noticeCard"],
-    ["Visitor Register", "more", "visitorCard", null, "admin"],
-    ["Inventory / Stock", "more", "inventoryCard", null, "admin"],
+    ["Admission enquiry", "more", "enquiryCard", null, "admin"],
+    ["Notice / event", "more", "noticeCard"],
+    ["Visitor register", "more", "visitorCard", null, "admin"],
+    ["Inventory / stock", "more", "inventoryCard", null, "admin"],
     ["Batch", "more", "batchManageCard", null, "admin"],
     ["Timetable", "more", "timetableCard", "ttList"] ] },
   { g: "Settings", ic: "⚙️", subs: [
-    ["User / Rights", "more", "userCard", null, "super"],
-    ["SMS / Parent Link", "more", "smsCard"],
+    ["User / rights", "more", "userCard", null, "super"],
+    ["SMS / parent link", "more", "smsCard"],
     ["पूरी प्रति", "more", "settingsCard", null, "super"],
-    ["Settings / Data (CSV)", "more", "settingsCard", null, "super"],
+    ["Settings / data (CSV)", "more", "settingsCard", null, "super"],
     ["उपयोग मार्गदर्शिका", "more", "guideCard"],
     ["History", "more", "historyCard"] ] },
 ];
@@ -5669,9 +5669,9 @@ const TABMENUS = {
   students: [MENU[0], MENU[1]],
   attendance: [
     { g: "Attendance", ic: "✅", subs: [
-      ["Student Attendance", "attendance", "attCard"],
-      ["Library Attendance", "library", "libAttCard", null, "libraryAtt"],
-      ["Staff Attendance", "more", "combAttCard", null, "admin"],
+      ["Student attendance", "attendance", "attCard"],
+      ["Library attendance", "library", "libAttCard", null, "libraryAtt"],
+      ["Staff attendance", "more", "combAttCard", null, "admin"],
       ["Report", "dashboard", "dashCharts"] ] },
   ],
   fees: [MENU[2]],
@@ -5835,11 +5835,11 @@ setupPicker("issueBook", () => books.filter(b => bookAvailable(b) > 0).map(b => 
   search: (b.author || "") + " " + (b.category || "") })), null);
 setupPicker("staffPayStaff", () => [
   ...teachers.filter(x => x.active && !x.deleted_at).map(x => ({
-    id: "teacher:" + x.id, label: x.name, sub: "Teaching Staff (Teacher)",
+    id: "teacher:" + x.id, label: x.name, sub: "Teaching staff (teacher)",
     search: "teacher teaching " + (x.mobile || "") })),
   ...staff.filter(x => x.active && !x.deleted_at).map(x => ({
     id: "staff:" + x.id, label: x.name,
-    sub: "Non-Teaching Staff" + (x.post ? " · " + x.post : ""),
+    sub: "Non-teaching staff" + (x.post ? " · " + x.post : ""),
     search: "staff non-teaching " + (x.post || "") + " " + (x.mobile || "") })),
 ], () => staffPayChanged());
 setupPicker("familyFee", () => familyPickItems(), () => renderFamilyFeeRows(false));
@@ -6073,7 +6073,7 @@ async function refreshAllInner() {
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
 const isSuperAdmin = () => me && me.role === "admin"; // Admin sabse upar: salary, settings, delete, user/role rights
 const isAdmin = () => me && (me.role === "admin" || me.role === "principal"); // roz ka bada kaam Admin + Principal dono
-const roleLabel = r => ({admin:"Admin", principal:"Principal", teacher:"Teacher", staff:"Staff", student:"Student / Parent"})[r] || r;
+const roleLabel = r => ({admin:"Admin", principal:"Principal", teacher:"Teacher", staff:"Staff", student:"Student / parent"})[r] || r;
 const isPortalStudent = () => me && me.role === "student";
 // Library rights: Admin/Principal sab; teacher/staff sirf tick wala.
 // Migration na chala ho to purana vyavhaar (library sabko) bana rahe,
@@ -6731,7 +6731,7 @@ window.editStudent = id => {
 };
 $("stuSave").onclick = async () => {
   if ($("stuId").value ? !isAdmin() : !canAdmission())
-    return $("stuErr").textContent = "प्रवेश का अधिकार नहीं है — Admin से User / Rights में tick करवाइए।";
+    return $("stuErr").textContent = "प्रवेश का अधिकार नहीं है — Admin से User / rights में tick करवाइए।";
   const name = $("stuName").value.trim();
   if (!name) return $("stuErr").textContent = "नाम ज़रूरी है।";
   const portalEmail = $("stuPortalEmail").value.trim().toLowerCase();
@@ -7203,7 +7203,7 @@ window.showAdmissionLetter = (id, fromNewAdmission) => {
     </div>${docImageNote()}${docSendNotice(parentMobile)}</div>`, returnTo);
 };
 // ---------- Attendance (ek page, saare batch) ----------
-// Admin/Principal ko sab batch; Teacher/Staff ko sirf profile_batches
+// Admin/Principal ko sab batch; teacher/staff ko sirf profile_batches
 // me tick kiye hue batch dikhte hain (RLS bhi yahi rokta hai).
 function myBatchIdSet() {
   return new Set(profileBatches.filter(r => r.profile_id === me?.id).map(r => r.batch_id));
@@ -7223,7 +7223,7 @@ async function renderAttendance() {
   if (!isAdmin() && !rightsReady) {
     $("attNotice").innerHTML = '<div class="notice">Batch-wise attendance rights अभी चालू नहीं हैं। तब तक सिर्फ़ Admin/Principal attendance लगा सकते हैं।</div>';
   } else if (!isAdmin() && !vis.length) {
-    $("attNotice").innerHTML = '<div class="notice">आपको किसी batch की attendance का right नहीं मिला है — Admin से कहिए कि User / Rights में आपके batch tick करें।</div>';
+    $("attNotice").innerHTML = '<div class="notice">आपको किसी batch की attendance का right नहीं मिला है — Admin से कहिए कि User / rights में आपके batch tick करें।</div>';
   } else $("attNotice").innerHTML = "";
   attState = {}; attRemark = {}; attMarked = new Set();
   let saved = [];
@@ -7362,7 +7362,7 @@ async function saveAttendance(onlyBatchIds) {
   await promptAbsentSms(rows, date);
 }
 
-// ---------- Fee Heads (Particulars) ----------
+// ---------- Fee heads (particulars) ----------
 function presetHeads(batchId) {
   // batch-specific preset sab-batch wale par bhari padta hai
   return FEE_HEAD_NAMES.map(head => {
@@ -7375,7 +7375,7 @@ function renderHeadInputs() {
   const box = $("headInputs"); if (!box) return;
   $("feeHeadsCard").style.display = isAdmin() ? "" : "none";
   $("feeHeadsNotice").innerHTML = feeHeadsReady ? "" :
-    '<div class="notice">Fee Heads अभी चालू नहीं हैं। तब तक heads जमा करते समय हाथ से भर सकते हैं।</div>';
+    '<div class="notice">Fee heads अभी चालू नहीं हैं। तब तक heads जमा करते समय हाथ से भर सकते हैं।</div>';
   const batchId = $("headBatch").value || null;
   const selBatch = batchId ? batches.find(b => b.id === batchId) : null;
   box.innerHTML = (selBatch
@@ -7429,12 +7429,12 @@ $("headSave").onclick = async () => {
       `Fee head तय: ${head} ₹${amount} (${batchId ? batchName(batchId) : "सब बैच"})`,
       existing || null, after);
   }
-  await refreshAll(); toast("Fee Heads save हो गए", true);
+  await refreshAll(); toast("Fee heads save हो गए", true);
 };
 function renderFeeHeadsForm(student) {
   const box = $("feeHeadsBox");
   if (!student) { box.innerHTML = ""; return; }
-  box.innerHTML = '<label>Fee Heads — जो इस महीने नहीं लेना, 0 कर दीजिए</label>' +
+  box.innerHTML = '<label>Fee heads — जो इस महीने नहीं लेना, 0 कर दीजिए</label>' +
     presetHeads(batchForFeeMonth(student, $("feeMonth").value || thisMonth())).map(h => `
     <div class="head-row"><label>${esc(h.head)} (₹)</label>
     <input inputmode="numeric" data-feehead="${esc(h.head)}" value="${h.amount || ""}" placeholder="0"></div>`).join("");
@@ -7783,7 +7783,7 @@ async function renderFeesLists() {
 }
 
 
-// ---------- Test / Exam marks + Result ----------
+// ---------- Test / exam marks + Result ----------
 // Test: batch + date + subject (1 ya zyada, har subject ke MM).
 // Marks ek screen par student-wise, absent tick, total/percentage/rank
 // apne aap. Teacher sirf apne batch (profile_batches tick) ka test
@@ -7956,7 +7956,7 @@ if ($("testSave")) $("testSave").onclick = async () => {
   const batchId = $("testBatch").value;
   if (!batchId) return err("Batch चुनिए।");
   if (!canManageBatch(batchId))
-    return err("इस batch का test बनाने का right नहीं है — Admin से User / Rights में इस batch का tick करवाइए।");
+    return err("इस batch का test बनाने का right नहीं है — Admin से User / rights में इस batch का tick करवाइए।");
   const subjects = [...$("testSubjects").querySelectorAll(".subj-row")].map(r => ({
     name: r.querySelector(".subj-name").value.trim(),
     max: Number(r.querySelector(".subj-max").value || 0),
@@ -8042,7 +8042,7 @@ if ($("marksSave")) $("marksSave").onclick = async () => {
   const err = m => $("marksErr").textContent = m;
   if (!testsReady) return err("कृपया पहले test add करें।");
   if (!canManageBatch(t.batch_id))
-    return err("इस batch का test बनाने का right नहीं है — Admin से User / Rights में इस batch का tick करवाइए।");
+    return err("इस batch का test बनाने का right नहीं है — Admin से User / rights में इस batch का tick करवाइए।");
   const subs = testSubjectsOf(t), max = testMaxTotal(t);
   const before = marksOfTest(t.id).map(m => ({ ...m }));
   const rows = [], removeIds = [];
@@ -8104,7 +8104,7 @@ window.openResult = id => {
           esc(x.name) + " " + (r.m.marks?.[x.name] ?? "—") + "/" + x.max).join(", ") +
         " · कुल " + r.total + "/" + max + " · " + r.pct + "%"}</div></div>
       <div class="row"><button class="btn small ghost"
-        onclick="showResultCard('${t.id}','${r.m.student_id}')">Result Card</button></div>
+        onclick="showResultCard('${t.id}','${r.m.student_id}')">Result card</button></div>
     </div>`).join("")
     : '<p class="muted">अभी marks नहीं भरे हैं — Marks भरिए दबाइए।</p>';
   $("resultMarksBtn").style.display = canManageBatch(t.batch_id) ? "" : "none";
@@ -8249,12 +8249,12 @@ function studentTestHistoryHtml(studentId) {
         return `<div class="prof-row"><span>${esc(t.test_date)} · ${esc(t.title)}<br>${esc(batchName(t.batch_id))}</span>
           <b>${m.absent ? "Absent" : Number(m.total || 0) + "/" + testMaxTotal(t) +
             " · " + (r ? r.pct : 0) + "% · Rank " + (r ? r.rank : "—")}
-          <button class="btn small ghost" onclick="showResultCard('${t.id}','${studentId}')">Result Card</button></b></div>`;
+          <button class="btn small ghost" onclick="showResultCard('${t.id}','${studentId}')">Result card</button></b></div>`;
       }).join("")
     : '<p class="muted">अभी कोई test result नहीं है।</p>');
 }
 
-// ---------- Fees Report (महीना / साल) ----------
+// ---------- Fees report (महीना / साल) ----------
 // Kul aana chahiye tha = US mahine jo student the unhi ki tay fees
 // (chhoot ghatakar; beech mahine aaya/gaya din-hisab; gap din
 // ghatakar) + period se pehle ka baki. Aaj naye student judne se
@@ -8395,7 +8395,7 @@ async function renderFeeReport() {
       <div class="stat big"><b>${inr(r.baki)}</b><span>बाकी रकम</span></div>
       <div class="stat"><b>${inr(r.discount)}</b><span>छूट (discount)</span></div>
       <div class="stat"><b>${inr(r.lateFee)}</b><span>Late fee (जमा entry में)</span></div>
-      <div class="stat"><b>${inr(r.headsTotal)}</b><span>Fee Heads जमा</span></div>
+      <div class="stat"><b>${inr(r.headsTotal)}</b><span>Fee heads जमा</span></div>
     </div>
     <div class="progress"><i style="width:${pct}%"></i></div>
     ${r.advDiscount ? `<p class="muted">Advance / साल भर की छूट: ${inr(r.advDiscount)}</p>` : ""}
@@ -8587,7 +8587,7 @@ async function repReportCard(box) {
     (marksBy[m.student_id] ||= {})[m.test_id] = m; });
   const lines = ["महीना: " + repMonthLabel(month) +
     (batchId ? " · " + batchName(batchId) : " · सब बैच")];
-  const csv = [["Batch", "Student", "Admission No.", "Test", "Test तारीख़",
+  const csv = [["Batch", "Student", "Admission no.", "Test", "Test तारीख़",
     "अंक", "पूर्णांक", "प्रतिशत", "उपस्थित", "अनुपस्थित", "छुट्टी",
     "Attendance %", "Fees तय", "Fees जमा", "Fees बाकी"]];
   let html = "";
@@ -8642,8 +8642,8 @@ async function repReportCard(box) {
 function repStudentInfo(box) {
   const batchId = $("repStuBatch").value, status = $("repStuStatus").value;
   const lines = [(batchId ? batchName(batchId) : "सब बैच") +
-    (status === "all" ? " · Active + Inactive" : " · सिर्फ़ Active")];
-  const csv = [["Batch", "Student", "Admission No.", "Class", "जन्म-तिथि",
+    (status === "all" ? " · Active + inactive" : " · सिर्फ़ Active")];
+  const csv = [["Batch", "Student", "Admission no.", "Class", "जन्म-तिथि",
     "लिंग", "Admission तारीख़", "Mobile", "पता", "स्थिति"]];
   let html = "";
   repBatchGroups(batchId, status).forEach(g => {
@@ -8670,7 +8670,7 @@ function repStudentInfo(box) {
 function repParentInfo(box) {
   const batchId = $("repParentBatch").value, status = $("repParentStatus").value;
   const lines = [(batchId ? batchName(batchId) : "सब बैच") +
-    (status === "all" ? " · Active + Inactive" : " · सिर्फ़ Active")];
+    (status === "all" ? " · Active + inactive" : " · सिर्फ़ Active")];
   const csv = [["Batch", "Student", "पिता का नाम", "पिता का mobile",
     "पिता का काम", "माता का नाम", "माता का mobile", "माता का काम"]];
   let html = "";
@@ -8781,8 +8781,8 @@ async function repStaffAttendance(box) {
     html += list.length ? repGridHtml(head, rows)
       : '<p class="muted">कोई नहीं है।</p>';
   };
-  section("Teaching Staff", teachers, ta.data, "teacher_id");
-  section("Non-Teaching Staff", staff, sa.data, "staff_id");
+  section("Teaching staff", teachers, ta.data, "teacher_id");
+  section("Non-teaching staff", staff, sa.data, "staff_id");
   box.innerHTML = html;
   repSet("staffatt", "कर्मचारी मासिक उपस्थिति रिपोर्ट — " + repMonthLabel(month), lines, csv);
 }
@@ -8812,7 +8812,7 @@ async function repFeeCollection(box) {
      batchForFeeMonth(stuById[r.student_id], r.month) === batchId));
   const lines = ["समय: " + repDateLabel(from) + " से " + repDateLabel(to) +
     (batchId ? " · " + batchName(batchId) : " · सब बैच")];
-  const csv = [["तारीख़", "Student", "Batch", "महीना", "रकम", "तरीका", "Receipt No."]];
+  const csv = [["तारीख़", "Student", "Batch", "महीना", "रकम", "तरीका", "Receipt no."]];
   let html = "", grand = 0;
   const byMethod = {};
   let curDate = null, dayTotal = 0;
@@ -8895,7 +8895,7 @@ async function repFeeCollection(box) {
   repSet("feecol", "फीस संग्रह रिपोर्ट", lines, csv);
 }
 
-// ---------- Batch Timetable ----------
+// ---------- Batch timetable ----------
 const DAY_NAMES = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];   // Somvaar pehle, Ravivaar aakhir
 const ttNoticeHtml = () => '<div class="notice">कृपया पहले timetable add करें।</div>';
@@ -9028,7 +9028,7 @@ window.deleteTimetable = async id => {
   await refreshAll(); toast("Class हट गई", true);
 };
 
-// ---------- Teacher / Staff poori jaankari (Staff Plus) ----------
+// ---------- Teacher / staff poori jaankari (Staff Plus) ----------
 // Qualification/experience/DOB/gender/address/joining/full-part time
 // main record me; salary + Aadhaar/ID + bank/UPI + emergency contact
 // private table me — sirf Admin ko dikhta hai (RLS bhi).
@@ -9115,7 +9115,7 @@ async function renderTeachers() {
       <div class="sub">${esc(myB || "कोई batch नहीं")}${t.mobile ? " · " + esc(t.mobile) : ""}${t.qualification ? " · " + esc(t.qualification) : ""}${t.employment_type === "part_time" ? " · Part time" : ""}${isSuperAdmin() && teacherPrivate[t.id]?.monthly_salary ? " · salary ₹" + Number(teacherPrivate[t.id].monthly_salary).toLocaleString("en-IN") + "/महीना" : ""}</div></div></div>
       ${isAdmin() ? `<div class="row" style="flex:0 0 auto">
         <button class="btn small ghost" onclick="editTeacher('${t.id}')">बदलिए</button>
-        <button class="btn small ghost" onclick="showJoiningLetter('teacher','${t.id}')">Joining Letter</button></div>` : ""}
+        <button class="btn small ghost" onclick="showJoiningLetter('teacher','${t.id}')">Joining letter</button></div>` : ""}
     </div>`;
   }).join("") : '<p class="muted">कोई teacher नहीं है।</p>';
   $("teaAddBtn").style.display = isAdmin() ? "" : "none";
@@ -9220,7 +9220,7 @@ window.restoreTeacher = async id => {
   await refreshAll(); toast("वापस आ गया — Active करना हो तो button दबाइए", true);
 };
 
-// ---------- Non-Teaching Staff ----------
+// ---------- Non-teaching staff ----------
 const staffName = id => (staff.find(x => x.id === id) || {}).name || "—";
 const staffSalary = id => Number(staffPrivate[id]?.monthly_salary ?? 0);
 const canMarkStaffAtt = () => isAdmin(); // staff attendance sirf Admin + Principal
@@ -9238,7 +9238,7 @@ function renderStaff() {
       <div class="sub">${x.mobile ? esc(x.mobile) + " · " : ""}${x.joining_date ? "जुड़ा " + esc(x.joining_date) : ""}${x.qualification ? " · " + esc(x.qualification) : ""}${x.employment_type === "part_time" ? " · Part time" : ""}${isSuperAdmin() && staffSalary(x.id) ? " · salary ₹" + staffSalary(x.id).toLocaleString("en-IN") + "/महीना" : ""}</div>
     </div></div>${isAdmin() ? `<div class="row" style="flex:0 0 auto">
       <button class="btn small ghost" onclick="editStaff('${x.id}')">बदलिए</button>
-      <button class="btn small ghost" onclick="showJoiningLetter('staff','${x.id}')">Joining Letter</button>
+      <button class="btn small ghost" onclick="showJoiningLetter('staff','${x.id}')">Joining letter</button>
     </div>` : ""}</div>`).join("")
     : '<p class="muted">कोई staff नहीं मिला।</p>';
   $("staffAddBtn").style.display = isAdmin() ? "" : "none";
@@ -9335,7 +9335,7 @@ window.restoreStaff = async id => {
 };
 
 // Combined attendance — Teaching (teacher) + Non-Teaching (staff) एक साथ।
-// Attendance koi bhi login wala (Admin/Principal/Teacher/Staff) le sakta hai.
+// Attendance koi bhi login wala (Admin/Principal/Teacher/staff) le sakta hai.
 const ATT_OPTS = [["present","p","P"],["absent","a","A"],["leave","l","L"],["half_day","h","H"]];
 const attDays = rows => {  // id -> हाज़िर दिन, आधा दिन = 0.5
   const m = {};
@@ -9351,7 +9351,7 @@ const fmtDays = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 async function renderCombinedAttendance() {
   if (!me) return;
   $("combAttCard").classList.toggle("hidden", !canMarkStaffAtt());
-  if (!canMarkStaffAtt()) return;   // Teacher/Staff ko staff attendance dikhegi hi nahi
+  if (!canMarkStaffAtt()) return;   // Teacher/staff ko staff attendance dikhegi hi nahi
   const date = $("combAttDate").value || today();
   const monthStart = date.slice(0, 7) + "-01";
   const nextMonth = new Date(date.slice(0, 7) + "-01T00:00:00");
@@ -9477,17 +9477,17 @@ const empKey = (kind, id) => kind + ":" + id;
 function empList() {
   return [
     ...teachers.filter(x => x.active && !x.deleted_at).map(x => ({
-      kind: "teacher", x, label: "Teaching Staff",
+      kind: "teacher", x, label: "Teaching staff",
       salary: Number(teacherPrivate[x.id]?.monthly_salary || 0) })),
     ...staff.filter(x => x.active && !x.deleted_at).map(x => ({
-      kind: "staff", x, label: "Non-Teaching Staff" + (x.post ? " · " + x.post : ""),
+      kind: "staff", x, label: "Non-teaching staff" + (x.post ? " · " + x.post : ""),
       salary: staffSalary(x.id) })),
   ];
 }
 const empOfPayment = p => p.teacher_id
-  ? { kind: "teacher", x: teachers.find(v => v.id === p.teacher_id), label: "Teaching Staff" }
+  ? { kind: "teacher", x: teachers.find(v => v.id === p.teacher_id), label: "Teaching staff" }
   : { kind: "staff", x: staff.find(v => v.id === p.staff_id),
-      label: "Non-Teaching Staff" + ((staff.find(v => v.id === p.staff_id) || {}).post
+      label: "Non-teaching staff" + ((staff.find(v => v.id === p.staff_id) || {}).post
         ? " · " + staff.find(v => v.id === p.staff_id).post : "") };
 const payBase = p => p.base_amount != null ? Number(p.base_amount)
   : Number(p.amount || 0) - Number(p.bonus || 0) + Number(p.deduction || 0)
@@ -9556,7 +9556,7 @@ function renderStaffPay() {
     return `
     <div class="item"><div><div class="name">${esc(e.x?.name || "—")} · ₹${Number(p.amount).toLocaleString("en-IN")} ${p.type === "advance" ? "(Advance)" : "(Salary)"}</div>
     <div class="sub">${esc(e.label)} · ${esc(p.month)} · ${esc(p.paid_on)} · ${esc(p.method)} · Receipt ${esc(p.receipt_no || "")}${Number(p.bonus) ? " · bonus ₹" + Number(p.bonus).toLocaleString("en-IN") : ""}${Number(p.deduction) + Number(p.absent_deduction || 0) ? " · कटौती ₹" + (Number(p.deduction) + Number(p.absent_deduction || 0)).toLocaleString("en-IN") : ""}${Number(p.advance_recovery) ? " · advance कटौती ₹" + Number(p.advance_recovery).toLocaleString("en-IN") : ""}${p.note ? " · " + esc(p.note) : ""}</div></div>
-    <button class="btn small ghost" onclick="showSalarySlip('${p.id}')">Salary Slip</button></div>`;
+    <button class="btn small ghost" onclick="showSalarySlip('${p.id}')">Salary slip</button></div>`;
   }).join("") : '<p class="muted">अभी कोई salary/advance नहीं दिया।</p>';
 }
 window.paySalaryTo = (kind, id) => {
@@ -9673,7 +9673,7 @@ window.showSalarySlip = id => {
 };
 
 // ---------- Joining / Appointment Letter (terms ke saath) ----------
-// Teacher/Staff add hote hi letter banta hai; list/profile se bhi khulta
+// Teacher/staff add hote hi letter banta hai; list/profile se bhi khulta
 // hai. Apni screen par Print/Share/WhatsApp/SMS. Salary Admin chahe to
 // dikhe — button se chhupa/dikha sakta hai (Principal ko salary nahi
 // dikhti, isliye uske letter me salary aayegi hi nahi).
@@ -9696,14 +9696,14 @@ window.showJoiningLetter = async (kind, id, showSalary) => {
     ? termsLines(joiningTermsEnText, DEFAULT_JOINING_TERMS_EN, "")
     : termsLines(joiningTermsText, DEFAULT_JOINING_TERMS, [OLD_JOINING_TERMS, PREV_JOINING_TERMS]);
   const post = kind === "teacher"
-    ? (en ? "Teacher (Teaching Staff)" : "शिक्षक (शिक्षण कर्मचारी)")
-    : (x.post || (en ? "Non-Teaching Staff" : "गैर-शिक्षण कर्मचारी"));
+    ? (en ? "Teacher (Teaching staff)" : "शिक्षक (शिक्षण कर्मचारी)")
+    : (x.post || (en ? "Non-teaching staff" : "गैर-शिक्षण कर्मचारी"));
   const L = en ? {
-      head: "Tathagata PSC Academy, Ramanujganj", title: "Joining Letter",
+      head: "Tathagata PSC Academy, Ramanujganj", title: "Joining letter",
       date: "Date: ", name: "Name: ", post: "Post: ",
       part: "Part-time", full: "Full-time", batch: "Batch: ",
       joining: "Date of joining: ", salary: "Monthly salary: ₹",
-      termsHead: "Terms and Conditions:",
+      termsHead: "Terms and conditions:",
       closing: "By accepting the above terms, you are joining Tathagata PSC Academy. We warmly welcome you.",
       sign: "Signature: _______________",
       foot: "Tathagata PSC Academy, Ramanujganj",
@@ -9750,7 +9750,7 @@ window.goEditTerms = () => {
   docReturn = null;
   $("view-doc").classList.add("hidden");
   showView("more", true);
-  focusSection("more", "settingsCard", "Settings / Data (CSV)");
+  focusSection("more", "settingsCard", "Settings / data (CSV)");
   buildMenus();
   setTimeout(() => $("joiningTerms")?.focus(), 80);
 };
@@ -9777,7 +9777,7 @@ window.goEditAdmissionTerms = () => {
   docReturn = null;
   $("view-doc").classList.add("hidden");
   showView("more", true);
-  focusSection("more", "settingsCard", "Settings / Data (CSV)");
+  focusSection("more", "settingsCard", "Settings / data (CSV)");
   buildMenus();
   setTimeout(() => $("admissionTerms")?.focus(), 80);
 };
@@ -9931,7 +9931,7 @@ $("staffPayMonth").onchange = staffPayChanged;
 $("staffPayType").onchange = staffPayChanged;
 $("staffPaySave").onclick = async () => {
   const row = payPerson();
-  if (!row) return $("staffPayErr").textContent = "Teacher / Staff चुनिए।";
+  if (!row) return $("staffPayErr").textContent = "Teacher / staff चुनिए।";
   $("staffPayErr").textContent = "";
   const isAdvance = $("staffPayType").value === "advance";
   const base = Number($("staffPayAmt").value || 0);
@@ -10350,7 +10350,7 @@ window.editLibMember = id => {
   $("libForm").scrollIntoView({ behavior: "smooth", block: "start" });
 };
 $("libSave").onclick = async () => {
-  if (!canLibraryManage()) return $("libErr").textContent = "Library manage का right नहीं है — Admin से User / Rights में tick करवाइए।";
+  if (!canLibraryManage()) return $("libErr").textContent = "Library manage का right नहीं है — Admin से User / rights में tick करवाइए।";
   const name = $("libName").value.trim();
   if (!name) return $("libErr").textContent = "नाम ज़रूरी है।";
   const seat = $("libSeat").value ? Number($("libSeat").value) : null;
@@ -10411,7 +10411,7 @@ function libPayMemberChanged() {
 }
 
 $("libPaySave").onclick = async () => {
-  if (!canLibraryManage()) return $("libPayErr").textContent = "Library fees collect करने का right नहीं है — Admin से User / Rights में Library manage tick करवाइए।";
+  if (!canLibraryManage()) return $("libPayErr").textContent = "Library fees collect करने का right नहीं है — Admin से User / rights में Library manage tick करवाइए।";
   const mid = $("libPayMember").value;
   if (!mid) return $("libPayErr").textContent = "Member चुनिए।";
   if (!(Number($("libPayAmt").value || 0) > 0))
@@ -11351,7 +11351,7 @@ window.deleteDocument = async id => {
 };
 
 
-// ---------- Library Attendance (tick wala teacher) ----------
+// ---------- Library attendance (tick wala teacher) ----------
 async function renderLibAttendance() {
   if (!me || !$("libAttCard")) return;
   if (!canLibraryAtt()) { $("libAttList").innerHTML = ""; return; }
@@ -11394,7 +11394,7 @@ window.setLibAtt = (mid, status, btn) => {
 $("libAttDate").onchange = renderLibAttendance;
 $("libAttSave").onclick = async () => {
   if (!canLibraryAtt())
-    return $("libAttErr").textContent = "Library attendance का right नहीं है — Admin से User / Rights में tick करवाइए।";
+    return $("libAttErr").textContent = "Library attendance का right नहीं है — Admin से User / rights में tick करवाइए।";
   const date = $("libAttDate").value;
   $("libAttErr").textContent = "";
   if (!date) return $("libAttErr").textContent = "तारीख़ चुनिए।";
@@ -11415,7 +11415,7 @@ $("libAttSave").onclick = async () => {
   renderLibAttendance();
 };
 
-// ---------- User / Rights (sirf Admin — sabse upar) ----------
+// ---------- User / rights (sirf Admin — sabse upar) ----------
 function renderUsers() {
   if (!me || !isSuperAdmin()) return;
   $("userBatchNotice").innerHTML = (rightsReady ? "" :
@@ -11434,7 +11434,7 @@ function renderUsers() {
     const mine = new Set(profileBatches.filter(r => r.profile_id === u.id).map(r => r.batch_id));
     const linkedStudents = students.filter(x => x.profile_id === u.id && !x.deleted_at);
     const batchBox = u.role === "student"
-      ? `<div class="sub" style="margin-top:6px">Student / Parent login सिर्फ़ अपने profile के लिए है — batch/library rights नहीं मिलते।${linkedStudents.length ? "<br>जुड़े student: " + linkedStudents.map(x => esc(x.name)).join(", ") : ""}</div>`
+      ? `<div class="sub" style="margin-top:6px">Student / parent login सिर्फ़ अपने profile के लिए है — batch/library rights नहीं मिलते।${linkedStudents.length ? "<br>जुड़े student: " + linkedStudents.map(x => esc(x.name)).join(", ") : ""}</div>`
       : (u.role === "admin" || u.role === "principal")
       ? `<div class="sub" style="margin-top:6px">Attendance के batch: <span class="badge">सब batch (अपने आप)</span></div>`
       : `<div class="sub" style="margin-top:8px">Attendance के batch:</div>
@@ -11487,13 +11487,13 @@ window.addPendingUser = id => {
   }
   showView("more", true);
   if (u.role === "staff") {
-    focusSection("more", "staffCard", "Non-Teaching Staff");
+    focusSection("more", "staffCard", "Non-teaching staff");
     buildMenus();
     $("staffAddBtn").click();
     $("staffName").value = u.name || "";
     $("staffEmail").value = u.email || "";
   } else {
-    focusSection("more", "teacherCard", "Teaching Staff");
+    focusSection("more", "teacherCard", "Teaching staff");
     buildMenus();
     $("teaAddBtn").click();
     $("teaName").value = u.name || "";
@@ -11518,7 +11518,7 @@ window.saveUser = async id => {
   const role = $("userRole-" + id).value;
   const active = $("userActive-" + id).checked;
   const roleChanged = role !== u.role || active !== u.active;
-  // Batch ticks (sirf Teacher/Staff ke liye; Admin/Principal ko sab apne aap)
+  // Batch ticks (sirf teacher/staff ke liye; Admin/Principal ko sab apne aap)
   const chkEls = document.querySelectorAll(".userBatchChk-" + id);
   const chosen = (role === "teacher" || role === "staff")
     ? (chkEls.length
@@ -11630,7 +11630,7 @@ function hisabMonth(month, ses) {
 function renderHisab() {
   const card = $("hisabCard");
   if (!card) return;
-  card.classList.toggle("hidden", !isAdmin());   // Teacher/Staff ko hisab nahi
+  card.classList.toggle("hidden", !isAdmin());   // Teacher/staff ko hisab nahi
   if (!isAdmin()) return;
   $("sessionAdminBox").classList.toggle("hidden", !isSuperAdmin());
   if (!hisabReady) {
@@ -11906,7 +11906,7 @@ $("sesSave").onclick = async () => {
 
 
 
-// ---------- Active / Inactive alag screen + Alumni ----------
+// ---------- Active / inactive alag screen + Alumni ----------
 // Inactive/Delete sirf yahin se — main list me button nahi, galti nahi hogi.
 function activeRow(name, sub, status, toggleFn, deleteFn, restoreFn, id, extra, profileFn, rec) {
   const badge = status === "trash" ? '<span class="badge off">Trash</span>'
@@ -11991,7 +11991,7 @@ window.markAlumni = async id => {
   await refreshAll(); toast("Alumni बन गया 🎓", true);
 };
 
-// ---------- Pro features: Enquiry / Leave / Payroll Heads / Notice / Visitor / Stock ----------
+// ---------- Pro features: Enquiry / Leave / Payroll heads / Notice / Visitor / Stock ----------
 const proNotice = tbl => proReady[tbl] ? "" :
   '<div class="notice">यह हिस्सा अभी चालू नहीं है। बाकी system चलता रहेगा।</div>';
 async function proSave(table, id, rec, desc, errEl, after) {
@@ -12115,7 +12115,7 @@ function leavePersonOptions() {
 function renderLeave() {
   const cur = $("leavePerson").value;
   const opts = leavePersonOptions();
-  // Teacher/Staff login sirf apni leave maange: apna naam profile se milao
+  // Teacher/staff login sirf apni leave maange: apna naam profile se milao
   const mine = isAdmin() ? opts : opts.filter(o => {
     const [type, id] = o.v.split(":");
     const person = type === "teacher" ? teachers.find(t => t.id === id) : staff.find(x => x.id === id);
@@ -12288,7 +12288,7 @@ window.visitorOut = async id => {
   if (r) toast("Out समय लग गया: " + now, true);
 };
 
-// Inventory / Stock
+// Inventory / stock
 function renderInventory() {
   $("invList").innerHTML = inventoryItems.length ? inventoryItems.map(i => {
     const low = Number(i.stock_qty) <= Number(i.low_stock || 0);
@@ -12296,8 +12296,8 @@ function renderInventory() {
       <div class="name">${esc(i.name)} ${low ? '<span class="badge due">Stock कम है</span>' : ""}</div>
       <div class="sub">${esc(i.category || "")} · बचा stock <b>${Number(i.stock_qty)}</b> ${esc(i.unit || "")}</div></div>
       <div class="row" style="flex:0 0 auto">
-        <button class="btn small" onclick="stockMove('${i.id}','in')">Stock In</button>
-        <button class="btn small amber" onclick="stockMove('${i.id}','out')">Stock Out</button>
+        <button class="btn small" onclick="stockMove('${i.id}','in')">Stock in</button>
+        <button class="btn small amber" onclick="stockMove('${i.id}','out')">Stock out</button>
         <button class="btn small ghost" onclick="editInventory('${i.id}')">बदलिए</button>
         ${isSuperAdmin() ? `<button class="btn small danger" onclick="proDelete('inventory_items','${i.id}','${esc(i.name)}')">हटाइए</button>` : ""}
       </div></div>`;
@@ -12330,7 +12330,7 @@ $("invSave").onclick = async () => {
 };
 window.stockMove = async (id, type) => {
   const item = inventoryItems.find(i => i.id === id); if (!item) return;
-  const qtyStr = prompt(`"${item.name}" ${type === "in" ? "कितना आया (Stock In)" : "कितना गया (Stock Out)"}? संख्या लिखिए। बचा stock: ${Number(item.stock_qty)}`);
+  const qtyStr = prompt(`"${item.name}" ${type === "in" ? "कितना आया (Stock in)" : "कितना गया (Stock out)"}? संख्या लिखिए। बचा stock: ${Number(item.stock_qty)}`);
   const qty = Number(qtyStr);
   if (!qtyStr || !(qty > 0)) return toast("संख्या सही नहीं — कुछ नहीं हुआ।");
   if (type === "out" && qty > Number(item.stock_qty))
@@ -12354,7 +12354,7 @@ window.stockMove = async (id, type) => {
 };
 
 
-// ---------- Student/Parent Portal + Sibling/Family + Online UPI ----------
+// ---------- Student/parent Portal + Sibling/Family + Online UPI ----------
 // Student form me Admin portal email bharta hai; student/parent login
 // screen par usi email se apna password banata hai. RLS se portal ko
 // sirf apna (aur apni family ke bhai-behen ka) data milta hai.
@@ -12513,7 +12513,7 @@ window.goFamilyFees = familyId => {
   profileReturn = null; currentProfile = null;
   $("view-profile").classList.add("hidden");
   showView("fees", true);
-  focusSection("fees", "familyFeeCard", "Family Fees — भाई-बहन एक साथ");
+  focusSection("fees", "familyFeeCard", "Family fees — भाई-बहन एक साथ");
   buildMenus();
   if (!$("familyFeeMonth").value) $("familyFeeMonth").value = thisMonth();
   if (!$("familyFeeDate").value) $("familyFeeDate").value = today();
@@ -13632,7 +13632,7 @@ $("upiSave").onclick = async () => {
     "Academy UPI बदला: " + (effectiveUpiId() || "(बंद)"), before, after);
   toast("UPI save हो गया — portal में online payment दिखेगा", true);
 };
-// ---------- Student/Parent portal (sirf apna data, RLS) ----------
+// ---------- Student/parent portal (sirf apna data, RLS) ----------
 async function refreshPortal() {
   const [b, s, t, lm, lp, ls, nt, ts, tm, tt, gp, bc, fam, pay, upi, fees, beh] =
     await Promise.all([
@@ -13825,7 +13825,7 @@ function renderPortalHome() {
   const s = portalStudent();
   if (!s) {
     $("portalSummary").innerHTML =
-      '<p class="muted">Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाइए (Teacher/Staff में, या Student के record में portal email), फिर login होगा।</p>';
+      '<p class="muted">Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाइए (Teacher/staff में, या Student के record में portal email), फिर login होगा।</p>';
     return;
   }
   const bal = feeBalanceForStudent(s, thisMonth());
@@ -13860,8 +13860,8 @@ window.portalHome = () => {
   window.scrollTo(0, 0);
 };
 const PORTAL_TITLES = { profile: "मेरा Profile", attendance: "Attendance",
-  fees: "Fees / Receipt", tests: "Test Result", timetable: "Timetable",
-  notices: "Notice", library: "Library Seat", pay: "Online Fees भरिए" };
+  fees: "Fees / receipt", tests: "Test result", timetable: "Timetable",
+  notices: "Notice", library: "Library seat", pay: "Online fees भरिए" };
 window.portalOpen = section => {
   const s = portalStudent();
   portalSection = section;
@@ -13870,7 +13870,7 @@ window.portalOpen = section => {
   $("portalBackTitle").textContent = PORTAL_TITLES[section] || "";
   $("portalScreenCard").classList.remove("hidden");
   $("portalScreen").innerHTML = !s
-    ? '<p class="muted">Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाइए (Teacher/Staff में, या Student के record में portal email), फिर login होगा।</p>'
+    ? '<p class="muted">Admin ने आपको add नहीं किया है — पहले Admin से अपना नाम और यही email add करवाइए (Teacher/staff में, या Student के record में portal email), फिर login होगा।</p>'
     : section === "profile" ? portalProfileHtml(s)
     : section === "attendance" ? portalAttendanceHtml(s)
     : section === "fees" ? portalFeesHtml(s)
@@ -13885,7 +13885,7 @@ function portalProfileHtml(s) {
   const lib = libMembers.find(m => m.active && m.student_id === s.id);
   return `${profHead(s.name, `${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`, s)}
   <div class="prof-sec"><h3>जानकारी</h3>
-    ${profRow("Admission No.", esc(s.admission_no || "—"))}
+    ${profRow("Admission no.", esc(s.admission_no || "—"))}
     ${profRow("Batch", esc(batchName(s.batch_id)))}
     ${s.class_name ? profRow("Class", esc(s.class_name)) : ""}
     ${s.admission_date ? profRow("Admission तारीख़", esc(s.admission_date)) : ""}
@@ -13931,7 +13931,7 @@ function portalFeesHtml(s) {
     }).join("")}
     ${profRow("Family का कुल बाकी", "₹" + kids.reduce((a, k) =>
       a + feeBalanceForStudent(k, month).balance, 0).toLocaleString("en-IN"))}` : "";
-  return `<h2>💰 Fees / Receipt — ${esc(s.name)}</h2>
+  return `<h2>💰 Fees / receipt — ${esc(s.name)}</h2>
     ${profRow("तय fees", "₹" + b.due.toLocaleString("en-IN"))}
     ${feeProRataNote(b.gap) ? profRow("Fees का हिसाब", esc(feeProRataNote(b.gap))) : ""}
     ${b.prev ? profRow("पिछला बाकी", "₹" + b.prev.toLocaleString("en-IN")) : ""}
@@ -13940,7 +13940,7 @@ function portalFeesHtml(s) {
     ${profRow("कुल बाकी", b.balance > 0
       ? `<span class="badge due">बाकी ₹${b.balance.toLocaleString("en-IN")}</span>`
       : '<span class="badge">Fees पूरी जमा है 🎉</span>')}
-    ${b.balance > 0 ? '<button class="btn" onclick="portalOpen(\'pay\')">📱 Online Fees भरिए</button>' : ""}
+    ${b.balance > 0 ? '<button class="btn" onclick="portalOpen(\'pay\')">📱 Online fees भरिए</button>' : ""}
     ${familyBox}
     <h2 style="margin-top:16px">पिछली जमा fees</h2>
     ${recent.length ? recent.map(f => `<div class="item"><div>
@@ -13954,7 +13954,7 @@ function portalTestsHtml(s) {
     .map(m => ({ m, t: tests.find(x => x.id === m.test_id && !x.deleted_at) }))
     .filter(x => x.t)
     .sort((a, b) => b.t.test_date.localeCompare(a.t.test_date));
-  return `<h2>📝 Test Result — ${esc(s.name)}</h2>` + (rows.length
+  return `<h2>📝 Test result — ${esc(s.name)}</h2>` + (rows.length
     ? rows.map(({ m, t }) => {
         const max = testMaxTotal(t);
         const pct = max ? Math.round(Number(m.total || 0) / max * 1000) / 10 : 0;
@@ -13965,7 +13965,7 @@ function portalTestsHtml(s) {
             esc(x.name) + " " + (m.marks?.[x.name] ?? "—") + "/" + x.max).join(" · ")}</div></div>
           <div class="row"><span class="badge">${m.absent ? "Absent" :
             Number(m.total || 0) + "/" + max + " · " + pct + "%"}</span>
-          <button class="btn small ghost" onclick="showResultCard('${t.id}','${s.id}')">Result Card</button></div></div>`;
+          <button class="btn small ghost" onclick="showResultCard('${t.id}','${s.id}')">Result card</button></div></div>`;
       }).join("")
     : '<p class="muted">अभी कोई test result नहीं है।</p>');
 }
@@ -13995,13 +13995,13 @@ function portalNoticesHtml() {
 function portalLibraryHtml(s) {
   const lib = libMembers.find(m => m.active && m.student_id === s.id);
   if (!lib)
-    return `<h2>📚 Library Seat — ${esc(s.name)}</h2>
+    return `<h2>📚 Library seat — ${esc(s.name)}</h2>
       <p class="muted">Library member नहीं है — seat चाहिए तो academy में बात कीजिए।</p>`;
   const paid = libPayments.filter(p => p.member_id === lib.id &&
       p.month === thisMonth() && !p.deleted_at && p.kind !== "fine")
     .reduce((a, p) => a + Number(p.amount || 0), 0);
   const due = Math.max(Number(lib.fee_amount || 0) - paid, 0);
-  return `<h2>📚 Library Seat — ${esc(s.name)}</h2>
+  return `<h2>📚 Library seat — ${esc(s.name)}</h2>
     ${profRow("Seat", lib.seat_no ? "Seat " + lib.seat_no : "—")}
     ${libSettings?.timing ? profRow("समय", esc(libSettings.timing)) : ""}
     ${profRow("महीने की fees", "₹" + Number(lib.fee_amount || 0).toLocaleString("en-IN"))}
@@ -14032,10 +14032,10 @@ function portalPayHtml(s) {
         </div></div>`;
     }).join("") : '<p class="muted">अभी कोई online payment नहीं भेजा है।</p>');
   if (!total)
-    return `<h2>📱 Online Fees भरिए</h2>
+    return `<h2>📱 Online fees भरिए</h2>
       <p class="muted">Fees पूरी जमा है 🎉</p>${history}`;
   if (!effectiveUpiId())
-    return `<h2>📱 Online Fees भरिए</h2>
+    return `<h2>📱 Online fees भरिए</h2>
       <div class="notice">Online payment अभी चालू नहीं है — academy में fees जमा कीजिए या Admin से बात कीजिए।</div>
       ${rows.map(b => `<div class="prof-row"><span>${esc(b.s.name)}</span><b>बाकी ₹${b.balance.toLocaleString("en-IN")}</b></div>`).join("")}
       ${history}`;
@@ -14052,7 +14052,7 @@ function portalPayHtml(s) {
       qrSvg = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
     }
   } catch (e) { qrSvg = ""; }
-  return `<h2>📱 Online Fees भरिए</h2>
+  return `<h2>📱 Online fees भरिए</h2>
     ${rows.map(b => `<div class="prof-row"><span>${esc(b.s.name)}<br>${esc(batchName(b.s.batch_id))}</span>
       <b>अपना हिस्सा ₹${b.balance.toLocaleString("en-IN")}</b></div>`).join("")}
     <div class="fee-break"><div class="total">कुल जमा करना है ₹${total.toLocaleString("en-IN")}</div>
@@ -14064,7 +14064,7 @@ function portalPayHtml(s) {
     </div>
     <p class="muted" style="margin-top:8px">UPI ID: <b>${esc(effectiveUpiId())}</b> · ${esc(academyUpiName || "Tathagata PSC Academy")}</p>
     <div class="notice">Payment करने के बाद नीचे UTR भरकर "Payment किया" दबाइए। Admin bank/UPI में पैसा देखकर confirm करेगा — तभी fees entry और receipt बनेगी। यह auto-confirm नहीं है, इसलिए UTR सही भरना ज़रूरी है।</div>
-    <label>UTR / Transaction ID *</label><input id="portalUtr" autocomplete="off" placeholder="जैसे 123456789012">
+    <label>UTR / transaction ID *</label><input id="portalUtr" autocomplete="off" placeholder="जैसे 123456789012">
     <div class="row">
       <div><label>Payment करने वाले का नाम</label><input id="portalPayerName" value="${esc(s.father_name || s.parent_name || "")}"></div>
       <div><label>Payment करने वाले का mobile</label><input id="portalPayerMobile" inputmode="tel" value="${esc(s.mobile || s.father_mobile || s.mother_mobile || "")}"></div>
@@ -15063,7 +15063,7 @@ document.querySelectorAll("[data-csv]").forEach(btn => btn.onclick = async () =>
 
 
 // ---------- Upayog margdarshika (Guide) ----------
-const GUIDE_TEXT = `तथागत पीएससी अकादमी — व्यवस्था उपयोग मार्गदर्शिका\n================================================\n\n1. प्रवेश (Login)\n- एडमिन पहले शिक्षक/कर्मचारी/विद्यार्थी का अभिलेख बनाकर ईमेल भरता है।\n- फिर वह व्यक्ति login screen पर "नया खाता बनाइए" से उसी ईमेल पर अपना पासवर्ड बनाता है।\n- पुष्टि ईमेल आए तो link खोलिए। पासवर्ड भूल जाएँ तो "पासवर्ड भूल गए?" से नया link मँगाइए।\n- जिसे एडमिन ने नहीं जोड़ा, वह अंदर कुछ नहीं देख पाएगा।\n\n2. अधिकार (किसे क्या दिखेगा)\n- एडमिन सबसे ऊपर है — वेतन, कुल जमा, settings और सबके अधिकार उसी के पास हैं।\n- प्राचार्य रोज़ का बड़ा काम कर सकता है, पर वेतन और कुल जमा नहीं देख सकता।\n- शिक्षक सिर्फ़ अपने tick वाले बैच की उपस्थिति और टेस्ट देखता है।\n- User / Rights में हर शिक्षक के लिए अलग tick हैं: बैच, Library, और प्रवेश (Admission)।\n  प्रवेश tick वाला शिक्षक नया विद्यार्थी जोड़ सकता है; फीस/हिसाब/वेतन उससे नहीं खुलेगा।\n- अभिभावक/विद्यार्थी सिर्फ़ अपने बच्चे का profile देखता है।\n\n3. शिक्षक का dashboard\n- शिक्षक login करते ही अपना dashboard देखेगा: आज की कक्षा, समय-सारणी,\n  अपनी उपस्थिति और अपना वेतन। एडमिन वाले card उसे नहीं दिखेंगे।\n\n4. विद्यार्थी और प्रवेश\n- नया विद्यार्थी: विद्यार्थी tab → नया Student। प्रवेश क्रमांक अपने आप आता है।\n- धर्म और वर्ग drop-down से चुनिए। फीस में बैच की फीस या नई फीस चुनिए।\n- Photo चुनने पर गोला खुलेगा — चेहरा बीच में रखकर सहेजिए, आकार अपने आप छोटा होगा।\n- प्रवेश के बाद पत्र छाप/साझा कर सकते हैं और अभिभावक को SMS चला जाता है।\n\n5. उपस्थिति\n- उपस्थिति tab में बैच खोलिए, सब पहले से उपस्थित रहते हैं।\n- सिर्फ़ ग़ैरहाज़िर/छुट्टी वाले को दबाइए, फिर सहेजिए। हर बैच अलग भी सहेज सकते हैं।\n\n6. फीस\n- फीस हर महीने की 7 तारीख़ तक; उसके बाद ₹100 विलंब शुल्क अपने आप लगेगा।\n- नाम के 3 अक्षर लिखते ही विद्यार्थी आएगा, रकम पहले से भरी मिलेगी।\n- आंशिक/अग्रिम फीस भी चलती है। रसीद WhatsApp/SMS/छवि से भेज सकते हैं।\n- बाकी वालों की सूची में आंशिक जमा वाले भी दिखते हैं।\n\n7. SMS और Parent Link\n- SMS Android app से आपके SIM द्वारा जाता है; website पर pending रहेगा,\n  app खोलते ही चला जाएगा। हर SMS एक ही गिनता है (देवनागरी 70 अक्षर तक)।\n- SMS के link से अभिभावक बिना login अपने बच्चे की जानकारी देखता है।\n- Link कितने दिन चले, यह सिर्फ़ एडमिन बदल सकता है (SMS / Parent Link में)।\n- जन्मदिन शुभकामना अपने आप नहीं जाती — Dashboard में button दबाने पर जाती है।\n  संदेश Settings में बदल सकते हैं; {naam} की जगह पूरा नाम आएगा।\n\n8. Library\n- सदस्य, सीट, किताबें और किताब देना/वापस लेना Library tab में है।\n- Library का काम सिर्फ़ tick वाले शिक्षक को दिखता है।\n\n9. पूरी प्रति (Backup) और वापस चढ़ाना\n- ज़्यादा → Settings → पूरी प्रति उतारिए। फ़ाइल Drive में रखिए, किसी और को मत भेजिए —\n  इसमें विद्यार्थियों और वेतन की जानकारी है।\n- हर महीने एक प्रति ज़रूर उतारिए। रोज़ रात 8 बजे याद आएगी।\n- गड़बड़ हो जाए तो वही फ़ाइल "प्रति वापस चढ़ाइए" से चुनकर बहाल कीजिए।\n  वापस चढ़ाने से अभी की जानकारी हटेगी नहीं; वही अभिलेख बदल जाएगा, नया जुड़ जाएगा।\n- Photo/दस्तावेज़ की फ़ाइलें प्रति में नहीं आतीं, सिर्फ़ उनकी जानकारी आती है।\n\n10. भाषा\n- ऊपर के button से हिंदी/English बदलिए। हिंदी में सब हिंदी, English में सब English।\n- नाम, बैच और विषय जैसे लिखे हैं वैसे ही रहेंगे।\n- प्रवेश पत्र की शर्तें हमेशा हिंदी देवनागरी में रहती हैं।\n\n11. सुरक्षा\n- एडमिन दोहरी पुष्टि चालू करे (Settings में) और गुप्त कुंजी काग़ज़ पर लिखकर रखे।\n- विद्यार्थियों की जानकारी किसी सार्वजनिक जगह मत रखिए।\n`;
+const GUIDE_TEXT = `तथागत पीएससी अकादमी — व्यवस्था उपयोग मार्गदर्शिका\n================================================\n\n1. प्रवेश (Login)\n- एडमिन पहले शिक्षक/कर्मचारी/विद्यार्थी का अभिलेख बनाकर ईमेल भरता है।\n- फिर वह व्यक्ति login screen पर "नया खाता बनाइए" से उसी ईमेल पर अपना पासवर्ड बनाता है।\n- पुष्टि ईमेल आए तो link खोलिए। पासवर्ड भूल जाएँ तो "पासवर्ड भूल गए?" से नया link मँगाइए।\n- जिसे एडमिन ने नहीं जोड़ा, वह अंदर कुछ नहीं देख पाएगा।\n\n2. अधिकार (किसे क्या दिखेगा)\n- एडमिन सबसे ऊपर है — वेतन, कुल जमा, settings और सबके अधिकार उसी के पास हैं।\n- प्राचार्य रोज़ का बड़ा काम कर सकता है, पर वेतन और कुल जमा नहीं देख सकता।\n- शिक्षक सिर्फ़ अपने tick वाले बैच की उपस्थिति और टेस्ट देखता है।\n- User / rights में हर शिक्षक के लिए अलग tick हैं: बैच, Library, और प्रवेश (Admission)।\n  प्रवेश tick वाला शिक्षक नया विद्यार्थी जोड़ सकता है; फीस/हिसाब/वेतन उससे नहीं खुलेगा।\n- अभिभावक/विद्यार्थी सिर्फ़ अपने बच्चे का profile देखता है।\n\n3. शिक्षक का dashboard\n- शिक्षक login करते ही अपना dashboard देखेगा: आज की कक्षा, समय-सारणी,\n  अपनी उपस्थिति और अपना वेतन। एडमिन वाले card उसे नहीं दिखेंगे।\n\n4. विद्यार्थी और प्रवेश\n- नया विद्यार्थी: विद्यार्थी tab → नया Student। प्रवेश क्रमांक अपने आप आता है।\n- धर्म और वर्ग drop-down से चुनिए। फीस में बैच की फीस या नई फीस चुनिए।\n- Photo चुनने पर गोला खुलेगा — चेहरा बीच में रखकर सहेजिए, आकार अपने आप छोटा होगा।\n- प्रवेश के बाद पत्र छाप/साझा कर सकते हैं और अभिभावक को SMS चला जाता है।\n\n5. उपस्थिति\n- उपस्थिति tab में बैच खोलिए, सब पहले से उपस्थित रहते हैं।\n- सिर्फ़ ग़ैरहाज़िर/छुट्टी वाले को दबाइए, फिर सहेजिए। हर बैच अलग भी सहेज सकते हैं।\n\n6. फीस\n- फीस हर महीने की 7 तारीख़ तक; उसके बाद ₹100 विलंब शुल्क अपने आप लगेगा।\n- नाम के 3 अक्षर लिखते ही विद्यार्थी आएगा, रकम पहले से भरी मिलेगी।\n- आंशिक/अग्रिम फीस भी चलती है। रसीद WhatsApp/SMS/छवि से भेज सकते हैं।\n- बाकी वालों की सूची में आंशिक जमा वाले भी दिखते हैं।\n\n7. SMS और Parent Link\n- SMS Android app से आपके SIM द्वारा जाता है; website पर pending रहेगा,\n  app खोलते ही चला जाएगा। हर SMS एक ही गिनता है (देवनागरी 70 अक्षर तक)।\n- SMS के link से अभिभावक बिना login अपने बच्चे की जानकारी देखता है।\n- Link कितने दिन चले, यह सिर्फ़ एडमिन बदल सकता है (SMS / parent link में)।\n- जन्मदिन शुभकामना अपने आप नहीं जाती — Dashboard में button दबाने पर जाती है।\n  संदेश Settings में बदल सकते हैं; {naam} की जगह पूरा नाम आएगा।\n\n8. Library\n- सदस्य, सीट, किताबें और किताब देना/वापस लेना Library tab में है।\n- Library का काम सिर्फ़ tick वाले शिक्षक को दिखता है।\n\n9. पूरी प्रति (Backup) और वापस चढ़ाना\n- ज़्यादा → Settings → पूरी प्रति उतारिए। फ़ाइल Drive में रखिए, किसी और को मत भेजिए —\n  इसमें विद्यार्थियों और वेतन की जानकारी है।\n- हर महीने एक प्रति ज़रूर उतारिए। रोज़ रात 8 बजे याद आएगी।\n- गड़बड़ हो जाए तो वही फ़ाइल "प्रति वापस चढ़ाइए" से चुनकर बहाल कीजिए।\n  वापस चढ़ाने से अभी की जानकारी हटेगी नहीं; वही अभिलेख बदल जाएगा, नया जुड़ जाएगा।\n- Photo/दस्तावेज़ की फ़ाइलें प्रति में नहीं आतीं, सिर्फ़ उनकी जानकारी आती है।\n\n10. भाषा\n- ऊपर के button से हिंदी/English बदलिए। हिंदी में सब हिंदी, English में सब English।\n- नाम, बैच और विषय जैसे लिखे हैं वैसे ही रहेंगे।\n- प्रवेश पत्र की शर्तें हमेशा हिंदी देवनागरी में रहती हैं।\n\n11. सुरक्षा\n- एडमिन दोहरी पुष्टि चालू करे (Settings में) और गुप्त कुंजी काग़ज़ पर लिखकर रखे।\n- विद्यार्थियों की जानकारी किसी सार्वजनिक जगह मत रखिए।\n`;
 if ($("guideOpen")) $("guideOpen").onclick = () => {
   const box = $("guideBox");
   box.classList.toggle("hidden");
