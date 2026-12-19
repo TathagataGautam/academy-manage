@@ -15,12 +15,18 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Deva
    academy ka poora naam ek seedhi line me, dusri panti me button wala
    border (search/Quick add/bell/dark/Hindi/Logout) — naam ke upar
    button kabhi na aayen, naam kata na dikhe. */
-header{background:var(--surface);color:var(--text);padding:10px 18px 8px;display:flex;flex-direction:column;align-items:stretch;gap:8px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
+header{background:var(--surface);color:var(--text);padding:8px 14px;min-height:56px;display:flex;flex-direction:row;align-items:center;gap:10px;position:sticky;top:0;z-index:30;border-bottom:1px solid var(--border)}
 header h1{min-width:0;font-size:clamp(14px,4.4vw,19px);line-height:1.25;color:var(--accent-dark);letter-spacing:.1px;white-space:nowrap}
 header .brand-text{min-width:0;flex:1 1 auto}
-header .who{flex:0 0 auto;font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;border-top:1px solid var(--border);padding-top:8px}
+header .who{flex:0 0 auto;font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:6px}
+header .brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto}
+.brand-logo{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+#langBtn,#themeBtn{display:none}
+#avatarBtn{min-width:44px;min-height:40px;border-radius:99px;font-size:15px}
+#quickBtn{position:fixed;right:16px;bottom:92px;z-index:40;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:0;font-size:28px;line-height:1;box-shadow:0 8px 24px rgba(20,83,45,.35);cursor:pointer}
+@media(min-width:900px){#quickBtn{bottom:28px}}
 #whoName{font-size:12px;color:var(--muted);line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:520px){header{padding:8px 10px;gap:6px}header button{padding:6px 10px;min-height:36px;font-size:12.5px}#langBtn{min-width:48px}header .who{gap:6px;padding-top:6px;justify-content:space-between}.brand{gap:8px}.brand-logo{width:34px;height:34px}}
+@media(max-width:520px){header{padding:7px 10px;gap:6px}header button{padding:6px 9px;min-height:40px;min-width:40px;font-size:14px}#whoName{display:none}.brand{gap:8px}.brand-logo{width:32px;height:32px}header h1{font-size:15px;overflow:hidden;text-overflow:ellipsis}}
 header button{background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:13px}
 header button:hover{background:var(--accent-hover)}
 #langBtn{background:var(--accent);color:var(--on-accent);border-color:var(--accent);min-width:64px}
@@ -384,9 +390,9 @@ input[type="time"]{min-height:44px}
 .filter-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .stu-card{border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px;background:var(--surface)}
 .stu-card .row{flex-wrap:wrap}
-.prof-tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.prof-tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 8px;scrollbar-width:none;position:sticky;top:56px;z-index:15;background:var(--bg);scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
 .prof-tabs::-webkit-scrollbar{display:none}
-.prof-tab{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:99px;padding:9px 15px;font-weight:750;cursor:pointer;min-height:42px;text-transform:capitalize}
+.prof-tab{scroll-snap-align:start;flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:99px;padding:9px 15px;font-weight:750;cursor:pointer;min-height:42px;text-transform:capitalize}
 .prof-tab.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .prof-panel.hidden{display:none}
 .fee-steps{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
@@ -398,6 +404,22 @@ input[type="time"]{min-height:44px}
 .sticky-save .btn{width:100%;min-height:56px;font-size:16px;box-shadow:0 8px 24px rgba(20,83,45,.25)}
 .att-date-nav{display:flex;gap:8px;align-items:end}.att-date-nav>div{flex:1}
 @media(min-width:900px){.sticky-save{bottom:12px}}
+.prof-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.prof-chip{border:1px solid var(--border);background:var(--accent-soft);color:var(--accent-dark);border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.prof-quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.prof-quick .qa{flex:1 1 60px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--border);background:var(--surface);color:var(--accent-dark);border-radius:14px;padding:9px 4px;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;min-height:52px;justify-content:center}
+.prof-quick .qa.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.prof-quick .qa .ic{font-size:17px;line-height:1}
+.att-main{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.att-lines{flex:1;min-width:170px;display:flex;flex-direction:column;gap:7px;font-size:14px}
+.att-lines .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.week-strip{display:flex;gap:6px;margin-top:14px}
+.week-day{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
+.week-day i{display:block;width:26px;height:26px;margin:0 auto 3px;border-radius:50%;background:var(--surface-soft);border:1.5px solid var(--border)}
+.week-day.present i{background:#2ea36b;border-color:#2ea36b}
+.week-day.absent i{background:#e05252;border-color:#e05252}
+.week-day.leave i{background:#8b7fd4;border-color:#8b7fd4}
+.week-day.today i{box-shadow:0 0 0 2.5px var(--gold)}
 /* Phase 5: dark mode ki neev — rang sirf variables se badlenge.
    Dastavej (raseed/ID card) hamesha safed rahenge. */
 html[data-theme="dark"]{--accent:#2ea36b;--accent-dark:#a7d7b8;--accent-soft:#173a26;--bg:#0e1711;--card:#16241a;--surface:#16241a;--surface-soft:#1a2c20;--text:#e8f2ea;--muted:#a9bdae;--red:#f07878;--amber:#e0a458;--border:#2a4030;--shadow:0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.3);--danger-soft:#3d1d1d;--amber-soft:#3a2c14;--accent-hover:#1e4a30;--chart-alt:#3f7a55;--skel-a:#1a2c20;--skel-b:#22392a;--gold:#d9b45c;--info:#7aa7f0}
@@ -413,7 +435,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
 <div id="loadBar"></div>
 <header>
   <div class="brand"><img id="brandLogo" class="brand-logo hidden" alt=""><div class="brand-text"><h1>तथागत PSC अकादमी</h1><div id="whoName"></div></div></div>
-  <div class="who"><button id="searchBtn" class="hidden" title="खोजिए">🔍</button><button id="quickBtn" class="hidden">+ जल्दी जोड़िए</button><button id="bellBtn" class="hidden" title="सूचना केंद्र">🔔</button><button id="themeBtn" title="Dark / Light" aria-label="Dark / Light">🌙</button><button id="langBtn" title="Hindi / English">हिंदी</button></div>
+  <div class="who"><button id="searchBtn" class="hidden" title="खोजिए" aria-label="खोजिए">🔍</button><button id="bellBtn" class="hidden" title="सूचना केंद्र" aria-label="सूचना केंद्र">🔔</button><button id="themeBtn" title="Dark / Light" aria-label="Dark / Light">🌙</button><button id="langBtn" title="Hindi / English">हिंदी</button><button id="avatarBtn" title="मेरा खाता" aria-label="मेरा खाता">👤 ▾</button></div><button id="quickBtn" class="hidden" title="जल्दी जोड़िए" aria-label="जल्दी जोड़िए">+</button>
 </header>
 <div id="topPanel" class="hidden" style="margin:8px 12px"></div>
 <main>
@@ -3215,7 +3237,7 @@ const I18N = [
 ["प्रवेश का अधिकार नहीं है — Admin से User / rights में tick करवाइए।","You do not have the admission right — ask the Admin to tick it in the users / rights screen."],
 ["🎒 Admission का अधिकार (नया student जोड़ना)","🎒 Admission right (add a new student)"],
 ["मेरा डैशबोर्ड","My dashboard"],
-["साझा कीजिए","Share"],["छापिए","Print"],["WhatsApp पर भेजिए","Send on WhatsApp"],["छवि डाउनलोड कीजिए","Download image"],["शर्तें","Terms"],["साझा सूची से WhatsApp चुनिए।","Choose WhatsApp from the share list."],["रद्द किया गया","Cancelled"],
+["कॉल कीजिए","Call"],["फीस जमा","Collect fees"],["और","More"],["मेरा खाता","My account"],["जल्दी जोड़िए","Quick add"],["बीच में रुकावट","Gap"],["बैच बदलने का इतिहास","Batch change history"],["कुल उपस्थिति","Overall attendance"],["इस महीने","This month"],["साझा कीजिए","Share"],["छापिए","Print"],["WhatsApp पर भेजिए","Send on WhatsApp"],["छवि डाउनलोड कीजिए","Download image"],["शर्तें","Terms"],["साझा सूची से WhatsApp चुनिए।","Choose WhatsApp from the share list."],["रद्द किया गया","Cancelled"],
 ["role चुनिए, batch tick कीजिए, Active कीजिए, फिर Save","Choose the role, tick batches, set active, then Save"],
 ["SIM से","from SIM"],["हाथ से","manually"],
 ["📖 उपयोग मार्गदर्शिका","📖 User guide"],
@@ -5574,7 +5596,7 @@ function gapHistoryHtml(s) {
   const rows = gaps.map(g => {
     const days = g.to_date ? gapDaysBetween(g.from_date, g.to_date)
       : gapDaysBetween(g.from_date, today());
-    return `<div class="prof-row"><span>${esc(g.from_date)} से ${g.to_date ? esc(g.to_date) : "अभी band है"} · ${days} ${g.to_date ? "दिन band रहा" : "दिन हो गए"}${g.reason ? "<br>वजह: " + esc(g.reason) : ""}<br>${esc(GAP_MODE_LABEL[g.fee_mode] || "")}</span>
+    return `<div class="prof-row"><span>${esc(fmtDate(g.from_date))} से ${g.to_date ? esc(fmtDate(g.to_date)) : "अभी बंद है"} · ${days} ${g.to_date ? "दिन band रहा" : "दिन हो गए"}${g.reason ? "<br>वजह: " + esc(g.reason) : ""}<br>${esc(GAP_MODE_LABEL[g.fee_mode] || "")}</span>
       ${isAdmin() ? `<span class="row" style="justify-content:flex-end">
         <select style="width:auto;padding:6px 8px" onchange="setGapFeeMode('${g.id}',this.value)">
           <option value="days" ${g.fee_mode === "days" ? "selected" : ""}>दिन के हिसाब से</option>
@@ -5583,26 +5605,30 @@ function gapHistoryHtml(s) {
         </select>
         <button class="btn small danger" onclick="deleteGap('${g.id}')">हटाइए</button></span>` : ""}</div>`;
   }).join("");
-  return `<div class="prof-sec"><h3>Gap (बीच में band)</h3>
-    ${s.admission_date ? profRow("Admission तारीख़", esc(s.admission_date)) : ""}
-    ${lastRejoin ? profRow("फिर शुरू हुआ", esc(lastRejoin.to_date)) : ""}
+  if (!gaps.length && !s.admission_date) return "";
+  return `<div class="prof-sec"><h3>बीच में रुकावट</h3>
+    ${s.admission_date ? profRow("प्रवेश तारीख़", esc(fmtDate(s.admission_date))) : ""}
+    ${lastRejoin ? profRow("फिर शुरू हुआ", esc(fmtDate(lastRejoin.to_date))) : ""}
     ${gaps.length ? rows : '<p class="muted">कोई gap नहीं है — student लगातार आ रहा है।</p>'}
     ${gapsReady ? "" : '<div class="notice">Gap record अभी चालू नहीं है। तब तक Inactive/Active पुराने तरीके से होगा और बीच की fees हाथ से देखनी होगी।</div>'}
   </div>`;
 }
 function batchHistoryHtml(s) {
   const ch = batchChangesOf(s.id);
-  const rows = ch.map(c => `<div class="prof-row"><span>${esc(c.change_date)} · ${esc(c.from_batch_name || batchName(c.from_batch_id))} → ${esc(c.to_batch_name || batchName(c.to_batch_id))}<br>नए batch की fees ${esc(c.fee_from_month)} महीने से${c.reason ? "<br>वजह: " + esc(c.reason) : ""}</span>
+  const rows = ch.map(c => `<div class="prof-row"><span>${esc(fmtDate(c.change_date))} · ${esc(c.from_batch_name || batchName(c.from_batch_id))} → ${esc(c.to_batch_name || batchName(c.to_batch_id))}<br>नए batch की fees ${esc(c.fee_from_month)} महीने से${c.reason ? "<br>वजह: " + esc(c.reason) : ""}</span>
       ${isAdmin() ? `<span class="row" style="justify-content:flex-end">
         <button class="btn small danger" onclick="deleteBatchChange('${c.id}')">हटाइए</button></span>` : ""}</div>`).join("");
-  return `<div class="prof-sec"><h3>Batch बदलने की history</h3>
+  if (!ch.length) return "";
+  return `<div class="prof-sec"><h3>बैच बदलने का इतिहास</h3>
     ${ch.length ? rows : '<p class="muted">कोई batch नहीं बदला है — student शुरू से इसी batch में है।</p>'}
     ${batchChangeReady ? "" : '<div class="notice">Batch-change record अभी चालू नहीं है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।</div>'}
   </div>`;
 }
 window.showProfTab = key => {
-  document.querySelectorAll("[data-proftab]").forEach(b =>
-    b.classList.toggle("on", b.dataset.proftab === key));
+  document.querySelectorAll("[data-proftab]").forEach(b => {
+    b.classList.toggle("on", b.dataset.proftab === key);
+    if (b.dataset.proftab === key) b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+  });
   document.querySelectorAll("[data-profpanel]").forEach(p =>
     p.classList.toggle("hidden", p.dataset.profpanel !== key));
 };
@@ -5618,21 +5644,23 @@ window.showStudentProfile = async id => {
      (s.father_mobile && m.mobile === s.father_mobile)));
   const inactiveNote = !s.active && !s.deleted_at
     ? '<div class="notice">यह student अभी Inactive है — पूरा record यहीं दिख रहा है, Active करने की ज़रूरत नहीं है। बाकी fees भी यहीं से जमा हो जाएगी।</div>' : "";
-  const head = profHead(s.name, `${badge} ${esc(batchName(s.batch_id))}${s.class_name ? " · Class " + esc(s.class_name) : ""}`, s);
+  const bn = batchName(s.batch_id);
+  const sameBC = s.class_name && bn.trim().toLowerCase().replace(/^class\s+/,"") === String(s.class_name).trim().toLowerCase().replace(/^class\s+/,"");
+  const head = profHead(s.name, `<span class="prof-chips">${badge}<span class="prof-chip">बैच ${esc(bn)}</span>${s.class_name && !sameBC ? `<span class="prof-chip">कक्षा ${esc(s.class_name)}</span>` : ""}</span>`, s);
   const details = `<div class="prof-sec"><h3>जानकारी</h3>
-    ${profRow("Admission no.", esc(s.admission_no || "—"))}
-    ${profRow("Batch", esc(batchName(s.batch_id)))}
-    ${s.class_name ? profRow("Class", esc(s.class_name)) : ""}
-    ${s.dob ? profRow("जन्म तारीख़", esc(s.dob)) : ""}
+    ${s.admission_no ? profRow("प्रवेश क्रमांक", esc(s.admission_no)) : ""}
+    ${profRow("बैच", esc(batchName(s.batch_id)))}
+    ${s.class_name && !sameBC ? profRow("कक्षा", esc(s.class_name)) : ""}
+    ${s.dob ? profRow("जन्म तारीख़", esc(fmtDate(s.dob))) : ""}
     ${s.gender ? profRow("लिंग", esc(s.gender === "male" ? "लड़का" : s.gender === "female" ? "लड़की" : s.gender)) : ""}
-    ${s.category ? profRow("Category", esc(s.category)) : ""}
+    ${s.category ? profRow("वर्ग", esc(s.category)) : ""}
     ${s.religion ? profRow("धर्म", esc(s.religion)) : ""}
-    ${s.admission_date ? profRow("Admission तारीख़", esc(s.admission_date)) : ""}
+    ${s.admission_date ? profRow("प्रवेश तारीख़", esc(fmtDate(s.admission_date))) : ""}
     ${Number(s.discount) ? profRow("छूट", "₹" + Number(s.discount).toLocaleString("en-IN")) : ""}
     ${s.address ? profRow("पता", esc(s.address)) : ""}
     ${parentRow("पिता", s.father_name || s.parent_name, s.father_mobile || s.mobile, s.father_occupation)}
     ${parentRow("माता", s.mother_name, s.mother_mobile, s.mother_occupation)}
-    ${profRow("Library", lib ? "Library member है" + (lib.seat_no ? " · Seat " + lib.seat_no : "") : "Library member नहीं है")}
+    ${lib ? profRow("लाइब्रेरी", "सदस्य है" + (lib.seat_no ? " · सीट " + lib.seat_no : "")) : ""}
   </div>` + familyProfileHtml(s) + gapHistoryHtml(s) + batchHistoryHtml(s);
   const actions = `<div class="row" style="margin-top:14px">
     ${isAdmin() ? `<button class="btn small" onclick="editStudentFromProfile('${s.id}')">बदलिए</button>
@@ -5644,9 +5672,18 @@ window.showStudentProfile = async id => {
     <button class="btn small ghost" onclick="openFamilyLink('${s.id}')">भाई-बहन / Family जोड़िए</button>
     ${s.family_id ? `<button class="btn small ghost" onclick="goFamilyFees('${s.family_id}')">Family fees जमा कीजिए</button>` : ""}` : ""}
   </div>`;
+  const mob = s.father_mobile || s.mobile || s.mother_mobile;
+  const mobNum = mob ? docNumber(mob) : "";
+  const quick = `<div class="prof-quick">
+    ${mobNum ? `<a class="qa" href="tel:+${mobNum}"><span class="ic">📞</span>कॉल कीजिए</a>
+    <a class="qa" target="_blank" rel="noopener" href="https://wa.me/${mobNum}"><span class="ic">💬</span>WhatsApp</a>` : ""}
+    ${isAdmin() ? `<button type="button" class="qa main" onclick="collectFromDefaulter('${s.id}','${thisMonth()}')"><span class="ic">💰</span>फीस जमा</button>
+    <button type="button" class="qa" onclick="editStudentFromProfile('${s.id}')"><span class="ic">✏️</span>बदलिए</button>` : ""}
+    <button type="button" class="qa" onclick="document.getElementById('profMore').classList.toggle('hidden')"><span class="ic">⋯</span>और</button>
+  </div><div id="profMore" class="hidden">` + actions + `</div>`;
   const profTabs = [["summary","सारांश"],["fees","फीस"],["attendance","उपस्थिति"],["marks","अंक"],["docs","दस्तावेज़"]];
   openProfile("student", id, "Student profile",
-    head + inactiveNote +
+    head + quick + inactiveNote +
     `<div class="prof-tabs" role="tablist">${profTabs.map(([k,label],i) =>
       `<button type="button" class="prof-tab ${i === 0 ? "on" : ""}" data-proftab="${k}" onclick="showProfTab('${k}')">${label}</button>`).join("")}</div>
     <div class="prof-panel" data-profpanel="summary">${details}<div id="profSummaryExtra"><p class="muted">जानकारी आ रही है…</p></div></div>
@@ -5656,7 +5693,7 @@ window.showStudentProfile = async id => {
     <div class="prof-panel hidden" data-profpanel="docs">
       ${isAdmin() ? `<div class="prof-sec" id="profDocs">${docSectionHtml("student", s.id, "stu")}</div>` : '<p class="muted">दस्तावेज़ सिर्फ़ Admin को दिखते हैं।</p>'}
       ${canManageBatch(s.batch_id) ? `<div class="prof-sec" id="profBehaviour">${behaviourSectionHtml(s)}</div>` : ""}
-    </div>` + actions);
+    </div>`);
   // Fees + is mahine ki attendance maujooda tables se
   const month = thisMonth();
   const mStart = month + "-01";
@@ -5696,13 +5733,13 @@ window.showStudentProfile = async id => {
   const statusOn = dstr => attAll.find(a => a.date === dstr)?.status || null;
   const dashHtml = `
     ${dashAttendanceHtml(statOf(attAll), statOf(att), statusOn(today()),
-      statusOn(yestD.toLocaleDateString("en-CA")))}
+      statusOn(yestD.toLocaleDateString("en-CA")), last7Of(statusOn))}
     ${portalSubjectHtml(s)}
     <div class="dash-sec"><h3><span class="num">3</span>फीस रिपोर्ट</h3>
       <div class="stats">
         <div class="stat"><b>₹${paid.toLocaleString("en-IN")}</b><span>इस महीने जमा</span></div>
         <div class="stat"><b>${balance > 0 ? "₹" + balance.toLocaleString("en-IN") : "पूरी जमा ✓"}</b><span>कुल बाकी</span></div>
-        <div class="stat"><b>${lib?.seat_no ? "सीट " + lib.seat_no : "—"}</b><span>लाइब्रेरी सीट</span></div>
+        ${lib?.seat_no ? `<div class="stat"><b>सीट ${lib.seat_no}</b><span>लाइब्रेरी सीट</span></div>` : ""}
       </div>
       ${recent.slice(0, 4).map(f => `<div class="dash-row"><div class="ic">💰</div>
         <div class="grow"><div class="amt">₹${Number(f.amount_paid).toLocaleString("en-IN")}</div>
@@ -5722,7 +5759,7 @@ window.showStudentProfile = async id => {
       ? `<span class="badge due">बाकी ₹${balance.toLocaleString("en-IN")}</span>`
       : `<span class="badge">Fees पूरी जमा है</span>`)}
     <h3 style="margin-top:12px">पिछली जमा fees</h3>
-    ${recent.length ? recent.map(f => `<div class="prof-row"><span>${esc(f.month)} · ${esc(f.paid_on || "")}</span>
+    ${recent.length ? recent.map(f => `<div class="prof-row"><span>${esc(dashMonthLabel(f.month))}${f.paid_on ? " · " + esc(fmtDate(f.paid_on)) : ""}</span>
       <b>₹${Number(f.amount_paid).toLocaleString("en-IN")}${f.receipt_no ? " · " + esc(f.receipt_no) : ""}${f.family_group ? "<br>Family payment के साथ जमा · अपना हिस्सा" : ""}${f.payment_request_id ? "<br>Online UPI से जमा" : ""}</b></div>`).join("")
       : '<p class="muted">अभी कोई fees जमा नहीं हुई है।</p>'}
     ${installmentProfileHtml(id)}`;
@@ -5731,7 +5768,7 @@ window.showStudentProfile = async id => {
     ${profRow("हाज़िर", cnt("present"))}${profRow("अनुपस्थित", cnt("absent"))}${profRow("छुट्टी", cnt("leave"))}
     <h3 style="margin-top:12px">कुल attendance (पूरा record)</h3>
     ${profRow("कुल हाज़िर", cntAll("present"))}${profRow("कुल अनुपस्थित", cntAll("absent"))}${profRow("कुल छुट्टी", cntAll("leave"))}
-    ${lastAtt ? profRow("आख़िरी attendance", esc(lastAtt)) : ""}`;
+    ${lastAtt ? profRow("आख़िरी उपस्थिति", esc(fmtDate(lastAtt))) : ""}`;
   $("profMarksPanel").innerHTML = studentTestHistoryHtml(id);
 };
 window.editStudentFromProfile = id => {
@@ -5869,6 +5906,7 @@ function topPanel(html){const p=$("topPanel");p.innerHTML=html;p.classList.remov
 function closeTopPanel(){$("topPanel").classList.add("hidden");$("topPanel").innerHTML="";}
 $("searchBtn").onclick=()=>{topPanel('<div class="card"><input id="globalSearch" placeholder="नाम, मोबाइल या Admission No. लिखिए" style="width:100%"><div id="globalSearchOut"></div><button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div>');const inp=$("globalSearch");inp.focus();inp.oninput=()=>{const q=inp.value.trim().toLowerCase();const out=$("globalSearchOut");if(q.length<2){out.innerHTML="";return;}const hit=(typeof students!=="undefined"?students:[]).filter(s=>!s.deleted_at&&((s.name||"").toLowerCase().includes(q)||String(s.mobile||"").includes(q)||String(s.admission_no||"").toLowerCase().includes(q))).slice(0,8);out.innerHTML=hit.length?hit.map(s=>'<div class="item"><span class="name-link" onclick="closeTopPanel();showStudentProfile(\''+s.id+'\')">'+esc(s.name)+'</span></div>').join(""):'<p class="muted">कोई विद्यार्थी नहीं मिला।</p>';};};
 $("quickBtn").onclick=()=>{topPanel('<div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small" onclick="closeTopPanel();goAddStudent()">नया विद्यार्थी</button>'+(isAdmin()?'<button class="btn small" onclick="closeTopPanel();goCollectFees()">फीस जमा कीजिए</button>':'')+'<button class="btn small" onclick="closeTopPanel();goAttendance()">उपस्थिति</button><button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div></div>');};
+$("avatarBtn").onclick=()=>{const nm=(typeof me!=="undefined"&&me)?esc(me.name)+" · "+esc(roleLabel(me.role)):"";topPanel('<div class="card">'+(nm?'<p style="font-weight:800;margin-bottom:8px">'+nm+'</p>':'')+'<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small" onclick="document.getElementById(\'langBtn\').click()">हिंदी / English</button><button class="btn small" onclick="document.getElementById(\'themeBtn\').click()">🌙 Dark / ☀️ Light</button>'+((typeof me!=="undefined"&&me)?'<button class="btn small danger" onclick="closeTopPanel();doLogout()">लॉग आउट कीजिए</button>':'')+'<button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div></div>');};
 $("bellBtn").onclick=()=>{const items=[];const add=(txt,go)=>items.push({txt,go});
 try{const inst=(typeof installments!=="undefined"?installments:[]).filter(x=>!x.deleted_at&&x.status!=="waived"&&Math.max(Number(x.amount||0)-Number(x.paid_amount||0),0)>0&&x.due_date&&x.due_date<=today());
 if(inst.length)add("🔴 "+inst.length+" विद्यार्थियों की किस्त देय है","closeTopPanel();showView('fees',true);focusSection('fees','instCard','किस्तें');buildMenus()");
@@ -12985,15 +13023,16 @@ function familyProfileHtml(s) {
   }).join("");
   const total = kids.reduce((a, k) =>
     a + feeBalanceForStudent(k, thisMonth()).balance, 0);
+  if (!s.family_id && !s.portal_email && !s.profile_id) return "";
   return `<div class="prof-sec"><h3>Portal / भाई-बहन / Family</h3>
-    ${profRow("Portal email", s.portal_email ? esc(s.portal_email) : "Portal email नहीं भरा है")}
-    ${profRow("Portal login", s.profile_id ? "जुड़ा हुआ है"
-      : s.portal_email ? "अभी password नहीं बनाया" : "—")}
+    ${s.portal_email ? profRow("Portal email", esc(s.portal_email)) : ""}
+    ${s.profile_id ? profRow("Portal login", "जुड़ा हुआ है")
+      : s.portal_email ? profRow("Portal login", "अभी पासवर्ड नहीं बनाया") : ""}
     ${s.family_id
       ? profRow("Family", esc(familyName(s.family_id))) + rows +
         profRow("Family का कुल बाकी", total > 0
           ? "₹" + total.toLocaleString("en-IN") : "Fees पूरी जमा है")
-      : '<p class="muted">अभी family से नहीं जुड़ा है। भाई-बहन चुनकर जोड़िए — फिर family fees एक साथ जमा होगी और portal में सब बच्चे एक साथ दिखेंगे।</p>'}
+      : ''}
     ${portalReady ? "" : PORTAL_NOTICE}
   </div>`;
 }
@@ -14330,17 +14369,32 @@ const dashStatusChip = (label, status) => {
   const m = map[status];
   return `<span class="dash-chip ${m ? m[0] : ""}">${esc(label)}: ${m ? m[1] : "नहीं लगी"}</span>`;
 };
-function dashAttendanceHtml(all, month, todayStatus, yesterdayStatus) {
-  const card = (cls, lab, n, m) => `<div class="dash-card ${cls}">
-    <div class="lab">${lab}</div><div class="big">${n}</div>
-    <div class="small">इस महीने ${m}</div></div>`;
+function last7Of(statusOn) {
+  const days = ["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
+  const out = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    out.push({ label: days[d.getDay()], status: statusOn(d.toLocaleDateString("en-CA")), today: i === 0 });
+  }
+  return out;
+}
+function dashAttendanceHtml(all, month, todayStatus, yesterdayStatus, last7) {
+  const line = (color, lab, n, m) => `<div><span class="dot" style="background:${color}"></span>${lab} — कुल <b>${n}</b> <span class="muted">· इस महीने ${m}</span></div>`;
+  const week = last7 || (() => { const a = last7Of(() => null);
+    a[6].status = todayStatus; a[5].status = yesterdayStatus; return a; })();
+  const strip = `<div class="week-strip">${week.map(d =>
+    `<div class="week-day ${d.status || ""}${d.today ? " today" : ""}"><i></i>${d.label}</div>`).join("")}</div>`;
+  const mp = month.pct == null ? 0 : month.pct;
   return `<div class="dash-sec"><h3><span class="num">1</span>उपस्थिति रिपोर्ट</h3>
-    <div class="dash-rings">${dashDonut(all.present, all.leave, all.absent)}
-      ${dashRing(all.pct, "कुल उपस्थिति")}${dashRing(month.pct, dashMonthLabel(thisMonth()))}</div>
-    <div class="dash-today">${dashStatusChip("आज", todayStatus)}${dashStatusChip("कल", yesterdayStatus)}</div>
-    <div class="dash-cards">${card("p", "हाज़िर", all.present, month.present)}
-      ${card("l", "छुट्टी", all.leave, month.leave)}
-      ${card("a", "अनुपस्थित", all.absent, month.absent)}</div></div>`;
+    <div class="att-main">${dashRing(all.pct, "कुल उपस्थिति")}
+      <div class="att-lines">
+        ${line("#2ea36b", "उपस्थित", all.present, month.present)}
+        ${line("#8b7fd4", "छुट्टी", all.leave, month.leave)}
+        ${line("#e05252", "अनुपस्थित", all.absent, month.absent)}
+        <div class="muted" style="font-size:13px">इस महीने ${month.pct == null ? "—" : month.pct + "%"}</div>
+        <div class="dash-bar" style="margin-top:0"><i style="width:${mp}%"></i></div>
+      </div></div>
+    ${strip}</div>`;
 }
 function dashHeroHtml(rec, name, subHtml) {
   const src = photoSrc(rec);
@@ -14417,7 +14471,7 @@ function renderPortalHome() {
   $("portalSummary").innerHTML = `
     ${dashHeroHtml(s, s.name, `${esc(batchName(s.batch_id))}${s.class_name ? " · कक्षा " + esc(s.class_name) : ""}${s.admission_no ? "<br>प्रवेश क्रमांक " + esc(s.admission_no) : ""}`)}
     ${dashAttendanceHtml(attAll, attMonth, statusOn(today()),
-      statusOn(yest.toLocaleDateString("en-CA")))}
+      statusOn(yest.toLocaleDateString("en-CA")), last7Of(statusOn))}
     ${portalSubjectHtml(s)}
     ${portalFeesDashHtml(s, bal)}
     <div class="stats" style="margin-top:14px">
@@ -15591,7 +15645,7 @@ function renderMyCard() {
     ${dashHeroHtml(person, person.name,
       `${mine ? "शिक्षक" : esc(person.post || "कर्मचारी")}${person.joining_date ? "<br>जुड़ने की तारीख़ " + esc(dashDateLabel(person.joining_date)) : ""}`)}
     ${dashAttendanceHtml(stats(false), stats(true), statusOn(today()),
-      statusOn(yest.toLocaleDateString("en-CA")))}
+      statusOn(yest.toLocaleDateString("en-CA")), last7Of(statusOn))}
     <div class="dash-sec"><h3><span class="num">2</span>आज की कक्षा</h3>
       ${todayList.length ? todayList.map(x => ttItemHtml(x, false)).join("")
         : '<p class="muted">आज आपकी कोई कक्षा नहीं लगी है।</p>'}

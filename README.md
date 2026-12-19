@@ -876,3 +876,6 @@ Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a2
   1080px PNG ki jagah 810px JPEG (quality 0.82) — padhne me saaf,
   file halki, WhatsApp share turant. Font ke liye 300ms se zyada
   rukna nahi, photo cache aur 1.5s timeout.
+
+## Section 58 — v2 Phase C (19 Dec 2026)
+Header mobile par ek panti: logo + naam ek line, khoj, ghanti, avatar menu (bhasha, dark/light, logout andar). Quick add neeche-daaein gol FAB (+). Student profile: chips (batch=class ho to ek chip), 4 gol kriya button Call/WhatsApp/Fees/Badliye + aur menu, tabs sticky scroll (active tab apne aap dikhe), fmtDate se tarikh, khali jankari (family/gap/batch-history/library) na dikhe. Upasthiti card: ek bada ring, kul/is mahine saaf label, is mahine progress bar, pichhle 7 din ki patti (aaj par sunehri ring).
