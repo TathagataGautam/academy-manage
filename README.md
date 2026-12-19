@@ -807,3 +807,21 @@ Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a2
 - 3-tap fees: kadam patti (vidyarthi, rakam, jama), Cash/UPI/Bank chip button, chipka hua bada jama button, raseed par WhatsApp/SMS/image ke saath "Agla vidyarthi" button.
 - Tez upasthiti: kal/kal date button, kul/haazir/anupasthit saransh, chipka hua bada "Sahajiye (X anupasthit)" button.
 - Save ke baad poora refreshAll kam: fees jama aur vidyarthi save par sthaniya update (cache/suchi taza), upasthiti pehle se sthaniya thi. Baaki jagah suraksha ke liye refreshAll vaisa hi hai.
+
+## Section 53 — Phase 5 i18n + dark mode neev (19 Dec 2026)
+- Key-based i18n: `T` shabdakosh + `t(key, vars)` + markup me
+  `data-i18n` / `data-i18n-ph`. Login, dashboard, fees aur
+  attendance screens ke heading/label/button ab poore vaakya ke
+  roop me ek key se aate hain — aadhi Hindi aadhi English line
+  in screens par band. Dashboard ka namaste bhi `t("dash.greet")`
+  se, naam jaise likha vaisa hi.
+- Baaki screens abhi purani shabd-anuvaad vyavastha par hain;
+  nayi screen/line jodte samay `T` me key jodkar `data-i18n`
+  lagana hai, dheere-dheere sab yahin aayega.
+- Rang CSS variables me: `--surface`, `--surface-soft`,
+  `--on-accent`, `--danger-soft`, `--amber-soft`,
+  `--accent-hover`, `--chart-alt`, skeleton rang. Style hisse ke
+  seedhe `#fff` aadi in variables se badle.
+- Dark mode toggle header me 🌙/☀️, default light, pasand
+  `localStorage` me yaad. Dastavej (raseed/ID card/print) dark
+  me bhi safed hi rahenge.

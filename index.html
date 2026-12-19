@@ -8,38 +8,38 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
-:root{--accent:#15803d;--accent-dark:#14532d;--accent-soft:#e6f5ec;--bg:#f2f6f3;--card:#fff;--text:#1c2b1e;--muted:#66766a;--red:#b91c1c;--amber:#b45309;--border:#e2eae3;--shadow:0 1px 3px rgba(20,60,35,.06),0 4px 14px rgba(20,60,35,.05);--radius:18px;--gold:#c8a23a;--info:#2563eb;--green:#15803d}
+:root{--accent:#15803d;--accent-dark:#14532d;--accent-soft:#e6f5ec;--bg:#f2f6f3;--card:#fff;--text:#1c2b1e;--muted:#66766a;--red:#b91c1c;--amber:#b45309;--border:#e2eae3;--shadow:0 1px 3px rgba(20,60,35,.06),0 4px 14px rgba(20,60,35,.05);--radius:18px;--gold:#c8a23a;--info:#2563eb;--green:#15803d;--surface:#fff;--surface-soft:#f8faf8;--on-accent:#fff;--danger-soft:#fee2e2;--amber-soft:#fef3c7;--accent-hover:#d7efdf;--chart-alt:#9fc7ab;--skel-a:var(--skel-a);--skel-b:var(--skel-b)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;padding-bottom:76px}
-header{background:#fff;color:var(--text);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
+header{background:var(--surface);color:var(--text);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
 header h1{min-width:0;font-size:clamp(12.5px,3.9vw,17px);line-height:1.25;color:var(--accent-dark);letter-spacing:.1px;white-space:nowrap}
 header .brand-text{min-width:0}
 header .who{flex:0 0 auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
 #whoName{font-size:12px;color:var(--muted);line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:520px){header{padding:10px;gap:6px}header button{padding:6px 10px;font-size:12.5px}#langBtn{min-width:48px}header .who{gap:6px}.brand{gap:8px}.brand-logo{width:32px;height:32px}}
 header button{background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:13px}
-header button:hover{background:#d7efdf}
-#langBtn{background:var(--accent);color:#fff;border-color:var(--accent);min-width:64px}
+header button:hover{background:var(--accent-hover)}
+#langBtn{background:var(--accent);color:var(--on-accent);border-color:var(--accent);min-width:64px}
 main{max-width:1020px;margin:0 auto;padding:16px}
 .card{scroll-margin-top:76px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
 h2{font-size:16px;margin-bottom:10px;color:var(--accent-dark);font-weight:800;border-left:4px solid var(--gold);padding-left:8px}
 :focus-visible{outline:3px solid var(--accent-soft);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px;font-weight:600}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-size:15px;background:#fff;color:var(--text);outline:none}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-size:15px;background:var(--surface);color:var(--text);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-size:15px;font-weight:650;cursor:pointer;margin-top:12px;transition:filter .15s}
+.btn{display:inline-block;background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-size:15px;font-weight:650;cursor:pointer;margin-top:12px;transition:filter .15s}
 .btn:hover{filter:brightness(1.08)}
 .btn:disabled{opacity:.55;cursor:wait}
 .btn.small{padding:6px 12px;font-size:13px;margin-top:0;border-radius:8px}
-.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.btn.ghost{background:var(--surface);color:var(--accent);border:1px solid var(--accent)}
 .btn.danger{background:var(--red)}
 .btn.amber{background:var(--amber)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1;min-width:0}
 .row .btn{flex:0 0 auto}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.stat{min-width:0;overflow-wrap:break-word;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 12px;text-align:center;box-shadow:var(--shadow)}
+.stat{min-width:0;overflow-wrap:break-word;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 12px;text-align:center;box-shadow:var(--shadow)}
 .stat b{overflow-wrap:anywhere;font-size:26px;display:block;color:var(--accent-dark);line-height:1.15}
 .stat span{font-size:12px;color:var(--muted);font-weight:600}
 .stat.big{padding:20px 12px;background:linear-gradient(180deg,#fff,#f2f9f4)}
@@ -57,8 +57,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 #dashFeeEst .item>*{width:auto}
 @media(min-width:700px){.item.att-item{flex-direction:row;align-items:center;justify-content:space-between}.item.att-item>*{width:auto}.item.att-item>.name{flex:1}}
 .badge{overflow-wrap:normal;word-break:normal;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;white-space:nowrap}
-.badge.off{background:#fee2e2;color:var(--red)}
-.badge.due{background:#fef3c7;color:var(--amber)}
+.badge.off{background:var(--danger-soft);color:var(--red)}
+.badge.due{background:var(--amber-soft);color:var(--amber)}
 #smsStatus .badge{white-space:normal;display:inline-block;line-height:1.55;border-radius:12px;padding:8px 12px;font-size:13px}
 .check-line{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer}
 .check-line input{width:auto;flex:0 0 auto;margin:0}
@@ -68,20 +68,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .upi-grid{display:grid;grid-template-columns:1fr;gap:8px}
 @media(min-width:700px){.upi-grid{grid-template-columns:1fr 1fr 1fr}}
 .chips{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
-.chip{padding:6px 15px;border-radius:99px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;font-size:13px;font-weight:650}
-.chip.on{background:var(--accent);color:#fff}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:20;box-shadow:0 -2px 12px rgba(20,60,35,.06)}
+.chip{padding:6px 15px;border-radius:99px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer;font-size:13px;font-weight:650}
+.chip.on{background:var(--accent);color:var(--on-accent)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:20;box-shadow:0 -2px 12px rgba(20,60,35,.06)}
 nav button{flex:1;min-width:0;background:none;border:0;padding:9px 2px 8px;font-size:11.5px;color:var(--muted);cursor:pointer;font-weight:600}
 nav button.on{color:var(--accent-dark)}
 nav button.on span{background:var(--accent-soft)}
 nav button span{display:block;font-size:19px;border-radius:99px;width:44px;margin:0 auto 1px;padding:1px 0}
-#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1c2b1e;color:#fff;padding:11px 18px;border-radius:12px;display:none;z-index:50;max-width:92vw;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1c2b1e;color:var(--on-accent);padding:11px 18px;border-radius:12px;display:none;z-index:50;max-width:92vw;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.28)}
 #toast button{background:#ffd98a;border:0;border-radius:8px;padding:4px 12px;font-weight:700;margin-left:10px;cursor:pointer}
-.att-btn{flex:0 0 auto;min-width:52px;min-height:48px;font-size:17px;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:650}
-.att-btn.p.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.att-btn.a.on{background:var(--red);color:#fff;border-color:var(--red)}
-.att-btn.l.on{background:var(--amber);color:#fff;border-color:var(--amber)}
-.att-btn.h.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.att-btn{flex:0 0 auto;min-width:52px;min-height:48px;font-size:17px;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:650}
+.att-btn.p.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.att-btn.a.on{background:var(--red);color:var(--on-accent);border-color:var(--red)}
+.att-btn.l.on{background:var(--amber);color:var(--on-accent);border-color:var(--amber)}
+.att-btn.h.on{background:#7c3aed;color:var(--on-accent);border-color:#7c3aed}
 .att-btn:disabled{opacity:.5;cursor:not-allowed}
 .att-row{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end}
 .att-row .att-btn{padding:7px 8px;font-size:13px}
@@ -92,38 +92,38 @@ nav button span{display:block;font-size:19px;border-radius:99px;width:44px;margi
 a{color:var(--accent)}
 .seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:10px}
 .seats>p,.seats>.muted,.seats>.empty{grid-column:1/-1}
-.seat{border:1px solid var(--border);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer;background:#fff;font-size:13px;font-weight:700}
+.seat{border:1px solid var(--border);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer;background:var(--surface);font-size:13px;font-weight:700}
 .seat small{display:block;font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat.free{background:var(--accent-soft);color:var(--accent-dark)}
-.seat.full{background:#fee2e2;color:var(--red)}
+.seat.full{background:var(--danger-soft);color:var(--red)}
 /* empty + loading states */
-div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:13.5px}
-.skel{border-radius:12px;min-height:74px;background:linear-gradient(100deg,#eef3ee 40%,#f8fbf8 50%,#eef3ee 60%);background-size:200% 100%;animation:sk 1.2s infinite}
+div>p.muted:only-child,.empty{background:var(--surface-soft);border:1px dashed var(--border);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:13.5px}
+.skel{border-radius:12px;min-height:74px;background:linear-gradient(100deg,var(--skel-a) 40%,var(--skel-b) 50%,var(--skel-a) 60%);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
 #loadBar{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:60;transition:width .3s,opacity .3s;opacity:0}
 /* charts (pure CSS bars) */
 .chart{display:flex;align-items:flex-end;gap:8px;height:128px;padding-top:18px}
 .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .chart .bar{width:min(38px,80%);background:var(--accent);border-radius:7px 7px 0 0;min-height:3px}
-.chart .bar.alt{background:#9fc7ab}
+.chart .bar.alt{background:var(--chart-alt)}
 .chart .val{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:700;color:var(--accent-dark);white-space:nowrap}
 .chart .lab{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap}
 .two-col{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .two-col>.card{margin-bottom:0}
 /* attendance sections */
-.att-sec{border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin-top:12px;background:#fff}
+.att-sec{border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin-top:12px;background:var(--surface)}
 .att-sec.done{border-color:#bfe3cc;background:#f4fbf6}
 .att-sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .att-sec-head .t{font-weight:750;color:var(--accent-dark);font-size:15.5px}
 .modal-bg{position:fixed;inset:0;background:rgba(20,40,25,.45);z-index:55;display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.modal-box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:460px;max-height:92vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.modal-box{background:var(--surface);border-radius:16px;padding:18px;width:100%;max-width:460px;max-height:92vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.3)}
 .modal-box .radio-row{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
 .modal-box .radio-row:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .modal-box .radio-row input{width:auto;margin-top:3px}
 .modal-box .radio-row b{display:block}
-.notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:10px}
+.notice{background:var(--surface)beb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:10px}
 .user-batches{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-.user-batches label{display:flex;align-items:center;gap:5px;margin:0;padding:5px 11px;border:1px solid var(--border);border-radius:99px;font-size:12.5px;color:var(--text);cursor:pointer;background:#fff}
+.user-batches label{display:flex;align-items:center;gap:5px;margin:0;padding:5px 11px;border:1px solid var(--border);border-radius:99px;font-size:12.5px;color:var(--text);cursor:pointer;background:var(--surface)}
 .user-batches input{width:auto}
 .user-batches label:has(input:checked){background:var(--accent-soft);border-color:var(--accent);font-weight:700}
 .marks-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 2px;border-bottom:1px solid var(--border)}
@@ -143,7 +143,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .progress{height:12px;background:#e8f5ec;border-radius:99px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--accent)}
 /* search-select (naam ke akshar likho, list aayegi) */
 .pick{position:relative}
-.pick-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(20,60,35,.16);z-index:30;max-height:264px;overflow:auto}
+.pick-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(20,60,35,.16);z-index:30;max-height:264px;overflow:auto}
 .pick-item{padding:10px 13px;cursor:pointer;border-bottom:1px solid var(--border)}
 .pick-item:last-child{border-bottom:0}
 .pick-item:hover,.pick-item:active{background:var(--accent-soft)}
@@ -157,7 +157,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 @media(min-width:900px){.shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fee-break{background:#f4fbf6;border:1px solid #bfe3cc;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
 .fee-break .total{font-size:17px;font-weight:800;color:var(--accent-dark)}
-.receipt{border:1.5px dashed var(--accent);border-radius:14px;padding:16px;margin-top:14px;background:#fff}
+.receipt{border:1.5px dashed var(--accent);border-radius:14px;padding:16px;margin-top:14px;background:var(--surface)}
 .receipt h3{color:var(--accent-dark);margin-bottom:2px}
 .receipt .rrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted var(--border);font-size:14px}
 .receipt .rrow:last-of-type{border-bottom:0}
@@ -198,7 +198,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 #docBox .receipt{margin-top:0}
 /* profile screen (eSkooly jaisi): naam par click = sirf profile */
 .prof-head{display:flex;gap:14px;align-items:center}
-.prof-photo{flex:0 0 auto;width:72px;height:72px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.prof-photo{flex:0 0 auto;width:72px;height:72px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
 .prof-name{font-size:20px;font-weight:800;color:var(--accent-dark);overflow-wrap:normal;word-break:normal}
 .prof-sec{margin-top:16px}
 .prof-sec h3{font-size:14px;color:var(--accent-dark);margin:0 0 4px}
@@ -218,7 +218,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .acc-body{display:grid;grid-template-rows:0fr}
 .acc.open>.acc-body,.acc-sec.open>.acc-body{grid-template-rows:1fr}
 .acc-inner{overflow:hidden;min-height:0}
-.acc-sec{border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-top:12px;background:#fff}
+.acc-sec{border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-top:12px;background:var(--surface)}
 .acc-sec>.acc-head{font-size:15.5px}
 .flash{animation:flashBg 1.6s ease}
 @keyframes flashBg{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
@@ -226,14 +226,14 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 #printArea{display:none}
 /* batch checkbox: har batch ek saaf row — checkbox left, naam bagal me */
 .batch-checks{display:flex;flex-direction:column;gap:7px;margin-top:4px}
-.batch-check{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;margin:0;padding:9px 12px;border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;font-weight:600;cursor:pointer;background:#fff;text-align:left}
+.batch-check{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;margin:0;padding:9px 12px;border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;font-weight:600;cursor:pointer;background:var(--surface);text-align:left}
 .batch-check input{flex:0 0 auto;width:18px;height:18px;margin:0;padding:0;accent-color:var(--accent)}
 .batch-check span{flex:1;min-width:0;overflow-wrap:normal;word-break:normal}
 .batch-check:has(input:checked){background:var(--accent-soft);border-color:var(--accent);font-weight:750}
 /* batch form: time picker + din tick button, edit usi batch ke neeche inline */
 .day-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.day-btn{flex:1 1 auto;min-width:44px;padding:9px 4px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:13.5px;font-weight:700}
-.day-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.day-btn{flex:1 1 auto;min-width:44px;padding:9px 4px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-size:13.5px;font-weight:700}
+.day-btn.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .day-preset{margin-top:8px}
 #batchForm{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fbfdfb}
 #batchForm>label:first-of-type{margin-top:0}
@@ -241,7 +241,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .batch-form-slot #batchForm{margin-top:4px}
 input[type="time"]{min-height:44px}
 /* photo: profile/list me gol photo, na ho to initials */
-.avatar{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;overflow:hidden}
+.avatar{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;overflow:hidden}
 .avatar img,.prof-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .prof-photo{overflow:hidden}
 .person-line{display:flex;align-items:center;gap:10px}
@@ -254,18 +254,18 @@ input[type="time"]{min-height:44px}
 .crop-zoom{width:100%}
 /* academy logo: ek baar upload, hamesha wahi — header/login/document me */
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
-.brand-logo{flex:0 0 auto;width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-soft);background:#fff}
-.login-logo{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover;margin:2px auto 10px;border:2px solid var(--accent-soft);background:#fff}
+.brand-logo{flex:0 0 auto;width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-soft);background:var(--surface)}
+.login-logo{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover;margin:2px auto 10px;border:2px solid var(--accent-soft);background:var(--surface)}
 .logo-preview{width:84px;height:84px}
 .receipt-head{display:flex;align-items:center;gap:11px;margin-bottom:2px}
 .receipt-head h3{margin:0}
-.doc-logo{flex:0 0 auto;width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-soft);background:#fff}
-.idcard .id-logo{display:block;width:58px;height:58px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:2px solid var(--accent-soft);background:#fff}
+.doc-logo{flex:0 0 auto;width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-soft);background:var(--surface)}
+.idcard .id-logo{display:block;width:58px;height:58px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:2px solid var(--accent-soft);background:var(--surface)}
 .photo-actions{flex:1;min-width:0}
 .photo-actions label{margin-top:0}
 .idcard .photo{overflow:hidden}
 .idcard .photo img{width:100%;height:100%;object-fit:cover;display:block}
-.badge.pending{background:#fef3c7;color:var(--amber)}
+.badge.pending{background:var(--amber-soft);color:var(--amber)}
 /* Student/parent portal + family fees + online UPI payment */
 .portal-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .portal-menu .btn{margin-top:0;padding:15px 10px}
@@ -273,9 +273,9 @@ input[type="time"]{min-height:44px}
 .portal-students{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .portal-students .chip{padding:9px 16px}
 .qr-box{text-align:center;margin:14px auto;max-width:300px}
-.qr-box svg{width:100%;height:auto;background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px}
+.qr-box svg{width:100%;height:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px}
 .pay-total{font-size:20px;font-weight:800;color:var(--accent-dark)}
-.family-row{border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-top:10px;background:#fff}
+.family-row{border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-top:10px;background:var(--surface)}
 .family-row .row{align-items:end}
 /* Sundar dashboard: student/parent portal + teacher apna (eSkooly se achha) */
 .kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -290,13 +290,13 @@ input[type="time"]{min-height:44px}
 .batch-bar-row{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}
 .batch-bar{height:14px;border-radius:7px;background:#f3d9d9;overflow:hidden}
 .batch-bar i{display:block;height:100%;background:var(--accent)}
-.dash-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#14532d,#1d7a43 60%,#2ea36b);color:#fff;border-radius:18px;padding:18px 16px;box-shadow:0 8px 22px rgba(20,83,45,.28)}
-.dash-hero .prof-photo{flex:0 0 auto;width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:#fff;color:var(--accent-dark);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden}
+.dash-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#14532d,#1d7a43 60%,#2ea36b);color:var(--on-accent);border-radius:18px;padding:18px 16px;box-shadow:0 8px 22px rgba(20,83,45,.28)}
+.dash-hero .prof-photo{flex:0 0 auto;width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:var(--surface);color:var(--accent-dark);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden}
 .dash-hero .prof-name{font-size:22px;font-weight:800;line-height:1.25}
 .dash-hero .sub{color:#d9f2e2;font-size:13.5px;margin-top:3px}
 .dash-sec{margin-top:16px;border:1px solid var(--border);border-radius:18px;padding:16px 14px;background:linear-gradient(180deg,#fff,#fbfdfb);box-shadow:var(--shadow)}
 .dash-sec h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:9px}
-.dash-sec h3 .num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1d7a43,#2ea36b);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.dash-sec h3 .num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1d7a43,#2ea36b);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;font-size:15px}
 .dash-rings{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dash-donut{flex:0 0 auto}
 .dash-ring{position:relative;flex:0 0 auto;width:104px;height:104px}
@@ -305,12 +305,12 @@ input[type="time"]{min-height:44px}
 .dash-ring .rc b{font-size:24px;color:var(--accent-dark);line-height:1}
 .dash-ring .rc span{font-size:11px;color:var(--muted);margin-top:3px;padding:0 8px}
 .dash-today{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.dash-chip{border:1.5px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;background:#fff}
+.dash-chip{border:1.5px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;background:var(--surface)}
 .dash-chip.ok{border-color:#2ea36b;color:#14532d;background:#e9f7ee}
 .dash-chip.bad{border-color:#e05252;color:#9b1c1c;background:#fdecec}
 .dash-chip.leave{border-color:#8b7fd4;color:#4c3d99;background:#efecfb}
 .dash-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
-.dash-card{border-radius:15px;padding:12px;color:#fff;min-height:86px;display:flex;flex-direction:column;justify-content:space-between}
+.dash-card{border-radius:15px;padding:12px;color:var(--on-accent);min-height:86px;display:flex;flex-direction:column;justify-content:space-between}
 .dash-card .lab{font-size:12.5px;font-weight:800;letter-spacing:.02em}
 .dash-card .big{font-size:27px;font-weight:800;line-height:1.1}
 .dash-card .small{font-size:12px;opacity:.92}
@@ -332,11 +332,11 @@ input[type="time"]{min-height:44px}
 .dash-row .grow{flex:1;min-width:0}
 .dash-row .amt{font-size:19px;font-weight:800;color:var(--accent-dark)}
 .dash-row .when{font-size:13px;color:var(--muted);margin-top:1px}
-.dash-pill{flex:0 0 auto;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13.5px;color:#fff;background:linear-gradient(135deg,#12a594,#2ea36b)}
+.dash-pill{flex:0 0 auto;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13.5px;color:var(--on-accent);background:linear-gradient(135deg,#12a594,#2ea36b)}
 .dash-pill.due{background:linear-gradient(135deg,#e05252,#f07878)}
 .dash-pill.wait{background:linear-gradient(135deg,#d97706,#f0a13c)}
 .dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.dash-mini{border:1.5px solid var(--border);border-radius:999px;padding:10px 14px;text-align:center;background:#fff}
+.dash-mini{border:1.5px solid var(--border);border-radius:999px;padding:10px 14px;text-align:center;background:var(--surface)}
 .dash-mini .lab{font-size:12px;color:var(--muted);font-weight:700}
 .dash-mini .val{font-size:17px;font-weight:800;color:var(--accent-dark);margin-top:2px}
 .dash-mini .val.bad{color:#c22f2f}
@@ -349,7 +349,7 @@ input[type="time"]{min-height:44px}
   .two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
   body.logged-in header{margin-left:236px}
   body.logged-in main{margin-left:236px;max-width:1120px;padding:22px}
-  body.logged-in nav{top:0;bottom:0;right:auto;width:236px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--border);padding:18px 12px;box-shadow:none;background:#fff;overflow-y:auto}
+  body.logged-in nav{top:0;bottom:0;right:auto;width:236px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--border);padding:18px 12px;box-shadow:none;background:var(--surface);overflow-y:auto}
   #sideMenu{display:block;margin-top:10px;border-top:1px solid var(--border);padding-top:6px}
   #sideMenu .menu-head{padding:10px 8px;font-size:14px}
   #sideMenu .menu-head .ic{width:26px;font-size:16px}
@@ -367,24 +367,30 @@ input[type="time"]{min-height:44px}
 .rep-table td.rep-name{text-align:left;font-weight:600;position:sticky;left:0;background:var(--card,#fff)}
 /* Phase 4: student cards, profile tabs, 3-tap fees, tez attendance */
 .filter-chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.filter-chip{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
-.filter-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.stu-card{border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px;background:#fff}
+.filter-chip{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.filter-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.stu-card{border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px;background:var(--surface)}
 .stu-card .row{flex-wrap:wrap}
 .prof-tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
 .prof-tabs::-webkit-scrollbar{display:none}
-.prof-tab{flex:0 0 auto;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:99px;padding:9px 15px;font-weight:750;cursor:pointer;min-height:42px;text-transform:capitalize}
-.prof-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.prof-tab{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:99px;padding:9px 15px;font-weight:750;cursor:pointer;min-height:42px;text-transform:capitalize}
+.prof-tab.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .prof-panel.hidden{display:none}
 .fee-steps{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
 .fee-step{background:var(--accent-soft);color:var(--accent-dark);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:750}
 .method-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
-.method-chip{flex:1;border:1px solid var(--border);background:#fff;border-radius:12px;padding:12px;font-weight:800;cursor:pointer;min-height:48px;color:var(--muted)}
-.method-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.sticky-save{position:sticky;bottom:76px;z-index:20;background:#fff;padding:8px 0}
+.method-chip{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:12px;font-weight:800;cursor:pointer;min-height:48px;color:var(--muted)}
+.method-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sticky-save{position:sticky;bottom:76px;z-index:20;background:var(--surface);padding:8px 0}
 .sticky-save .btn{width:100%;min-height:56px;font-size:16px;box-shadow:0 8px 24px rgba(20,83,45,.25)}
 .att-date-nav{display:flex;gap:8px;align-items:end}.att-date-nav>div{flex:1}
 @media(min-width:900px){.sticky-save{bottom:12px}}
+/* Phase 5: dark mode ki neev — rang sirf variables se badlenge.
+   Dastavej (raseed/ID card) hamesha safed rahenge. */
+html[data-theme="dark"]{--accent:#2ea36b;--accent-dark:#a7d7b8;--accent-soft:#173a26;--bg:#0e1711;--card:#16241a;--surface:#16241a;--surface-soft:#1a2c20;--text:#e8f2ea;--muted:#a9bdae;--red:#f07878;--amber:#e0a458;--border:#2a4030;--shadow:0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.3);--danger-soft:#3d1d1d;--amber-soft:#3a2c14;--accent-hover:#1e4a30;--chart-alt:#3f7a55;--skel-a:#1a2c20;--skel-b:#22392a;--gold:#d9b45c;--info:#7aa7f0}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--surface);color:var(--text)}
+html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;--surface:#fff;--text:#1c2b1e;--muted:#66766a;--border:#e2eae3;--accent-dark:#14532d;--accent-soft:#e6f5ec;color:#1c2b1e}
+#themeBtn{min-width:44px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
@@ -394,50 +400,50 @@ input[type="time"]{min-height:44px}
 <div id="loadBar"></div>
 <header>
   <div class="brand"><img id="brandLogo" class="brand-logo hidden" alt=""><div class="brand-text"><h1>तथागत पीएससी अकादमी</h1><div id="whoName"></div></div></div>
-  <div class="who"><button id="searchBtn" class="hidden" title="खोजिए">🔍</button><button id="quickBtn" class="hidden">+ जल्दी जोड़िए</button><button id="bellBtn" class="hidden" title="सूचना केंद्र">🔔</button><button id="langBtn" title="Hindi / English">हिंदी</button><button id="logoutBtn" class="hidden">Logout</button></div>
+  <div class="who"><button id="searchBtn" class="hidden" title="खोजिए">🔍</button><button id="quickBtn" class="hidden">+ जल्दी जोड़िए</button><button id="bellBtn" class="hidden" title="सूचना केंद्र">🔔</button><button id="themeBtn" title="Dark / Light" aria-label="Dark / Light">🌙</button><button id="langBtn" title="Hindi / English">हिंदी</button><button id="logoutBtn" class="hidden">Logout</button></div>
 </header>
 <div id="topPanel" class="hidden" style="margin:8px 12px"></div>
 <main>
   <!-- BOOT: session janch ke dauraan sirf ye dikhe, login/dashboard nahi -->
   <section id="view-boot" class="card">
     <div class="skel"></div>
-    <p class="muted" style="text-align:center;margin-top:12px">लोड हो रहा है…</p>
+    <p class="muted" style="text-align:center;margin-top:12px" data-i18n="common.loading">लोड हो रहा है…</p>
   </section>
 
   <!-- LOGIN -->
   <section id="view-login" class="card hidden">
     <img id="loginLogo" class="login-logo hidden" alt="">
-    <h2 style="text-align:center">Login</h2>
-    <label>Email</label><input id="loginEmail" type="email" autocomplete="username">
-    <label>Password</label><input id="loginPass" type="password" autocomplete="current-password">
-    <button class="btn" id="loginBtn" style="width:100%">Login कीजिए</button>
+    <h2 style="text-align:center" data-i18n="login.title">Login</h2>
+    <label data-i18n="login.email">Email</label><input id="loginEmail" type="email" autocomplete="username">
+    <label data-i18n="login.password">Password</label><input id="loginPass" type="password" autocomplete="current-password">
+    <button class="btn" id="loginBtn" style="width:100%" data-i18n="login.submit">Login कीजिए</button>
     <div class="err" id="loginErr"></div>
-    <p style="margin:12px 0 0"><a href="#" id="forgotLink">Password भूल गए?</a></p>
-    <p style="margin:10px 0 0"><a href="#" id="signupLink">Teacher/staff/student/parent? नया account बनाइए</a></p>
-    <p style="margin:10px 0 0"><a href="#" id="resendLink">पुष्टि ईमेल नहीं आया? फिर भेजिए</a></p>
+    <p style="margin:12px 0 0"><a href="#" id="forgotLink" data-i18n="login.forgot">Password भूल गए?</a></p>
+    <p style="margin:10px 0 0"><a href="#" id="signupLink" data-i18n="login.signup">Teacher/staff/student/parent? नया account बनाइए</a></p>
+    <p style="margin:10px 0 0"><a href="#" id="resendLink" data-i18n="login.resend">पुष्टि ईमेल नहीं आया? फिर भेजिए</a></p>
     <div id="resendBox" class="hidden">
-      <label>अपना ईमेल डालिए — पुष्टि का लिंक फिर भेजा जाएगा</label>
+      <label data-i18n="login.resendLabel">अपना ईमेल डालिए — पुष्टि का लिंक फिर भेजा जाएगा</label>
       <input id="resendEmail" type="email" autocomplete="username">
-      <button class="btn" id="resendBtn" style="width:100%">पुष्टि लिंक फिर भेजिए</button>
+      <button class="btn" id="resendBtn" style="width:100%" data-i18n="login.resendBtn">पुष्टि लिंक फिर भेजिए</button>
       <div class="err" id="resendMsg"></div>
     </div>
     <div id="signupBox" class="hidden">
       <p class="muted" style="margin-top:10px">पहले Admin आपको add करेगा — Teacher/staff में email के साथ, या Student के record में portal email के साथ। वही असली entry है। फिर यहाँ उसी email से अपना password बनाइए; system email मिलाकर आपको उसी record से जोड़ देगा। Student / parent can see only their own child profile. जिस email को Admin ने add नहीं किया, उसका कोई access नहीं होगा।</p>
-      <label>पूरा नाम *</label><input id="signupName" autocomplete="name">
-      <label>Email *</label><input id="signupEmail" type="email" autocomplete="username">
-      <label>मैं कौन हूँ</label>
+      <label data-i18n="login.fullName">पूरा नाम *</label><input id="signupName" autocomplete="name">
+      <label data-i18n="login.emailReq">Email *</label><input id="signupEmail" type="email" autocomplete="username">
+      <label data-i18n="login.whoAmI">मैं कौन हूँ</label>
       <select id="signupRole"><option value="teacher">Teacher</option><option value="staff">Staff</option><option value="student">Student / parent</option></select>
-      <label>Password बनाइए (कम से कम 8 अक्षर, अंक भी) *</label>
+      <label data-i18n="login.makePassword">Password बनाइए (कम से कम 8 अक्षर, अंक भी) *</label>
       <input id="signupPass" type="password" autocomplete="new-password">
-      <label>फिर से वही Password *</label>
+      <label data-i18n="login.passwordAgain">फिर से वही Password *</label>
       <input id="signupPass2" type="password" autocomplete="new-password">
-      <button class="btn" id="signupBtn" style="width:100%">Account बनाइए</button>
+      <button class="btn" id="signupBtn" style="width:100%" data-i18n="login.createAccount">Account बनाइए</button>
       <div class="err" id="signupMsg"></div>
     </div>
     <div id="forgotBox" class="hidden">
-      <label>अपना Email डालिए — password बदलने का link email पर जाएगा</label>
+      <label data-i18n="login.forgotLabel">अपना Email डालिए — password बदलने का link email पर जाएगा</label>
       <input id="forgotEmail" type="email" autocomplete="username">
-      <button class="btn" id="forgotBtn" style="width:100%">Reset link भेजिए</button>
+      <button class="btn" id="forgotBtn" style="width:100%" data-i18n="login.sendReset">Reset link भेजिए</button>
       <div class="err" id="forgotMsg"></div>
     </div>
   </section>
@@ -470,28 +476,28 @@ input[type="time"]{min-height:44px}
     <div class="backbar hidden" id="back-dashboard"><button class="btn small ghost" onclick="resetFocus('dashboard')">← मेनू</button><span class="back-title" id="backTitle-dashboard"></span></div>
     <div class="card" id="dashOverviewCard"><h2 id="dashGreet">Dashboard</h2><div id="dashKpi" class="kpi-grid"></div><div id="backupRemind"></div><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="shortcuts" style="margin-top:14px">
-      <button class="btn" onclick="goCollectFees()">💰 Fees जमा कीजिए</button>
-      <button class="btn" onclick="goAttendance()">✅ Attendance लगाइए</button>
-      <button class="btn ghost" onclick="goAddStudent()">🎒 नया Student</button>
-      <button class="btn ghost" onclick="goLibrary()">📚 Library</button>
+      <button class="btn" onclick="goCollectFees()" data-i18n="dash.collectFees">💰 Fees जमा कीजिए</button>
+      <button class="btn" onclick="goAttendance()" data-i18n="dash.markAttendance">✅ Attendance लगाइए</button>
+      <button class="btn ghost" onclick="goAddStudent()" data-i18n="dash.newStudent">🎒 नया Student</button>
+      <button class="btn ghost" onclick="goLibrary()" data-i18n="dash.library">📚 Library</button>
     </div></div>
-    <div class="card" id="dashActionCard" style="margin-top:14px"><h2>आज क्या करना है</h2><div id="dashActions"><div class="skel"></div></div></div>
+    <div class="card" id="dashActionCard" style="margin-top:14px"><h2 data-i18n="dash.todayTasks">आज क्या करना है</h2><div id="dashActions"><div class="skel"></div></div></div>
     <div class="two-col" id="dashCharts">
-      <div class="card"><h2>Fees collection — पिछले 6 महीने</h2><div id="dashFeesChart"><div class="skel"></div></div></div>
-      <div class="card"><h2>Student attendance — पिछले 7 दिन</h2><div id="dashAttChart"><div class="skel"></div></div></div>
-      <div class="card" id="dashBatchChartCard"><h2>Batch-wise वसूली — इस महीने</h2><div id="dashBatchChart"><div class="skel"></div></div></div>
+      <div class="card"><h2 data-i18n="dash.feesChart">Fees collection — पिछले 6 महीने</h2><div id="dashFeesChart"><div class="skel"></div></div></div>
+      <div class="card"><h2 data-i18n="dash.attChart">Student attendance — पिछले 7 दिन</h2><div id="dashAttChart"><div class="skel"></div></div></div>
+      <div class="card" id="dashBatchChartCard"><h2 data-i18n="dash.batchChart">Batch-wise वसूली — इस महीने</h2><div id="dashBatchChart"><div class="skel"></div></div></div>
     </div>
     <div class="widget-grid" id="dashWidgets" style="margin-top:14px">
-      <div class="card" id="dashAbsentCard"><h2>आज अनुपस्थित student</h2><div id="dashAbsent"></div></div>
-      <div class="card" id="dashAbsent5Card"><h2>⚠️ लगातार 5 दिन अनुपस्थित</h2><div id="dashAbsent5"></div></div>
-      <div class="card" id="dashStaffCard"><h2>आज हाज़िर teacher / staff</h2><div id="dashStaffPresent"></div></div>
-      <div class="card" id="dashFeeEstCard"><h2>इस महीने fees — अंदाज़ा / जमा / बाकी</h2><div id="dashFeeEst"></div></div>
-      <div class="card" id="batchCard"><h2>Batch-wise student (लड़के / लड़कियाँ)</h2><div id="dashBatchStrength"></div></div>
-      <div class="card" id="dashTodayCard"><h2>आज की class</h2><div id="dashTodayClasses"></div></div>
-      <div class="card" id="dashBirthCard"><h2>जन्मदिन — आज / कल</h2><div id="dashBirthdays"></div></div>
+      <div class="card" id="dashAbsentCard"><h2 data-i18n="dash.absentToday">आज अनुपस्थित student</h2><div id="dashAbsent"></div></div>
+      <div class="card" id="dashAbsent5Card"><h2 data-i18n="dash.absent5">⚠️ लगातार 5 दिन अनुपस्थित</h2><div id="dashAbsent5"></div></div>
+      <div class="card" id="dashStaffCard"><h2 data-i18n="dash.staffPresent">आज हाज़िर teacher / staff</h2><div id="dashStaffPresent"></div></div>
+      <div class="card" id="dashFeeEstCard"><h2 data-i18n="dash.feeEst">इस महीने fees — अंदाज़ा / जमा / बाकी</h2><div id="dashFeeEst"></div></div>
+      <div class="card" id="batchCard"><h2 data-i18n="dash.batchStrength">Batch-wise student (लड़के / लड़कियाँ)</h2><div id="dashBatchStrength"></div></div>
+      <div class="card" id="dashTodayCard"><h2 data-i18n="dash.todayClass">आज की class</h2><div id="dashTodayClasses"></div></div>
+      <div class="card" id="dashBirthCard"><h2 data-i18n="dash.birthdays">जन्मदिन — आज / कल</h2><div id="dashBirthdays"></div></div>
     </div>
-    <div class="card" id="dashDueCard" style="margin-top:14px"><h2>इस महीने fees बाकी</h2><div id="dashDue"></div></div>
-    <div class="card acc" id="dashRecentCard"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title">हाल की activity</span><span class="badge acc-count" id="dashRecentCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="dashRecent" style="margin-top:8px"></div></div></div></div>
+    <div class="card" id="dashDueCard" style="margin-top:14px"><h2 data-i18n="dash.feesDue">इस महीने fees बाकी</h2><div id="dashDue"></div></div>
+    <div class="card acc" id="dashRecentCard"><button type="button" class="acc-head" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-title" data-i18n="dash.recent">हाल की activity</span><span class="badge acc-count" id="dashRecentCount"></span><span class="chev">▾</span></button><div class="acc-body"><div class="acc-inner"><div id="dashRecent" style="margin-top:8px"></div></div></div></div>
   </section>
 
   <!-- STUDENTS -->
@@ -582,14 +588,14 @@ input[type="time"]{min-height:44px}
     <div class="card menu-card" id="tabMenuCard-attendance"><div id="tabMenu-attendance"></div></div>
     <div class="backbar hidden" id="back-attendance"><button class="btn small ghost" onclick="resetFocus('attendance')">← मेनू</button><span class="back-title" id="backTitle-attendance"></span></div>
     <div class="card" id="attCard">
-      <h2>Student attendance</h2>
-      <p class="muted">सारे batch एक ही page पर हैं — तारीख़ चुनिए, हर batch में उपस्थिति लगाइए, एक ही Save से सब save होगा।</p>
-      <div class="att-date-nav"><button type="button" class="btn small ghost" id="attPrevDay">← कल</button><div><label>तारीख़</label><input id="attDate" type="date"></div><button type="button" class="btn small ghost" id="attNextDay">कल →</button></div>
-      <label>Student खोजिए</label><input id="attSearch" placeholder="नाम के अक्षर लिखिए…">
+      <h2 data-i18n="att.title">Student attendance</h2>
+      <p class="muted" data-i18n="att.help">सारे batch एक ही page पर हैं — तारीख़ चुनिए, हर batch में उपस्थिति लगाइए, एक ही Save से सब save होगा।</p>
+      <div class="att-date-nav"><button type="button" class="btn small ghost" id="attPrevDay" data-i18n="att.prevDay">← कल</button><div><label>तारीख़</label><input id="attDate" type="date"></div><button type="button" class="btn small ghost" id="attNextDay" data-i18n="att.nextDay">कल →</button></div>
+      <label data-i18n="att.search">Student खोजिए</label><input id="attSearch" placeholder="नाम के अक्षर लिखिए…" data-i18n-ph="att.searchPh">
       <div id="attNotice"></div>
       <div id="attSummary" class="muted" style="margin-top:10px"></div>
       <div id="attSections"></div>
-      <div class="sticky-save" id="attSaveWrap"><button class="btn" id="attSave">सबकी Attendance Save कीजिए</button></div>
+      <div class="sticky-save" id="attSaveWrap"><button class="btn" id="attSave" data-i18n="att.saveAll">सबकी Attendance Save कीजिए</button></div>
       <div class="err" id="attErr"></div>
     </div>
   </section>
@@ -599,15 +605,15 @@ input[type="time"]{min-height:44px}
     <div class="card menu-card" id="tabMenuCard-fees"><div id="tabMenu-fees"></div></div>
     <div class="backbar hidden" id="back-fees"><button class="btn small ghost" onclick="resetFocus('fees')">← मेनू</button><span class="back-title" id="backTitle-fees"></span></div>
     <div class="card" id="feeCollectCard">
-      <h2>Fees जमा कीजिए</h2>
-      <div class="fee-steps"><span class="fee-step">1 · विद्यार्थी चुनिए</span><span class="fee-step">2 · रकम देखिए</span><span class="fee-step">3 · जमा कीजिए</span></div>
-      <label>Student — नाम के 3 अक्षर लिखिए</label>
-      <div class="pick"><input id="feeStudentSearch" placeholder="नाम के 3 अक्षर लिखिए…" autocomplete="off"><input type="hidden" id="feeStudent"><div class="pick-list hidden" id="feeStudentList"></div><div class="pick-chosen hidden" id="feeStudentChosen"></div></div>
+      <h2 data-i18n="fees.title">Fees जमा कीजिए</h2>
+      <div class="fee-steps"><span class="fee-step" data-i18n="fees.step1">1 · विद्यार्थी चुनिए</span><span class="fee-step" data-i18n="fees.step2">2 · रकम देखिए</span><span class="fee-step" data-i18n="fees.step3">3 · जमा कीजिए</span></div>
+      <label data-i18n="fees.student">Student — नाम के 3 अक्षर लिखिए</label>
+      <div class="pick"><input id="feeStudentSearch" placeholder="नाम के 3 अक्षर लिखिए…" data-i18n-ph="fees.studentPh" autocomplete="off"><input type="hidden" id="feeStudent"><div class="pick-list hidden" id="feeStudentList"></div><div class="pick-chosen hidden" id="feeStudentChosen"></div></div>
       <div class="row">
-        <div><label>महीना</label><input id="feeMonth" type="month"></div>
-        <div><label>तय रकम (₹) — एक महीने की</label><input id="feeDue" inputmode="numeric"></div>
+        <div><label data-i18n="fees.month">महीना</label><input id="feeMonth" type="month"></div>
+        <div><label data-i18n="fees.dueAmount">तय रकम (₹) — एक महीने की</label><input id="feeDue" inputmode="numeric"></div>
       </div>
-      <label>Fees का प्रकार</label>
+      <label data-i18n="fees.type">Fees का प्रकार</label>
       <select id="feeType"><option value="normal">सामान्य (एक महीना)</option><option value="advance">Advance (आगे के महीने)</option></select>
       <div class="row hidden" id="feeAdvanceBox">
         <div><label>कितने महीने की advance (1–12)</label><input id="feeAdvanceMonths" inputmode="numeric" value="3"></div>
@@ -615,10 +621,10 @@ input[type="time"]{min-height:44px}
       </div>
       <p class="muted hidden" id="feeAdvanceNote">Advance fees हर महीने की अलग entry बनेगी — defaulter और हिसाब सही रहेगा। साल भर की fees एक साथ देने पर छूट यहाँ लिखिए, रकम अपने आप घट जाएगी।</p>
       <div class="row">
-        <div><label>जमा रकम (₹)</label><input id="feePaid" inputmode="numeric"></div>
-        <div><label>तारीख़</label><input id="feeDate" type="date"></div>
+        <div><label data-i18n="fees.paidAmount">जमा रकम (₹)</label><input id="feePaid" inputmode="numeric"></div>
+        <div><label data-i18n="fees.date">तारीख़</label><input id="feeDate" type="date"></div>
       </div>
-      <label>तरीका</label>
+      <label data-i18n="fees.method">तरीका</label>
       <select id="feeMethod" class="hidden"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select>
       <div class="method-chips" id="feeMethodChips">
         <button type="button" class="method-chip on" data-method="cash">Cash</button>
@@ -629,7 +635,7 @@ input[type="time"]{min-height:44px}
       <div id="feeHeadsBox"></div><div id="feeBreak" class="fee-break hidden"></div>
       <div id="feeLateInfo" class="muted" style="margin-top:8px"></div>
       <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="feeWaive" style="width:auto"> Late fee माफ़ कीजिए</label>
-      <div class="sticky-save"><button class="btn" id="feeSave">Fees जमा कीजिए</button></div>
+      <div class="sticky-save"><button class="btn" id="feeSave" data-i18n="fees.submit">Fees जमा कीजिए</button></div>
       <div class="err" id="feeErr"></div>
     </div>
     <div class="card" id="familyFeeCard">
@@ -3592,6 +3598,92 @@ const I18N = [
 ["नाम, मोबाइल, कक्षा, बैच\\nराहुल कुमार, 9876543210, 5, Prayas 2027", "Name, Mobile, Class, Batch\\nRahul Kumar, 9876543210, 5, Prayas 2027"],
 ];
 let LANG = localStorage.getItem("tathagata-manage-lang") || "en"; // default English
+
+// ---- Phase 5: key-based i18n (login/dashboard/fees/attendance) ----
+// In screens par poora vaakya ek key se aata hai, shabd-dar-shabd
+// anuvaad nahi — aadhi Hindi aadhi English line yahin rukti hai.
+// Baaki screens purani vyavastha par hain, dheere-dheere yahan aayengi.
+const T = {
+  "common.loading": {hi:"लोड हो रहा है…", en:"Loading…"},
+  "login.title": {hi:"लॉगिन", en:"Login"},
+  "login.email": {hi:"ईमेल", en:"Email"},
+  "login.password": {hi:"पासवर्ड", en:"Password"},
+  "login.submit": {hi:"लॉगिन कीजिए", en:"Log in"},
+  "login.forgot": {hi:"पासवर्ड भूल गए?", en:"Forgot password?"},
+  "login.signup": {hi:"शिक्षक / कर्मचारी / विद्यार्थी / अभिभावक? नया खाता बनाइए", en:"Teacher / staff / student / parent? Create a new account"},
+  "login.resend": {hi:"पुष्टि ईमेल नहीं आया? फिर भेजिए", en:"Confirmation email not received? Send again"},
+  "login.resendLabel": {hi:"अपना ईमेल डालिए — पुष्टि का लिंक फिर भेजा जाएगा", en:"Enter your email — the confirmation link will be sent again"},
+  "login.resendBtn": {hi:"पुष्टि लिंक फिर भेजिए", en:"Send the confirmation link again"},
+  "login.fullName": {hi:"पूरा नाम *", en:"Full name *"},
+  "login.emailReq": {hi:"ईमेल *", en:"Email *"},
+  "login.whoAmI": {hi:"मैं कौन हूँ", en:"Who am I"},
+  "login.makePassword": {hi:"पासवर्ड बनाइए (कम से कम 8 अक्षर, अंक भी) *", en:"Create a password (at least 8 characters, with a digit) *"},
+  "login.passwordAgain": {hi:"फिर से वही पासवर्ड *", en:"Same password again *"},
+  "login.createAccount": {hi:"खाता बनाइए", en:"Create account"},
+  "login.forgotLabel": {hi:"अपना ईमेल डालिए — पासवर्ड बदलने का लिंक ईमेल पर जाएगा", en:"Enter your email — a password reset link will be sent to it"},
+  "login.sendReset": {hi:"रीसेट लिंक भेजिए", en:"Send reset link"},
+  "dash.collectFees": {hi:"💰 फीस जमा कीजिए", en:"💰 Collect Fees"},
+  "dash.markAttendance": {hi:"✅ उपस्थिति लगाइए", en:"✅ Mark Attendance"},
+  "dash.newStudent": {hi:"🎒 नया विद्यार्थी", en:"🎒 New Student"},
+  "dash.library": {hi:"📚 लाइब्रेरी", en:"📚 Library"},
+  "dash.todayTasks": {hi:"आज क्या करना है", en:"What To Do Today"},
+  "dash.feesChart": {hi:"फीस वसूली — पिछले 6 महीने", en:"Fees Collection — Last 6 Months"},
+  "dash.attChart": {hi:"विद्यार्थी उपस्थिति — पिछले 7 दिन", en:"Student Attendance — Last 7 Days"},
+  "dash.batchChart": {hi:"बैच-वार वसूली — इस महीने", en:"Batch-wise Collection — This Month"},
+  "dash.absentToday": {hi:"आज अनुपस्थित विद्यार्थी", en:"Students Absent Today"},
+  "dash.absent5": {hi:"⚠️ लगातार 5 दिन अनुपस्थित", en:"⚠️ Absent For 5 Days In A Row"},
+  "dash.staffPresent": {hi:"आज हाज़िर शिक्षक / कर्मचारी", en:"Teachers / Staff Present Today"},
+  "dash.feeEst": {hi:"इस महीने फीस — अंदाज़ा / जमा / बाकी", en:"This Month's Fees — Expected / Collected / Remaining"},
+  "dash.batchStrength": {hi:"बैच-वार विद्यार्थी (लड़के / लड़कियाँ)", en:"Batch-wise Students (Boys / Girls)"},
+  "dash.todayClass": {hi:"आज की कक्षा", en:"Today's Classes"},
+  "dash.birthdays": {hi:"जन्मदिन — आज / कल", en:"Birthdays — Today / Tomorrow"},
+  "dash.feesDue": {hi:"इस महीने फीस बाकी", en:"Fees Remaining This Month"},
+  "dash.recent": {hi:"हाल की गतिविधि", en:"Recent Activity"},
+  "dash.greet": {hi:"नमस्ते, {name} · {date}", en:"Namaste, {name} · {date}"},
+  "att.title": {hi:"विद्यार्थी उपस्थिति", en:"Student Attendance"},
+  "att.help": {hi:"सारे बैच एक ही पृष्ठ पर हैं — तारीख़ चुनिए, हर बैच में उपस्थिति लगाइए, एक ही सहेजने से सब सहेजा जाएगा।", en:"All batches are on one page — choose the date, mark attendance in each batch, and one save saves everything."},
+  "att.prevDay": {hi:"← कल", en:"← Yesterday"},
+  "att.nextDay": {hi:"कल →", en:"Tomorrow →"},
+  "att.search": {hi:"विद्यार्थी खोजिए", en:"Search Student"},
+  "att.searchPh": {hi:"नाम के अक्षर लिखिए…", en:"Type letters of the name…"},
+  "att.saveAll": {hi:"सबकी उपस्थिति सहेजिए", en:"Save Everyone's Attendance"},
+  "fees.title": {hi:"फीस जमा कीजिए", en:"Collect Fees"},
+  "fees.step1": {hi:"1 · विद्यार्थी चुनिए", en:"1 · Choose Student"},
+  "fees.step2": {hi:"2 · रकम देखिए", en:"2 · Check Amount"},
+  "fees.step3": {hi:"3 · जमा कीजिए", en:"3 · Collect"},
+  "fees.student": {hi:"विद्यार्थी — नाम के 3 अक्षर लिखिए", en:"Student — type 3 letters of the name"},
+  "fees.studentPh": {hi:"नाम के 3 अक्षर लिखिए…", en:"Type 3 letters of the name…"},
+  "fees.month": {hi:"महीना", en:"Month"},
+  "fees.dueAmount": {hi:"तय रकम (₹) — एक महीने की", en:"Fixed amount (₹) — for one month"},
+  "fees.type": {hi:"फीस का प्रकार", en:"Fees type"},
+  "fees.paidAmount": {hi:"जमा रकम (₹)", en:"Amount paid (₹)"},
+  "fees.date": {hi:"तारीख़", en:"Date"},
+  "fees.method": {hi:"तरीका", en:"Method"},
+  "fees.submit": {hi:"फीस जमा कीजिए", en:"Collect Fees"},
+};
+function t(key, vars) {
+  const e = T[key];
+  let out = e ? (e[LANG] || e.hi || key) : key;
+  if (vars) for (const k in vars) out = out.split("{" + k + "}").join(vars[k]);
+  return out;
+}
+function applyI18nKeys() {
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const v = t(el.getAttribute("data-i18n"));
+    if (el.textContent !== v) el.textContent = v;
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+    const v = t(el.getAttribute("data-i18n-ph"));
+    if (el.getAttribute("placeholder") !== v) el.setAttribute("placeholder", v);
+  });
+}
+// ---- Phase 5: dark mode (default light, pasand yaad rahegi) ----
+function applyTheme() {
+  const dark = localStorage.getItem("tathagata-manage-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  const b = document.getElementById("themeBtn");
+  if (b) b.textContent = dark ? "☀️" : "🌙";
+}
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Ek hi pass me translation: lambi entry pehle, aur English akshar se
 // shuru/khatm hone wali entry par shabd ki seema — taaki translated
@@ -3692,6 +3784,7 @@ function applyLang() {
   _applyingLang = true;
   try {
     document.documentElement.lang = LANG;
+    applyI18nKeys();
     if (document.title !== _titleApplied && document.title !== _titleOrig)
       _titleOrig = document.title;
     _titleApplied = trText(_titleOrig || document.title);
@@ -3701,7 +3794,7 @@ function applyLang() {
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const n of nodes) {
       if (n.parentElement && (["SCRIPT","STYLE"].includes(n.parentElement.tagName)
-        || n.parentElement.closest("[data-no-i18n]"))) continue; // dastavej par anuvaad band
+        || n.parentElement.closest("[data-no-i18n],[data-i18n]"))) continue; // dastavej/key par anuvaad band
       const rec = _origOf(n, n.nodeValue);
       const v = trText(rec.orig);
       rec.applied = v;
@@ -3709,6 +3802,7 @@ function applyLang() {
     }
     document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => {
       for (const at of ["placeholder", "title", "aria-label"]) {
+        if (at === "placeholder" && el.hasAttribute("data-i18n-ph")) continue;
         const cur = el.getAttribute(at);
         if (!cur) continue;
         let box = _i18nOrig.get(el);
@@ -3736,6 +3830,12 @@ function setLang(l) {
   else if (me) refreshAll();   // dynamic hisse nayi bhasha me dobara banein
 }
 $("langBtn").onclick = () => setLang(LANG === "en" ? "hi" : "en");
+if ($("themeBtn")) $("themeBtn").onclick = () => {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  localStorage.setItem("tathagata-manage-theme", dark ? "light" : "dark");
+  applyTheme();
+};
+applyTheme();
 // Dynamic content (list, toast, error) bhi apne aap translate ho
 // Turant (usi pal, paint se pehle) anuvaad — 40ms ki der se pehle
 // English phir Hindi dikhta tha, wahi jhilmilahat (glitch) thi.
@@ -6343,7 +6443,7 @@ async function renderDashboard() {
   const _dateLabel = _now.toLocaleDateString(LANG === "hi" ? "hi-IN" : "en-IN",
     { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   if ($("dashGreet")) $("dashGreet").textContent =
-    "नमस्ते, " + (me.name || "") + " · " + _dateLabel;
+    t("dash.greet", { name: me.name || "", date: _dateLabel });
   const _todayPaid = fees.filter(f => f.paid_on === today())
     .reduce((a,f) => a + Number(f.amount_paid), 0);
   const _yest = new Date(Date.now() - 86400000).toLocaleDateString("en-CA");
