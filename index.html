@@ -10700,7 +10700,8 @@ function renderLibMembers() {
     </div>${canLibraryManage() ? `<div class="row" style="flex:0 0 auto">
       ${m.deleted_at
         ? (isSuperAdmin() ? `<button class="btn small" onclick="restoreLibMember('${m.id}')">Restore</button>` : "")
-        : `<button class="btn small ghost" onclick="openMemberDocs('${m.id}')">दस्तावेज़</button>
+        : `<button class="btn small ghost" onclick="smsLibraryLink('${m.id}')">📩 Link भेजिए</button>
+           <button class="btn small ghost" onclick="openMemberDocs('${m.id}')">दस्तावेज़</button>
            <button class="btn small ghost" onclick="editLibMember('${m.id}')">बदलिए</button>
            <button class="btn small ${m.active ? "amber" : ""}" onclick="toggleLibMember('${m.id}')">${m.active ? "Inactive" : "Active"}</button>
            ${isSuperAdmin() ? `<button class="btn small danger" onclick="deleteLibMember('${m.id}')">हटाइए</button>` : ""}` }
@@ -13415,6 +13416,26 @@ async function smsLibraryPaid(m, rec, paidBefore, receiptNo) {
          `${smsFirst(m.name)} ${smsMon(rec.month)} फीस ${smsAmt(rec.amount)} जमा।`],
       link, true) });
 }
+// Library sadasya ko haath se uska link bhejna (suchi ke button se).
+window.smsLibraryLink = async (mid) => {
+  const m = libMembers.find(x => x.id === mid); if (!m) return;
+  if (!smsMobileOf(m)) return toast(m.name + " का मोबाइल नंबर नहीं है — पहले नंबर डालिए।");
+  const paid = libPayments.filter(p => p.member_id === m.id && p.month === thisMonth()
+    && !p.deleted_at && (p.kind || "fees") === "fees")
+    .reduce((a, p) => a + Number(p.amount || 0), 0);
+  const baki = Math.max(Number(m.fee_amount || 0) - paid, 0);
+  const row = await queueSms({ kind: "library_link", member: m, manual: true,
+    mobile: smsMobileOf(m), month: thisMonth(),
+    dedupe: "library-link:" + m.id + ":" + today(),
+    build: link => smsText(baki > 0
+      ? [`${smsFirst(m.name)} लाइब्रेरी फीस ${smsAmt(baki)} बाकी। विवरण`,
+         `${smsFirst(m.name)} फीस ${smsAmt(baki)} बाकी। विवरण`]
+      : [`${smsFirst(m.name)} लाइब्रेरी फीस पूरी जमा। विवरण`,
+         `${smsFirst(m.name)} आपका लाइब्रेरी विवरण`], link, true) });
+  toast(row ? (row.status === "sent" ? "Link का संदेश चला गया 📩"
+      : "Link का संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए")
+    : smsReady ? "आज link पहले से भेजा गया है।" : "संदेश अभी चालू नहीं है।");
+};
 // Teacher/staff salary/advance: naam, mahina, rakam, baki ho to baki,
 // Details link (sirf apni salary slip), Regards: तथागत PSC Academy.
 async function smsSalaryPaid(row, payment, baki) {
@@ -14004,15 +14025,38 @@ async function showParentView(token) {
   const m = data.library_member;
   const memberHtml = m ? (() => {
     const baki = Math.max(Number(m.fee_amount || 0) - Number(m.month_paid || 0), 0);
+    const at = m.attendance || {};
+    const attTotal = Number(at.present || 0) + Number(at.absent || 0) + Number(at.leave || 0);
+    const attPct = attTotal ? Math.round(Number(at.present || 0) / attTotal * 100) : null;
+    const stLabel = s => s === "present" ? "हाज़िर ✓" : s === "absent" ? "अनुपस्थित"
+      : s === "leave" ? "छुट्टी" : "उपस्थिति नहीं लगी";
     return `<h2 style="margin-top:14px">📚 ${esc(m.name)}</h2>
-      <p class="muted">तथागत लाइब्रेरी${m.seat_no ? " · Seat " + m.seat_no : ""}</p>
+      <p class="muted">तथागत लाइब्रेरी${m.seat_no ? " · सीट " + m.seat_no : ""}${m.start_date ? " · शुरू " + esc(m.start_date) : ""} · ${m.active === false ? "अभी बंद है" : "चालू है"}</p>
       <div class="stats" style="margin-top:10px">
         <div class="stat"><b>${smsRs(m.month_paid)}</b><span>${esc(smsMonthLabel(m.month))} जमा</span></div>
         <div class="stat"><b>${baki ? smsRs(baki) : "पूरी जमा ✓"}</b><span>${esc(smsMonthLabel(m.month))} बाकी</span></div>
+        <div class="stat"><b>${attPct === null ? "—" : attPct + "%"}</b><span>उपस्थिति</span></div>
+        <div class="stat"><b>${Number(m.fine_due) ? smsRs(m.fine_due) : "नहीं"}</b><span>जुर्माना बाकी</span></div>
       </div>
-      <p class="muted" style="margin-top:8px">महीने की fees ${smsRs(m.fee_amount)}</p>
-      <h2 style="margin-top:14px">Fees slip (हाल की जमा)</h2>
-      ${parentPaymentsHtml(m.payments, true)}`;
+      <p class="muted" style="margin-top:8px">महीने की फीस ${smsRs(m.fee_amount)}</p>
+      <h2 style="margin-top:14px">उपस्थिति</h2>
+      <p class="muted">आज: ${stLabel(at.today)} · कल: ${stLabel(at.yesterday)}<br>
+      इस महीने हाज़िर ${Number(at.month_present || 0)} दिन · अनुपस्थित ${Number(at.month_absent || 0)} दिन<br>
+      कुल हाज़िर ${Number(at.present || 0)} · अनुपस्थित ${Number(at.absent || 0)} · छुट्टी ${Number(at.leave || 0)}</p>
+      ${(m.fees_months || []).length ? `<h2 style="margin-top:14px">महीने-वार फीस</h2>` +
+        m.fees_months.map(f => { const fb = Math.max(Number(f.expected || 0) - Number(f.paid || 0), 0);
+          return `<div class="item"><div><div class="name">${esc(smsMonthLabel(f.month))}</div>
+          <div class="sub">जमा ${smsRs(f.paid)} · ${fb ? "बाकी " + smsRs(fb) : "पूरी जमा ✓"}</div></div></div>`; }).join("") : ""}
+      ${(m.books || []).length ? `<h2 style="margin-top:14px">ली हुई किताबें</h2>` +
+        m.books.map(bk => `<div class="item"><div>
+          <div class="name">${esc(bk.title || "")}</div>
+          <div class="sub">${bk.author ? esc(bk.author) + " · " : ""}वापस करने की तारीख़ ${esc(bk.due_date || "")}</div>
+          </div></div>`).join("") : `<h2 style="margin-top:14px">ली हुई किताबें</h2><p class="muted">अभी कोई किताब ली हुई नहीं है।</p>`}
+      <h2 style="margin-top:14px">फीस रसीद (हाल की जमा)</h2>
+      ${parentPaymentsHtml(m.payments, true)}
+      ${(m.notices || []).length ? `<h2 style="margin-top:14px">सूचना</h2>` +
+        m.notices.map(n => `<div class="item"><div><div class="name">${esc(n.title || "")}</div>
+          <div class="sub">${esc(n.body || "")}${n.event_date ? " · " + esc(n.event_date) : ""}</div></div></div>`).join("") : ""}`;
   })() : "";
   $("parentBox").innerHTML = `
     <h2>${m && !(data.students || []).length ? "तथागत लाइब्रेरी" : "तथागत PSC Academy"}</h2>

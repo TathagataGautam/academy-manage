@@ -842,3 +842,18 @@ Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a2
   pehle se the, vaise hi rakhe.
 - Homework/study material aur Drive auto backup nahi jode
   (Tathagata mana kar chuke hain). Koi migration nahi chahiye.
+
+## Section 55 — Library sadasya ka link aur dashboard (19 Dec 2026)
+- Pehle se tha: library pravesh, fees jama aur reminder SMS me sadasya
+  ka apna link jata tha (token hash, band karne ka option SMS screen
+  par), link par seat, is mahine jama/baki aur raseed dikhti thi.
+- Ab joda: sadasya suchi me "📩 Link bhejiye" button (haath se, ek din
+  me ek baar, ek SMS count, -laibrary hastakshar), aur link par poora
+  library dashboard — profile (seat, shuru tarikh, chalu/band),
+  upasthiti (aaj/kal, is mahine, kul, %), mahine-vaar fees jama/baki
+  (12 mahine), raseed, li hui kitabein vaapsi tarikh ke saath,
+  jurmana baki, suchna. Sirf usi sadasya ki jankari.
+- Migration: schema_library_member_link.sql ek baar Run karna hai
+  (parent_view me kitabein/jurmana/upasthiti/fees-mahine/suchna aur
+  naya SMS prakar library_link). Migration se pehle purana link
+  pehle jaisa khulega, naya hissa khali dikhega.
