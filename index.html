@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
-:root{--accent:#15803d;--accent-dark:#14532d;--accent-soft:#e6f5ec;--bg:#f2f6f3;--card:#fff;--text:#1c2b1e;--muted:#66766a;--red:#b91c1c;--amber:#b45309;--border:#e2eae3;--shadow:0 1px 3px rgba(20,60,35,.06),0 4px 14px rgba(20,60,35,.05);--radius:18px;--gold:#c8a23a;--info:#2563eb;--green:#15803d;--surface:#fff;--surface-soft:#f8faf8;--on-accent:#fff;--danger-soft:#fee2e2;--amber-soft:#fef3c7;--accent-hover:#d7efdf;--chart-alt:#9fc7ab;--skel-a:var(--skel-a);--skel-b:var(--skel-b)}
+:root{--accent:#15803d;--accent-dark:#14532d;--accent-soft:#e6f5ec;--bg:#f2f6f3;--card:#fff;--text:#1c2b1e;--muted:#66766a;--red:#b91c1c;--amber:#b45309;--border:#e2eae3;--shadow:0 1px 3px rgba(20,60,35,.06),0 4px 14px rgba(20,60,35,.05);--radius:18px;--gold:#c8a23a;--info:#2563eb;--green:#15803d;--surface:#fff;--surface-soft:#f8faf8;--on-accent:#fff;--danger-soft:#fee2e2;--amber-soft:#fef3c7;--accent-hover:#d7efdf;--chart-alt:#9fc7ab;--skel-a:#e4efe7;--skel-b:#f0f6f1;--leave:#7c6fd6;--leave-soft:#efecfb;--ok-soft:#e9f7ee;--hero-a:#14532d;--hero-b:#1d7a43;--hero-c:#2ea36b;--hero-sub:#d9f2e2;--toast-bg:#1c2b1e;--toast-text:#fff;--grad-blue-a:#2563eb;--grad-blue-b:#4f83f1;--grad-leave-a:#7c6bd9;--grad-leave-b:#a294e8;--grad-red-a:#e05252;--grad-red-b:#f07878;--grad-warn-a:#d97706;--grad-warn-b:#f0a13c;--grad-teal-a:#12a594}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;padding-bottom:76px}
 /* Header do panti me (19 Dec 2026, Tathagata): pehli panti me logo +
@@ -90,7 +90,7 @@ nav button{flex:1;min-width:0;background:none;border:0;padding:9px 2px 8px;font-
 nav button.on{color:var(--accent-dark)}
 nav button.on span{background:var(--accent-soft)}
 nav button span{display:block;font-size:19px;border-radius:99px;width:44px;margin:0 auto 1px;padding:1px 0}
-#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1c2b1e;color:var(--on-accent);padding:11px 18px;border-radius:12px;display:none;z-index:50;max-width:92vw;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-text);padding:11px 18px;border-radius:12px;display:none;z-index:50;max-width:92vw;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.28)}
 #toast button{background:#ffd98a;border:0;border-radius:8px;padding:4px 12px;font-weight:700;margin-left:10px;cursor:pointer}
 .att-btn{flex:0 0 auto;min-width:52px;min-height:48px;font-size:17px;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:650}
 .att-btn.p.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -155,7 +155,7 @@ div>p.muted:only-child,.empty{background:var(--surface-soft);border:1px dashed v
 .idcard{border:2px solid var(--accent);border-radius:16px;padding:18px;max-width:420px;background:linear-gradient(180deg,#fff,#f2f9f4)}
 .idcard h3{color:var(--accent-dark);text-align:center}.idcard .photo{width:84px;height:100px;border:1.5px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;margin:10px auto;text-align:center}
 .widget-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}@media(min-width:900px){.widget-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.progress{height:12px;background:#e8f5ec;border-radius:99px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--accent)}
+.progress{height:12px;background:var(--accent-soft);border-radius:99px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--accent)}
 /* search-select (naam ke akshar likho, list aayegi) */
 .pick{position:relative}
 .pick-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(20,60,35,.16);z-index:30;max-height:264px;overflow:auto}
@@ -264,7 +264,7 @@ input[type="time"]{min-height:44px}
 .photo-field{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
 .photo-preview{flex:0 0 auto;width:72px;height:72px;border-radius:50%;background:var(--accent-soft);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;color:var(--accent-dark);font-weight:800}
 .photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
-.crop-stage{position:relative;width:min(78vw,320px);height:min(78vw,320px);margin:10px auto;border-radius:50%;overflow:hidden;background:#eef6f0;border:2px solid var(--accent);touch-action:none;cursor:grab}
+.crop-stage{position:relative;width:min(78vw,320px);height:min(78vw,320px);margin:10px auto;border-radius:50%;overflow:hidden;background:var(--accent-soft);border:2px solid var(--accent);touch-action:none;cursor:grab}
 .crop-stage canvas{width:100%;height:100%;display:block}
 .crop-zoom{width:100%}
 /* academy logo: ek baar upload, hamesha wahi — header/login/document me */
@@ -315,7 +315,7 @@ input[type="time"]{min-height:44px}
 /* Sundar dashboard: student/parent portal + teacher apna (eSkooly se achha) */
 .kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 @media(min-width:900px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.kpi{border:1px solid var(--border);border-radius:16px;padding:14px;background:linear-gradient(180deg,#fff,#f6fbf7);text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.kpi{border:1px solid var(--border);border-radius:16px;padding:14px;background:linear-gradient(180deg,var(--surface),var(--surface-soft));text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
 .kpi b{display:block;font-size:22px;color:var(--accent-dark);line-height:1.2}
 .kpi span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
 .kpi .sub2{font-size:12.5px;font-weight:700;margin-top:5px}
@@ -327,15 +327,15 @@ input[type="time"]{min-height:44px}
 @media(max-width:380px){.act-row{gap:8px}.act-row .btn{padding:6px 9px;font-size:12.5px}}
 .act-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%}
 .batch-bar-row{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}
-.batch-bar{height:14px;border-radius:7px;background:#f3d9d9;overflow:hidden}
+.batch-bar{height:14px;border-radius:7px;background:var(--danger-soft);overflow:hidden}
 .batch-bar i{display:block;height:100%;background:var(--accent)}
-.dash-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#14532d,#1d7a43 60%,#2ea36b);color:var(--on-accent);border-radius:18px;padding:18px 16px;box-shadow:0 8px 22px rgba(20,83,45,.28)}
+.dash-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--hero-a),var(--hero-b) 60%,var(--hero-c));color:var(--on-accent);border-radius:18px;padding:18px 16px;box-shadow:0 8px 22px rgba(20,83,45,.28)}
 .dash-hero .prof-photo{flex:0 0 auto;width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:var(--surface);color:var(--accent-dark);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden}
 .dash-hero .prof-name{font-size:22px;font-weight:800;line-height:1.25}
-.dash-hero .sub{color:#d9f2e2;font-size:13.5px;margin-top:3px}
-.dash-sec{margin-top:16px;border:1px solid var(--border);border-radius:18px;padding:16px 14px;background:linear-gradient(180deg,#fff,#fbfdfb);box-shadow:var(--shadow)}
+.dash-hero .sub{color:var(--hero-sub);font-size:13.5px;margin-top:3px}
+.dash-sec{margin-top:16px;border:1px solid var(--border);border-radius:18px;padding:16px 14px;background:linear-gradient(180deg,var(--surface),var(--surface-soft));box-shadow:var(--shadow)}
 .dash-sec h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:9px}
-.dash-sec h3 .num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1d7a43,#2ea36b);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.dash-sec h3 .num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--hero-b),var(--hero-c));color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;font-size:15px}
 .dash-rings{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dash-donut{flex:0 0 auto}
 .dash-ring{position:relative;flex:0 0 auto;width:104px;height:104px}
@@ -345,25 +345,25 @@ input[type="time"]{min-height:44px}
 .dash-ring .rc span{font-size:11px;color:var(--muted);margin-top:3px;padding:0 8px}
 .dash-today{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .dash-chip{border:1.5px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;background:var(--surface)}
-.dash-chip.ok{border-color:#2ea36b;color:#14532d;background:#e9f7ee}
-.dash-chip.bad{border-color:#e05252;color:#9b1c1c;background:#fdecec}
-.dash-chip.leave{border-color:#8b7fd4;color:#4c3d99;background:#efecfb}
+.dash-chip.ok{border-color:var(--accent);color:var(--accent-dark);background:var(--ok-soft)}
+.dash-chip.bad{border-color:var(--red);color:var(--red);background:var(--danger-soft)}
+.dash-chip.leave{border-color:var(--leave);color:var(--leave);background:var(--leave-soft)}
 .dash-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
 .dash-card{border-radius:15px;padding:12px;color:var(--on-accent);min-height:86px;display:flex;flex-direction:column;justify-content:space-between}
 .dash-card .lab{font-size:12.5px;font-weight:800;letter-spacing:.02em}
 .dash-card .big{font-size:27px;font-weight:800;line-height:1.1}
 .dash-card .small{font-size:12px;opacity:.92}
-.dash-card.p{background:linear-gradient(135deg,#2563eb,#4f83f1)}
-.dash-card.l{background:linear-gradient(135deg,#7c6bd9,#a294e8)}
-.dash-card.a{background:linear-gradient(135deg,#e05252,#f07878)}
+.dash-card.p{background:linear-gradient(135deg,var(--grad-blue-a),var(--grad-blue-b))}
+.dash-card.l{background:linear-gradient(135deg,var(--grad-leave-a),var(--grad-leave-b))}
+.dash-card.a{background:linear-gradient(135deg,var(--grad-red-a),var(--grad-red-b))}
 .dash-subj{padding:11px 2px;border-bottom:1px solid var(--border)}
 .dash-subj:last-child{border-bottom:0}
 .dash-subj .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dash-subj .nm{font-weight:800;font-size:15.5px}
 .dash-subj .pct{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:var(--accent-dark)}
 .dash-subj .pct small{font-size:9.5px;color:var(--muted);font-weight:700}
-.dash-bar{height:8px;border-radius:99px;background:#e7efe9;margin-top:8px;overflow:hidden}
-.dash-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1d7a43,#35b878)}
+.dash-bar{height:8px;border-radius:99px;background:var(--accent-soft);margin-top:8px;overflow:hidden}
+.dash-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--hero-b),var(--hero-c))}
 .dash-subj .meta{font-size:12.5px;color:var(--muted);margin-top:6px}
 .dash-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border)}
 .dash-row:last-child{border-bottom:0}
@@ -371,14 +371,14 @@ input[type="time"]{min-height:44px}
 .dash-row .grow{flex:1;min-width:0}
 .dash-row .amt{font-size:19px;font-weight:800;color:var(--accent-dark)}
 .dash-row .when{font-size:13px;color:var(--muted);margin-top:1px}
-.dash-pill{flex:0 0 auto;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13.5px;color:var(--on-accent);background:linear-gradient(135deg,#12a594,#2ea36b)}
-.dash-pill.due{background:linear-gradient(135deg,#e05252,#f07878)}
-.dash-pill.wait{background:linear-gradient(135deg,#d97706,#f0a13c)}
+.dash-pill{flex:0 0 auto;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13.5px;color:var(--on-accent);background:linear-gradient(135deg,var(--grad-teal-a),var(--hero-c))}
+.dash-pill.due{background:linear-gradient(135deg,var(--grad-red-a),var(--grad-red-b))}
+.dash-pill.wait{background:linear-gradient(135deg,var(--grad-warn-a),var(--grad-warn-b))}
 .dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .dash-mini{border:1.5px solid var(--border);border-radius:999px;padding:10px 14px;text-align:center;background:var(--surface)}
 .dash-mini .lab{font-size:12px;color:var(--muted);font-weight:700}
 .dash-mini .val{font-size:17px;font-weight:800;color:var(--accent-dark);margin-top:2px}
-.dash-mini .val.bad{color:#c22f2f}
+.dash-mini .val.bad{color:var(--red)}
 @media(max-width:380px){.dash-ring{width:92px;height:92px}.dash-card .big{font-size:23px}}
 .family-row label{margin-top:6px}
 /* desktop: saaf sidebar (eSkooly-jaisi professional feel, copy nahi) */
@@ -396,7 +396,7 @@ input[type="time"]{min-height:44px}
   body.logged-in nav::before{content:"तथागत PSC Academy";display:block;font-weight:800;color:var(--accent-dark);font-size:16px;padding:4px 12px 16px}
   body.logged-in nav button{flex:0 0 auto;display:flex;align-items:center;gap:11px;text-align:left;font-size:14.5px;padding:11px 12px;border-radius:11px;margin-bottom:3px}
   body.logged-in nav button span{display:inline-block;width:30px;margin:0;padding:0;background:none;font-size:18px;text-align:center}
-  body.logged-in nav button:hover{background:#f2f7f3}
+  body.logged-in nav button:hover{background:var(--surface-soft)}
   body.logged-in nav button.on{background:var(--accent-soft);color:var(--accent-dark)}
   body.logged-in #toast{left:calc(50% + 118px)}
 }
@@ -442,10 +442,36 @@ input[type="time"]{min-height:44px}
 .week-day.today i{box-shadow:0 0 0 2.5px var(--gold)}
 /* Phase 5: dark mode ki neev — rang sirf variables se badlenge.
    Dastavej (raseed/ID card) hamesha safed rahenge. */
-html[data-theme="dark"]{--accent:#2ea36b;--accent-dark:#a7d7b8;--accent-soft:#173a26;--bg:#0e1711;--card:#16241a;--surface:#16241a;--surface-soft:#1a2c20;--text:#e8f2ea;--muted:#a9bdae;--red:#f07878;--amber:#e0a458;--border:#2a4030;--shadow:0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.3);--danger-soft:#3d1d1d;--amber-soft:#3a2c14;--accent-hover:#1e4a30;--chart-alt:#3f7a55;--skel-a:#1a2c20;--skel-b:#22392a;--gold:#d9b45c;--info:#7aa7f0}
+html[data-theme="dark"]{--accent:#2ea36b;--accent-dark:#a7d7b8;--accent-soft:#173a26;--bg:#0e1711;--card:#16241a;--surface:#16241a;--surface-soft:#1a2c20;--text:#e8f2ea;--muted:#a9bdae;--red:#f07878;--amber:#e0a458;--border:#2a4030;--shadow:0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.3);--danger-soft:#3d1d1d;--amber-soft:#3a2c14;--accent-hover:#1e4a30;--chart-alt:#3f7a55;--skel-a:#1a2c20;--skel-b:#22392a;--gold:#d9b45c;--info:#7aa7f0;--leave:#a294e8;--leave-soft:#2a2450;--ok-soft:#173a26;--hero-a:#0f3d22;--hero-b:#14532d;--hero-c:#1d7a43;--hero-sub:#bfe3cc;--toast-bg:#e8f2ea;--toast-text:#16241a}
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--surface);color:var(--text)}
 html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;--surface:#fff;--text:#1c2b1e;--muted:#66766a;--border:#e2eae3;--accent-dark:#14532d;--accent-soft:#e6f5ec;color:#1c2b1e}
 #themeBtn{min-width:44px}
+
+/* v2 Phase F: desktop layout + dashboard card saaf (19 Dec 2026) */
+#deskSearch{display:none}
+.kpi{transition:border-color .15s,box-shadow .15s}
+.kpi:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.dash-sec,.kpi,.stu-card{box-shadow:var(--shadow)}
+@media(min-width:1024px){
+  body.logged-in header{margin-left:248px;padding:10px 22px}
+  body.logged-in main{margin-left:calc(248px + max(0px,(100vw - 248px - 1180px)/2));max-width:1180px;padding:24px 26px}
+  body.logged-in #topPanel{margin-left:calc(248px + 26px)!important;margin-right:26px!important}
+  body.logged-in nav{width:248px;padding:20px 14px}
+  body.logged-in #toast{left:calc(50% + 124px)}
+  body.logged-in #deskSearch{display:block;flex:1 1 auto;max-width:520px;margin:0 18px;padding:10px 16px;border:1px solid var(--border);border-radius:99px;background:var(--surface-soft);color:var(--text);font:inherit;font-size:14px}
+  body.logged-in #deskSearch:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .stats{gap:14px}
+}
+@media(min-width:1280px){.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){
+  .prof-layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
+  .prof-side{position:sticky;top:82px;border:1px solid var(--border);border-radius:var(--radius);padding:18px;background:var(--surface-soft)}
+  .prof-side .prof-head{flex-direction:column;text-align:center}
+  .prof-side .prof-chips{justify-content:center}
+  .prof-main{min-width:0}
+  .prof-main .prof-tabs{top:72px}
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
@@ -455,7 +481,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
 <div id="loadBar"></div>
 <header>
   <div class="brand"><img id="brandLogo" class="brand-logo hidden" alt=""><div class="brand-text"><h1>तथागत PSC अकादमी</h1><div id="whoName"></div></div></div>
-  <div class="who"><button id="searchBtn" class="hidden" title="खोजिए" aria-label="खोजिए">🔍</button><button id="bellBtn" class="hidden" title="सूचना केंद्र" aria-label="सूचना केंद्र">🔔</button><button id="themeBtn" title="Dark / Light" aria-label="Dark / Light">🌙</button><button id="langBtn" title="Hindi / English">हिंदी</button><button id="avatarBtn" title="मेरा खाता" aria-label="मेरा खाता">👤 ▾</button></div><button id="quickBtn" class="hidden" title="जल्दी जोड़िए" aria-label="जल्दी जोड़िए">+</button>
+  <input id="deskSearch" class="hidden" type="search" placeholder="नाम, मोबाइल या Admission No. खोजिए (Ctrl+K)" aria-label="खोजिए"><div class="who"><button id="searchBtn" class="hidden" title="खोजिए" aria-label="खोजिए">🔍</button><button id="bellBtn" class="hidden" title="सूचना केंद्र" aria-label="सूचना केंद्र">🔔</button><button id="themeBtn" title="Dark / Light" aria-label="Dark / Light">🌙</button><button id="langBtn" title="Hindi / English">हिंदी</button><button id="avatarBtn" title="मेरा खाता" aria-label="मेरा खाता">👤 ▾</button></div><button id="quickBtn" class="hidden" title="जल्दी जोड़िए" aria-label="जल्दी जोड़िए">+</button>
 </header>
 <div id="topPanel" class="hidden" style="margin:8px 12px"></div>
 <main>
@@ -4693,7 +4719,7 @@ async function afterLogin(user) {
   document.body.classList.remove("portal-mode");
   $("view-portal").classList.add("hidden");
   $("bottomNav").classList.remove("hidden");
-  ["searchBtn","quickBtn","bellBtn"].forEach(id=>$(id).classList.remove("hidden"));
+  ["searchBtn","quickBtn","bellBtn","deskSearch"].forEach(id=>$(id).classList.remove("hidden"));
   $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth(); $("defMonth").value = thisMonth();
   $("libPayDate").value = today(); $("libPayMonth").value = thisMonth(); $("libAttDate").value = today();
   $("combAttDate").value = today(); $("staffPayDate").value = today(); $("staffPayMonth").value = thisMonth(); $("salarySheetMonth").value = thisMonth();
@@ -5769,7 +5795,7 @@ window.showStudentProfile = async id => {
   </div><div id="profMore" class="hidden">` + actions + `</div>`;
   const profTabs = [["summary","सारांश"],["fees","फीस"],["attendance","उपस्थिति"],["marks","अंक"],["docs","दस्तावेज़"]];
   openProfile("student", id, "Student profile",
-    head + quick + inactiveNote +
+    `<div class="prof-layout"><div class="prof-side">` + head + quick + inactiveNote + `</div><div class="prof-main">` +
     `<div class="prof-tabs" role="tablist">${profTabs.map(([k,label],i) =>
       `<button type="button" class="prof-tab ${i === 0 ? "on" : ""}" data-proftab="${k}" onclick="showProfTab('${k}')">${label}</button>`).join("")}</div>
     <div class="prof-panel" data-profpanel="summary">${details}<div id="profSummaryExtra"><p class="muted">जानकारी आ रही है…</p></div></div>
@@ -5779,7 +5805,7 @@ window.showStudentProfile = async id => {
     <div class="prof-panel hidden" data-profpanel="docs">
       ${isAdmin() ? `<div class="prof-sec" id="profDocs">${docSectionHtml("student", s.id, "stu")}</div>` : '<p class="muted">दस्तावेज़ सिर्फ़ Admin को दिखते हैं।</p>'}
       ${canManageBatch(s.batch_id) ? `<div class="prof-sec" id="profBehaviour">${behaviourSectionHtml(s)}</div>` : ""}
-    </div>`);
+    </div></div></div>`);
   // Fees + is mahine ki attendance maujooda tables se
   const month = thisMonth();
   const mStart = month + "-01";
@@ -6009,6 +6035,7 @@ const bday=(typeof students!=="undefined"?students:[]).filter(x=>x.active&&!x.de
 if(bday.length)add("🎂 आज "+bday.length+" विद्यार्थी का जन्मदिन है","closeTopPanel();showView('dashboard',true);buildMenus()");
 }catch(e){}
 topPanel('<div class="card"><h3>सूचना केंद्र</h3>'+(items.length?items.map(x=>'<div class="item"><div>'+esc(x.txt)+'</div><button class="btn small ghost" onclick="'+x.go+'">देखिए</button></div>').join(""):'<p class="muted">सब ठीक है ✅ अभी कोई सूचना नहीं है।</p>')+'<button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div>');};
+$("deskSearch").addEventListener("input",e=>{const v=e.target.value;if(!$("globalSearch"))$("searchBtn").click();const inp=$("globalSearch");if(inp){inp.value=v;inp.dispatchEvent(new Event("input"));}});
 document.addEventListener("keydown",e=>{if((e.ctrlKey&&e.key.toLowerCase()==="k")&&me&&me.role!=="student"){e.preventDefault();$("searchBtn").click();}});
 window.goCollectFees = () => { pendingOrigin = currentView; showView("fees", true); focusSection("fees", "feeCollectCard", "Fees जमा कीजिए"); buildMenus(); setTimeout(() => $("feeStudentSearch").focus(), 60); };
 window.goAddStudent = () => { if (!pendingOrigin) pendingOrigin = currentView; showView("students", true); if (canAdmission()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };

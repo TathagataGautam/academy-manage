@@ -890,3 +890,8 @@ Header mobile par ek panti: logo + naam ek line, khoj, ghanti, avatar menu (bhas
 - Selective refresh: `refreshTables([...])` — save par sirf badli table taza hoti hai (26 jagah: student inactive/gap/batch-change, fee heads, test, timetable, teacher, batch, library setting/member, kitab/issue/jurmana, kist, rights, alumni, exam sheet). Baaki jagah galat data ke khatre par poora `refreshAll()` rakha hai.
 - `sw.js` asli app-shell cache: index/manifest/icon versioned cache, page network-first 3s timeout phir cache, static stale-while-revalidate, Supabase API kabhi cache nahi.
 - `?perf=1` panel: load samay, refreshAll/selective ginati, aakhri refresh samay.
+
+## Section 61 — v2 Phase F desktop layout (19 Dec 2026)
+- Badi screen (1024px+): sidebar 248px, header me beech me chaudi search bar (Ctrl+K, wahi purani khoj khulti hai), content 1180px me simta aur beech me, KPI card 3 (1280px+ par 4) column.
+- Student profile 1100px+ par do column: baayein chipki patti (photo/naam/chips/quick button), daayein tabs + jankari. Mobile par sab pehle jaisa.
+- Rang CSS variables me: hero/chip/card gradient/toast/progress ke hardcoded rang variables hue, dark mode ke alag maan; dastavej (docBox/printArea) safed hi rahenge.
