@@ -784,3 +784,6 @@ Tathagata ke video par:
   select me parent_link_days). Migration se pehle admission
   tick save nahi hoga aur teacher ka admission data level par
   rukega; baaki sab chalega.
+
+## Section 49 — Phase 1: theme + bhasha safai (19 Dec 2026)
+Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a23a, bg #f2f6f3), Inter+Noto Sans Devanagari, line-height 1.6, card radius 18, button/input radius 12, button min-height 44px, heading par sunehri patti, focus ring, reduced-motion. Bhasha: Kiraya/Bijli -> किराया/बिजली, किश्त -> किस्त, कूटशब्द -> पासवर्ड, पुस्तकालय -> लाइब्रेरी, ग़ैरहाज़िर -> अनुपस्थित, हाज़िरी -> उपस्थिति, Fees/Library (manual) -> फीस/लाइब्रेरी (हाथ से), naam@upi -> name@upi. Poori suchi typo-changes.md me. Logic/data nahi badla.
