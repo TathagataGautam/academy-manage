@@ -865,3 +865,14 @@ Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a2
   ke neeche. Dabane par hi SMS, ek din me ek baar, gaya ho to badge.
 - Logout header se hatakar More > Settings > Log out card me laal
   button; parent portal ke menu me bhi laal logout button.
+
+## Section 57 — Inactive/Delete par naam, image share tez
+- Student, library member, teacher, staff ko Inactive/Delete aur
+  student ko Alumni karne se pehle poora naam likhna padega; naam
+  sahi mile tabhi hoga (bade-chhote akshar ka fark nahi). Galat naam
+  par saaf sandesh, kuch nahi badlega. Active karna aasan raha.
+  Student Inactive wale modal me naam ka khana hai.
+- Document image: dastavej khulte hi peeche taiyar (prewarm + cache),
+  1080px PNG ki jagah 810px JPEG (quality 0.82) — padhne me saaf,
+  file halki, WhatsApp share turant. Font ke liye 300ms se zyada
+  rukna nahi, photo cache aur 1.5s timeout.

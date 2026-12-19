@@ -1810,6 +1810,10 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
     <p class="muted" id="gapNote"></p>
     <label id="gapDateLabel">किस date से band?</label>
     <input id="gapDate" type="date">
+    <div id="gapNameBox">
+      <label id="gapNameLabel">पक्का करने के लिए विद्यार्थी का पूरा नाम लिखिए</label>
+      <input id="gapName" placeholder="पूरा नाम लिखिए…" autocomplete="off">
+    </div>
     <div id="gapReasonBox">
       <label>वजह (चाहें तो लिखिए)</label>
       <input id="gapReason" placeholder="जैसे गाँव गया है, बीमार है…">
@@ -3698,6 +3702,16 @@ const T = {
   "fees.date": {hi:"तारीख़", en:"Date"},
   "fees.method": {hi:"तरीका", en:"Method"},
   "fees.submit": {hi:"फीस जमा कीजिए", en:"Collect Fees"},
+  "confirm.inactive": {hi:"\"{name}\" को निष्क्रिय करना है तो पूरा नाम लिखिए।\nनाम सही लिखने पर ही निष्क्रिय होगा।", en:"\"{name}\" — type the full name to mark inactive.\nIt will be marked inactive only if the name matches."},
+  "confirm.delete": {hi:"\"{name}\" को हटाना है तो पूरा नाम लिखिए।\nनाम सही लिखने पर ही हटेगा।", en:"\"{name}\" — type the full name to delete.\nIt will be deleted only if the name matches."},
+  "confirm.alumni": {hi:"\"{name}\" को पूर्व विद्यार्थी (पढ़ाई पूरी) बनाना है तो पूरा नाम लिखिए।\nअभिलेख सुरक्षित रहेगा, फीस/उपस्थिति सूची में नहीं आएगा।", en:"\"{name}\" — type the full name to mark as alumni (pass-out).\nThe record will stay safe and will not appear in fees/attendance lists."},
+  "confirm.trashNote": {hi:"अभिलेख हटाए गए में जाएगा, वहाँ से वापस ला सकेंगे।", en:"The record will go to trash, from where it can be restored."},
+  "confirm.studentDeleteNote": {hi:"फीस/उपस्थिति का हिसाब हो तो निष्क्रिय करना सही रहेगा।", en:"If there is a fees/attendance record, marking inactive is better."},
+  "confirm.salaryNote": {hi:"वेतन/उपस्थिति का हिसाब सुरक्षित रहेगा।", en:"Salary/attendance records will stay safe."},
+  "confirm.mismatch": {hi:"नाम मेल नहीं खाया — कुछ नहीं बदला। कृपया पूरा नाम ठीक लिखकर फिर कोशिश कीजिए।", en:"The name did not match — nothing was changed. Please type the full name correctly and try again."},
+  "confirm.cancelled": {hi:"रद्द कर दिया — कुछ नहीं बदला।", en:"Cancelled — nothing was changed."},
+  "confirm.nameLabel": {hi:"पक्का करने के लिए विद्यार्थी का पूरा नाम लिखिए", en:"Type the student's full name to confirm"},
+  "confirm.namePh": {hi:"पूरा नाम लिखिए…", en:"Type the full name…"},
 };
 function t(key, vars) {
   const e = T[key];
@@ -3892,6 +3906,17 @@ const _prompt = window.prompt.bind(window), _confirm = window.confirm.bind(windo
 window.prompt = (m, d) => _prompt(trText(String(m ?? "")), d);
 window.confirm = (m) => _confirm(trText(String(m ?? "")));
 applyLang();
+// Inactive/Delete/Alumni kathin: poora naam likhna pade. Naam jaise likha
+// hai vaise hi milan, bade-chhote akshar aur beech ki khali jagah ka fark nahi.
+const normConfirmName = v => String(v ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+const nameMatches = (typed, name) => !!normConfirmName(name) && normConfirmName(typed) === normConfirmName(name);
+function confirmByName(name, actionKey, noteKey) {
+  const msg = t(actionKey, { name }) + (noteKey ? "\n" + t(noteKey) : "");
+  const typed = _prompt(msg, "");
+  if (typed === null) { toast(t("confirm.cancelled")); return false; }
+  if (!nameMatches(typed, name)) { toast(t("confirm.mismatch")); return false; }
+  return true;
+}
 
 // ---------- Toast + Undo/Redo ----------
 function toast(msg, undoable) {
@@ -5144,6 +5169,7 @@ if ($("logoRemove")) $("logoRemove").onclick = async () => {
 };
 applyAcademyLogo();   // login screen par bhi logo (upload wala aane tak embedded)
 function docImageButtons() {
+  prewarmDocImage();   // dastavej khulte hi image peeche taiyar — share turant
   return `<button class="btn small" onclick="shareDocImage(this)">🖼️ छवि भेजिए — साझा सूची से व्हाट्सऐप चुनिए</button>
        <button class="btn small ghost" onclick="downloadDocImage(this)">⬇️ छवि उतारिए</button>`;
 }
@@ -5152,17 +5178,21 @@ function docImageNote() {
 }
 function docImageFilename() {
   const t = String(window._lastDocTitle || "Document").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return "Tathagata-PSC-Academy-" + (t || "Document") + "-" + today() + ".png";
+  return "Tathagata-PSC-Academy-" + (t || "Document") + "-" + today() + ".jpg";
 }
-async function loadDocPhoto(url) {
-  if (!url) return null;
-  return new Promise(res => {
+let _docPhotoCache = { url: "", promise: null };
+function loadDocPhoto(url) {
+  if (!url) return Promise.resolve(null);
+  if (_docPhotoCache.url === url && _docPhotoCache.promise) return _docPhotoCache.promise;
+  const promise = new Promise(res => {
     const i = new Image(); i.crossOrigin = "anonymous";
-    const t = setTimeout(() => res(null), 4000);
+    const t = setTimeout(() => res(null), 1500);
     i.onload = () => { clearTimeout(t); res(i); };
     i.onerror = () => { clearTimeout(t); res(null); };
     i.src = url;
   });
+  _docPhotoCache = { url, promise };
+  return promise;
 }
 // Canvas par branded document: green header (logo jaisa gola + academy
 // naam), saaf table, footer me phone/website. Hindi text system ke
@@ -5172,9 +5202,13 @@ async function makeDocImageBlob() {
   const subtitle = (raw[1] || window._lastDocTitle || "दस्तावेज़").trim();
   const body = raw.slice(2); // dastavej hamesha Devanagari, anuvaad band
   const isId = /पहचान-पत्र/.test(subtitle);
-  const photo = isId ? await loadDocPhoto(window._lastDocPhoto) : null;
-  const logo = await loadDocLogo();
-  try { await document.fonts.ready; } catch (e) { /* font phir bhi chalega */ }
+  const [photo, logo] = await Promise.all([
+    isId ? loadDocPhoto(window._lastDocPhoto) : null,
+    loadDocLogo(),
+    // Font ke liye zyada rukna nahi — 300ms me na aaye to maujooda font chalega
+    Promise.race([document.fonts.ready.catch(() => null),
+      new Promise(r => setTimeout(r, 300))]),
+  ]);
 
   const W = 1080, M = 36, PAD = 64, CW = W - M * 2, IW = CW - PAD * 2;
   const F = (w, s) => w + " " + s + 'px "Noto Sans Devanagari", system-ui, "Segoe UI", Roboto, sans-serif';
@@ -5249,8 +5283,11 @@ async function makeDocImageBlob() {
 
   const render = img => {
     const c = document.createElement("canvas");
-    c.width = W; c.height = H;
+    // 1080 ki jagah 810 chaudi image: padhne me saaf, file halki, share tez
+    const SCALE = 0.75;
+    c.width = Math.round(W * SCALE); c.height = Math.round(H * SCALE);
     const x = c.getContext("2d");
+    x.scale(SCALE, SCALE);
     x.fillStyle = "#eef4ef"; x.fillRect(0, 0, W, H);
     const rr = (a, b, w, h, r) => {
       x.beginPath();
@@ -5398,13 +5435,35 @@ async function makeDocImageBlob() {
     return c;
   };
   const toBlob = c => new Promise((res, rej) => {
-    try { c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/png"); }
+    try { c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/jpeg", 0.82); }
     catch (e) { rej(e); }
   });
   try { return await toBlob(render(photo)); }
   catch (e) { return toBlob(render(null)); }  // photo se canvas band ho to bina photo
 }
 
+// Taiyar image yaad rakho: dastavej khulte hi peeche ban jati hai,
+// share dabate hi turant khulti hai. Dastavej badle to nayi banti hai.
+let _docImageCache = { key: "", promise: null };
+function docImageKey() {
+  return [window._lastReceiptText || "", window._lastDocTitle || "",
+    window._lastDocPhoto || "", logoSrc(),
+    JSON.stringify(window._lastDocChart || [])].join("\u0001");
+}
+function getDocImageBlob() {
+  const key = docImageKey();
+  if (_docImageCache.key !== key || !_docImageCache.promise) {
+    const promise = makeDocImageBlob();
+    promise.catch(() => { if (_docImageCache.promise === promise) _docImageCache = { key: "", promise: null }; });
+    _docImageCache = { key, promise };
+  }
+  return _docImageCache.promise;
+}
+function prewarmDocImage() {
+  const run = () => { try { getDocImageBlob().catch(() => {}); } catch (e) {} };
+  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 800 });
+  else setTimeout(run, 60);
+}
 // App (WebView) me navigator.share nahi hota — wahan Android bridge se
 // share sheet khulti hai (WhatsApp chuna ja sakta hai). Browser me purana rasta.
 async function appShareFile(blob, name) {
@@ -5415,14 +5474,14 @@ async function appShareFile(blob, name) {
     r.onerror = rej;
     r.readAsDataURL(blob);
   });
-  return !!window.AndroidSms.shareFile(b64, name, blob.type || "image/png");
+  return !!window.AndroidSms.shareFile(b64, name, blob.type || "image/jpeg");
 }
 window.shareDocImage = async btn => {
   if (btn) btn.disabled = true;
   try {
-    const blob = await makeDocImageBlob();
+    const blob = await getDocImageBlob();
     if (await appShareFile(blob, docImageFilename())) return;
-    const file = new File([blob], docImageFilename(), { type: "image/png" });
+    const file = new File([blob], docImageFilename(), { type: blob.type || "image/jpeg" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: window._lastDocTitle || "Tathagata PSC Academy" });
     } else {
@@ -5443,7 +5502,7 @@ function downloadBlob(blob) {
 window.downloadDocImage = async btn => {
   if (btn) btn.disabled = true;
   try {
-    downloadBlob(await makeDocImageBlob());
+    downloadBlob(await getDocImageBlob());
     toast("Image download हो गई — WhatsApp में attach करके भेज दीजिए।", true);
   } catch (e) { toast("Image नहीं बन पाई — फिर कोशिश कीजिए।"); }
   finally { if (btn) btn.disabled = false; }
@@ -7189,7 +7248,8 @@ let gapModalState = null;   // {id, mode: "inactive"|"rejoin"}
 window.toggleStudent = async id => {
   const s = students.find(x => x.id === id); if (!s) return;
   if (!gapsReady) {   // migration baki: purana tareeka, app toote nahi
-    if (!confirm(`"${s.name}" को ${s.active ? "Inactive" : "Active"} करूँ?`)) return;
+    if (s.active && !confirmByName(s.name, "confirm.inactive")) return;
+    if (!s.active && !confirm(`"${s.name}" को Active करूँ?`)) return;
     const { data: after, error } = await sb.from("students")
       .update({active: !s.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
     if (error) return toast(error.message);
@@ -7213,6 +7273,10 @@ function openGapModal(id, mode) {
   $("gapDateLabel").textContent = mode === "inactive" ? "किस date से band?" : "किस date से फिर शुरू?";
   $("gapDate").value = today();
   $("gapReason").value = "";
+  $("gapName").value = "";
+  $("gapNameLabel").textContent = t("confirm.nameLabel");
+  $("gapName").placeholder = t("confirm.namePh");
+  $("gapNameBox").classList.toggle("hidden", mode !== "inactive");
   $("gapReasonBox").classList.toggle("hidden", mode !== "inactive");
   $("gapModeBox").classList.toggle("hidden", mode !== "rejoin");
   const radio = document.querySelector(`input[name="gapMode"][value="${open?.fee_mode || "days"}"]`);
@@ -7267,6 +7331,7 @@ $("gapSave").onclick = async () => {
   const date = $("gapDate").value;
   const err = m => { $("gapErr").textContent = m; };
   if (mode === "inactive") {
+    if (!nameMatches($("gapName").value, s.name)) return err(t("confirm.mismatch"));
     if (!date) return err("Band होने की date लिखिए।");
     if (date > today()) return err("Band होने की date आज से आगे नहीं हो सकती।");
     if (studentGapsOf(id).some(g => !g.to_date || date < g.to_date))
@@ -7349,8 +7414,7 @@ window.deleteGap = async gapId => {
 };
 window.deleteStudent = async id => {
   const s = students.find(x => x.id === id);
-  const typed = prompt(`"${s.name}" को हटाना है तो नाम लिखकर पक्का कीजिए।\nRecord Trash में जाएगा, वहाँ से Restore हो सकेगा।\nFees/attendance का हिसाब हो तो Inactive करना सही रहेगा।`);
-  if (typed !== s.name) return toast("नाम मेल नहीं खाया — नहीं हटाया।");
+  if (!confirmByName(s.name, "confirm.delete", "confirm.studentDeleteNote")) return;
   const { data: after, error } = await sb.from("students")
     .update({deleted_at: new Date().toISOString()}).eq("id", id).select().single();
   if (error) return toast(error.message);
@@ -9656,7 +9720,8 @@ $("teaSave").onclick = async () => {
 };
 window.toggleTeacher = async id => {
   const t = teachers.find(x => x.id === id);
-  if (!confirm(`"${t.name}" को ${t.active ? "Inactive (login बंद हो जाएगा)" : "Active"} करूँ?`)) return;
+  if (t.active && !confirmByName(t.name, "confirm.inactive")) return;
+  if (!t.active && !confirm(`"${t.name}" को Active करूँ?`)) return;
   const { data: after, error } = await sb.from("teachers")
     .update({active: !t.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
   if (error) return toast(error.message);
@@ -9666,7 +9731,7 @@ window.toggleTeacher = async id => {
 };
 window.deleteTeacher = async id => {
   const t = teachers.find(x => x.id === id);
-  if (prompt(`"${t.name}" हटाना है तो नाम लिखिए:`) !== t.name) return toast("नहीं हटाया।");
+  if (!confirmByName(t.name, "confirm.delete", "confirm.trashNote")) return;
   const { data: after, error } = await sb.from("teachers")
     .update({deleted_at: new Date().toISOString(), active: false}).eq("id", id).select().single();
   if (error) return toast(error.message);
@@ -9770,7 +9835,8 @@ $("staffSave").onclick = async () => {
 };
 window.toggleStaff = async id => {
   const x = staff.find(s => s.id === id);
-  if (!confirm(`"${x.name}" को ${x.active ? "Inactive (login बंद हो जाएगा)" : "Active"} करूँ?`)) return;
+  if (x.active && !confirmByName(x.name, "confirm.inactive")) return;
+  if (!x.active && !confirm(`"${x.name}" को Active करूँ?`)) return;
   const { data: after, error } = await sb.from("staff")
     .update({active: !x.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
   if (error) return toast(error.message);
@@ -9780,8 +9846,7 @@ window.toggleStaff = async id => {
 };
 window.deleteStaff = async id => {
   const x = staff.find(s => s.id === id);
-  if (prompt(`"${x.name}" हटाना है तो नाम लिखिए। Record Trash में जाएगा, salary/attendance का हिसाब सुरक्षित रहेगा।`) !== x.name)
-    return toast("नहीं हटाया।");
+  if (!confirmByName(x.name, "confirm.delete", "confirm.salaryNote")) return;
   const { data: after, error } = await sb.from("staff")
     .update({deleted_at: new Date().toISOString(), active: false}).eq("id", id).select().single();
   if (error) return toast(error.message);
@@ -10844,7 +10909,8 @@ $("libSave").onclick = async () => {
   toast("Member save हो गया", true);
 };
 window.toggleLibMember = async id => {
-  const m = libMembers.find(x => x.id === id);
+  const m = libMembers.find(x => x.id === id); if (!m) return;
+  if (m.active && !confirmByName(m.name, "confirm.inactive")) return;
   const { data: after, error } = await sb.from("library_members")
     .update({active: !m.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
   if (error) return toast(error.message.includes("idx_library_seat_unique")
@@ -10854,7 +10920,7 @@ window.toggleLibMember = async id => {
 };
 window.deleteLibMember = async id => {
   const m = libMembers.find(x => x.id === id);
-  if (prompt(`"${m.name}" हटाना है तो नाम लिखिए। Record Trash में जाएगा।`) !== m.name) return toast("नहीं हटाया।");
+  if (!confirmByName(m.name, "confirm.delete", "confirm.trashNote")) return;
   const { data: after, error } = await sb.from("library_members")
     .update({deleted_at: new Date().toISOString(), active: false}).eq("id", id).select().single();
   if (error) return toast(error.message);
@@ -12433,7 +12499,7 @@ function renderActiveScreen() {
 $("activeSearch").oninput = renderActiveScreen;
 window.markAlumni = async id => {
   const x = students.find(s => s.id === id); if (!x) return;
-  if (!confirm(`"${x.name}" को Alumni (pass-out) बनाऊँ? Record सुरक्षित रहेगा, fees/attendance list में नहीं आएगा।`)) return;
+  if (!confirmByName(x.name, "confirm.alumni")) return;
   let { data: after, error } = await sb.from("students")
     .update({ active: false, left_reason: "Alumni (pass-out)", left_date: today(),
       updated_at: new Date().toISOString() }).eq("id", id).select().single();
