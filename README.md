@@ -857,3 +857,11 @@ Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a2
   (parent_view me kitabein/jurmana/upasthiti/fees-mahine/suchna aur
   naya SMS prakar library_link). Migration se pehle purana link
   pehle jaisa khulega, naya hissa khali dikhega.
+
+## Section 56 — Upasthiti popup hata, SMS button, Logout Settings me
+- Batch upasthiti save ke baad aane wala confirm popup hata diya.
+- Upasthiti page ke neeche aaj anupasthit vidyarthiyon ki suchi aur
+  'Abhibhavkon ko SMS bhejiye' button; dashboard par bhi button suchi
+  ke neeche. Dabane par hi SMS, ek din me ek baar, gaya ho to badge.
+- Logout header se hatakar More > Settings > Log out card me laal
+  button; parent portal ke menu me bhi laal logout button.

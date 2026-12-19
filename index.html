@@ -410,7 +410,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
 <div id="loadBar"></div>
 <header>
   <div class="brand"><img id="brandLogo" class="brand-logo hidden" alt=""><div class="brand-text"><h1>तथागत पीएससी अकादमी</h1><div id="whoName"></div></div></div>
-  <div class="who"><button id="searchBtn" class="hidden" title="खोजिए">🔍</button><button id="quickBtn" class="hidden">+ जल्दी जोड़िए</button><button id="bellBtn" class="hidden" title="सूचना केंद्र">🔔</button><button id="themeBtn" title="Dark / Light" aria-label="Dark / Light">🌙</button><button id="langBtn" title="Hindi / English">हिंदी</button><button id="logoutBtn" class="hidden">Logout</button></div>
+  <div class="who"><button id="searchBtn" class="hidden" title="खोजिए">🔍</button><button id="quickBtn" class="hidden">+ जल्दी जोड़िए</button><button id="bellBtn" class="hidden" title="सूचना केंद्र">🔔</button><button id="themeBtn" title="Dark / Light" aria-label="Dark / Light">🌙</button><button id="langBtn" title="Hindi / English">हिंदी</button></div>
 </header>
 <div id="topPanel" class="hidden" style="margin:8px 12px"></div>
 <main>
@@ -607,6 +607,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
       <div id="attSections"></div>
       <div class="sticky-save" id="attSaveWrap"><button class="btn" id="attSave" data-i18n="att.saveAll">सबकी Attendance Save कीजिए</button></div>
       <div class="err" id="attErr"></div>
+      <div id="attAbsentBox" style="margin-top:14px"></div>
     </div>
   </section>
 
@@ -1632,6 +1633,11 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
       <button class="btn small" id="birthdayTemplateSave">जन्मदिन संदेश Save कीजिए</button>
       <div class="err" id="birthdayTemplateErr"></div>
     </div>
+    <div class="card" id="logoutCard">
+      <h2>लॉग आउट</h2>
+      <p class="muted">काम हो जाए तो यहाँ से लॉग आउट कीजिए।</p>
+      <button class="btn danger" id="logoutBtn" style="width:100%">लॉग आउट कीजिए</button>
+    </div>
     <div class="card" id="guideCard">
       <h2>📖 उपयोग मार्गदर्शिका</h2>
       <p class="muted">पूरी प्रति, SMS, login और अधिकार — सबका सरल तरीका एक जगह।</p>
@@ -1754,6 +1760,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
         <button class="btn ghost" onclick="portalOpen('notices')">📢 Notice</button>
         <button class="btn ghost" onclick="portalOpen('library')">📚 Library seat</button>
         <button class="btn" onclick="portalOpen('pay')">📱 Online fees भरिए</button>
+        <button class="btn danger" onclick="doLogout()">लॉग आउट कीजिए</button>
       </div>
     </div>
     <div class="backbar hidden" id="portalBack"><button class="btn small ghost" onclick="portalHome()">← Portal menu</button><span class="back-title" id="portalBackTitle"></span></div>
@@ -3005,6 +3012,12 @@ const I18N = [
 ["पूरी सूची","Full list"],["स्थान","Rank"],["कुल अंक","Total marks"],
 ["मेधा सूची छापिए","Print merit list"],["मेधा सूची साझा कीजिए","Share merit list"],
 ["सब अभिभावकों को संदेश भेजिए","Send message to all parents"],
+["अभिभावकों को SMS भेजिए","Send SMS to parents"],
+["आज का संदेश सबको गया है।","Today's message has been sent to everyone."],
+["संदेश सिर्फ़ आज की उपस्थिति पर जाएगा।","The message will be sent only for today's attendance."],
+["काम हो जाए तो यहाँ से लॉग आउट कीजिए।","Log out from here when your work is done."],
+["लॉग आउट कीजिए","Log out"],
+["लॉग आउट","Log out"],
 ["अभी अंक नहीं भरे हैं — पहले अंक भरिए, फिर मेधा सूची बनेगी।","Marks are not filled yet — fill the marks first, then the merit list will be made."],
 ["इस बैच में मोबाइल नंबर वाला विद्यार्थी नहीं है।","No student in this batch has a mobile number."],
 ["मेधा सूची संदेश बन गए","merit list messages created"],
@@ -4426,7 +4439,8 @@ $("loginBtn").onclick = async () => {
   }
   await gateMfa(data.user);
 };
-$("logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+window.doLogout = async () => { await sb.auth.signOut(); location.reload(); };
+$("logoutBtn").onclick = () => doLogout();
 
 // ---------- Dohari pushti (Admin) ----------
 // Supabase Auth ka TOTP: enroll par QR + gupt kunji, pravesh par
@@ -4647,7 +4661,7 @@ const SECTIONS = {
   attendance: ["attCard"],
   fees: ["feeCollectCard","familyFeeCard","onlinePayCard","feeDueCard","instCard","feeHeadsCard","feeRecentCard","feeReportCard"],
   library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
-  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","promoteCard","bulkCard","examSheetCard","certCard","holidayCard","myCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","guideCard","historyCard"],
+  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","promoteCard","bulkCard","examSheetCard","certCard","holidayCard","myCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","logoutCard","guideCard","historyCard"],
 };
 const DASH_WIDGETS = ["dashAbsentCard","dashAbsent5Card","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard"];
 let focusSel = { dashboard: null, students: null, attendance: null, fees: null, library: null, more: null };
@@ -5887,6 +5901,7 @@ const MENU = [
     ["पूरी प्रति", "more", "settingsCard", null, "super"],
     ["Settings / data (CSV)", "more", "settingsCard", null, "super"],
     ["उपयोग मार्गदर्शिका", "more", "guideCard"],
+    ["लॉग आउट", "more", "logoutCard"],
     ["History", "more", "historyCard"] ] },
 ];
 // Har tab ka apna menu: wahi heading/subheading, wahi screen
@@ -6429,10 +6444,7 @@ async function renderDashboard() {
   $("dashAbsent").innerHTML = !attToday.length
     ? '<p class="muted">आज attendance अभी नहीं लगी है।</p>'
     : absent.length
-      ? (canSend.length > 1
-          ? `<div class="row" style="margin-bottom:8px"><button class="btn small" onclick="smsAbsentTodayAll()">📩 सब अनुपस्थित को संदेश भेजिए (${canSend.length})</button></div>`
-          : "")
-        + absent.map(r => `
+      ? absent.map(r => `
         <div class="item"><div><div class="name">${esc(r.s.name)}</div>
         <div class="sub">${esc(batchName(r.s.batch_id))}</div></div>
         ${r.status === "leave" ? '<span class="badge">छुट्टी</span>'
@@ -6442,6 +6454,9 @@ async function renderDashboard() {
               ? `<button class="btn small ghost" onclick="smsAbsentToday('${r.s.id}')">📩 अभिभावक को संदेश भेजिए</button>`
               : '<span class="badge off">नंबर नहीं है</span>'}
         </div>`).join("")
+        + (canSend.length
+          ? `<button class="btn" style="width:100%;margin-top:10px" onclick="smsAbsentTodayAll()">📩 अभिभावकों को SMS भेजिए (${canSend.length})</button>`
+          : absentOnly.length ? '<p class="muted">आज का संदेश सबको गया है।</p>' : "")
       : '<p class="muted">आज सब हाज़िर हैं 🎉</p>';
   window._absentTodayIds = absentOnly.map(r => r.s.id);
   renderAbsent5Card(att45Res.data || []);
@@ -7602,6 +7617,7 @@ async function renderAttendance() {
     $("attSections").innerHTML = isAdmin()
       ? '<p class="muted">कोई batch नहीं है — पहले batch बनाइए।</p>' : "";
     $("attSummary").textContent = "";
+    if ($("attAbsentBox")) $("attAbsentBox").innerHTML = "";
     $("attSaveWrap").style.display = "none";
     return;
   }
@@ -7646,7 +7662,44 @@ function renderAttSummary() {
   $("attSummary").textContent =
     `कुल ${Object.keys(attState).length} · हाज़िर ${present} · अनुपस्थित ${absent} · ${done}/${vis.length} batch लग चुकी`;
   $("attSave").textContent = `सहेजिए (${absent} अनुपस्थित)`;
+  renderAttAbsentBox();
 }
+function renderAttAbsentBox() {
+  const box = $("attAbsentBox"); if (!box) return;
+  const date = $("attDate").value || today();
+  const list = Object.keys(attState).filter(sid => attState[sid] === "absent")
+    .map(sid => students.find(x => x.id === sid)).filter(Boolean);
+  if (!list.length) { box.innerHTML = ""; return; }
+  const canSend = list.filter(stu => smsMobileOf(stu) && !absentTodaySent(stu.id, date));
+  box.innerHTML = `<h2>आज अनुपस्थित विद्यार्थी (${list.length})</h2>`
+    + list.map(stu => `<div class="item"><div><div class="name">${esc(stu.name)}</div>
+        <div class="sub">${esc(batchName(stu.batch_id))}</div></div>
+        ${absentTodaySent(stu.id, date) ? '<span class="badge">संदेश गया ✓</span>'
+          : smsMobileOf(stu) ? "" : '<span class="badge off">नंबर नहीं है</span>'}
+        </div>`).join("")
+    + (date !== today()
+        ? '<p class="muted">संदेश सिर्फ़ आज की उपस्थिति पर जाएगा।</p>'
+        : canSend.length
+          ? `<button class="btn" style="width:100%;margin-top:10px" onclick="smsAbsentFromAttendance()">📩 अभिभावकों को SMS भेजिए (${canSend.length})</button>`
+          : '<p class="muted">आज का संदेश सबको गया है।</p>');
+}
+window.smsAbsentFromAttendance = async () => {
+  const date = $("attDate").value || today();
+  if (date !== today()) return;
+  let made = 0, noNum = 0;
+  for (const sid of Object.keys(attState).filter(id => attState[id] === "absent")) {
+    const stu = students.find(x => x.id === sid);
+    if (!stu || absentTodaySent(sid, date)) continue;
+    if (!smsMobileOf(stu)) { noNum++; continue; }
+    if (await queueAbsentTodaySms(stu, date)) made++;
+  }
+  toast(made ? made + " अनुपस्थिति संदेश बन गए" +
+      (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे") +
+      (noNum ? " · " + noNum + " का नंबर नहीं है" : "")
+    : "कोई नया संदेश नहीं बना — आज के पहले से गए हैं, या नंबर नहीं है।", !!made);
+  renderAttAbsentBox();
+  renderDashboard();
+};
 window.setAtt = (sid, status, btn) => {
   attState[sid] = status;
   btn.parentElement.querySelectorAll(".att-btn").forEach(b => b.classList.remove("on"));
@@ -7729,7 +7782,6 @@ async function saveAttendance(onlyBatchIds) {
   await renderAttendance();
   if (onlyBatchIds) { const sec = $("attSec-" + onlyBatchIds[0]); if (sec) sec.classList.add("open"); }
   renderDashboard();
-  await promptAbsentSms(rows, date);
 }
 
 // ---------- Fee heads (particulars) ----------
@@ -13651,38 +13703,6 @@ window.smsAbsentTodayAll = async () => {
     : "कोई नया संदेश नहीं बना — आज के पहले से गए हैं, या नंबर नहीं है।", !!made);
   renderDashboard();
 };
-// Attendance save ke baad prompt: aaj absent sabke naam, ek tap me
-// sabko SMS. 5 din ke silsile wale ko wahi bada sandesh jayega.
-async function promptAbsentSms(savedRows, date) {
-  if (!isAdmin()) return;
-  const absentIds = [...new Set(savedRows.filter(r => r.status === "absent")
-    .map(r => r.student_id))];
-  const list = absentIds.map(sid => students.find(x => x.id === sid))
-    .filter(stu => stu && smsMobileOf(stu) && !absentTodaySent(stu.id, date));
-  if (!list.length) return;
-  const from = new Date(new Date(date + "T00:00:00").getTime()
-    - 44*24*3600*1000).toLocaleDateString("en-CA");
-  const { data } = await sb.from("attendance")
-    .select("student_id,date,status").in("student_id", absentIds)
-    .gte("date", from).lte("date", date).is("deleted_at", null)
-    .order("date", { ascending: false }).limit(5000);
-  const streaks = {};
-  absent5List(data || []).forEach(r => streaks[r.s.id] = r);
-  const names = list.map(stu => stu.name +
-    (streaks[stu.id] ? ` (लगातार ${streaks[stu.id].days} दिन)` : "")).join(", ");
-  if (!confirm(`आज अनुपस्थित: ${names}\n\nअभिभावकों को संदेश भेजूँ?`))
-    return;
-  let made = 0;
-  for (const stu of list) {
-    const row = streaks[stu.id] && !absent5Sent(streaks[stu.id])
-      ? await queueAbsentSms(streaks[stu.id])
-      : await queueAbsentTodaySms(stu, date);
-    if (row) made++;
-  }
-  if (made) toast(made + " अनुपस्थिति संदेश बन गए" +
-    (inSmsApp() ? " — सिम से जा रहे हैं" : " — ऐप खोलते ही जाएँगे"), true);
-  renderDashboard();
-}
 // ---------- Reminder (button se, ek-ek ya sabko) ----------
 window.smsFeeReminder = async (sid, month) => {
   const s = students.find(x => x.id === sid); if (!s) return;
