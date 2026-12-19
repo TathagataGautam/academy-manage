@@ -736,3 +736,20 @@ Tathagata ki maang par:
   {naam} na likha ho to uski bhi chetavni dikhti hai.
 - Template `app_settings` me key `birthday_sms_template` se
   save hota hai — koi naya migration nahi chahiye.
+
+## Section 47 — Glitch theek + academy naam ek line me (19 Dec 2026)
+
+Tathagata ke video par:
+- Reload par login screen ki jhalak band: shuru me sirf boot
+  loading card dikhta hai, login screen chhupi rehti hai. Session
+  janch ke baad hi sahi screen khulti hai — login ho to dashboard/
+  portal/MFA, na ho to login. Parent link aur password-reset link
+  par bhi boot band hokar wahi screen khulti hai. Jaanch fail ho
+  to login screen dikhti hai, boot par atakta nahi.
+- Tab badalne par menu ke shabd chadhna band: menu/accordion ki
+  unchai wala animation hataya; `buildMenus` ab sirf khule tab ka
+  menu + desktop sidebar banata hai (saare tab ek saath nahi);
+  bhasha-anuvaad ek pal ke badlaav ek baar me karta hai.
+- Header me academy ka naam ek seedhi line me (`nowrap`, font
+  screen ke hisab se chhota), kata nahi; user naam/role neeche
+  chhota. Desktop mode me bhi wahi niyam.

@@ -12,11 +12,11 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;padding-bottom:76px}
 header{background:#fff;color:var(--text);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
-header h1{min-width:0;font-size:17px;line-height:1.25;color:var(--accent-dark);letter-spacing:.1px}
+header h1{min-width:0;font-size:clamp(12.5px,3.9vw,17px);line-height:1.25;color:var(--accent-dark);letter-spacing:.1px;white-space:nowrap}
 header .brand-text{min-width:0}
 header .who{flex:0 0 auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
-#whoName{font-size:12px;color:var(--muted);line-height:1.3;margin-top:1px}
-@media(max-width:520px){header{padding:10px 12px;gap:8px}header h1{font-size:15.5px}header button{padding:7px 11px;font-size:12.5px}#langBtn{min-width:54px}.brand{gap:8px}.brand-logo{width:34px;height:34px}}
+#whoName{font-size:12px;color:var(--muted);line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){header{padding:10px;gap:6px}header button{padding:6px 10px;font-size:12.5px}#langBtn{min-width:48px}header .who{gap:6px}.brand{gap:8px}.brand-logo{width:32px;height:32px}}
 header button{background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:13px}
 header button:hover{background:#d7efdf}
 #langBtn{background:var(--accent);color:#fff;border-color:var(--accent);min-width:64px}
@@ -161,7 +161,8 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .menu-head .chev{margin-left:auto;color:var(--muted);transition:transform .25s;font-size:13px}
 .menu-group.open .menu-head{color:var(--accent-dark)}
 .menu-group.open .chev{transform:rotate(180deg)}
-.menu-subs{max-height:0;overflow:hidden;transition:max-height .3s ease}
+/* unchai wala animation nahi: tab badalne par shabd ek dusre par chadhte dikhte the */
+.menu-subs{max-height:0;overflow:hidden}
 .menu-sub{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;padding:10px 12px 10px 51px;font-size:14px;color:var(--muted);cursor:pointer;text-align:left;font-weight:600;border-radius:9px}
 .menu-sub:hover{background:#f2f7f3;color:var(--text)}
 .menu-sub.on{background:var(--accent-soft);color:var(--accent-dark)}
@@ -201,7 +202,7 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .acc-head .chev{flex:0 0 auto;color:var(--muted);transition:transform .25s;font-size:14px}
 .acc.open>.acc-head .chev,.acc-sec.open>.acc-head .chev{transform:rotate(180deg)}
 .acc-count{flex:0 0 auto}
-.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.acc-body{display:grid;grid-template-rows:0fr}
 .acc.open>.acc-body,.acc-sec.open>.acc-body{grid-template-rows:1fr}
 .acc-inner{overflow:hidden;min-height:0}
 .acc-sec{border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-top:12px;background:#fff}
@@ -348,8 +349,14 @@ input[type="time"]{min-height:44px}
   <div class="who"><button id="langBtn" title="Hindi / English">हिंदी</button><button id="logoutBtn" class="hidden">Logout</button></div>
 </header>
 <main>
+  <!-- BOOT: session janch ke dauraan sirf ye dikhe, login/dashboard nahi -->
+  <section id="view-boot" class="card">
+    <div class="skel"></div>
+    <p class="muted" style="text-align:center;margin-top:12px">लोड हो रहा है…</p>
+  </section>
+
   <!-- LOGIN -->
-  <section id="view-login" class="card">
+  <section id="view-login" class="card hidden">
     <img id="loginLogo" class="login-logo hidden" alt="">
     <h2 style="text-align:center">Login</h2>
     <label>Email</label><input id="loginEmail" type="email" autocomplete="username">
@@ -3612,9 +3619,14 @@ $("langBtn").onclick = () => setLang(LANG === "en" ? "hi" : "en");
 // Dynamic content (list, toast, error) bhi apne aap translate ho
 // Turant (usi pal, paint se pehle) anuvaad — 40ms ki der se pehle
 // English phir Hindi dikhta tha, wahi jhilmilahat (glitch) thi.
+let _langQueued = false;
 _langObserver = new MutationObserver(() => {
-  if (_applyingLang) return;
-  applyLang();
+  if (_applyingLang || _langQueued) return;
+  _langQueued = true;
+  // Ek hi pal ke saare badlaav ek baar me anuvaad karo (paint se pehle
+  // microtask chal jata hai, isliye jhalak nahi aayegi) — baar-baar
+  // poora page ghumne se tab badalna atakata tha.
+  queueMicrotask(() => { _langQueued = false; applyLang(); });
 });
 _langObserver.observe(document.body, {childList:true, subtree:true, characterData:true});
 // prompt/confirm ke message bhi chuni bhasha me
@@ -4003,8 +4015,15 @@ const strongPass = p => String(p || "").length >= 8 && /\d/.test(p) && /[A-Za-z]
 // ---------- Login / session ----------
 // Password reset link se aaye ho to seedha naya-password screen dikhao, dashboard nahi.
 let recoveryMode = /type=recovery/.test(location.hash);
+function hideBoot() { $("view-boot")?.classList.add("hidden"); }
+function showLogin() {
+  hideBoot();
+  $("view-mfa").classList.add("hidden");
+  $("view-login").classList.remove("hidden");
+}
 function showResetScreen() {
   recoveryMode = true;
+  hideBoot();
   $("view-login").classList.add("hidden");
   $("view-reset").classList.remove("hidden");
 }
@@ -4017,8 +4036,11 @@ async function init() {
     || (/^[A-Za-z0-9]{8,}$/.test(bareToken) ? bareToken : null);
   if (parentToken) { await showParentView(parentToken); return; }
   if (recoveryMode) { showResetScreen(); return; }
-  const { data: { session } } = await sb.auth.getSession();
-  if (session && !recoveryMode) await gateMfa(session.user);
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session && !recoveryMode) await gateMfa(session.user);
+    else showLogin();
+  } catch (e) { showLogin(); }   // janch fail ho to boot par atko mat
 }
 // Email na aane par saaf baat, technical shabd nahi (18 Dec 2026).
 // Asli kaaran aksar muft email seva ki seema hoti hai — uska ilaaj
@@ -4178,6 +4200,7 @@ async function gateMfa(user) {
     await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aalErr || !aal) {
     await sb.auth.signOut();
+    showLogin();
     $("loginErr").textContent = "प्रवेश नहीं हुआ — कृपया फिर प्रयास कीजिए।";
     return;
   }
@@ -4185,10 +4208,12 @@ async function gateMfa(user) {
     const f = await verifiedFactor();
     if (!f) {
       await sb.auth.signOut();
+      showLogin();
       $("loginErr").textContent = "प्रवेश नहीं हुआ — कृपया फिर प्रयास कीजिए।";
       return;
     }
     mfaPendingUser = user; mfaFactorId = f.id;
+    hideBoot();
     $("view-login").classList.add("hidden");
     $("view-mfa").classList.remove("hidden");
     $("mfaErr").textContent = ""; $("mfaCode").value = "";
@@ -4308,9 +4333,10 @@ async function afterLogin(user) {
         id: user.id, name: meta.name || user.email, email: user.email,
         role, active: false, approved: false }).select().single();
     prof = ins.data || null;
-    if (!prof) { $("loginErr").textContent = "आपका profile नहीं बना है — Admin से कहिए।"; await sb.auth.signOut(); return; }
+    if (!prof) { showLogin(); $("loginErr").textContent = "आपका profile नहीं बना है — Admin से कहिए।"; await sb.auth.signOut(); return; }
   }
   if (!prof.active) {
+    showLogin();
     $("loginErr").textContent = prof.rejected
       ? "यह account हटा दिया गया है — Admin से कहिए।"
       : prof.approved === false
@@ -4323,6 +4349,7 @@ async function afterLogin(user) {
   document.body.classList.add("logged-in");
   $("whoName").textContent = me.name + " (" + roleLabel(me.role) + ")";
   $("logoutBtn").classList.remove("hidden");
+  hideBoot();
   $("view-login").classList.add("hidden");
   if (me.role === "student") {   // Student/Parent: sirf apna portal, admin tab nahi
     document.body.classList.add("portal-mode");
@@ -5648,7 +5675,11 @@ function buildMenus() {
     if (oc.startsWith("goLibrary"))
       btn.style.display = (canLibraryManage() || canLibraryAtt()) ? "" : "none";
   });
-  Object.keys(MENU_CONTEXTS).forEach(ctx => {
+  // Sirf khule tab ka menu + desktop sidebar banao. Saare tab ke menu
+  // ek saath dobara banane se phone par shabd chadhte/jhilmilate the;
+  // dusre tab ka menu us tab par jaate hi showView bana dega.
+  [...new Set([currentView, "side"])].forEach(ctx => {
+    if (!MENU_CONTEXTS[ctx]) return;
     const box = $(MENU_BOX[ctx]);
     if (!box) return;
     const html = menuHTMLFor(ctx);
@@ -13448,7 +13479,7 @@ function parentDashHtml(s) {
 }
 async function showParentView(token) {
   document.body.classList.add("portal-mode");
-  ["view-login","view-reset","view-dashboard","view-students","view-attendance",
+  ["view-boot","view-login","view-reset","view-dashboard","view-students","view-attendance",
    "view-fees","view-library","view-more","view-portal","view-doc","view-profile"]
     .forEach(id => $(id)?.classList.add("hidden"));
   $("bottomNav").classList.add("hidden");
