@@ -352,6 +352,9 @@ input[type="time"]{min-height:44px}
 .rep-table th{background:var(--accent-soft)}
 .rep-table td.rep-name{text-align:left;font-weight:600;position:sticky;left:0;background:var(--card,#fff)}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14532d">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </head>
 <body>
 <div id="loadBar"></div>
@@ -5849,12 +5852,21 @@ setupPicker("familyFee", () => familyPickItems(), () => renderFamilyFeeRows(fals
 setupPicker("instStudent", feeStudentPickItems, null);
 setupPicker("familySibling", () => siblingPickItems(), null);
 
+let refreshInFlight = null, refreshQueued = false;
 async function refreshAll() {
+  if (refreshInFlight) { refreshQueued = true; return refreshInFlight; }
   empAttCache = {};
   const bar = $("loadBar");
   if (bar) { bar.style.opacity = "1"; bar.style.width = "70%"; }
-  try { await refreshAllInner(); }
-  finally { if (bar) { bar.style.width = "100%"; setTimeout(() => { bar.style.opacity = "0"; bar.style.width = "0"; }, 250); } }
+  refreshInFlight = (async () => {
+    try { await refreshAllInner(); }
+    finally {
+      if (bar) { bar.style.width = "100%"; setTimeout(() => { bar.style.opacity = "0"; bar.style.width = "0"; }, 250); }
+      refreshInFlight = null;
+      if (refreshQueued) { refreshQueued = false; refreshAll(); }
+    }
+  })();
+  return refreshInFlight;
 }
 // Hisab wali list poori lao — ek baar me sirf 1000 row aati hain,
 // limit bada likhne se bhi purani entry chhoot sakti hai aur purane

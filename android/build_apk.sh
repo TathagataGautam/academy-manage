@@ -54,13 +54,13 @@ find "$SRC/java" "$WORK/gen" -name '*.java' > "$WORK/sources.txt"
 # Dex APK me dalo, align karo, sign karo (debug key — seedha install ke liye)
 (cd "$WORK" && zip -q app-unsigned.apk classes.dex)
 "$BT/zipalign" -f 4 "$WORK/app-unsigned.apk" "$WORK/app-aligned.apk"
-if [ ! -f "$HERE/debug.keystore" ]; then
-  "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$HERE/debug.keystore" \
+if [ ! -f "$HOME/workspace/academy-manage-keys/manage.keystore" ]; then
+  "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$HOME/workspace/academy-manage-keys/manage.keystore" \
     -storepass android -keypass android -alias androiddebugkey \
     -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Tathagata PSC Academy, O=Tathagata PSC Academy, C=IN" >/dev/null 2>&1
 fi
-"$BT/apksigner" sign --ks "$HERE/debug.keystore" \
+"$BT/apksigner" sign --ks "$HOME/workspace/academy-manage-keys/manage.keystore" \
   --ks-pass pass:android --key-pass pass:android \
   --out "$OUT" "$WORK/app-aligned.apk"
 "$BT/apksigner" verify "$OUT"
