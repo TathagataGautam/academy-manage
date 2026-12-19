@@ -175,7 +175,10 @@ div>p.muted:only-child,.empty{background:#f8faf8;border:1px dashed var(--border)
 .menu-sub:hover{background:#f2f7f3;color:var(--text)}
 .menu-sub.on{background:var(--accent-soft);color:var(--accent-dark)}
 .menu-sub:disabled{opacity:.45;cursor:default}
-#bottomNav button{text-transform:capitalize}
+/* Tathagata ka niyam: tab/menu ke naam Title Case (har shabd ka pehla
+   akshar bada, jaise Student Admission, Fees Report); aam line/sandesh
+   Sentence case hi rahenge. Hindi (Devanagari) par iska asar nahi. */
+#bottomNav button,.menu-head,.menu-sub,.portal-menu button,.backbar .back-title:not(#docTitle):not(#profTitle),.acc-head .acc-title{text-transform:capitalize}
 #sideMenu{display:none}
 /* koi swipe strip nahi: har tab me More jaisa clean menu, ek samay ek screen */
 .page-hidden{display:none!important}
