@@ -42,6 +42,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .btn.danger{background:var(--red)}
 .btn.amber{background:var(--amber)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.doc-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.doc-actions .btn{width:100%;min-height:44px;padding:8px 6px;font-size:14px;text-align:center;display:flex;align-items:center;justify-content:center;line-height:1.25}
+@media(max-width:380px){.doc-actions{grid-template-columns:repeat(2,1fr)}}
 .row>*{flex:1;min-width:0}
 .row .btn{flex:0 0 auto}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -3212,7 +3215,7 @@ const I18N = [
 ["प्रवेश का अधिकार नहीं है — Admin से User / rights में tick करवाइए।","You do not have the admission right — ask the Admin to tick it in the users / rights screen."],
 ["🎒 Admission का अधिकार (नया student जोड़ना)","🎒 Admission right (add a new student)"],
 ["मेरा डैशबोर्ड","My dashboard"],
-["साझा कीजिए","Share"],["रद्द किया गया","Cancelled"],
+["साझा कीजिए","Share"],["छापिए","Print"],["WhatsApp पर भेजिए","Send on WhatsApp"],["छवि उतारिए","Download image"],["शर्तें","Terms"],["साझा सूची से WhatsApp चुनिए।","Choose WhatsApp from the share list."],["रद्द किया गया","Cancelled"],
 ["role चुनिए, batch tick कीजिए, Active कीजिए, फिर Save","Choose the role, tick batches, set active, then Save"],
 ["SIM से","from SIM"],["हाथ से","manually"],
 ["📖 उपयोग मार्गदर्शिका","📖 User guide"],
@@ -5170,11 +5173,11 @@ if ($("logoRemove")) $("logoRemove").onclick = async () => {
 applyAcademyLogo();   // login screen par bhi logo (upload wala aane tak embedded)
 function docImageButtons() {
   prewarmDocImage();   // dastavej khulte hi image peeche taiyar — share turant
-  return `<button class="btn small" onclick="shareDocImage(this)">🖼️ छवि भेजिए — साझा सूची से व्हाट्सऐप चुनिए</button>
-       <button class="btn small ghost" onclick="downloadDocImage(this)">⬇️ छवि उतारिए</button>`;
+  return `<button class="btn small" onclick="shareDocImage(this)">WhatsApp पर भेजिए</button>
+       <button class="btn small ghost" onclick="downloadDocImage(this)">छवि उतारिए</button>`;
 }
 function docImageNote() {
-  return '<div class="muted" style="margin-top:8px">छवि सीधे नंबर पर नहीं जाती — साझा सूची खुलेगी, वहाँ व्हाट्सऐप चुनकर नंबर चुनिए। पाठ के लिए व्हाट्सऐप/एसएमएस बटन भी हैं।</div>';
+  return '<div class="muted" style="margin-top:8px">साझा सूची से WhatsApp चुनिए।</div>';
 }
 function docImageFilename() {
   const t = String(window._lastDocTitle || "Document").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -7606,9 +7609,9 @@ window.showIdCard = id => {
   window._lastReceiptText = txt;
   const parentMobile = s.mobile || s.father_mobile || s.mother_mobile || "";
   openDoc("पहचान-पत्र", window._lastIdCardHtml +
-    `<div class="row" style="margin-top:12px;justify-content:center">
-       <button class="btn small" onclick="printIdCard()">पहचान-पत्र छापिए</button>
-       <button class="btn small ghost" onclick="shareReceipt()">पहचान-पत्र साझा कीजिए</button>
+    `<div class="doc-actions" style="margin-top:12px">
+       <button class="btn small" onclick="printIdCard()">छापिए</button>
+       <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
        ${docImageButtons()}
        <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">प्रवेश पत्र</button>
        ${docSendButtons(parentMobile, txt)}
@@ -7631,14 +7634,14 @@ window.showAdmissionLetter = (id, fromNewAdmission) => {
     origin: focusOrigin.students || "students", scrollY: 0 } : null;
   openDoc("प्रवेश पत्र", `<div class="receipt">${docHeadHtml()}
     <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
-    <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">पत्र छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">पत्र साझा कीजिए</button>
+    <div class="doc-actions" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
       <button class="btn small ghost" onclick="showIdCard('${s.id}')">पहचान-पत्र</button>
       ${docSendButtons(parentMobile, txt)}
       ${isSuperAdmin()
-        ? `<button class="btn small ghost" onclick="goEditAdmissionTerms()">शर्तें बदलिए</button>` : ""}
+        ? `<button class="btn small ghost" onclick="goEditAdmissionTerms()">शर्तें</button>` : ""}
     </div>${docImageNote()}${docSendNotice(parentMobile)}</div>`, returnTo);
 };
 // ---------- Attendance (ek page, saare batch) ----------
@@ -8233,9 +8236,9 @@ function showReceipt(kind, r, person) {
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : `<div class="rrow"><span>${esc(l)}</span></div>`;
     }).join("")}
-    <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">रसीद छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">रसीद साझा कीजिए</button>
+    <div class="doc-actions" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(sendMobile, txt)}
       ${kind === "fees" ? '<button class="btn small ghost" onclick="nextFeeStudent()">अगला विद्यार्थी</button>' : ""}
@@ -8689,10 +8692,10 @@ window.showMeritList = id => {
       <div class="sub">${r.total}/${max} · ${r.pct}%</div></div></div>`).join("")}`
     : '<p class="muted">अभी अंक नहीं भरे हैं — पहले अंक भरिए, फिर मेधा सूची बनेगी।</p>'}
     ${absent.length ? `<p class="muted" style="margin-top:10px">अनुपस्थित: ${absent.map(r => esc(r.name)).join(", ")}</p>` : ""}
-    <div class="row" style="margin-top:12px">
+    <div class="doc-actions" style="margin-top:12px">
       <button class="btn small" onclick="sendMeritSms('${t.id}')">📩 सब अभिभावकों को संदेश भेजिए (${withMob})</button>
-      <button class="btn small ghost" onclick="printReceipt()">मेधा सूची छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">मेधा सूची साझा कीजिए</button>
+      <button class="btn small ghost" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
     </div>${docImageNote()}</div>`);
 };
@@ -8757,9 +8760,9 @@ window.showResultCard = (testId, studentId) => {
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : `<div class="rrow"><span>${esc(l)}</span></div>`;
     }).join("")}
-    <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">परिणाम छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">परिणाम साझा कीजिए</button>
+    <div class="doc-actions" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(parentMobile, txt)}
     </div>${docImageNote()}${docSendNotice(parentMobile)}</div>`);
@@ -8986,9 +8989,9 @@ if ($("feeRepDoc")) $("feeRepDoc").onclick = async () => {
       <div class="col"><div class="val">${inr(c.value)}</div>
       <div class="bar" style="height:${Math.max(Math.round(c.value / chartMax * 78), 3)}%"></div>
       <div class="lab">${esc(c.label)}</div></div>`).join("")}</div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">रिपोर्ट छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">रिपोर्ट साझा कीजिए</button>
+    <div class="doc-actions" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
     </div>${docImageNote()}</div>`);
   window._lastDocChart = r.chart;
@@ -9056,9 +9059,9 @@ window.reportDoc = async kind => {
   openDoc(d.title, `<div class="receipt">${docHeadHtml()}
     <div class="muted">${esc(d.title)}</div>
     <pre style="font-family:inherit;font-size:13.5px;white-space:pre-wrap;margin:10px 0">${esc(d.lines.join("\n"))}</pre>
-    <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">रिपोर्ट छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">रिपोर्ट साझा कीजिए</button>
+    <div class="doc-actions" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
     </div>${docImageNote()}</div>`);
 };
@@ -10193,9 +10196,9 @@ window.showSalarySlip = id => {
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : `<div class="rrow"><span>${esc(l)}</span></div>`;
     }).join("")}
-    <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">पर्ची छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">पर्ची साझा कीजिए</button>
+    <div class="doc-actions" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(sendMobile, txt)}
     </div>${docImageNote()}${docSendNotice(sendMobile)}</div>`);
@@ -10247,8 +10250,8 @@ window.showJoiningLetter = async (kind, id, showSalary) => {
       closing: "ऊपर की शर्तें मानकर आप तथागत पीएससी अकादमी से जुड़ रहे हैं। आपका हार्दिक स्वागत है।",
       sign: "हस्ताक्षर: _______________",
       foot: "तथागत पीएससी अकादमी, रामानुजगंज",
-      print: "पत्र छापिए", share: "पत्र साझा कीजिए",
-      hideSal: "वेतन छिपाइए", showSal: "वेतन दिखाइए", editTerms: "शर्तें बदलिए",
+      print: "छापिए", share: "साझा कीजिए",
+      hideSal: "वेतन छिपाइए", showSal: "वेतन दिखाइए", editTerms: "शर्तें",
     };
   const lines = [L.head, L.title, L.date + today(), "",
     L.name + x.name,
@@ -10264,7 +10267,7 @@ window.showJoiningLetter = async (kind, id, showSalary) => {
   openDoc(L.title, `<div class="receipt">${docHeadHtml(en)}
     <div class="muted">${L.title}</div>
     <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px;text-align:left">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
-    <div class="row" style="margin-top:10px">
+    <div class="doc-actions" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">${L.print}</button>
       <button class="btn small ghost" onclick="shareReceipt()">${L.share}</button>
       ${docImageButtons()}
@@ -13212,9 +13215,9 @@ function showCombinedReceipt(rows, opts) {
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : l ? `<div class="rrow"><span><b>${esc(l)}</b></span></div>` : "";
     }).join("")}
-    <div class="row" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">रसीद छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">रसीद साझा कीजिए</button>
+    <div class="doc-actions" style="margin-top:10px">
+      <button class="btn small" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(opts.mobile || "", txt)}
     </div>${docImageNote()}${docSendNotice(opts.mobile || "")}</div>`);
@@ -15130,7 +15133,7 @@ window.showExamSheet = id => {
     ${sh.rows.map(r => `<div class="rrow"><span>${esc(r.subject)}</span>
       <b>${esc(examDayLabel(r.date))}${examTimeLabel(r) ? " · " + esc(examTimeLabel(r)) : ""}</b></div>`).join("")}
     ${sh.note ? `<div class="notice">विशेष सूचना: ${esc(sh.note)}</div>` : ""}
-    <div class="row" style="margin-top:12px">
+    <div class="doc-actions" style="margin-top:12px">
       <button class="btn small" onclick="sendExamSheetSms('${sh.id || ""}')">📩 सब अभिभावकों को संदेश भेजिए (${withMob.length})</button>
       <button class="btn small ghost" onclick="printReceipt()">छापिए</button>
       <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
@@ -15229,9 +15232,9 @@ window.showCertificate = () => {
     <p>को ${esc(CERT_TYPES[type] || "प्रमाण-पत्र")} दिया जाता है।</p>
     <p class="muted">तारीख़: ${esc(repDateLabel(date))}</p>
     <p style="margin-top:26px">हस्ताक्षर: तथागत पीएससी अकादमी</p></div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn small" onclick="printReceipt()">प्रमाण-पत्र छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">प्रमाण-पत्र साझा कीजिए</button>
+    <div class="doc-actions" style="margin-top:12px">
+      <button class="btn small" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(mobile, txt)}
     </div>${docImageNote()}${docSendNotice(mobile)}</div>`);
@@ -15302,9 +15305,9 @@ window.showAdmitCard = id => {
   window._lastReceiptText = txt;
   const mobile = smsMobileOf(s);
   openDoc("प्रवेश-पत्र", admitCardHtml(s, src) +
-    `<div class="row" style="margin-top:12px">
-      <button class="btn small" onclick="printReceipt()">प्रवेश-पत्र छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">प्रवेश-पत्र साझा कीजिए</button>
+    `<div class="doc-actions" style="margin-top:12px">
+      <button class="btn small" onclick="printReceipt()">छापिए</button>
+      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(mobile, txt)}
     </div>${docImageNote()}${docSendNotice(mobile)}`);
