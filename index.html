@@ -57,6 +57,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .badge{overflow-wrap:normal;word-break:normal;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;white-space:nowrap}
 .badge.off{background:#fee2e2;color:var(--red)}
 .badge.due{background:#fef3c7;color:var(--amber)}
+#smsStatus .badge{white-space:normal;display:inline-block;line-height:1.55;border-radius:12px;padding:8px 12px;font-size:13px}
+.check-line{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer}
+.check-line input{width:auto;flex:0 0 auto;margin:0}
+.sms-days-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+.sms-days-row .days-box{flex:0 1 180px}
+.sms-days-row .btn{flex:0 0 auto}
+.upi-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:700px){.upi-grid{grid-template-columns:1fr 1fr 1fr}}
 .chips{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
 .chip{padding:6px 15px;border-radius:99px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;font-size:13px;font-weight:650}
 .chip.on{background:var(--accent);color:#fff}
@@ -1431,28 +1439,28 @@ input[type="time"]{min-height:44px}
     </div>
     <div class="card" id="smsCard">
       <h2>📩 SMS / Parent Link</h2>
-      <p class="muted">हर SMS छोटा रखा गया है ताकि एक SMS एक ही गिने — देवनागरी में 70 अक्षर तक एक SMS, उससे लंबा हो तो 2 गिन जाता है। नीचे हर SMS की लंबाई और संख्या दिखती है। Link बिना https के छोटा आता है, खोलने पर बिना login अपनी slip दिखती है। Android app में SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।</p>
+      <p class="muted">SMS app से SIM द्वारा जाता है। हर SMS एक ही गिनता है।</p>
       <div id="smsNotice"></div>
       <div id="smsStatus" style="margin-top:8px"></div>
-      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsAutoToggle" style="width:auto"> Auto SMS चालू रखिए (admission / fees / reminder / salary पर)</label>
-      <label class="row hidden" id="smsPhoneRow" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsPhoneToggle" style="width:auto"> इस phone के SIM से SMS भेजिए (सिर्फ़ app में)</label>
-      <div class="row">
-        <div><label>Parent link कितने दिन चले</label><input id="smsLinkDays" inputmode="numeric"></div>
-        <div><button class="btn small" id="smsSettingsSave">SMS setting save कीजिए</button></div>
+      <label class="check-line"><input type="checkbox" id="smsAutoToggle"> <span>Auto SMS चालू रखिए (प्रवेश / फीस / स्मरण / वेतन पर)</span></label>
+      <label class="check-line hidden" id="smsPhoneRow"><input type="checkbox" id="smsPhoneToggle"> <span>इस फ़ोन के SIM से SMS भेजिए (सिर्फ़ app में)</span></label>
+      <div class="sms-days-row hidden" id="smsDaysRow">
+        <div class="days-box"><label>Parent link कितने दिन चले (सिर्फ़ Admin)</label><input id="smsLinkDays" inputmode="numeric"></div>
+        <button class="btn small" id="smsSettingsSave">सहेजिए</button>
       </div>
       <h2 style="margin-top:16px">SMS बाकी है (pending)</h2>
       <div id="smsPendingList"></div>
       <h2 style="margin-top:16px">हाल के SMS</h2>
       <div id="smsRecentList"></div>
       <h2 style="margin-top:16px">Parent link (बंद करना हो तो)</h2>
-      <p class="muted">हर SMS के साथ नया link बनता है। कोई link ग़लत हाथ में चला जाए तो यहाँ से बंद कर दीजिए — फिर वह link नहीं खुलेगा।</p>
+      <p class="muted">ग़लत हाथ में गया link यहाँ से बंद कीजिए।</p>
       <div id="parentLinkList"></div>
     </div>
     <div class="card hidden" id="settingsCard">
       <h2>Settings / Data</h2>
       <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है। Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।</p>
       <h2 style="margin-top:16px">💾 पूरी प्रति</h2>
-      <p class="muted">एक स्पर्श में सारी जानकारी एक शीट वाली फ़ाइल में उतर जाएगी — हर तालिका की अलग शीट, खोलकर आसानी से देख सकते हैं। फ़ाइल को अपने फ़ोन में रखिए या साझा करके ड्राइव में रख दीजिए। कुछ गड़बड़ हो जाए तो यही फ़ाइल यहाँ वापस चढ़ाकर जानकारी बहाल हो जाएगी। यह फ़ाइल किसी और को मत भेजिए — इसमें विद्यार्थियों और वेतन की जानकारी भी है।</p>
+      <p class="muted">सारी जानकारी एक फ़ाइल में उतारिए और Drive में रखिए। यह फ़ाइल किसी और को मत भेजिए।</p>
       <div class="muted" id="backupStatus"></div>
       <div class="row" style="margin-top:8px">
         <button class="btn small" id="backupDownload">पूरी प्रति उतारिए</button>
@@ -1462,7 +1470,7 @@ input[type="time"]{min-height:44px}
         <label>प्रति वापस चढ़ाइए (पहले उतारी हुई फ़ाइल चुनिए)</label>
         <input id="backupRestoreFile" type="file" accept=".xlsx">
         <div class="row" style="margin-top:6px"><button class="btn small danger" id="backupRestore">वापस चढ़ाइए</button></div>
-        <p class="muted">वापस चढ़ाने पर फ़ाइल वाली जानकारी जुड़ जाएगी और वही अभिलेख बदल जाएगा; अभी की कोई जानकारी हटेगी नहीं।</p>
+        <p class="muted">वापस चढ़ाने से अभी की जानकारी हटेगी नहीं।</p>
       </div>
       <div class="err" id="backupErr"></div>
       <h2 style="margin-top:16px">📱 दोहरी पुष्टि</h2>
@@ -1515,9 +1523,9 @@ input[type="time"]{min-height:44px}
       <h2 style="margin-top:16px">📱 Online Fees — Academy UPI</h2>
       <p class="muted">यहाँ academy की UPI ID भरिए — student/parent portal में fees due पर UPI link और QR दिखेगा। Parent payment करके UTR भरेगा; fees entry तभी बनेगी जब आप bank/UPI में पैसा देखकर Fees → Online Payment Confirm में confirm करेंगे। यह auto-confirm नहीं है। UPI ID खाली छोड़िए तो online payment बंद रहेगा।</p>
       <div id="upiNotice"></div>
-      <div class="row">
-        <div><label>Academy UPI ID</label><input id="academyUpiId" autocomplete="off" placeholder="जैसे 8959483233@upi"></div>
-        <div><label>या UPI मोबाइल नंबर (मोबाइल से UPI)</label><input id="academyUpiMobile" inputmode="tel" autocomplete="off" placeholder="जैसे 8959483233"></div>
+      <div class="upi-grid">
+        <div><label>Academy UPI ID</label><input id="academyUpiId" autocomplete="off" placeholder="8959483233@upi"></div>
+        <div><label>या UPI मोबाइल नंबर (मोबाइल से UPI)</label><input id="academyUpiMobile" inputmode="tel" autocomplete="off" placeholder="8959483233"></div>
         <div><label>UPI पर दिखने वाला नाम</label><input id="academyUpiName" autocomplete="off" placeholder="Tathagata PSC Academy"></div>
       </div>
       <p class="muted">UPI ID या मोबाइल नंबर — कोई एक भरिए। सिर्फ़ मोबाइल नंबर भरेंगे तो भुगतान नंबर@upi पर जाएगा। ऊपर लिखा नाम ही भुगतान लिंक और QR में दिखेगा।</p>
@@ -1546,6 +1554,15 @@ input[type="time"]{min-height:44px}
       <div class="muted" id="birthdayTemplatePreview"></div>
       <button class="btn small" id="birthdayTemplateSave">जन्मदिन संदेश Save कीजिए</button>
       <div class="err" id="birthdayTemplateErr"></div>
+    </div>
+    <div class="card" id="guideCard">
+      <h2>📖 उपयोग मार्गदर्शिका</h2>
+      <p class="muted">पूरी प्रति, SMS, login और अधिकार — सबका सरल तरीका एक जगह।</p>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="guideOpen">मार्गदर्शिका खोलिए</button>
+        <button class="btn small ghost" id="guideDownload">मार्गदर्शिका उतारिए</button>
+      </div>
+      <div id="guideBox" class="hidden" style="margin-top:12px"></div>
     </div>
     <div class="card" id="reportsCard">
       <div class="inner-part" id="part-repCard">
@@ -1905,6 +1922,7 @@ let behaviourNotes = [], behaviourReady = false, behaviourEditId = null;
 let smsSending = false;                        // app se ek samay ek SMS ja raha hai
 let academyUpiId = "", academyUpiName = "", academyUpiMobile = "";
 let lastBackupAt = "";   // app_settings last_backup_at
+let parentLinkDaysSetting = null; // app_settings parent_link_days (sirf Admin badle)
 const effectiveUpiId = () => academyUpiId || (academyUpiMobile ? academyUpiMobile + "@upi" : "");           // app_settings se (Admin Settings me bhare)
 let portalStudentId = null, portalSection = null;     // portal me chuna student / khuli screen
 let portalAttendance = [];                            // portal student ki is mahine attendance
@@ -3090,6 +3108,25 @@ const I18N = [
 ["इस महीने की fees माफ़","this month's fees waived"],
 // SMS (SIM) + parent slip link
 ["📩 SMS / Parent Link","📩 SMS / Parent Link"],
+["SMS app से SIM द्वारा जाता है। हर SMS एक ही गिनता है।","SMS goes from your SIM through the app. Every SMS counts as one."],
+["Auto SMS चालू रखिए (प्रवेश / फीस / स्मरण / वेतन पर)","Keep auto SMS on (on admission / fees / reminder / salary)"],
+["इस फ़ोन के SIM से SMS भेजिए (सिर्फ़ app में)","Send SMS from this phone's SIM (app only)"],
+["Parent link कितने दिन चले (सिर्फ़ Admin)","Parent link valid for (days, Admin only)"],
+["सहेजिए","Save"],
+["ग़लत हाथ में गया link यहाँ से बंद कीजिए।","Close a link that went to the wrong hands here."],
+["Parent link के दिन सिर्फ़ Admin बदल सकता है।","Only the Admin can change the parent link days."],
+["प्रवेश का अधिकार नहीं है — Admin से User / Rights में tick करवाइए।","You do not have the admission right — ask the Admin to tick it in User / Rights."],
+["🎒 Admission का अधिकार (नया student जोड़ना)","🎒 Admission right (add a new student)"],
+["मेरा डैशबोर्ड","My Dashboard"],
+["साझा कीजिए","Share"],["रद्द किया गया","Cancelled"],
+["role चुनिए, batch tick कीजिए, Active कीजिए, फिर Save","Choose the role, tick batches, set Active, then Save"],
+["SIM से","from SIM"],["हाथ से","manually"],
+["📖 उपयोग मार्गदर्शिका","📖 User Guide"],
+["पूरी प्रति, SMS, login और अधिकार — सबका सरल तरीका एक जगह।","Backup, SMS, login and rights — the simple way, all in one place."],
+["मार्गदर्शिका खोलिए","Open the guide"],["मार्गदर्शिका उतारिए","Download the guide"],
+["उपयोग मार्गदर्शिका","User Guide"],
+["सारी जानकारी एक फ़ाइल में उतारिए और Drive में रखिए। यह फ़ाइल किसी और को मत भेजिए।","Download all the information into one file and keep it in Drive. Do not send this file to anyone else."],
+["वापस चढ़ाने से अभी की जानकारी हटेगी नहीं।","Restoring will not delete any current information."],
 ["SMS / Parent Link","SMS / Parent Link"],
 ["हर SMS छोटा रखा गया है ताकि एक SMS एक ही गिने — देवनागरी में 70 अक्षर तक एक SMS, उससे लंबा हो तो 2 गिन जाता है। नीचे हर SMS की लंबाई और संख्या दिखती है। Link बिना https के छोटा आता है, खोलने पर बिना login अपनी slip दिखती है। Android app में SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।","Every SMS is kept short so one SMS counts as one — up to 70 characters in Devanagari is one SMS, longer counts as two. The length and count of every SMS is shown below. The link comes short, without https, and opens the slip without login. In the Android app the SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
 ["Auto SMS चालू रखिए (admission / fees / reminder / salary पर)","Keep auto SMS on (on admission / fees / reminder / salary)"],
@@ -4396,8 +4433,13 @@ async function afterLogin(user) {
   refreshMfaStatus();
   $("userCard").classList.toggle("hidden", !isSuperAdmin());
   buildMenu();
-  showView("dashboard");
+  if (me.role === "teacher" || me.role === "staff") {
+    showView("more", true);
+    focusSection("more", "myCard", "मेरा डैशबोर्ड");
+    buildMenus();
+  } else showView("dashboard");
   await refreshAll();
+  if (me.role === "teacher" || me.role === "staff") renderMyCard();
 }
 // ---------- Ek samay ek screen (More jaisa clean menu har tab me) ----------
 // Koi swipe strip nahi, page scroll nahi: har tab (Dashboard, Student,
@@ -4410,7 +4452,7 @@ const SECTIONS = {
   attendance: ["attCard"],
   fees: ["feeCollectCard","familyFeeCard","onlinePayCard","feeDueCard","instCard","feeHeadsCard","feeRecentCard","feeReportCard"],
   library: ["libMainCard","libMemberCard","libFeesCard","bookCard","issueCard","libAttCard"],
-  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","promoteCard","bulkCard","examSheetCard","certCard","holidayCard","myCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","historyCard"],
+  more: ["activeCard","hisabCard","combAttCard","teacherCard","staffCard","batchManageCard","promoteCard","bulkCard","examSheetCard","certCard","holidayCard","myCard","testCard","timetableCard","userCard","enquiryCard","leaveCard","payrollHeadsCard","noticeCard","visitorCard","inventoryCard","smsCard","reportsCard","settingsCard","guideCard","historyCard"],
 };
 const DASH_WIDGETS = ["dashAbsentCard","dashAbsent5Card","dashStaffCard","dashFeeEstCard","batchCard","dashTodayCard","dashBirthCard"];
 let focusSel = { dashboard: null, students: null, attendance: null, fees: null, library: null, more: null };
@@ -5525,7 +5567,7 @@ function showView(v, keepFocus) {
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
 window.goCollectFees = () => { pendingOrigin = currentView; showView("fees", true); focusSection("fees", "feeCollectCard", "Fees जमा कीजिए"); buildMenus(); setTimeout(() => $("feeStudentSearch").focus(), 60); };
-window.goAddStudent = () => { if (!pendingOrigin) pendingOrigin = currentView; showView("students", true); if (isAdmin()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };
+window.goAddStudent = () => { if (!pendingOrigin) pendingOrigin = currentView; showView("students", true); if (canAdmission()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };
 window.goAttendance = () => { pendingOrigin = currentView; showView("attendance", true); focusSection("attendance", "attCard", "Student Attendance"); buildMenus(); };
 window.goLibrary = () => { pendingOrigin = currentView; showView("library", true);
   if (canLibraryManage()) focusSection("library", "libMainCard", "Seat Map");
@@ -5536,7 +5578,7 @@ window.goLibrary = () => { pendingOrigin = currentView; showView("library", true
 const MENU = [
   { g: "Student", ic: "🎒", subs: [
     ["सब Student", "students", "stuListCard"],
-    ["नया Student", "students", "stuFormCard", "addStudent", "admin"],
+    ["नया Student", "students", "stuFormCard", "addStudent", "admission"],
     ["नया सत्र — विद्यार्थी आगे बढ़ाइए", "more", "promoteCard", null, "admin"],
     ["एक साथ बहुत विद्यार्थी जोड़िए", "more", "bulkCard", null, "admin"],
     ["Active / Inactive", "more", "activeCard", null, "admin"],
@@ -5548,7 +5590,7 @@ const MENU = [
     ["परीक्षा तिथि-पत्रक", "more", "examSheetCard"],
     ["प्रमाण-पत्र / प्रवेश-पत्र", "more", "certCard", null, "admin"],
     ["छुट्टी / अतिरिक्त कक्षा की सूचना", "more", "holidayCard", null, "admin"],
-    ["मेरा समय-सारणी और वेतन", "more", "myCard", null, "emp"] ] },
+    ["मेरा डैशबोर्ड", "more", "myCard", null, "emp"] ] },
   { g: "Fees", ic: "💰", need: "admin", subs: [
     ["Fees जमा कीजिए", "fees", "feeCollectCard"],
     ["Family Fees — भाई-बहन एक साथ", "fees", "familyFeeCard"],
@@ -5600,15 +5642,18 @@ const MENU = [
     ["SMS / Parent Link", "more", "smsCard"],
     ["पूरी प्रति", "more", "settingsCard", null, "super"],
     ["Settings / Data (CSV)", "more", "settingsCard", null, "super"],
+    ["उपयोग मार्गदर्शिका", "more", "guideCard"],
     ["History", "more", "historyCard"] ] },
 ];
 // Har tab ka apna menu: wahi heading/subheading, wahi screen
 const TABMENUS = {
   dashboard: [
-    { g: "Dashboard", ic: "🏠", subs: [
+    { g: "मेरा डैशबोर्ड", ic: "🙋", need: "emp", subs: [
+      ["मेरा डैशबोर्ड", "more", "myCard"] ] },
+    { g: "Dashboard", ic: "🏠", need: "admin", subs: [
       ["Overview", "dashboard", "dashOverviewCard"],
       ["Charts", "dashboard", "dashCharts"] ] },
-    { g: "आज", ic: "📅", subs: [
+    { g: "आज", ic: "📅", need: "admin", subs: [
       ["आज की class", "dashboard", "dashTodayCard"],
       ["आज ग़ैरहाज़िर student", "dashboard", "dashAbsentCard"],
       ["लगातार 5 दिन ग़ैरहाज़िर", "dashboard", "dashAbsent5Card"],
@@ -5617,7 +5662,7 @@ const TABMENUS = {
     { g: "Fees", ic: "💰", need: "admin", subs: [
       ["इस महीने fees — अंदाज़ा / जमा / बाकी", "dashboard", "dashFeeEstCard", null, "super"],
       ["इस महीने fees बाकी", "dashboard", "dashDueCard"] ] },
-    { g: "Academy", ic: "🏫", subs: [
+    { g: "Academy", ic: "🏫", need: "admin", subs: [
       ["Batch-wise student (लड़के / लड़कियाँ)", "dashboard", "batchCard"],
       ["हाल की activity", "dashboard", "dashRecentCard"] ] },
   ],
@@ -5659,6 +5704,7 @@ function openAccFor(el) {
 const menuAllowed = need => !need || (need === "emp" ? ["teacher","staff"].includes(me?.role) : need === "admin" ? isAdmin()
   : need === "library" ? canLibraryManage()
   : need === "libraryAtt" ? canLibraryAtt()
+  : need === "admission" ? canAdmission()
   : isSuperAdmin());
 function menuHTMLFor(ctx) {
   return MENU_CONTEXTS[ctx].map((grp, gi) => {
@@ -5684,8 +5730,10 @@ function buildMenus() {
   });
   document.querySelectorAll('button[onclick^="go"]').forEach(btn => {
     const oc = btn.getAttribute("onclick") || "";
-    if (oc.startsWith("goCollectFees") || oc.startsWith("goAddStudent"))
+    if (oc.startsWith("goCollectFees"))
       btn.style.display = isAdmin() ? "" : "none";
+    if (oc.startsWith("goAddStudent"))
+      btn.style.display = canAdmission() ? "" : "none";
     if (oc.startsWith("goLibrary"))
       btn.style.display = (canLibraryManage() || canLibraryAtt()) ? "" : "none";
   });
@@ -5963,7 +6011,7 @@ async function refreshAllInner() {
         .is("deleted_at", null).order("created_at", { ascending: false }).limit(200)
         : Promise.resolve({ data: [], error: null }),
       sb.from("app_settings").select("*")
-        .in("key", ["academy_upi_id", "academy_upi_name", "academy_upi_mobile", "last_backup_at"]),
+        .in("key", ["academy_upi_id", "academy_upi_name", "academy_upi_mobile", "last_backup_at", "parent_link_days"]),
     ]);
     portalReady = !fam.error && !pay.error;
     families = fam.data || []; onlinePayments = pay.data || [];
@@ -5973,6 +6021,7 @@ async function refreshAllInner() {
   academyUpiMobile = upiRows.find(r => r.key === "academy_upi_mobile")?.value || "";
     academyUpiMobile = upiRows.find(r => r.key === "academy_upi_mobile")?.value || "";
     lastBackupAt = upiRows.find(r => r.key === "last_backup_at")?.value || lastBackupAt;
+    parentLinkDaysSetting = upiRows.find(r => r.key === "parent_link_days")?.value || parentLinkDaysSetting;
     renderBackupStatus();
     if ($("academyUpiId") && document.activeElement !== $("academyUpiId"))
       $("academyUpiId").value = academyUpiId;
@@ -6033,10 +6082,14 @@ const myRight = name => profileRights.some(r => r.profile_id === me?.id && r.rig
 const canLibraryManage = () => isAdmin() || myRight("library_manage")
   || (!staffPlusReady && me && (me.role === "teacher" || me.role === "staff"));
 const canLibraryAtt = () => isAdmin() || myRight("library_attendance");
+// Admission adhikaar: Admin/Principal sab; teacher/staff sirf tick wala.
+// Isse sirf naya student jod sakega — fees/hisab/vetan nahi khulega.
+const canAdmission = () => isAdmin() || myRight("admission");
 
 // ---------- Dashboard ----------
 async function renderDashboard() {
   if (!me) return;
+  if (me.role === "teacher" || me.role === "staff") return; // unka apna dashboard hai
   const activeStu = students.filter(s => s.active && !s.deleted_at).length;
   const sixMonthsAgo = new Date(); sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
   const feesFrom = sixMonthsAgo.toLocaleDateString("en-CA").slice(0,7) + "-01";
@@ -6632,13 +6685,13 @@ function renderStudents() {
       ${s.admission_date ? "<br>Admission: " + esc(s.admission_date) : ""}${s.address ? "<br>" + esc(s.address) : ""}
       </div></details>
     </div></div><div class="row" style="flex:0 0 auto">
-      <button class="btn small ghost" onclick="editStudent('${s.id}')">बदलिए</button>
+      ${isAdmin() ? `<button class="btn small ghost" onclick="editStudent('${s.id}')">बदलिए</button>` : ""}
       ${isAdmin() ? `<button class="btn small ghost" onclick="openBatchChange('${s.id}')">Batch बदलिए</button>` : ""}
       <button class="btn small ghost" onclick="showIdCard('${s.id}')">पहचान-पत्र</button>
       <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">प्रवेश पत्र</button>
     </div></div>`).join("")
     : '<p class="muted">कोई student नहीं मिला।</p>';
-  $("stuAddBtn").style.display = isAdmin() ? "" : "none";
+  $("stuAddBtn").style.display = canAdmission() ? "" : "none";
 }
 $("stuSearch").oninput = renderStudents;
 $("stuBatchFilter").onchange = renderStudents;
@@ -6677,6 +6730,8 @@ window.editStudent = id => {
   $("stuFormCard").classList.remove("hidden"); focusSection("students", "stuFormCard", "Student बदलिए"); window.scrollTo(0, 0);
 };
 $("stuSave").onclick = async () => {
+  if ($("stuId").value ? !isAdmin() : !canAdmission())
+    return $("stuErr").textContent = "प्रवेश का अधिकार नहीं है — Admin से User / Rights में tick करवाइए।";
   const name = $("stuName").value.trim();
   if (!name) return $("stuErr").textContent = "नाम ज़रूरी है।";
   const portalEmail = $("stuPortalEmail").value.trim().toLowerCase();
@@ -11399,6 +11454,9 @@ function renderUsers() {
            <label><input type="checkbox" class="userRightChk-${u.id}" value="library_attendance"
              ${myRights.has("library_attendance") ? "checked" : ""} ${staffPlusReady ? "" : "disabled"}>
              ✅ Library attendance</label>
+           <label><input type="checkbox" class="userRightChk-${u.id}" value="admission"
+             ${myRights.has("admission") ? "checked" : ""} ${staffPlusReady ? "" : "disabled"}>
+             🎒 Admission का अधिकार (नया student जोड़ना)</label>
          </div>
          <div class="sub">Student attendance ऊपर batch tick से मिलेगी। बाकी (fees, हिसाब, salary) उसे नहीं दिखेगा।</div>`;
     return `<div class="item" style="align-items:flex-start"><div style="flex:1">
@@ -11526,9 +11584,9 @@ window.saveUser = async id => {
       if (error) return $("userErr").textContent = error.message;
       afterRights = data || [];
     }
-    const rightLabel = r => r === "library_manage" ? "Library manage" : "Library attendance";
+    const rightLabel = r => r === "library_manage" ? "Library manage" : r === "admission" ? "Admission" : "Library attendance";
     await logAction("update", "profile_rights", id,
-      `Library rights बदले: ${u.name} — ${chosenRights.map(rightLabel).join(", ") || "कोई library right नहीं"}`,
+      `अधिकार बदले: ${u.name} — ${chosenRights.map(rightLabel).join(", ") || "कोई अधिकार नहीं"}`,
       beforeRights, afterRights);
   }
   await refreshAll(); toast("Rights save हो गए", true);
@@ -12693,7 +12751,7 @@ const SMS_NOTICE = '<div class="notice">SMS / Parent link अभी चालू
 const inSmsApp = () => !!(window.AndroidSms && window.AndroidSms.sendSms);
 const smsAutoOn = () => localStorage.getItem("sms-auto") !== "0";
 const smsFromThisPhone = () => inSmsApp() && localStorage.getItem("sms-this-phone") !== "0";
-const smsLinkDays = () => Math.max(Number(localStorage.getItem("sms-link-days") || 180) || 180, 1);
+const smsLinkDays = () => Math.max(Number(parentLinkDaysSetting || localStorage.getItem("sms-link-days") || 180) || 180, 1);
 const smsMonthLabel = month => {
   const d = new Date((month || thisMonth()) + "-01T00:00:00");
   return isNaN(d) ? month : d.toLocaleDateString("hi-IN", { month: "long", year: "numeric" });
@@ -12725,7 +12783,7 @@ function smsParts(msg) {
   const one = gsm ? 160 : 70, part = gsm ? 153 : 67;
   return t.length <= one ? 1 : Math.ceil(t.length / part);
 }
-const smsLenLabel = msg => String(msg || "").length + " अक्षर · " + smsParts(msg) + " SMS";
+const smsLenLabel = msg => String(msg || "").length + (LANG === "hi" ? " अक्षर · " : " characters · ") + smsParts(msg) + " SMS";
 function smsMobileOf(person) {
   const raw = person?.mobile || person?.father_mobile || person?.mother_mobile || "";
   let mob = String(raw).replace(/\D/g, "");
@@ -13271,6 +13329,7 @@ function renderSmsCard() {
   $("smsAutoToggle").checked = smsAutoOn();
   $("smsPhoneRow").classList.toggle("hidden", !inSmsApp());
   $("smsPhoneToggle").checked = smsFromThisPhone();
+  $("smsDaysRow").classList.toggle("hidden", !isSuperAdmin());
   if (document.activeElement !== $("smsLinkDays"))
     $("smsLinkDays").value = smsLinkDays();
   const pending = smsQueue.filter(r => r.status === "pending");
@@ -13291,7 +13350,7 @@ function renderSmsCard() {
       <div class="name">${esc(smsWho(r))} · ${esc(SMS_KIND_LABEL[r.kind] || r.kind)}
         ${r.status === "sent" ? '<span class="badge">गया ✓</span>'
           : r.status === "failed" ? '<span class="badge off">नहीं गया</span>'
-          : '<span class="badge off">रद्द</span>'}</div>
+          : '<span class="badge off">रद्द किया गया</span>'}</div>
       <div class="sub">${esc(r.mobile)} · ${smsLenLabel(r.message)}${r.sent_at ? " · " + new Date(r.sent_at).toLocaleString(LANG === "hi" ? "hi-IN" : "en-IN") : ""}${r.sent_via === "app" ? " · SIM से" : r.sent_via === "manual" ? " · हाथ से" : ""}${r.error ? " · " + esc(r.error) : ""}</div>
     </div>${r.status === "failed" ? `<button class="btn small ghost" onclick="smsRetry('${r.id}')">फिर भेजिए</button>` : ""}</div>`).join("")
     : '<p class="muted">अभी कोई SMS नहीं गया।</p>';
@@ -13339,12 +13398,21 @@ window.revokeParentLink = async id => {
   parentLinks = parentLinks.map(x => x.id === id ? data : x);
   renderSmsCard(); toast("Link बंद हो गया");
 };
-$("smsSettingsSave").onclick = () => {
+$("smsSettingsSave").onclick = async () => {
+  if (!isSuperAdmin()) return toast("Parent link के दिन सिर्फ़ Admin बदल सकता है।");
   localStorage.setItem("sms-auto", $("smsAutoToggle").checked ? "1" : "0");
   localStorage.setItem("sms-this-phone", $("smsPhoneToggle").checked ? "1" : "0");
-  localStorage.setItem("sms-link-days", String(smsLinkDaysInput()));
+  const days = smsLinkDaysInput();
+  const { error } = await sb.from("app_settings")
+    .upsert({ key: "parent_link_days", value: String(days),
+      updated_at: new Date().toISOString() });
+  if (error) return toast(error.message);
+  parentLinkDaysSetting = String(days);
+  localStorage.setItem("sms-link-days", String(days));
+  await logAction("update", "app_settings", null,
+    "Parent link के दिन बदले: " + days, null, { key: "parent_link_days", value: String(days) });
   renderSmsCard(); processSmsQueue();
-  toast("SMS setting save हो गई");
+  toast("SMS setting save हो गई", true);
 };
 function smsLinkDaysInput() {
   const v = Number($("smsLinkDays").value || 180);
@@ -14993,6 +15061,20 @@ document.querySelectorAll("[data-csv]").forEach(btn => btn.onclick = async () =>
   a.download = table + "-" + today() + ".csv"; a.click();
 });
 
+
+// ---------- Upayog margdarshika (Guide) ----------
+const GUIDE_TEXT = `तथागत पीएससी अकादमी — व्यवस्था उपयोग मार्गदर्शिका\n================================================\n\n1. प्रवेश (Login)\n- एडमिन पहले शिक्षक/कर्मचारी/विद्यार्थी का अभिलेख बनाकर ईमेल भरता है।\n- फिर वह व्यक्ति login screen पर "नया खाता बनाइए" से उसी ईमेल पर अपना पासवर्ड बनाता है।\n- पुष्टि ईमेल आए तो link खोलिए। पासवर्ड भूल जाएँ तो "पासवर्ड भूल गए?" से नया link मँगाइए।\n- जिसे एडमिन ने नहीं जोड़ा, वह अंदर कुछ नहीं देख पाएगा।\n\n2. अधिकार (किसे क्या दिखेगा)\n- एडमिन सबसे ऊपर है — वेतन, कुल जमा, settings और सबके अधिकार उसी के पास हैं।\n- प्राचार्य रोज़ का बड़ा काम कर सकता है, पर वेतन और कुल जमा नहीं देख सकता।\n- शिक्षक सिर्फ़ अपने tick वाले बैच की उपस्थिति और टेस्ट देखता है।\n- User / Rights में हर शिक्षक के लिए अलग tick हैं: बैच, Library, और प्रवेश (Admission)।\n  प्रवेश tick वाला शिक्षक नया विद्यार्थी जोड़ सकता है; फीस/हिसाब/वेतन उससे नहीं खुलेगा।\n- अभिभावक/विद्यार्थी सिर्फ़ अपने बच्चे का profile देखता है।\n\n3. शिक्षक का dashboard\n- शिक्षक login करते ही अपना dashboard देखेगा: आज की कक्षा, समय-सारणी,\n  अपनी उपस्थिति और अपना वेतन। एडमिन वाले card उसे नहीं दिखेंगे।\n\n4. विद्यार्थी और प्रवेश\n- नया विद्यार्थी: विद्यार्थी tab → नया Student। प्रवेश क्रमांक अपने आप आता है।\n- धर्म और वर्ग drop-down से चुनिए। फीस में बैच की फीस या नई फीस चुनिए।\n- Photo चुनने पर गोला खुलेगा — चेहरा बीच में रखकर सहेजिए, आकार अपने आप छोटा होगा।\n- प्रवेश के बाद पत्र छाप/साझा कर सकते हैं और अभिभावक को SMS चला जाता है।\n\n5. उपस्थिति\n- उपस्थिति tab में बैच खोलिए, सब पहले से उपस्थित रहते हैं।\n- सिर्फ़ ग़ैरहाज़िर/छुट्टी वाले को दबाइए, फिर सहेजिए। हर बैच अलग भी सहेज सकते हैं।\n\n6. फीस\n- फीस हर महीने की 7 तारीख़ तक; उसके बाद ₹100 विलंब शुल्क अपने आप लगेगा।\n- नाम के 3 अक्षर लिखते ही विद्यार्थी आएगा, रकम पहले से भरी मिलेगी।\n- आंशिक/अग्रिम फीस भी चलती है। रसीद WhatsApp/SMS/छवि से भेज सकते हैं।\n- बाकी वालों की सूची में आंशिक जमा वाले भी दिखते हैं।\n\n7. SMS और Parent Link\n- SMS Android app से आपके SIM द्वारा जाता है; website पर pending रहेगा,\n  app खोलते ही चला जाएगा। हर SMS एक ही गिनता है (देवनागरी 70 अक्षर तक)।\n- SMS के link से अभिभावक बिना login अपने बच्चे की जानकारी देखता है।\n- Link कितने दिन चले, यह सिर्फ़ एडमिन बदल सकता है (SMS / Parent Link में)।\n- जन्मदिन शुभकामना अपने आप नहीं जाती — Dashboard में button दबाने पर जाती है।\n  संदेश Settings में बदल सकते हैं; {naam} की जगह पूरा नाम आएगा।\n\n8. Library\n- सदस्य, सीट, किताबें और किताब देना/वापस लेना Library tab में है।\n- Library का काम सिर्फ़ tick वाले शिक्षक को दिखता है।\n\n9. पूरी प्रति (Backup) और वापस चढ़ाना\n- ज़्यादा → Settings → पूरी प्रति उतारिए। फ़ाइल Drive में रखिए, किसी और को मत भेजिए —\n  इसमें विद्यार्थियों और वेतन की जानकारी है।\n- हर महीने एक प्रति ज़रूर उतारिए। रोज़ रात 8 बजे याद आएगी।\n- गड़बड़ हो जाए तो वही फ़ाइल "प्रति वापस चढ़ाइए" से चुनकर बहाल कीजिए।\n  वापस चढ़ाने से अभी की जानकारी हटेगी नहीं; वही अभिलेख बदल जाएगा, नया जुड़ जाएगा।\n- Photo/दस्तावेज़ की फ़ाइलें प्रति में नहीं आतीं, सिर्फ़ उनकी जानकारी आती है।\n\n10. भाषा\n- ऊपर के button से हिंदी/English बदलिए। हिंदी में सब हिंदी, English में सब English।\n- नाम, बैच और विषय जैसे लिखे हैं वैसे ही रहेंगे।\n- प्रवेश पत्र की शर्तें हमेशा हिंदी देवनागरी में रहती हैं।\n\n11. सुरक्षा\n- एडमिन दोहरी पुष्टि चालू करे (Settings में) और गुप्त कुंजी काग़ज़ पर लिखकर रखे।\n- विद्यार्थियों की जानकारी किसी सार्वजनिक जगह मत रखिए।\n`;
+if ($("guideOpen")) $("guideOpen").onclick = () => {
+  const box = $("guideBox");
+  box.classList.toggle("hidden");
+  if (!box.innerHTML)
+    box.innerHTML = '<pre style="white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.65;margin:0">' + esc(GUIDE_TEXT) + "</pre>";
+};
+if ($("guideDownload")) $("guideDownload").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + GUIDE_TEXT], {type:"text/plain;charset=utf-8"}));
+  a.download = "Tathagata-PSC-Academy-Vyavastha-Guide.txt"; a.click();
+};
 
 // ---------- Poori prati (backup) + vaapas chadhana + pravesh soochi ----------
 // Sirf Admin. File sheet wali (.xlsx) hai: har table ki alag sheet,

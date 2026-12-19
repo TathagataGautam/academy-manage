@@ -753,3 +753,34 @@ Tathagata ke video par:
 - Header me academy ka naam ek seedhi line me (`nowrap`, font
   screen ke hisab se chhota), kata nahi; user naam/role neeche
   chhota. Desktop mode me bhi wahi niyam.
+
+## Section 48 — Professional SMS page, teacher dashboard, admission adhikaar, guide (19 Dec 2026)
+
+- SMS / Parent Link page saaf: lambi vyakhya hati, peeli patti
+  (badge) ab page ke andar wrap hoti hai, tick apni line me,
+  din + Save ek saath. Parent link ke din ab app_settings
+  `parent_link_days` me save hote hain (sab phone par ek jaise),
+  badalna sirf Admin — Principal/Teacher ko woh hissa dikhta hi
+  nahi, data level par bhi insert/update sirf super admin.
+- Teacher/staff login par pehli screen uska apna dashboard
+  (aaj ki class, samay-saarini, apni upasthiti, apna vetan);
+  menu naam "मेरा डैशबोर्ड". Dashboard tab me bhi wahi entry,
+  Admin wale card teacher ko nahi dikhte.
+- User / Rights me naya tick "Admission ka adhikaar": tick wala
+  teacher naya student jod sakta hai (form + save + photo +
+  admission letter + SMS), bina tick wala nahi. Fees/hisab/
+  vetan isse nahi khulta. Purane student ko badalna Admin/
+  Principal hi karega.
+- Full Backup hisse me sirf kaam ki line + button. Poori guide
+  alag: app me Zyaada → Settings → Upayog margdarshika (kholna/
+  utaarna dono), aur file
+  `~/workspace/your_files/Tathagata-PSC-Academy-Vyavastha-Guide.txt`.
+- Bhasha: role wali line, "share do", SMS akshar ginati,
+  Cancelled badge, UPI placeholder kata hua — sab theek.
+  UPI ke teen khane phone par ek ke neeche ek.
+- Migration: `schema_admission_right.sql` Supabase SQL Editor
+  me ek baar Run karna hai (profile_rights check me 'admission',
+  students insert/select, photos insert/update, app_settings
+  select me parent_link_days). Migration se pehle admission
+  tick save nahi hoga aur teacher ka admission data level par
+  rukega; baaki sab chalega.
