@@ -362,8 +362,9 @@ input[type="time"]{min-height:44px}
 <div id="loadBar"></div>
 <header>
   <div class="brand"><img id="brandLogo" class="brand-logo hidden" alt=""><div class="brand-text"><h1>तथागत पीएससी अकादमी</h1><div id="whoName"></div></div></div>
-  <div class="who"><button id="langBtn" title="Hindi / English">हिंदी</button><button id="logoutBtn" class="hidden">Logout</button></div>
+  <div class="who"><button id="searchBtn" class="hidden" title="खोजिए">🔍</button><button id="quickBtn" class="hidden">+ जल्दी जोड़िए</button><button id="bellBtn" class="hidden" title="सूचना केंद्र">🔔</button><button id="langBtn" title="Hindi / English">हिंदी</button><button id="logoutBtn" class="hidden">Logout</button></div>
 </header>
+<div id="topPanel" class="hidden" style="margin:8px 12px"></div>
 <main>
   <!-- BOOT: session janch ke dauraan sirf ye dikhe, login/dashboard nahi -->
   <section id="view-boot" class="card">
@@ -1705,12 +1706,12 @@ input[type="time"]{min-height:44px}
   </section>
 </main>
 <nav id="bottomNav" class="hidden">
-  <button data-view="dashboard" class="on"><span>🏠</span>डैशबोर्ड</button>
-  <button data-view="students"><span>🎒</span>विद्यार्थी</button>
-  <button data-view="attendance"><span>✅</span>उपस्थिति</button>
-  <button data-view="fees"><span>💰</span>फीस</button>
-  <button data-view="library"><span>📚</span>लाइब्रेरी</button>
-  <button data-view="more"><span>☰</span>ज़्यादा</button>
+  <button data-view="dashboard" class="on"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg></span>डैशबोर्ड</button>
+  <button data-view="students"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M4 19a2 2 0 0 1 2-2h13"/></svg></span>विद्यार्थी</button>
+  <button data-view="attendance"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>उपस्थिति</button>
+  <button data-view="fees"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7c0-2 10-2 10 2 0 5-10 3-10 7 0 4 10 4 10 1"/></svg></span>फीस</button>
+  <button data-view="library"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 3 15-4 1z"/></svg></span>लाइब्रेरी</button>
+  <button data-view="more"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>ज़्यादा</button>
   <div id="sideMenu"></div>
 </nav>
 <div id="printArea" data-no-i18n></div>
@@ -3158,6 +3159,12 @@ const I18N = [
 ["गया ✓","Sent ✓"],
 ["नहीं गया","Not sent"],
 ["फिर भेजिए","Send again"],
+["+ जल्दी जोड़िए","+ Quick add"],
+["सूचना केंद्र","Notifications"],
+["नाम, मोबाइल या Admission No. लिखिए","Type name, mobile or Admission No."],
+["कोई विद्यार्थी नहीं मिला।","No student found."],
+["अभी कोई सूचना नहीं है।","No notifications yet."],
+["सक्रिय विद्यार्थी: ","Active students: "],
 ["पुष्टि ईमेल नहीं आया? फिर भेजिए","Confirmation email not received? Send again"],
 ["पुष्टि लिंक फिर भेज दिया गया है। अपना ईमेल देखिए — कचरा/स्पैम वाला खाना भी देख लीजिए। लिंक खोलकर फिर लॉगिन कीजिए।","The confirmation link has been sent again. Check your email — including the spam/junk folder. Open the link and log in again."],
 ["सही ईमेल डालिए।","Enter a valid email."],
@@ -4423,6 +4430,7 @@ async function afterLogin(user) {
   document.body.classList.remove("portal-mode");
   $("view-portal").classList.add("hidden");
   $("bottomNav").classList.remove("hidden");
+  ["searchBtn","quickBtn","bellBtn"].forEach(id=>$(id).classList.remove("hidden"));
   $("attDate").value = today(); $("feeDate").value = today(); $("feeMonth").value = thisMonth(); $("defMonth").value = thisMonth();
   $("libPayDate").value = today(); $("libPayMonth").value = thisMonth(); $("libAttDate").value = today();
   $("combAttDate").value = today(); $("staffPayDate").value = today(); $("staffPayMonth").value = thisMonth(); $("salarySheetMonth").value = thisMonth();
@@ -5549,7 +5557,9 @@ window.editStaffFromProfile = id => {
   editStaff(id);
 };
 
+let navFromHistory=false;
 function showView(v, keepFocus) {
+  if(!navFromHistory && currentView!==v){try{history.pushState({view:v},"","#"+v)}catch(e){}}
   currentView = v;
   const doc = $("view-doc");
   if (doc) doc.classList.add("hidden");   // tab badla to document band
@@ -5574,6 +5584,22 @@ function showView(v, keepFocus) {
 }
 document.querySelectorAll("#bottomNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
+window.addEventListener("popstate",e=>{const v=e.state?.view;if(v&&v!==currentView){navFromHistory=true;showView(v);navFromHistory=false;}});
+// Role ke hisab se neeche ke tab (zyada se zyada 5; library Zyada ke andar)
+function applyRoleTabs(){
+  if(!me||me.role==="student")return;
+  const show={dashboard:1,students:1,attendance:1,fees:isAdmin(),library:false,more:1};
+  if(me.role==="teacher"){show.fees=false;}
+  if(me.role==="staff"){show.attendance=false;show.library=!!(typeof canLibraryManage==="function"&&canLibraryManage());show.fees=false;}
+  document.querySelectorAll("#bottomNav button").forEach(b=>{b.style.display=show[b.dataset.view]?"":"none";});
+}
+// Upar search / jaldi jodiye / suchna kendra
+function topPanel(html){const p=$("topPanel");p.innerHTML=html;p.classList.remove("hidden");}
+function closeTopPanel(){$("topPanel").classList.add("hidden");$("topPanel").innerHTML="";}
+$("searchBtn").onclick=()=>{topPanel('<div class="card"><input id="globalSearch" placeholder="नाम, मोबाइल या Admission No. लिखिए" style="width:100%"><div id="globalSearchOut"></div><button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div>');const inp=$("globalSearch");inp.focus();inp.oninput=()=>{const q=inp.value.trim().toLowerCase();const out=$("globalSearchOut");if(q.length<2){out.innerHTML="";return;}const hit=(typeof students!=="undefined"?students:[]).filter(s=>!s.deleted_at&&((s.name||"").toLowerCase().includes(q)||String(s.mobile||"").includes(q)||String(s.admission_no||"").toLowerCase().includes(q))).slice(0,8);out.innerHTML=hit.length?hit.map(s=>'<div class="item"><span class="name-link" onclick="closeTopPanel();showStudentProfile(\''+s.id+'\')">'+esc(s.name)+'</span></div>').join(""):'<p class="muted">कोई विद्यार्थी नहीं मिला।</p>';};};
+$("quickBtn").onclick=()=>{topPanel('<div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small" onclick="closeTopPanel();goAddStudent()">नया विद्यार्थी</button>'+(isAdmin()?'<button class="btn small" onclick="closeTopPanel();goCollectFees()">फीस जमा कीजिए</button>':'')+'<button class="btn small" onclick="closeTopPanel();goAttendance()">उपस्थिति</button><button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div></div>');};
+$("bellBtn").onclick=()=>{const items=[];try{const due=(typeof students!=="undefined"?students:[]).filter(s=>s.active&&!s.deleted_at).length;items.push("सक्रिय विद्यार्थी: "+due);}catch(e){}topPanel('<div class="card"><h3>सूचना केंद्र</h3>'+(items.length?items.map(x=>'<p>'+esc(x)+'</p>').join(""):'<p class="muted">अभी कोई सूचना नहीं है।</p>')+'<button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div>');};
+document.addEventListener("keydown",e=>{if((e.ctrlKey&&e.key.toLowerCase()==="k")&&me&&me.role!=="student"){e.preventDefault();$("searchBtn").click();}});
 window.goCollectFees = () => { pendingOrigin = currentView; showView("fees", true); focusSection("fees", "feeCollectCard", "Fees जमा कीजिए"); buildMenus(); setTimeout(() => $("feeStudentSearch").focus(), 60); };
 window.goAddStudent = () => { if (!pendingOrigin) pendingOrigin = currentView; showView("students", true); if (canAdmission()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };
 window.goAttendance = () => { pendingOrigin = currentView; showView("attendance", true); focusSection("attendance", "attCard", "Student attendance"); buildMenus(); };
@@ -5728,6 +5754,7 @@ function menuHTMLFor(ctx) {
   }).join("");
 }
 function buildMenus() {
+  applyRoleTabs();
   if (!me) return;
   // Neeche wale button bhi right ke hisab se: fees sirf Admin/Principal,
   // library sirf manage/attendance tick wale ko (Admin/Principal ko sab)

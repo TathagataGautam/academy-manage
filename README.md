@@ -787,3 +787,9 @@ Tathagata ke video par:
 
 ## Section 49 — Phase 1: theme + bhasha safai (19 Dec 2026)
 Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a23a, bg #f2f6f3), Inter+Noto Sans Devanagari, line-height 1.6, card radius 18, button/input radius 12, button min-height 44px, heading par sunehri patti, focus ring, reduced-motion. Bhasha: Kiraya/Bijli -> किराया/बिजली, किश्त -> किस्त, कूटशब्द -> पासवर्ड, पुस्तकालय -> लाइब्रेरी, ग़ैरहाज़िर -> अनुपस्थित, हाज़िरी -> उपस्थिति, Fees/Library (manual) -> फीस/लाइब्रेरी (हाथ से), naam@upi -> name@upi. Poori suchi typo-changes.md me. Logic/data nahi badla.
+
+## Section 50 — Phase 2 navigation (19 Dec 2026)
+- Mobile bottom tabs role-wise, zyada se zyada 5: Admin/Principal — Dashboard, Students, Attendance, Fees, More (Library More ke andar); Teacher — Dashboard, Attendance, Students, More; Staff — Dashboard, Students, Library (adhikar ho to), More. Parent portal alag hi hai.
+- Bottom tab emoji ki jagah ek jaise SVG icon.
+- Upar search (Ctrl+K bhi), "+ Quick add" aur notification centre; search naam/mobile/Admission No. se student profile kholta hai.
+- Android/browser Back: history.pushState se pichle tab par wapas, app seedha band nahi hoti.
