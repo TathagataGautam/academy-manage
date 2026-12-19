@@ -1359,6 +1359,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
       </div>
       <div class="inner-part sec-hidden" id="part-testResult">
         <h2 id="resultTitle">Result</h2>
+        <div id="resultAnalysis"></div>
         <div id="resultList"></div>
         <div class="row" style="margin-top:12px">
           <button class="btn" id="resultMeritBtn">🏆 मेधा सूची</button>
@@ -1427,6 +1428,8 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
         <option value="">सब enquiry</option><option value="new">नई enquiry</option>
         <option value="contacted">बात हो गई</option><option value="visit">Academy आए</option>
         <option value="admitted">Admission हो गया</option><option value="not_interested">मन नहीं है</option></select>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn small" id="enqViewList">सूची</button><button class="btn small ghost" id="enqViewBoard">बोर्ड</button></div>
+      <div id="enqConv" class="muted" style="margin-top:6px"></div>
       <div id="enqList" style="margin-top:8px"></div>
     </div>
     <div class="card hidden" id="leaveCard">
@@ -3215,7 +3218,9 @@ const I18N = [
 ["नहीं गया","Not sent"],
 ["फिर भेजिए","Send again"],
 ["+ जल्दी जोड़िए","+ Quick add"],
-["सूचना केंद्र","Notifications"],
+["सूचना केंद्र","Notifications"],["पूर्ववत कीजिए","Undo"],["बोर्ड","Board"],["सूची","List"],
+["टेस्ट विश्लेषण","Test Analysis"],["कक्षा औसत","Class average"],["सबसे कमज़ोर विषय:","Weakest subject:"],
+["सब ठीक है ✅ अभी कोई सूचना नहीं है।","All good ✅ No notifications right now."],
 ["नाम, मोबाइल या Admission No. लिखिए","Type name, mobile or Admission No."],
 ["कोई विद्यार्थी नहीं मिला।","No student found."],
 ["अभी कोई सूचना नहीं है।","No notifications yet."],
@@ -3858,10 +3863,10 @@ applyLang();
 // ---------- Toast + Undo/Redo ----------
 function toast(msg, undoable) {
   const t = $("toast");
-  t.innerHTML = esc(msg) + (undoable ? ' <button id="undoBtn">Undo</button>' : "");
+  t.innerHTML = esc(msg) + (undoable ? ' <button id="undoBtn">पूर्ववत कीजिए</button>' : "");
   t.style.display = "block";
   clearTimeout(t._h);
-  t._h = setTimeout(() => t.style.display = "none", undoable ? 12000 : 3500);
+  t._h = setTimeout(() => t.style.display = "none", undoable ? 10000 : 3500);
   if (undoable) $("undoBtn").onclick = () => doUndo(false);
 }
 async function logAction(action, table, recordId, desc, before, after) {
@@ -5768,7 +5773,22 @@ function topPanel(html){const p=$("topPanel");p.innerHTML=html;p.classList.remov
 function closeTopPanel(){$("topPanel").classList.add("hidden");$("topPanel").innerHTML="";}
 $("searchBtn").onclick=()=>{topPanel('<div class="card"><input id="globalSearch" placeholder="नाम, मोबाइल या Admission No. लिखिए" style="width:100%"><div id="globalSearchOut"></div><button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div>');const inp=$("globalSearch");inp.focus();inp.oninput=()=>{const q=inp.value.trim().toLowerCase();const out=$("globalSearchOut");if(q.length<2){out.innerHTML="";return;}const hit=(typeof students!=="undefined"?students:[]).filter(s=>!s.deleted_at&&((s.name||"").toLowerCase().includes(q)||String(s.mobile||"").includes(q)||String(s.admission_no||"").toLowerCase().includes(q))).slice(0,8);out.innerHTML=hit.length?hit.map(s=>'<div class="item"><span class="name-link" onclick="closeTopPanel();showStudentProfile(\''+s.id+'\')">'+esc(s.name)+'</span></div>').join(""):'<p class="muted">कोई विद्यार्थी नहीं मिला।</p>';};};
 $("quickBtn").onclick=()=>{topPanel('<div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small" onclick="closeTopPanel();goAddStudent()">नया विद्यार्थी</button>'+(isAdmin()?'<button class="btn small" onclick="closeTopPanel();goCollectFees()">फीस जमा कीजिए</button>':'')+'<button class="btn small" onclick="closeTopPanel();goAttendance()">उपस्थिति</button><button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div></div>');};
-$("bellBtn").onclick=()=>{const items=[];try{const due=(typeof students!=="undefined"?students:[]).filter(s=>s.active&&!s.deleted_at).length;items.push("सक्रिय विद्यार्थी: "+due);}catch(e){}topPanel('<div class="card"><h3>सूचना केंद्र</h3>'+(items.length?items.map(x=>'<p>'+esc(x)+'</p>').join(""):'<p class="muted">अभी कोई सूचना नहीं है।</p>')+'<button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div>');};
+$("bellBtn").onclick=()=>{const items=[];const add=(txt,go)=>items.push({txt,go});
+try{const inst=(typeof installments!=="undefined"?installments:[]).filter(x=>!x.deleted_at&&x.status!=="waived"&&Math.max(Number(x.amount||0)-Number(x.paid_amount||0),0)>0&&x.due_date&&x.due_date<=today());
+if(inst.length)add("🔴 "+inst.length+" विद्यार्थियों की किस्त देय है","closeTopPanel();showView('fees',true);focusSection('fees','instCard','किस्तें');buildMenus()");
+const onl=(typeof onlinePayments!=="undefined"?onlinePayments:[]).filter(r=>r.status==="pending");
+if(onl.length)add("🟠 "+onl.length+" ऑनलाइन भुगतान की पुष्टि बाकी है","closeTopPanel();showView('fees',true);focusSection('fees','onlinePayCard','ऑनलाइन भुगतान');buildMenus()");
+const bk=(typeof bookIssues!=="undefined"?bookIssues:[]).filter(i=>i.status==="issued"&&i.due_date<today());
+if(bk.length)add("🟠 लाइब्रेरी की "+bk.length+" किताबें देर से वापस हैं","closeTopPanel();goLibrary()");
+const enq=(typeof enquiries!=="undefined"?enquiries:[]).filter(e=>!e.deleted_at&&e.status!=="admitted"&&e.status!=="not_interested"&&e.follow_up_date&&e.follow_up_date<=today());
+if(enq.length)add("🟡 "+enq.length+" पूछताछ का follow-up आज या देर से है","closeTopPanel();showView('more',true);focusSection('more','enquiryCard','पूछताछ');buildMenus()");
+const sms=(typeof smsQueue!=="undefined"?smsQueue:[]).filter(r=>r.status==="pending");
+if(sms.length)add("🟡 "+sms.length+" SMS भेजना बाकी है — app खोलिए","closeTopPanel();showView('more',true);focusSection('more','smsCard','SMS / Parent Link');buildMenus()");
+const md=d=>d.toLocaleDateString("en-CA").slice(5);
+const bday=(typeof students!=="undefined"?students:[]).filter(x=>x.active&&!x.deleted_at&&x.dob&&md(new Date(x.dob+"T00:00:00"))===md(new Date()));
+if(bday.length)add("🎂 आज "+bday.length+" विद्यार्थी का जन्मदिन है","closeTopPanel();showView('dashboard',true);buildMenus()");
+}catch(e){}
+topPanel('<div class="card"><h3>सूचना केंद्र</h3>'+(items.length?items.map(x=>'<div class="item"><div>'+esc(x.txt)+'</div><button class="btn small ghost" onclick="'+x.go+'">देखिए</button></div>').join(""):'<p class="muted">सब ठीक है ✅ अभी कोई सूचना नहीं है।</p>')+'<button class="btn small ghost" onclick="closeTopPanel()">बंद कीजिए</button></div>');};
 document.addEventListener("keydown",e=>{if((e.ctrlKey&&e.key.toLowerCase()==="k")&&me&&me.role!=="student"){e.preventDefault();$("searchBtn").click();}});
 window.goCollectFees = () => { pendingOrigin = currentView; showView("fees", true); focusSection("fees", "feeCollectCard", "Fees जमा कीजिए"); buildMenus(); setTimeout(() => $("feeStudentSearch").focus(), 60); };
 window.goAddStudent = () => { if (!pendingOrigin) pendingOrigin = currentView; showView("students", true); if (canAdmission()) $("stuAddBtn").click(); else { focusSection("students", "stuListCard", "सब Student"); buildMenus(); } };
@@ -8457,6 +8477,25 @@ window.openResult = id => {
         onclick="showResultCard('${t.id}','${r.m.student_id}')">Result card</button></div>
     </div>`).join("")
     : '<p class="muted">अभी marks नहीं भरे हैं — Marks भरिए दबाइए।</p>';
+  { const present = rows.filter(r => !r.absent);
+    const subj = testSubjectsOf(t).map(x => {
+      const vals = present.map(r => Number(r.m.marks?.[x.name])).filter(v => !isNaN(v));
+      const avg = vals.length ? vals.reduce((a,b)=>a+b,0) / vals.length : 0;
+      return { name: x.name, max: x.max, avg, pct: x.max ? Math.round(avg / x.max * 100) : 0 };
+    });
+    const weak = subj.length ? subj.reduce((a,b) => b.pct < a.pct ? b : a) : null;
+    const classAvg = present.length ? Math.round(present.reduce((a,r)=>a+r.pct,0) / present.length) : 0;
+    $("resultAnalysis").innerHTML = present.length ?
+      '<div class="card" style="margin:8px 0"><b>टेस्ट विश्लेषण</b>' +
+      '<div class="sub">कक्षा औसत ' + classAvg + '% · उपस्थित ' + present.length +
+      ' · अनुपस्थित ' + (rows.length - present.length) + '</div>' +
+      subj.map(x => '<div class="batch-bar-row"><div>' + esc(x.name) + '</div>' +
+        '<div class="batch-bar"><i style="width:' + x.pct + '%"></i></div>' +
+        '<div>औसत ' + Math.round(x.avg * 10) / 10 + '/' + x.max + ' · ' + x.pct + '%</div></div>').join("") +
+      (weak && subj.length > 1 ? '<div class="sub">सबसे कमज़ोर विषय: <b>' + esc(weak.name) +
+        '</b> (' + weak.pct + '%) — इस पर ज़्यादा अभ्यास कराइए।</div>' : "") + '</div>'
+      : "";
+  }
   $("resultMarksBtn").style.display = canManageBatch(t.batch_id) ? "" : "none";
   showTestPart("part-testResult");
 };
@@ -12395,7 +12434,28 @@ function renderPro() {
 }
 
 // Enquiry
+let enqBoard = false;
 function renderEnquiries() {
+  const _all = enquiries.filter(e => !e.deleted_at);
+  const _adm = _all.filter(e => e.status === "admitted").length;
+  if ($("enqConv")) $("enqConv").textContent = _all.length ?
+    "कुल पूछताछ " + _all.length + " · प्रवेश " + _adm + " · प्रवेश दर " +
+    Math.round(_adm / _all.length * 100) + "%" : "";
+  if (enqBoard) {
+    const cols = ["new","contacted","visit","admitted","not_interested"];
+    $("enqList").innerHTML = '<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px">' +
+      cols.map(c => '<div style="min-width:210px;flex:0 0 210px"><b>' + esc(ENQ_STATUS[c]) +
+        " (" + _all.filter(e => e.status === c).length + ')</b>' +
+        _all.filter(e => e.status === c).map(e =>
+          '<div class="item" style="display:block;margin-top:6px"><div class="name">' + esc(e.name) + '</div>' +
+          '<div class="sub">' + esc(batchName(e.batch_id)) + (e.mobile ? " · " + esc(e.mobile) : "") + '</div>' +
+          '<div class="row" style="gap:4px;margin-top:4px">' +
+          (cols.indexOf(c) > 0 ? `<button class="btn small ghost" onclick="enqMove('${e.id}',-1)">◀</button>` : "") +
+          (cols.indexOf(c) < cols.length - 1 ? `<button class="btn small ghost" onclick="enqMove('${e.id}',1)">▶</button>` : "") +
+          `<button class="btn small ghost" onclick="editEnquiry('${e.id}')">बदलिए</button></div></div>`).join("") +
+        '</div>').join("") + '</div>';
+    return;
+  }
   const f = $("enqFilter").value;
   const list = enquiries.filter(e => !f || e.status === f);
   $("enqList").innerHTML = list.length ? list.map(e => {
@@ -12407,7 +12467,7 @@ function renderEnquiries() {
       ${overdue ? '<span class="badge due">Follow-up बीत गया</span>' : ""}</div>
       <div class="sub">${esc(batchName(e.batch_id))}${e.mobile ? " · " + esc(e.mobile) : ""}${e.follow_up_date ? " · Follow-up " + esc(e.follow_up_date) : ""}${e.note ? " · " + esc(e.note) : ""}</div></div>
       <div class="row" style="flex:0 0 auto">
-        ${num ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}">WhatsApp</a>
+        ${num ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent("नमस्ते, मैं तथागत PSC Academy से बोल रहा हूँ। आपने प्रवेश के बारे में पूछा था — कोई जानकारी चाहिए तो बताइए।")}">WhatsApp</a>
                  <a class="btn small ghost" href="tel:${num}">Call</a>` : ""}
         ${e.status !== "admitted" ? `<button class="btn small" onclick="enquiryToAdmission('${e.id}')">Admission कीजिए</button>` : ""}
         <button class="btn small ghost" onclick="editEnquiry('${e.id}')">बदलिए</button>
@@ -12416,6 +12476,17 @@ function renderEnquiries() {
   }).join("") : '<p class="muted">कोई enquiry नहीं है।</p>';
 }
 $("enqFilter").onchange = renderEnquiries;
+if ($("enqViewList")) $("enqViewList").onclick = () => { enqBoard = false;
+  $("enqViewList").className = "btn small"; $("enqViewBoard").className = "btn small ghost"; renderEnquiries(); };
+if ($("enqViewBoard")) $("enqViewBoard").onclick = () => { enqBoard = true;
+  $("enqViewBoard").className = "btn small"; $("enqViewList").className = "btn small ghost"; renderEnquiries(); };
+window.enqMove = async (id, dir) => {
+  const cols = ["new","contacted","visit","admitted","not_interested"];
+  const e = enquiries.find(x => x.id === id); if (!e) return;
+  const next = cols[cols.indexOf(e.status) + dir]; if (!next) return;
+  await proSave("enquiries", id, { status: next },
+    "पूछताछ स्थिति बदली: " + e.name, "enqErr");
+};
 window.editEnquiry = id => {
   const e = enquiries.find(x => x.id === id); if (!e) return;
   $("enqId").value = e.id; $("enqName").value = e.name; $("enqMobile").value = e.mobile || "";
