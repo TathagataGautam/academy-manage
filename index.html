@@ -237,7 +237,7 @@ div>p.muted:only-child,.empty{background:var(--surface-soft);border:1px dashed v
 .acc-sec>.acc-head{font-size:15.5px}
 .flash{animation:flashBg 1.6s ease}
 @keyframes flashBg{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
-@media print{body>*{display:none!important}#printArea{display:block!important;position:static}}
+@media print{@page{size:A4;margin:12mm}body>*{display:none!important}#printArea{display:block!important;position:static}.receipt,.idcard{border:0!important;box-shadow:none!important;width:100%;max-width:794px;margin:0 auto}.doc-actions,.doc-langbar,.notice{display:none!important}}
 #printArea{display:none}
 /* batch checkbox: har batch ek saaf row — checkbox left, naam bagal me */
 .batch-checks{display:flex;flex-direction:column;gap:7px;margin-top:4px}
@@ -273,6 +273,26 @@ input[type="time"]{min-height:44px}
 .login-logo{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover;margin:2px auto 10px;border:2px solid var(--accent-soft);background:var(--surface)}
 .logo-preview{width:84px;height:84px}
 .receipt-head{display:flex;align-items:center;gap:11px;margin-bottom:2px}
+/* v2 Phase D: ek letterhead dhancha sab dastavejon me */
+.receipt{background:#fff;color:#1c2b1e}
+.lh-head{display:flex;align-items:center;gap:12px;padding-bottom:8px;border-bottom:2.5px solid #c8a23a}
+.lh-head .doc-logo{width:56px;height:56px;border:2px solid #c8a23a}
+.lh-name{font-size:21px;font-weight:800;color:#14532d;line-height:1.25}
+.lh-sub{font-size:12.5px;color:#5f7266;line-height:1.5}
+.lh-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.lh-title h2{margin:0;font-size:18px;color:#14532d}
+.lh-meta{font-size:12.5px;color:#5f7266;text-align:right}
+.lh-cols{display:flex;gap:14px;align-items:flex-start}
+.lh-cols .lh-main{flex:1;min-width:0}
+.lh-photo{flex:0 0 auto;width:96px;height:118px;border:1.5px solid #14532d;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#5f7266;font-size:13px;background:#f2f9f4}
+.lh-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.lh-terms{font-size:13px;line-height:1.65;margin:6px 0 0;padding-left:20px}
+.lh-sign{display:flex;justify-content:space-between;gap:24px;margin-top:34px;font-size:13px}
+.lh-sign div{flex:1;border-top:1px solid #1c2b1e;padding-top:5px;text-align:center}
+.lh-foot{margin-top:14px;padding-top:8px;border-top:1.5px solid #c8a23a;font-size:12px;color:#5f7266;text-align:center;line-height:1.6}
+.doc-langbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:13px}
+.doc-langbar .btn{flex:0 0 auto}
+.doc-langbar .btn.on{background:var(--accent);color:var(--on-accent)}
 .receipt-head h3{margin:0}
 .doc-logo{flex:0 0 auto;width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-soft);background:var(--surface)}
 .idcard .id-logo{display:block;width:58px;height:58px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:2px solid var(--accent-soft);background:var(--surface)}
@@ -4832,9 +4852,10 @@ function docSendButtons(mobile, txt) {
   return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">WhatsApp</a>
        <a class="btn small ghost" href="sms:${num}?body=${msg}">SMS</a>`;
 }
-function docSendNotice(mobile) {
+function docSendNotice(mobile, en) {
   return docNumber(mobile) ? ""
-    : '<div class="notice">मोबाइल नंबर नहीं है — WhatsApp/SMS भेजने के लिए जानकारी में नंबर जोड़िए।</div>';
+    : `<div class="notice">${en ? "No mobile number — please add a number in the details to send on WhatsApp/SMS."
+      : "मोबाइल नंबर नहीं है — WhatsApp/SMS भेजने के लिए जानकारी में नंबर जोड़िए।"}</div>`;
 }
 
 // ---------- Document image (PNG): branded, share sheet se WhatsApp ----------
@@ -5058,8 +5079,73 @@ function loadDocLogo() {
   return _docLogoPromise;
 }
 // Document (receipt/letter/slip) ke upar logo + academy naam
-const docHeadHtml = (en) =>
-  `<div class="receipt-head"><img class="doc-logo" src="${logoSrc()}" alt=""><h3>${en ? "Tathagata PSC Academy, Ramanujganj" : "तथागत PSC अकादमी, रामानुजगंज"}</h3></div>`;
+// v2 Phase D: dastavej ki bhasha UI se alag chuni jati hai (upar Hindi/English).
+// Pravesh-patra ki sharten hamesha Hindi Devanagari (abhibhavak niyam) —
+// isliye pravesh-patra par chunav nahi, vah hamesha Hindi me banta hai.
+let DOC_LANG = "hi";
+function docFmtDate(iso, en) {
+  if (!iso) return "—";
+  const d = new Date(String(iso).slice(0, 10) + "T00:00:00");
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString(en ? "en-IN" : "hi-IN",
+    { day: "numeric", month: "long", year: "numeric" });
+}
+function docLangBar() {
+  return `<div class="doc-langbar"><span class="muted">${DOC_LANG === "en" ? "Document language:" : "दस्तावेज़ की भाषा:"}</span>
+    <button class="btn small ghost ${DOC_LANG === "hi" ? "on" : ""}" onclick="setDocLang('hi')">हिंदी</button>
+    <button class="btn small ghost ${DOC_LANG === "en" ? "on" : ""}" onclick="setDocLang('en')">English</button></div>`;
+}
+window.setDocLang = l => { DOC_LANG = l; if (window._docReopen) window._docReopen(); };
+// Dastavej ki panktiyon ke label English me (naam/rakam vaise hi)
+const DOC_EN_LABELS = {
+  "विद्यार्थी का नाम": "Student name", "सदस्य का नाम": "Member name", "नाम": "Name",
+  "बैच": "Batch", "कक्षा": "Class", "महीना": "Month", "किताब": "Book",
+  "पिछला बाकी": "Previous balance", "अग्रिम फीस": "Advance fees",
+  "अग्रिम / साल भर की छूट": "Advance / yearly discount", "विलंब शुल्क": "Late fee",
+  "कुल फीस": "Total fees", "कुल जुर्माना": "Total fine", "जमा रकम": "Amount paid",
+  "पहले जमा": "Paid earlier", "बाकी": "Balance due", "तारीख़": "Date",
+  "तरीका": "Method", "रसीद क्रमांक": "Receipt number", "प्रवेश क्रमांक": "Admission number",
+  "मोबाइल": "Mobile", "प्रकार": "Type", "भुगतान": "Payment",
+  "मासिक वेतन (मूल)": "Monthly salary (basic)", "इस बार की रकम": "Amount this time",
+  "बोनस": "Bonus", "कटौती": "Deduction", "अनुपस्थिति की कटौती": "Absence deduction",
+  "अग्रिम कटौती": "Advance recovery", "अग्रिम बाकी": "Advance balance",
+  "कुल देना है": "Total payable", "पहले दी": "Paid earlier",
+  "हर महीने कटेगा": "Monthly recovery", "कुल अग्रिम बाकी": "Total advance balance",
+  "दी गई रकम (शुद्ध)": "Amount paid (net)", "टिप्पणी": "Note",
+  "कुल जमा": "Total paid", "कुल बाकी": "Total balance",
+};
+const DOC_EN_LINES = {
+  "धन्यवाद!": "Thank you!", "फीस पूरी जमा है": "Fees fully paid",
+  "जुर्माना पूरा जमा है": "Fine fully paid", "वेतन पूरा हो गया है": "Salary fully paid",
+  "परिवार के भुगतान के साथ जमा — यह इस विद्यार्थी का अपना हिस्सा है":
+    "Paid with the family payment — this is this student's own share",
+  "ऑनलाइन यूपीआई से जमा — एडमिन ने पुष्टि की": "Paid online by UPI — confirmed by Admin",
+  "नकद": "Cash", "यूपीआई": "UPI", "बैंक": "Bank",
+  "शिक्षण कर्मचारी": "Teaching staff", "गैर-शिक्षण कर्मचारी": "Non-teaching staff",
+  "वेतन": "Salary", "अग्रिम / ऋण": "Advance / loan",
+};
+function docEn(txt) {
+  return txt.split("\n").map(l => {
+    if (DOC_EN_LINES[l]) return DOC_EN_LINES[l];
+    const i = l.indexOf(": ");
+    if (i > 0 && DOC_EN_LABELS[l.slice(0, i)]) {
+      let v = l.slice(i + 2);
+      if (DOC_EN_LINES[v]) v = DOC_EN_LINES[v];
+      v = v.replace(/(\d+) महीने$/, "$1 months");
+      return DOC_EN_LABELS[l.slice(0, i)] + ": " + v;
+    }
+    return l;
+  }).join("\n");
+}
+const docHeadHtml = (en, title, meta) =>
+  `<div class="lh-head"><img class="doc-logo" src="${logoSrc()}" alt="">
+   <div><div class="lh-name">${en ? "Tathagata PSC Academy" : "तथागत PSC अकादमी"}</div>
+   <div class="lh-sub">${en ? "Ward No. 04, Durga Mandap, Jail Road, Ramanujganj, District Balrampur (Chhattisgarh) · Phone 89594 83233"
+     : "वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज, ज़िला बलरामपुर (छत्तीसगढ़) · फ़ोन 89594 83233"}</div></div></div>
+   ${title ? `<div class="lh-title"><h2>${esc(title)}</h2>${meta ? `<div class="lh-meta">${esc(meta)}</div>` : ""}</div>` : ""}`;
+const lhFootHtml = en =>
+  `<div class="lh-foot">${en ? "Thank you! · Tathagata PSC Academy, Ramanujganj · Phone 89594 83233 · academy.tathagatapsc.in"
+    : "धन्यवाद! · तथागत PSC अकादमी, रामानुजगंज · फ़ोन 89594 83233 · academy.tathagatapsc.in"}</div>`;
 function applyAcademyLogo() {
   const src = logoSrc();
   ["brandLogo", "loginLogo"].forEach(id => {
@@ -5193,10 +5279,10 @@ if ($("logoRemove")) $("logoRemove").onclick = async () => {
   toast("Logo हट गया — अब तय (पुराना) logo लगेगा", true);
 };
 applyAcademyLogo();   // login screen par bhi logo (upload wala aane tak embedded)
-function docImageButtons() {
+function docImageButtons(en) {
   prewarmDocImage();   // dastavej khulte hi image peeche taiyar — share turant
-  return `<button class="btn small" onclick="shareDocImage(this)">WhatsApp पर भेजिए</button>
-       <button class="btn small ghost" onclick="downloadDocImage(this)">छवि डाउनलोड कीजिए</button>`;
+  return `<button class="btn small" onclick="shareDocImage(this)">${en ? "Send on WhatsApp" : "WhatsApp पर भेजिए"}</button>
+       <button class="btn small ghost" onclick="downloadDocImage(this)">${en ? "Download image" : "छवि डाउनलोड कीजिए"}</button>`;
 }
 function docImageNote() {
   return '<div class="muted" style="margin-top:8px">साझा सूची से WhatsApp चुनिए।</div>';
@@ -7619,9 +7705,11 @@ function admissionLetterText(s) {
     "प्रिय अभिभावक,", "",
     `${s.name} का प्रवेश तथागत PSC अकादमी में हो गया है।`,
     "नाम: " + s.name,
+    ...(s.father_name ? ["पिता का नाम: " + s.father_name] : []),
+    ...(s.class_name ? ["कक्षा: " + s.class_name] : []),
     "बैच: " + batchName(s.batch_id),
     s.admission_no ? "प्रवेश क्रमांक: " + s.admission_no : "",
-    "प्रवेश तारीख़: " + (s.admission_date || today()),
+    "प्रवेश तारीख़: " + docFmtDate(s.admission_date || today(), false),
     ...feeLines,
     "", "नियम और शर्तें:",
     ...terms.map((x, i) => (i + 1) + ". " + x),
@@ -7629,33 +7717,43 @@ function admissionLetterText(s) {
     "", "धन्यवाद!", "तथागत PSC अकादमी · वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज",
     "संपर्क: 89594 83233"].filter(Boolean).join("\n");
 }
-function idCardHtml(s) {
-  return `<div class="idcard"><img class="id-logo" src="${logoSrc()}" alt=""><h3>तथागत PSC अकादमी</h3>
-    <div class="muted" style="text-align:center">रामानुजगंज · विद्यार्थी पहचान-पत्र</div>
-    <div class="photo">${photoSrc(s) ? `<img src="${esc(photoSrc(s))}" alt="">` : "फ़ोटो"}</div>
-    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>नाम</span><b>${esc(s.name)}</b></div>
-    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>बैच</span><b>${esc(batchName(s.batch_id))}</b></div>
-    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>प्रवेश क्रमांक</span><b>${esc(s.admission_no || "—")}</b></div>
-    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0"><span>मोबाइल</span><b>${esc(s.mobile || s.father_mobile || s.mother_mobile || "—")}</b></div>
-    <div class="muted" style="text-align:center;margin-top:8px">वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज · 89594 83233</div></div>`;
+function idCardHtml(s, en) {
+  const L = en ? { name: "Name", batch: "Batch", adm: "Admission number", mob: "Mobile",
+      sub: "Ramanujganj · Student ID card", photo: "Photo",
+      foot: "Ward No. 04, Durga Mandap, Jail Road, Ramanujganj · 89594 83233" }
+    : { name: "नाम", batch: "बैच", adm: "प्रवेश क्रमांक", mob: "मोबाइल",
+      sub: "रामानुजगंज · विद्यार्थी पहचान-पत्र", photo: "फ़ोटो",
+      foot: "वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज · 89594 83233" };
+  return `<div class="idcard"><img class="id-logo" src="${logoSrc()}" alt=""><h3 style="color:#14532d">${en ? "Tathagata PSC Academy" : "तथागत PSC अकादमी"}</h3>
+    <div class="muted" style="text-align:center">${L.sub}</div>
+    <div style="border-top:2.5px solid #c8a23a;margin:8px 0"></div>
+    <div class="photo">${photoSrc(s) ? `<img src="${esc(photoSrc(s))}" alt="">` : L.photo}</div>
+    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>${L.name}</span><b>${esc(s.name)}</b></div>
+    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>${L.batch}</span><b>${esc(batchName(s.batch_id))}</b></div>
+    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>${L.adm}</span><b>${esc(s.admission_no || "—")}</b></div>
+    <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0"><span>${L.mob}</span><b>${esc(s.mobile || s.father_mobile || s.mother_mobile || "—")}</b></div>
+    <div class="muted" style="text-align:center;margin-top:8px">${L.foot}</div></div>`;
 }
 window.showIdCard = id => {
   const s = students.find(x => x.id === id); if (!s) return;
-  window._lastIdCardHtml = idCardHtml(s);
-  const txt = [DOC_HEAD, "विद्यार्थी पहचान-पत्र",
+  const en = DOC_LANG === "en";
+  window._docReopen = () => showIdCard(id);
+  window._lastIdCardHtml = idCardHtml(s, en);
+  let txt = [DOC_HEAD, "विद्यार्थी पहचान-पत्र",
     "नाम: " + s.name, "बैच: " + batchName(s.batch_id),
     "प्रवेश क्रमांक: " + (s.admission_no || "—"),
     "मोबाइल: " + (s.mobile || s.father_mobile || s.mother_mobile || "—")].join("\n");
   window._lastReceiptText = txt;
   const parentMobile = s.mobile || s.father_mobile || s.mother_mobile || "";
-  openDoc("पहचान-पत्र", window._lastIdCardHtml +
+  if (en) { txt = docEn(txt); window._lastReceiptText = txt; }
+  openDoc(en ? "ID card" : "पहचान-पत्र", docLangBar() + window._lastIdCardHtml +
     `<div class="doc-actions" style="margin-top:12px">
-       <button class="btn small" onclick="printIdCard()">छापिए</button>
-       <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
-       ${docImageButtons()}
-       <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">प्रवेश पत्र</button>
+       <button class="btn small" onclick="printIdCard()">${en ? "Print" : "छापिए"}</button>
+       <button class="btn small ghost" onclick="shareReceipt()">${en ? "Share" : "साझा कीजिए"}</button>
+       ${docImageButtons(en)}
+       <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">${en ? "Admission letter" : "प्रवेश पत्र"}</button>
        ${docSendButtons(parentMobile, txt)}
-     </div>${docImageNote()}${docSendNotice(parentMobile)}`);
+     </div>${docImageNote()}${docSendNotice(parentMobile, en)}`);
   window._lastDocPhoto = photoSrc(s); window._lastDocName = s.name;
 };
 window.printIdCard = () => {
@@ -7666,14 +7764,35 @@ window.showAdmissionLetter = (id, fromNewAdmission) => {
   const s = students.find(x => x.id === id); if (!s) return;
   const txt = admissionLetterText(s);
   window._lastReceiptText = txt;
+  window._docReopen = null;   // pravesh-patra hamesha Hindi (sharten niyam)
   const parentMobile = s.mobile || s.father_mobile || s.mother_mobile || "";
-  // Naya admission save karke aaye ho to Back student list par le jaye,
-  // bhare hue form par nahi; list se khola ho to wapas wahi list.
   const returnTo = fromNewAdmission ? {
     view: "students", sel: "stuListCard", label: "सब Student",
     origin: focusOrigin.students || "students", scrollY: 0 } : null;
-  openDoc("प्रवेश पत्र", `<div class="receipt">${docHeadHtml()}
-    <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
+  const c = studentFeeCalc(s);
+  const feeRows = c.base > 0
+    ? [["बैच की मासिक फीस", c.own ? "" : "₹" + c.base.toLocaleString("en-IN")],
+       ["छूट", c.discount ? "₹" + c.discount.toLocaleString("en-IN") : ""],
+       ["मासिक फीस (देय)", "₹" + c.due.toLocaleString("en-IN")]]
+    : [["मासिक फीस", "अकादमी में तय करके बता दी जाएगी"]];
+  const rows = [["विद्यार्थी का नाम", s.name],
+    ["पिता का नाम", s.father_name || ""], ["बैच", batchName(s.batch_id)],
+    ["कक्षा", s.class_name || ""], ["प्रवेश क्रमांक", s.admission_no || ""],
+    ["प्रवेश तारीख़", docFmtDate(s.admission_date || today(), false)],
+    ...feeRows].filter(r => r[1]);
+  const terms = termsLines(admissionTermsText, DEFAULT_ADMISSION_TERMS, OLD_ADMISSION_TERMS);
+  openDoc("प्रवेश पत्र", `<div class="receipt">${docHeadHtml(false, "प्रवेश-पत्र",
+      (s.admission_no ? "क्रमांक: " + s.admission_no + " · " : "") + "दिनांक: " + docFmtDate(today(), false))}
+    <p>प्रिय अभिभावक,</p>
+    <p>${esc(s.name)} का प्रवेश तथागत PSC अकादमी में हो गया है।</p>
+    <div class="lh-cols"><div class="lh-main">
+      ${rows.map(r => `<div class="rrow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")}
+    </div><div class="lh-photo">${photoSrc(s) ? `<img src="${esc(photoSrc(s))}" alt="">` : "फ़ोटो"}</div></div>
+    <h3 style="margin:14px 0 2px;color:#14532d">नियम और शर्तें</h3>
+    <ol class="lh-terms">${terms.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+    <p style="margin-top:12px">ऊपर की शर्तें मानकर प्रवेश लिया गया है।</p>
+    <div class="lh-sign"><div>अभिभावक के हस्ताक्षर</div><div>प्राचार्य / निदेशक</div></div>
+    ${lhFootHtml(false)}
     <div class="doc-actions" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">छापिए</button>
       <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
@@ -7683,6 +7802,7 @@ window.showAdmissionLetter = (id, fromNewAdmission) => {
       ${isSuperAdmin()
         ? `<button class="btn small ghost" onclick="goEditAdmissionTerms()">शर्तें</button>` : ""}
     </div>${docImageNote()}${docSendNotice(parentMobile)}</div>`, returnTo);
+  window._lastDocPhoto = photoSrc(s); window._lastDocName = s.name;
 };
 // ---------- Attendance (ek page, saare batch) ----------
 // Admin/Principal ko sab batch; teacher/staff ko sirf profile_batches
@@ -8260,29 +8380,38 @@ function receiptText(kind, r, person) {
     lines.push("बाकी: " + (baki > 0 ? inr(baki)
       : (kind === "library" && r.kind === "fine" ? "जुर्माना पूरा जमा है" : "फीस पूरी जमा है")));
   }
-  lines.push("तारीख़: " + r.paid_on, "तरीका: " + docMethod(r.method),
+  lines.push("तारीख़: " + docFmtDate(r.paid_on, false), "तरीका: " + docMethod(r.method),
     "रसीद क्रमांक: " + (r.receipt_no || ""), "धन्यवाद!");
   return lines.join("\n");
 }
 function showReceipt(kind, r, person) {
-  const txt = receiptText(kind, r, person);
+  const en = DOC_LANG === "en";
+  window._docReopen = () => showReceipt(kind, r, person);
+  let txt = receiptText(kind, r, person);
+  if (en) txt = docEn(txt);
   const sendMobile = person?.mobile || person?.father_mobile || person?.mother_mobile || "";
   window._lastReceiptText = txt;
-  openDoc(kind === "library" ? (r.kind === "fine" ? "लाइब्रेरी जुर्माना रसीद" : "लाइब्रेरी फीस रसीद") : "फीस रसीद",
-    `<div class="receipt">${docHeadHtml()}
-    <div class="muted">${kind === "library" ? (r.kind === "fine" ? "लाइब्रेरी जुर्माना रसीद" : "लाइब्रेरी फीस रसीद") : "फीस रसीद"}</div>
+  const title = kind === "library"
+    ? (r.kind === "fine" ? (en ? "Library fine receipt" : "लाइब्रेरी जुर्माना रसीद")
+       : (en ? "Library fees receipt" : "लाइब्रेरी फीस रसीद"))
+    : (en ? "Fees receipt" : "फीस रसीद");
+  openDoc(title,
+    `${docLangBar()}<div class="receipt">${docHeadHtml(en, title,
+      (r.receipt_no ? (en ? "Receipt number: " : "रसीद क्रमांक: ") + r.receipt_no + " · " : "")
+      + (en ? "Date: " : "दिनांक: ") + docFmtDate(r.paid_on || today(), en))}
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : `<div class="rrow"><span>${esc(l)}</span></div>`;
     }).join("")}
+    ${lhFootHtml(en)}
     <div class="doc-actions" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
-      ${docImageButtons()}
+      <button class="btn small" onclick="printReceipt()">${en ? "Print" : "छापिए"}</button>
+      <button class="btn small ghost" onclick="shareReceipt()">${en ? "Share" : "साझा कीजिए"}</button>
+      ${docImageButtons(en)}
       ${docSendButtons(sendMobile, txt)}
-      ${kind === "fees" ? '<button class="btn small ghost" onclick="nextFeeStudent()">अगला विद्यार्थी</button>' : ""}
-    </div>${docImageNote()}${docSendNotice(sendMobile)}</div>`);
+      ${kind === "fees" ? `<button class="btn small ghost" onclick="nextFeeStudent()">${en ? "Next student" : "अगला विद्यार्थी"}</button>` : ""}
+    </div>${docImageNote()}${docSendNotice(sendMobile, en)}</div>`);
 }
 window.nextFeeStudent = () => {
   closeDoc();
@@ -8293,7 +8422,9 @@ window.nextFeeStudent = () => {
   window.scrollTo(0, 0);
 };
 window.printReceipt = () => {
-  $("printArea").innerHTML = `<pre style="font-family:inherit;font-size:15px;white-space:pre-wrap;padding:24px">${esc(window._lastReceiptText || "")}</pre>`;
+  const box = $("docBox").cloneNode(true);
+  box.querySelectorAll(".doc-actions,.doc-langbar,.notice,.muted-note").forEach(x => x.remove());
+  $("printArea").innerHTML = box.innerHTML;
   window.print();
 };
 window.shareReceipt = async () => {
@@ -10219,29 +10350,36 @@ function salarySlipText(p) {
   }
   lines.push("दी गई रकम (शुद्ध): ₹" + Number(p.amount).toLocaleString("en-IN"));
   if (salaryDueLine) lines.push(salaryDueLine);
-  lines.push("तारीख़: " + p.paid_on, "तरीका: " + docMethod(p.method),
+  lines.push("तारीख़: " + docFmtDate(p.paid_on, false), "तरीका: " + docMethod(p.method),
     "रसीद क्रमांक: " + (p.receipt_no || ""));
   if (p.note) lines.push("टिप्पणी: " + p.note);
   return lines.join("\n");
 }
 window.showSalarySlip = id => {
   const p = staffPayments.find(v => v.id === id); if (!p) return;
-  const txt = salarySlipText(p);
+  const en = DOC_LANG === "en";
+  window._docReopen = () => showSalarySlip(id);
+  let txt = salarySlipText(p);
+  if (en) txt = docEn(txt);
   window._lastReceiptText = txt;
   const sendMobile = empOfPayment(p).x?.mobile || "";
-  openDoc("वेतन पर्ची", `<div class="receipt">${docHeadHtml()}
-    <div class="muted">वेतन पर्ची</div>
+  openDoc(en ? "Salary slip" : "वेतन पर्ची", `${docLangBar()}<div class="receipt">${docHeadHtml(en,
+    en ? "Salary slip" : "वेतन पर्ची",
+    (p.receipt_no ? (en ? "Receipt number: " : "रसीद क्रमांक: ") + p.receipt_no + " · " : "")
+    + (en ? "Date: " : "दिनांक: ") + docFmtDate(p.paid_on || today(), en))}
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : `<div class="rrow"><span>${esc(l)}</span></div>`;
     }).join("")}
+    <div class="lh-sign"><div>${en ? "Employee signature" : "कर्मचारी के हस्ताक्षर"}</div><div>${en ? "Principal / Director" : "प्राचार्य / निदेशक"}</div></div>
+    ${lhFootHtml(en)}
     <div class="doc-actions" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
-      ${docImageButtons()}
+      <button class="btn small" onclick="printReceipt()">${en ? "Print" : "छापिए"}</button>
+      <button class="btn small ghost" onclick="shareReceipt()">${en ? "Share" : "साझा कीजिए"}</button>
+      ${docImageButtons(en)}
       ${docSendButtons(sendMobile, txt)}
-    </div>${docImageNote()}${docSendNotice(sendMobile)}</div>`);
+    </div>${docImageNote()}${docSendNotice(sendMobile, en)}</div>`);
 };
 
 // ---------- Joining / Appointment Letter (terms ke saath) ----------
@@ -10293,19 +10431,19 @@ window.showJoiningLetter = async (kind, id, showSalary) => {
       print: "छापिए", share: "साझा कीजिए",
       hideSal: "वेतन छिपाइए", showSal: "वेतन दिखाइए", editTerms: "शर्तें",
     };
-  const lines = [L.head, L.title, L.date + today(), "",
+  const lines = [L.head, L.title, L.date + docFmtDate(today(), en), "",
     L.name + x.name,
     L.post + post + " · " + (x.employment_type === "part_time" ? L.part : L.full)];
   if (batchLine) lines.push(L.batch + batchLine);
-  if (x.joining_date) lines.push(L.joining + x.joining_date);
+  if (x.joining_date) lines.push(L.joining + docFmtDate(x.joining_date, en));
   if (withSalary) lines.push(L.salary + salary.toLocaleString("en-IN"));
   lines.push("", L.termsHead);
   terms.forEach((t, i) => lines.push((i + 1) + ". " + t));
   lines.push("", L.closing, "", L.sign, L.foot);
   const txt = lines.join("\n");
   window._lastReceiptText = txt;
-  openDoc(L.title, `<div class="receipt">${docHeadHtml(en)}
-    <div class="muted">${L.title}</div>
+  window._docReopen = null;
+  openDoc(L.title, `<div class="receipt">${docHeadHtml(en, L.title, L.date + docFmtDate(today(), en))}
     <pre style="font-family:inherit;white-space:pre-wrap;font-size:14px;text-align:left">${esc(txt.split("\n").slice(2).join("\n"))}</pre>
     <div class="doc-actions" style="margin-top:10px">
       <button class="btn small" onclick="printReceipt()">${L.print}</button>
@@ -13242,26 +13380,30 @@ function combinedReceiptText(rows, opts) {
     a + Math.max(r.due - (r.paidBefore || 0) - r.paid, 0), 0);
   lines.push("कुल जमा: " + inr(totalPaid),
     "कुल बाकी: " + (totalBaki > 0 ? inr(totalBaki) : "फीस पूरी जमा है"),
-    "तारीख़: " + opts.paidOn, "तरीका: " + docMethod(opts.method), "धन्यवाद!");
+    "तारीख़: " + docFmtDate(opts.paidOn, false), "तरीका: " + docMethod(opts.method), "धन्यवाद!");
   return lines.join("\n");
 }
 function showCombinedReceipt(rows, opts) {
-  const txt = combinedReceiptText(rows, opts);
+  const en = DOC_LANG === "en";
+  window._docReopen = () => showCombinedReceipt(rows, opts);
+  let txt = combinedReceiptText(rows, opts);
+  if (en) txt = docEn(txt);
   window._lastReceiptText = txt;
-  openDoc("परिवार फीस रसीद",
-    `<div class="receipt">${docHeadHtml()}
-    <div class="muted">परिवार फीस रसीद</div>
+  openDoc(en ? "Family fees receipt" : "परिवार फीस रसीद",
+    `${docLangBar()}<div class="receipt">${docHeadHtml(en, en ? "Family fees receipt" : "परिवार फीस रसीद",
+      (en ? "Date: " : "दिनांक: ") + docFmtDate(opts.paidOn || today(), en))}
     ${txt.split("\n").slice(2).map(l => {
       const i = l.indexOf(": ");
       return i > 0 ? `<div class="rrow"><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 2))}</b></div>`
         : l ? `<div class="rrow"><span><b>${esc(l)}</b></span></div>` : "";
     }).join("")}
+    ${lhFootHtml(en)}
     <div class="doc-actions" style="margin-top:10px">
-      <button class="btn small" onclick="printReceipt()">छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
-      ${docImageButtons()}
+      <button class="btn small" onclick="printReceipt()">${en ? "Print" : "छापिए"}</button>
+      <button class="btn small ghost" onclick="shareReceipt()">${en ? "Share" : "साझा कीजिए"}</button>
+      ${docImageButtons(en)}
       ${docSendButtons(opts.mobile || "", txt)}
-    </div>${docImageNote()}${docSendNotice(opts.mobile || "")}</div>`);
+    </div>${docImageNote()}${docSendNotice(opts.mobile || "", en)}</div>`);
 }
 // ---------- Online payment: Admin confirm ----------
 function onlineAllocRows(req) {
@@ -15273,27 +15415,31 @@ window.showCertificate = () => {
   const s = students.find(x => x.id === certStudentId);
   if (!s) return $("certErr").textContent = "कृपया पहले विद्यार्थी चुनिए।";
   $("certErr").textContent = "";
+  const en = DOC_LANG === "en";
+  window._docReopen = () => showCertificate();
   const type = $("certType").value, reason = $("certReason").value.trim();
   const date = $("certDate").value || today();
-  const txt = certificateText(s, type, reason, date);
+  let txt = certificateText(s, type, reason, date);
+  if (en) txt = docEn(txt);
   window._lastReceiptText = txt;
   const mobile = s.mobile || s.father_mobile || s.mother_mobile || "";
-  openDoc(CERT_TYPES[type] || "प्रमाण-पत्र", `<div class="receipt">${docHeadHtml()}
-    <div style="text-align:center"><img src="${logoSrc()}" alt="" style="width:84px;height:84px;border-radius:50%;border:3px solid #ffd98a">
-    <h2 style="margin:8px 0">${esc(CERT_TYPES[type] || "प्रमाण-पत्र")}</h2>
-    <p>यह प्रमाणित किया जाता है कि</p>
+  const certTitle = en ? "Certificate" : (CERT_TYPES[type] || "प्रमाण-पत्र");
+  openDoc(certTitle, `${docLangBar()}<div class="receipt">${docHeadHtml(en, certTitle,
+      (en ? "Date: " : "दिनांक: ") + docFmtDate(date, en))}
+    <div style="text-align:center">
+    <p>${en ? "This is to certify that" : "यह प्रमाणित किया जाता है कि"}</p>
     <h3 style="margin:6px 0">${esc(s.name)}</h3>
-    <p class="muted">${esc(batchName(s.batch_id))}${s.class_name ? " · " + esc(s.class_name) : ""} · प्रवेश क्रमांक: ${esc(s.admission_no || "—")}</p>
+    <p class="muted">${esc(batchName(s.batch_id))}${s.class_name ? " · " + esc(s.class_name) : ""} · ${en ? "Admission number" : "प्रवेश क्रमांक"}: ${esc(s.admission_no || "—")}</p>
     ${reason ? `<p>${esc(reason)}</p>` : ""}
-    <p>को ${esc(CERT_TYPES[type] || "प्रमाण-पत्र")} दिया जाता है।</p>
-    <p class="muted">तारीख़: ${esc(repDateLabel(date))}</p>
-    <p style="margin-top:26px">हस्ताक्षर: तथागत PSC अकादमी</p></div>
+    <p>${en ? "is awarded this certificate." : "को " + esc(CERT_TYPES[type] || "प्रमाण-पत्र") + " दिया जाता है।"}</p></div>
+    <div class="lh-sign"><div>${en ? "Date" : "तारीख़"}: ${esc(docFmtDate(date, en))}</div><div>${en ? "Principal / Director" : "प्राचार्य / निदेशक"}</div></div>
+    ${lhFootHtml(en)}
     <div class="doc-actions" style="margin-top:12px">
-      <button class="btn small" onclick="printReceipt()">छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
-      ${docImageButtons()}
+      <button class="btn small" onclick="printReceipt()">${en ? "Print" : "छापिए"}</button>
+      <button class="btn small ghost" onclick="shareReceipt()">${en ? "Share" : "साझा कीजिए"}</button>
+      ${docImageButtons(en)}
       ${docSendButtons(mobile, txt)}
-    </div>${docImageNote()}${docSendNotice(mobile)}</div>`);
+    </div>${docImageNote()}${docSendNotice(mobile, en)}</div>`);
 };
 // Pravesh-patra: test ya tithi-patrak, batch ke sab vidyarthi
 function admitSource() {
@@ -15341,32 +15487,35 @@ function admitCardText(s, src) {
     "", "कृपया समय पर पहुँचिए। प्रवेश-पत्र साथ लाइए।",
     "धन्यवाद!", "तथागत PSC अकादमी · संपर्क: 89594 83233"].join("\n");
 }
-function admitCardHtml(s, src) {
-  return `<div class="receipt">${docHeadHtml()}
-    <div style="text-align:center"><h2 style="margin:6px 0">प्रवेश-पत्र</h2>
-    <h3 style="margin:4px 0">${esc(src.title)}</h3></div>
+function admitCardHtml(s, src, en) {
+  return `<div class="receipt">${docHeadHtml(en, en ? "Admit card" : "प्रवेश-पत्र", (en ? "Date: " : "दिनांक: ") + docFmtDate(today(), en))}
+    <div style="text-align:center"><h3 style="margin:4px 0">${esc(src.title)}</h3></div>
     ${photoSrc(s) ? `<div style="text-align:center"><img src="${esc(photoSrc(s))}" alt="" style="width:96px;height:118px;object-fit:cover;border-radius:12px;border:2px solid #166534"></div>` : ""}
-    <div class="rrow"><span>नाम</span><b>${esc(s.name)}</b></div>
-    <div class="rrow"><span>बैच</span><b>${esc(batchName(src.batch_id))}</b></div>
-    ${s.class_name ? `<div class="rrow"><span>कक्षा</span><b>${esc(s.class_name)}</b></div>` : ""}
-    <div class="rrow"><span>प्रवेश क्रमांक</span><b>${esc(s.admission_no || "—")}</b></div>
+    <div class="rrow"><span>${en ? "Name" : "नाम"}</span><b>${esc(s.name)}</b></div>
+    <div class="rrow"><span>${en ? "Batch" : "बैच"}</span><b>${esc(batchName(src.batch_id))}</b></div>
+    ${s.class_name ? `<div class="rrow"><span>${en ? "Class" : "कक्षा"}</span><b>${esc(s.class_name)}</b></div>` : ""}
+    <div class="rrow"><span>${en ? "Admission number" : "प्रवेश क्रमांक"}</span><b>${esc(s.admission_no || "—")}</b></div>
     ${src.rows.map(r => `<div class="rrow"><span>${esc(r.subject)}</span>
       <b>${esc(examDayLabel(r.date))}${examTimeLabel(r) ? " · " + esc(examTimeLabel(r)) : ""}</b></div>`).join("")}
-    <p class="muted" style="text-align:center">कृपया समय पर पहुँचिए। प्रवेश-पत्र साथ लाइए।</p></div>`;
+    <p class="muted" style="text-align:center">${en ? "Please reach on time and bring this admit card." : "कृपया समय पर पहुँचिए। प्रवेश-पत्र साथ लाइए।"}</p>
+    ${lhFootHtml(en)}</div>`;
 }
 window.showAdmitCard = id => {
   const src = admitSource(), s = students.find(x => x.id === id);
   if (!src || !s) return;
-  const txt = admitCardText(s, src);
+  const en = DOC_LANG === "en";
+  window._docReopen = () => showAdmitCard(id);
+  let txt = admitCardText(s, src);
+  if (en) txt = docEn(txt);
   window._lastReceiptText = txt;
   const mobile = smsMobileOf(s);
-  openDoc("प्रवेश-पत्र", admitCardHtml(s, src) +
+  openDoc(en ? "Admit card" : "प्रवेश-पत्र", docLangBar() + admitCardHtml(s, src, en) +
     `<div class="doc-actions" style="margin-top:12px">
-      <button class="btn small" onclick="printReceipt()">छापिए</button>
-      <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
-      ${docImageButtons()}
+      <button class="btn small" onclick="printReceipt()">${en ? "Print" : "छापिए"}</button>
+      <button class="btn small ghost" onclick="shareReceipt()">${en ? "Share" : "साझा कीजिए"}</button>
+      ${docImageButtons(en)}
       ${docSendButtons(mobile, txt)}
-    </div>${docImageNote()}${docSendNotice(mobile)}`);
+    </div>${docImageNote()}${docSendNotice(mobile, en)}`);
 };
 window.printAllAdmitCards = () => {
   const src = admitSource();

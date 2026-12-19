@@ -879,3 +879,9 @@ Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a2
 
 ## Section 58 — v2 Phase C (19 Dec 2026)
 Header mobile par ek panti: logo + naam ek line, khoj, ghanti, avatar menu (bhasha, dark/light, logout andar). Quick add neeche-daaein gol FAB (+). Student profile: chips (batch=class ho to ek chip), 4 gol kriya button Call/WhatsApp/Fees/Badliye + aur menu, tabs sticky scroll (active tab apne aap dikhe), fmtDate se tarikh, khali jankari (family/gap/batch-history/library) na dikhe. Upasthiti card: ek bada ring, kul/is mahine saaf label, is mahine progress bar, pichhle 7 din ki patti (aaj par sunehri ring).
+
+## Section 59 — v2 Phase D: दस्तावेज़ letterhead (19 Dec 2026)
+- प्रवेश-पत्र, रसीद (फीस/लाइब्रेरी/परिवार), ID card, प्रमाण-पत्र, प्रवेश-पत्र (admit), वेतन पर्ची, नियुक्ति पत्र — एक letterhead: logo, तथागत PSC अकादमी बड़े अक्षर, पता/फ़ोन, सुनहरी रेखा, शीर्षक + क्रमांक + दिनांक (fmtDate), footer।
+- प्रवेश-पत्र: विद्यार्थी तालिका + फ़ोटो frame, शर्तें क्रमांकित, अभिभावक/प्राचार्य हस्ताक्षर रेखा; मासिक फीस भरी हो तो रकम, न हो तो "अकादमी में तय करके बता दी जाएगी"।
+- दस्तावेज़ भाषा चयन ऊपर हिंदी/English (रसीद/ID/प्रमाण/प्रवेश-पत्र/वेतन), UI भाषा अलग। प्रवेश-पत्र की शर्तें हमेशा हिंदी देवनागरी नियम के कारण प्रवेश-पत्र हमेशा हिंदी।
+- Print: letterhead HTML A4 एक पन्ना (button/notice print में नहीं), mobile पर चौड़ाई अनुसार। Button पट्टी छोटी professional grid।
