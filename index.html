@@ -412,7 +412,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
 <body>
 <div id="loadBar"></div>
 <header>
-  <div class="brand"><img id="brandLogo" class="brand-logo hidden" alt=""><div class="brand-text"><h1>तथागत पीएससी अकादमी</h1><div id="whoName"></div></div></div>
+  <div class="brand"><img id="brandLogo" class="brand-logo hidden" alt=""><div class="brand-text"><h1>तथागत PSC अकादमी</h1><div id="whoName"></div></div></div>
   <div class="who"><button id="searchBtn" class="hidden" title="खोजिए">🔍</button><button id="quickBtn" class="hidden">+ जल्दी जोड़िए</button><button id="bellBtn" class="hidden" title="सूचना केंद्र">🔔</button><button id="themeBtn" title="Dark / Light" aria-label="Dark / Light">🌙</button><button id="langBtn" title="Hindi / English">हिंदी</button></div>
 </header>
 <div id="topPanel" class="hidden" style="margin:8px 12px"></div>
@@ -834,7 +834,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
         <textarea id="bookBulkText" rows="8" style="width:100%" placeholder="तमस - भीष्म साहनी&#10;गीतांजलि, रवींद्रनाथ टैगोर, 2&#10;हिंद स्वराज - महात्मा गांधी - 3 प्रति"></textarea>
         <div class="row">
           <button class="btn small" id="bookBulkPreviewBtn" type="button">झलक देखिए</button>
-          <button class="btn small ghost" id="bookBulkTemplate" type="button">नमूना सूची उतारिए</button>
+          <button class="btn small ghost" id="bookBulkTemplate" type="button">नमूना सूची डाउनलोड कीजिए</button>
         </div>
         <div id="bookBulkSummary" style="margin-top:10px"></div>
         <div id="bookBulkPreview" style="margin-top:8px;overflow-x:auto"></div>
@@ -1245,7 +1245,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
       <p class="muted">पहली पंक्ति में शीर्षक हो तो ये नाम चलेंगे: नाम, प्रवेश क्रमांक, कक्षा, बैच, मोबाइल, पिता का नाम, माता का नाम, पिता मोबाइल, माता मोबाइल, जन्म तारीख़, लिंग, वर्ग, धर्म, पता, फीस, छूट, प्रवेश तारीख़, ईमेल। अंग्रेज़ी शीर्षक भी चलेंगे। शीर्षक न हो तो क्रम यही मानेंगे: नाम, मोबाइल, कक्षा, बैच।</p>
       <div class="row">
         <button class="btn small" id="bulkPreviewBtn" type="button">झलक देखिए</button>
-        <button class="btn small ghost" id="bulkTemplate" type="button">नमूना सूची उतारिए</button>
+        <button class="btn small ghost" id="bulkTemplate" type="button">नमूना सूची डाउनलोड कीजिए</button>
       </div>
       <div id="bulkSummary" style="margin-top:10px"></div>
       <div id="bulkPreview" style="margin-top:8px;overflow-x:auto"></div>
@@ -1254,7 +1254,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
     </div>
     <div class="card" id="examSheetCard">
       <h2>🗓️ परीक्षा तिथि-पत्रक</h2>
-      <p class="muted">परीक्षा का नाम और बैच चुनिए, विषय के साथ तारीख़ और समय लिखिए। फिर अभिभावकों को एक स्पर्श में संदेश भेजिए, या व्हाट्सऐप और छवि से भेजिए।</p>
+      <p class="muted">परीक्षा का नाम और बैच चुनिए, विषय के साथ तारीख़ और समय लिखिए। फिर अभिभावकों को एक स्पर्श में संदेश भेजिए, या WhatsApp और छवि से भेजिए।</p>
       <div id="examSheetNotice"></div>
       <input type="hidden" id="examSheetId">
       <div class="row">
@@ -1276,7 +1276,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
     </div>
     <div class="card" id="certCard">
       <h2>🏆 प्रमाण-पत्र</h2>
-      <p class="muted">विद्यार्थी चुनिए, प्रमाण-पत्र का प्रकार चुनिए, फिर छवि, छपाई या व्हाट्सऐप से भेजिए।</p>
+      <p class="muted">विद्यार्थी चुनिए, प्रमाण-पत्र का प्रकार चुनिए, फिर छवि, छपाई या WhatsApp से भेजिए।</p>
       <label>विद्यार्थी खोजिए (नाम के पहले अक्षर लिखिए)</label>
       <input id="certStudentSearch" placeholder="जैसे राहुल">
       <div id="certStudentPick"></div>
@@ -1541,10 +1541,10 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
       <h2>Settings / data</h2>
       <p class="muted">यह हिस्सा सिर्फ़ Admin को दिखता है। Fees का नियम: महीने की 7 तारीख़ तक, उसके बाद ₹100 late fee।</p>
       <h2 style="margin-top:16px">💾 पूरी प्रति</h2>
-      <p class="muted">सारी जानकारी एक फ़ाइल में उतारिए और Drive में रखिए। यह फ़ाइल किसी और को मत भेजिए।</p>
+      <p class="muted">सारी जानकारी एक फ़ाइल में डाउनलोड कीजिए और Drive में रखिए। यह फ़ाइल किसी और को मत भेजिए।</p>
       <div class="muted" id="backupStatus"></div>
       <div class="row" style="margin-top:8px">
-        <button class="btn small" id="backupDownload">पूरी प्रति उतारिए</button>
+        <button class="btn small" id="backupDownload">पूरी प्रति डाउनलोड कीजिए</button>
         <button class="btn small ghost" id="backupShare">साझा कीजिए</button>
       </div>
       <div style="margin-top:12px">
@@ -1646,7 +1646,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
       <p class="muted">पूरी प्रति, SMS, login और अधिकार — सबका सरल तरीका एक जगह।</p>
       <div class="row" style="margin-top:8px">
         <button class="btn small" id="guideOpen">मार्गदर्शिका खोलिए</button>
-        <button class="btn small ghost" id="guideDownload">मार्गदर्शिका उतारिए</button>
+        <button class="btn small ghost" id="guideDownload">मार्गदर्शिका डाउनलोड कीजिए</button>
       </div>
       <div id="guideBox" class="hidden" style="margin-top:12px"></div>
     </div>
@@ -1972,7 +1972,7 @@ const termsLines = (stored, def, old) => {
   return (stored && !olds.includes(stored.trim()) ? stored : def)
     .split("\n").map(x => x.trim()).filter(Boolean);
 };
-const DOC_HEAD = "तथागत पीएससी अकादमी, रामानुजगंज";
+const DOC_HEAD = "तथागत PSC अकादमी, रामानुजगंज";
 const docMethod = m => ({ cash: "नकद", upi: "यूपीआई", bank: "बैंक",
   other: "और", Cash: "नकद", UPI: "यूपीआई", Bank: "बैंक" }[m] || m || "—");
 let profiles = [];
@@ -2127,7 +2127,7 @@ const I18N = [
 ["Settings","Settings"],["User / rights","Users / rights"],
 ["Settings / data (CSV)","Settings / data (CSV)"],["History","History"],
 ["पूरी प्रति","Full backup"],["💾 पूरी प्रति","💾 Full backup"],
-["पूरी प्रति उतारिए","Download full backup"],["वापस चढ़ाइए","Restore"],
+["पूरी प्रति डाउनलोड कीजिए","Download full backup"],["वापस चढ़ाइए","Restore"],
 ["प्रति वापस चढ़ाइए (पहले उतारी हुई फ़ाइल चुनिए)","Restore a backup (choose the file downloaded earlier)"],
 ["एक स्पर्श में सारी जानकारी एक शीट वाली फ़ाइल में उतर जाएगी — हर तालिका की अलग शीट, खोलकर आसानी से देख सकते हैं। फ़ाइल को अपने फ़ोन में रखिए या साझा करके ड्राइव में रख दीजिए। कुछ गड़बड़ हो जाए तो यही फ़ाइल यहाँ वापस चढ़ाकर जानकारी बहाल हो जाएगी। यह फ़ाइल किसी और को मत भेजिए — इसमें विद्यार्थियों और वेतन की जानकारी भी है।","One tap downloads all the information into one sheet file — a separate sheet for every table, easy to open and view. Keep the file on your phone or share it to your Drive. If anything goes wrong, upload the same file here to restore the information. Do not send this file to anyone else — it also contains student and salary information."],
 ["वापस चढ़ाने पर फ़ाइल वाली जानकारी जुड़ जाएगी और वही अभिलेख बदल जाएगा; अभी की कोई जानकारी हटेगी नहीं।","Restoring adds the information from the file and updates matching records; nothing current will be deleted."],
@@ -2153,7 +2153,7 @@ const I18N = [
 ["दोहरी पुष्टि बंद कर दें? फिर प्रवेश पर सिर्फ़ पासवर्ड लगेगा।","Turn off two-step verification? Signing in will then need only the password."],
 ["हाल के प्रवेश की सूची — सिर्फ़ आपको दिखती है। कोई अजनबी नाम दिखे तो तुरंत पासवर्ड बदलिए।","Recent sign-ins — visible only to you. If you see an unknown name, change the password at once."],
 ["सूची आ रही है…","Loading the list…"],
-["अभी उतारिए","Download now"],
+["अभी डाउनलोड कीजिए","Download now"],
 ["💾 पूरी प्रति उतारे एक महीने से ज़्यादा हो गया है। ","💾 It has been over a month since the last full backup. "],
 ["अभी तक पूरी प्रति नहीं उतारी है। हर महीने एक बार उतारकर ड्राइव में रख दीजिए।","No full backup downloaded yet. Download one every month and keep it in your Drive."],
 ["पूरी प्रति सिर्फ़ Admin उतार सकता है।","Only the Admin can download the full backup."],
@@ -2636,7 +2636,7 @@ const I18N = [
 ["जन्मदिन का संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए","Birthday message created — it will go from the app, or send it from the message list"],
 ["आज का जन्मदिन संदेश पहले से गया है।","Today's birthday message has already gone."],
 ["संदेश अभी चालू नहीं है।","Messages are not active yet."],
-["आज","Today"],["कल","Tomorrow"],
+["आज","Today"],["आने वाला कल","Tomorrow"],
 ["ID Card","ID card"],["Admission letter","Admission letter"],
 ["ID Card print कीजिए","Print ID card"],["Letter print कीजिए","Print letter"],["Letter share कीजिए","Share letter"],
 ["Photo","Photo"],["(बाद में लगेगी)","(to be added later)"],
@@ -3120,7 +3120,7 @@ const I18N = [
 ["Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।","Portal / Family / Online payment is not active yet. The rest of the system will keep working."],
 ["🎒 Student / parent portal","🎒 Student / parent portal"],
 ["उपस्थिति रिपोर्ट","Attendance report"],["कुल उपस्थिति","Overall attendance"],
-["कुल दिन","Total days"],["इस महीने","This month"],["आज","Today"],["कल","Yesterday"],
+["कुल दिन","Total days"],["इस महीने","This month"],["आज","Today"],["बीता कल","Yesterday"],
 ["हाज़िर ✓","Present ✓"],["अनुपस्थित","Absent"],["छुट्टी","Leave"],["आधा दिन","Half day"],
 ["नहीं लगी","Not marked"],["हाज़िर","Present"],
 ["विषयवार टेस्ट रिपोर्ट","Subject-wise test report"],
@@ -3215,14 +3215,14 @@ const I18N = [
 ["प्रवेश का अधिकार नहीं है — Admin से User / rights में tick करवाइए।","You do not have the admission right — ask the Admin to tick it in the users / rights screen."],
 ["🎒 Admission का अधिकार (नया student जोड़ना)","🎒 Admission right (add a new student)"],
 ["मेरा डैशबोर्ड","My dashboard"],
-["साझा कीजिए","Share"],["छापिए","Print"],["WhatsApp पर भेजिए","Send on WhatsApp"],["छवि उतारिए","Download image"],["शर्तें","Terms"],["साझा सूची से WhatsApp चुनिए।","Choose WhatsApp from the share list."],["रद्द किया गया","Cancelled"],
+["साझा कीजिए","Share"],["छापिए","Print"],["WhatsApp पर भेजिए","Send on WhatsApp"],["छवि डाउनलोड कीजिए","Download image"],["शर्तें","Terms"],["साझा सूची से WhatsApp चुनिए।","Choose WhatsApp from the share list."],["रद्द किया गया","Cancelled"],
 ["role चुनिए, batch tick कीजिए, Active कीजिए, फिर Save","Choose the role, tick batches, set active, then Save"],
 ["SIM से","from SIM"],["हाथ से","manually"],
 ["📖 उपयोग मार्गदर्शिका","📖 User guide"],
 ["पूरी प्रति, SMS, login और अधिकार — सबका सरल तरीका एक जगह।","Backup, SMS, login and rights — the simple way, all in one place."],
-["मार्गदर्शिका खोलिए","Open the guide"],["मार्गदर्शिका उतारिए","Download the guide"],
+["मार्गदर्शिका खोलिए","Open the guide"],["मार्गदर्शिका डाउनलोड कीजिए","Download the guide"],
 ["उपयोग मार्गदर्शिका","User guide"],
-["सारी जानकारी एक फ़ाइल में उतारिए और Drive में रखिए। यह फ़ाइल किसी और को मत भेजिए।","Download all the information into one file and keep it in Drive. Do not send this file to anyone else."],
+["सारी जानकारी एक फ़ाइल में डाउनलोड कीजिए और Drive में रखिए। यह फ़ाइल किसी और को मत भेजिए।","Download all the information into one file and keep it in Drive. Do not send this file to anyone else."],
 ["वापस चढ़ाने से अभी की जानकारी हटेगी नहीं।","Restoring will not delete any current information."],
 ["SMS / parent link","SMS / parent link"],
 ["हर SMS छोटा रखा गया है ताकि एक SMS एक ही गिने — देवनागरी में 70 अक्षर तक एक SMS, उससे लंबा हो तो 2 गिन जाता है। नीचे हर SMS की लंबाई और संख्या दिखती है। Link बिना https के छोटा आता है, खोलने पर बिना login अपनी slip दिखती है। Android app में SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।","Every SMS is kept short so one SMS counts as one — up to 70 characters in Devanagari is one SMS, longer counts as two. The length and count of every SMS is shown below. The link comes short, without https, and opens the slip without login. In the Android app the SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
@@ -3363,7 +3363,7 @@ const I18N = [
 ["प्रवेश तारीख़ (जिसमें न लिखी हो)","Admission date (where not written)"],
 ["सूची वाली फ़ाइल चुनिए","Choose the list file"],
 ["यहाँ सूची चिपकाइए","Paste the list here"],
-["झलक देखिए","Show preview"],["नमूना सूची उतारिए","Download the sample list"],
+["झलक देखिए","Show preview"],["नमूना सूची डाउनलोड कीजिए","Download the sample list"],
 ["📚 एक साथ बहुत किताबें जोड़िए","📚 Add many books at once"],
 ["एक साथ बहुत किताबें जोड़िए","Add many books at once"],
 ["सूची चिपकाइए या फ़ाइल चुनिए। हर पंक्ति में एक किताब — \"किताब - लेखक\" या अल्पविराम से \"किताब, लेखक, प्रतियाँ, श्रेणी\"। पहले झलक दिखेगी, दोहरी किताब की चेतावनी आएगी। जाँचकर ही जोड़िए।","Paste a list or choose a file. One book per line — \"Book - Author\" or with commas \"Book, Author, Copies, Category\". A preview appears first and duplicate books are warned about. Check, then add."],
@@ -3374,7 +3374,7 @@ const I18N = [
 ["टिक किए विद्यार्थी जोड़िए","Add the ticked students"],
 ["शीर्षक पंक्ति में ये नाम चलेंगे: नाम, मोबाइल, कक्षा, बैच, पिता का नाम, पिता मोबाइल, माता का नाम, माता मोबाइल, जन्म तारीख़, लिंग, वर्ग, धर्म, पता, फीस, छूट, प्रवेश तारीख़, प्रवेश क्रमांक, ईमेल। अंग्रेज़ी शीर्षक भी चलेंगे। शीर्षक न हो तो क्रम यही माना जाएगा: नाम, मोबाइल, कक्षा, बैच।","These headings work in the heading row: name, mobile, class, batch, father's name, father's mobile, mother's name, mother's mobile, date of birth, gender, category, religion, address, fees, discount, admission date, admission number, email. Hindi headings also work. Without a heading row, this order is assumed: name, mobile, class, batch."],
 ["🗓️ परीक्षा तिथि-पत्रक","🗓️ Exam date sheet"],["परीक्षा तिथि-पत्रक","Exam date sheet"],
-["परीक्षा का नाम, बैच और विषय-तारीख़-समय लिखिए — फिर एक दबाव में सब अभिभावकों को संदेश भेजिए, या व्हाट्सऐप और छवि से भेजिए।","Write the exam name, batch and subject-date-time rows — then send a message to all parents in one tap, or send it by WhatsApp and as an image."],
+["परीक्षा का नाम, बैच और विषय-तारीख़-समय लिखिए — फिर एक दबाव में सब अभिभावकों को संदेश भेजिए, या WhatsApp और छवि से भेजिए।","Write the exam name, batch and subject-date-time rows — then send a message to all parents in one tap, or send it by WhatsApp and as an image."],
 ["परीक्षा का नाम","Exam name"],["जैसे अर्धवार्षिक परीक्षा","For example Half-Yearly Exam"],
 ["एक विषय और जोड़िए","Add one more subject"],
 ["विशेष सूचना (चाहें तो)","Special note (optional)"],
@@ -3431,7 +3431,7 @@ const I18N = [
 ["तिथि-पत्रक बदला:","Date sheet changed:"],["तिथि-पत्रक बनाया:","Date sheet created:"],
 ["तिथि-पत्रक सहेज गया","Date sheet saved"],["तिथि-पत्रक हटाऊँ?","Delete this date sheet?"],
 ["तिथि-पत्रक हटाया:","Date sheet deleted:"],["तिथि-पत्रक हट गया","Date sheet deleted"],
-["विशेष सूचना:","Special note:"],["व्हाट्सऐप से एक-एक करके","One by one on WhatsApp"],
+["विशेष सूचना:","Special note:"],["WhatsApp से एक-एक करके","One by one on WhatsApp"],
 ["मोबाइल नंबर नहीं है","No mobile number"],["इस बैच में सक्रिय विद्यार्थी नहीं हैं।","There are no active students in this batch."],
 ["सब अभिभावकों को संदेश भेजिए","Send a message to all parents"],
 ["इस बैच में मोबाइल नंबर वाला विद्यार्थी नहीं है।","No student in this batch has a mobile number."],
@@ -3439,7 +3439,7 @@ const I18N = [
 ["तिथि-पत्रक संदेश बन गए","date sheet messages created"],
 ["🏆 प्रमाण-पत्र","🏆 Certificate"],["प्रमाण-पत्र","Certificate"],["प्रवेश-पत्र","Admit card"],
 ["प्रमाण-पत्र / प्रवेश-पत्र","Certificate / Admit card"],
-["विद्यार्थी चुनिए, प्रमाण-पत्र का प्रकार चुनिए, फिर छवि, छपाई या व्हाट्सऐप से भेजिए।","Choose the student and the certificate type, then send it as an image, print it, or send it on WhatsApp."],
+["विद्यार्थी चुनिए, प्रमाण-पत्र का प्रकार चुनिए, फिर छवि, छपाई या WhatsApp से भेजिए।","Choose the student and the certificate type, then send it as an image, print it, or send it on WhatsApp."],
 ["विद्यार्थी खोजिए (नाम के पहले अक्षर लिखिए)","Search the student (type the first letters of the name)"],
 ["प्रमाण-पत्र का प्रकार","Certificate type"],["योग्यता प्रमाण-पत्र","Certificate of merit"],
 ["भागीदारी प्रमाण-पत्र","Certificate of participation"],["पाठ्यक्रम पूर्ण प्रमाण-पत्र","Course completion certificate"],
@@ -3550,7 +3550,7 @@ const I18N = [
 ["दस्तावेज़ की व्यवस्था अभी चालू नहीं है। बाकी व्यवस्था चलती रहेगी।","The documents facility is not active yet. The rest of the system will keep working."],
 ["हर फ़ाइल अधिकतम 300KB रहेगी — तस्वीर अपने आप छोटी हो जाएगी, ताकि जगह न भरे। सब दस्तावेज़ों की कुल जगह:","Every file will be at most 300KB — a photo will be made smaller automatically, so space does not fill up. Total space of all documents:"],
 ["फ़ाइलें","files"],["अभी कोई दस्तावेज़ नहीं है।","There is no document yet."],
-["देखिए","View"],["उतारिए","Download"],["आधार कार्ड","Aadhaar card"],["फ़ोटो","Photo"],
+["देखिए","View"],["डाउनलोड कीजिए","Download"],["आधार कार्ड","Aadhaar card"],["फ़ोटो","Photo"],
 ["अंक-सूची","Marksheet"],["अन्य दस्तावेज़","Other document"],["दस्तावेज़ का प्रकार","Document type"],
 ["नाम (चाहें तो)","Name (optional)"],["जैसे आधार आगे का भाग","For example front side of Aadhaar"],
 ["फ़ाइल चुनिए (तस्वीर या पीडीएफ़)","Choose a file (photo or PDF)"],
@@ -3623,7 +3623,7 @@ const I18N = [
 ["प्रवेश तारीख़ न लिखी हो तो यह तारीख़", "This date if no admission date is written"],
 ["पहली पंक्ति में शीर्षक हो तो ये नाम चलेंगे: नाम, प्रवेश क्रमांक, कक्षा, बैच, मोबाइल, पिता का नाम, माता का नाम, पिता मोबाइल, माता मोबाइल, जन्म तारीख़, लिंग, वर्ग, धर्म, पता, फीस, छूट, प्रवेश तारीख़, ईमेल। अंग्रेज़ी शीर्षक भी चलेंगे। शीर्षक न हो तो क्रम यही मानेंगे: नाम, मोबाइल, कक्षा, बैच।", "If the first row has headings, these names work: name, admission number, class, batch, mobile, father's name, mother's name, father's mobile, mother's mobile, date of birth, gender, category, religion, address, fees, discount, admission date, email. English headings also work. With no heading, this order is assumed: name, mobile, class, batch."],
 ["चुने विद्यार्थी जोड़िए", "Add selected students"],
-["परीक्षा का नाम और बैच चुनिए, विषय के साथ तारीख़ और समय लिखिए। फिर अभिभावकों को एक स्पर्श में संदेश भेजिए, या व्हाट्सऐप और छवि से भेजिए।", "Choose the exam name and batch, and write the date and time with each subject. Then message parents in one tap, or send by WhatsApp and image."],
+["परीक्षा का नाम और बैच चुनिए, विषय के साथ तारीख़ और समय लिखिए। फिर अभिभावकों को एक स्पर्श में संदेश भेजिए, या WhatsApp और छवि से भेजिए।", "Choose the exam name and batch, and write the date and time with each subject. Then message parents in one tap, or send by WhatsApp and image."],
 ["सहेजे हुए तिथि-पत्रक", "Saved date sheets"],
 ["नियुक्ति पत्र की शर्तें — हिंदी", "Joining letter terms — Hindi"],
 ["प्रवेश पत्र की शर्तें हमेशा हिंदी देवनागरी में रहेंगी, क्योंकि बहुत से अभिभावकों को अंग्रेज़ी समझ नहीं आती — ऐप अंग्रेज़ी में हो तब भी। एक पंक्ति में एक शर्त लिखिए।", "Admission letter terms always stay in Hindi (Devanagari), because many parents do not understand English — even when the app is in English. Write one term per line."],
@@ -3764,7 +3764,7 @@ const I18N_EN_SET = new Set(I18N.map(pair => pair[1].trim()));
 // ---- Bhasha shuddhi (17 Dec 2026, Tathagata): Hindi mode poori
 // Devanagari, English mode complete English. Naam/number/email/link
 // waise hi rehte hain.
-const WORD_HI = {"fees": "फीस", "fee": "फीस", "batch": "बैच", "batches": "बैच", "admin": "एडमिन", "library": "लाइब्रेरी", "save": "सहेजिए", "student": "विद्यार्थी", "students": "विद्यार्थी", "email": "ईमेल", "attendance": "उपस्थिति", "staff": "कर्मचारी", "teacher": "शिक्षक", "teachers": "शिक्षक", "active": "सक्रिय", "login": "लॉगिन", "logout": "लॉग आउट", "salary": "वेतन", "sms": "एसएमएस", "family": "परिवार", "inactive": "निष्क्रिय", "upi": "यूपीआई", "admission": "प्रवेश", "add": "जोड़िए", "advance": "अग्रिम", "seat": "सीट", "seats": "सीट", "payment": "भुगतान", "payments": "भुगतान", "entry": "प्रविष्टि", "entries": "प्रविष्टि", "academy": "अकादमी", "password": "पासवर्ड", "link": "लिंक", "record": "अभिलेख", "records": "अभिलेख", "tick": "टिक", "member": "सदस्य", "members": "सदस्य", "date": "तारीख़", "id": "आईडी", "logo": "लोगो", "parent": "अभिभावक", "parents": "अभिभावक", "profile": "प्रोफ़ाइल", "test": "टेस्ट", "tests": "टेस्ट", "band": "बंद", "confirm": "पुष्टि", "stock": "स्टॉक", "alumni": "पूर्व विद्यार्थी", "utr": "यूटीआर", "system": "प्रणाली", "share": "साझा", "terms": "शर्तें", "receipt": "रसीद", "receipts": "रसीद", "online": "ऑनलाइन", "heads": "मद", "head": "मद", "enquiry": "पूछताछ", "enquiries": "पूछताछ", "visitor": "आगंतुक", "visitors": "आगंतुक", "screen": "स्क्रीन", "principal": "प्राचार्य", "session": "सत्र", "teaching": "शिक्षण", "user": "उपयोगकर्ता", "users": "उपयोगकर्ता", "rights": "अधिकार", "right": "अधिकार", "copy": "प्रतिलिपि", "whatsapp": "व्हाट्सऐप", "print": "छापिए", "letter": "पत्र", "letters": "पत्र", "result": "परिणाम", "results": "परिणाम", "trash": "हटाए गए", "permanent": "स्थायी", "reminder": "रिमाइंडर", "list": "सूची", "portal": "पोर्टल", "payroll": "वेतन", "report": "रिपोर्ट", "reports": "रिपोर्ट", "notice": "सूचना", "timetable": "समय-सारणी", "account": "खाता", "photo": "फोटो", "wise": "वार", "slip": "पर्ची", "gap": "अंतराल", "class": "कक्षा", "classes": "कक्षा", "marks": "अंक", "app": "ऐप", "psc": "पीएससी", "non": "गैर", "income": "आय", "csv": "सीएसवी", "role": "भूमिका", "roles": "भूमिका", "late": "विलंब", "setting": "सेटिंग", "settings": "सेटिंग", "tap": "टैप", "expense": "ख़र्च", "expenses": "ख़र्च", "image": "छवि", "images": "छवि", "bank": "बैंक", "sim": "सिम", "data": "जानकारी", "mobile": "मोबाइल", "button": "बटन", "history": "इतिहास", "download": "डाउनलोड", "card": "कार्ड", "out": "बाहर", "number": "नंबर", "pending": "लंबित", "leave": "छुट्टी", "register": "रजिस्टर", "access": "पहुँच", "clerk": "क्लर्क", "set": "सेट", "bonus": "बोनस", "deduction": "कटौती", "deductions": "कटौती", "net": "शुद्ध", "sheet": "शीट", "delete": "हटाइए", "hra": "एचआरए", "pf": "पीएफ", "note": "नोट", "notes": "नोट्स", "manage": "प्रबंधन", "line": "पंक्ति", "term": "शर्त", "upload": "अपलोड", "phone": "फ़ोन", "change": "बदलाव", "subject": "विषय", "subjects": "विषय", "mm": "पूर्णांक", "auto": "स्वतः", "reject": "अस्वीकार", "partial": "आंशिक", "event": "कार्यक्रम", "events": "कार्यक्रम", "inventory": "भंडार", "activity": "गतिविधि", "no": "नहीं", "dob": "जन्म-तिथि", "map": "नक्शा", "bijli": "बिजली", "category": "श्रेणी", "hisab": "हिसाब", "undo": "पूर्ववत", "redo": "फिर से", "previous": "पिछला", "balance": "शेष", "allowance": "भत्ता", "allowances": "भत्ता", "menu": "मेनू", "emergency": "आपातकालीन", "contact": "संपर्क", "naam": "नाम", "loan": "ऋण", "collect": "जमा", "joining": "नियुक्ति", "conditions": "शर्तें", "due": "बाकी", "attach": "संलग्न", "exam": "परीक्षा", "personal": "व्यक्तिगत", "qr": "क्यूआर", "transaction": "लेन-देन", "default": "डिफ़ॉल्ट", "one": "एक", "management": "प्रबंधन", "overview": "अवलोकन", "charts": "चार्ट", "chart": "चार्ट", "reset": "रीसेट", "check": "जाँचिए", "spam": "स्पैम", "junk": "जंक", "folder": "फ़ोल्डर", "kb": "केबी", "collection": "संग्रह", "call": "कॉल", "click": "क्लिक", "st": "एसटी", "sc": "एससी", "obc": "ओबीसी", "general": "सामान्य", "restore": "बहाल", "overdue": "अतिदेय", "rent": "किराया", "kiraya": "किराया", "internet": "इंटरनेट", "duplicate": "दोहरा", "new": "नया", "manual": "मैनुअल", "total": "कुल", "post": "पद", "peon": "चपरासी", "lock": "लॉक", "defaulters": "बाकी वाले", "defaulter": "बाकी वाला", "paste": "चिपकाइए", "ramanujganj": "रामानुजगंज", "particulars": "विवरण", "registration": "पंजीकरण", "books": "किताबें", "book": "किताब", "series": "श्रृंखला", "fine": "जुर्माना", "other": "अन्य", "present": "उपस्थित", "absent": "अनुपस्थित", "pass": "उत्तीर्ण", "course": "पाठ्यक्रम", "demo": "डेमो", "marker": "मार्कर", "maths": "गणित", "math": "गणित", "piece": "नग", "packet": "पैकेट", "qualification": "योग्यता", "experience": "अनुभव", "address": "पता", "aadhaar": "आधार", "ifsc": "आईएफ़एससी", "ledger": "खाता-बही", "base": "मूल", "issue": "जारी", "header": "शीर्षक", "text": "पाठ", "use": "उपयोग", "rank": "स्थान", "merit": "मेधा", "discount": "छूट", "room": "कमरा", "can": "सकते", "see": "देख", "only": "सिर्फ़", "their": "अपने", "own": "अपने", "child": "बच्चे", "confirmed": "पुष्ट", "rejected": "अस्वीकृत", "scan": "स्कैन", "standard": "मानक", "details": "विवरण", "android": "एंड्रॉयड", "website": "वेबसाइट", "regards": "सादर", "dashboard": "डैशबोर्ड", "home": "मुख्य", "month": "महीना", "months": "महीने", "year": "साल", "years": "साल", "day": "दिन", "days": "दिन", "today": "आज", "tomorrow": "कल", "yesterday": "कल", "january": "जनवरी", "february": "फ़रवरी", "march": "मार्च", "april": "अप्रैल", "may": "मई", "june": "जून", "july": "जुलाई", "august": "अगस्त", "september": "सितंबर", "october": "अक्टूबर", "november": "नवंबर", "december": "दिसंबर", "monday": "सोमवार", "tuesday": "मंगलवार", "wednesday": "बुधवार", "thursday": "गुरुवार", "friday": "शुक्रवार", "saturday": "शनिवार", "sunday": "रविवार", "mon": "सोम", "tue": "मंगल", "wed": "बुध", "thu": "गुरु", "fri": "शुक्र", "sat": "शनि", "sun": "रवि", "ward": "वार्ड", "durga": "दुर्गा", "mandap": "मंडप", "jail": "जेल", "road": "रोड", "balrampur": "बलरामपुर", "chhattisgarh": "छत्तीसगढ़", "tathagata": "तथागत", "half": "आधा", "full": "पूरा", "guard": "गार्ड", "driver": "चालक", "librarian": "लाइब्रेरीाध्यक्ष", "accountant": "लेखाकार", "safai": "सफ़ाई", "grammar": "व्याकरण", "english": "अंग्रेज़ी", "hindi": "हिंदी", "science": "विज्ञान", "social": "सामाजिक", "reasoning": "तर्क", "evs": "ईवीएस", "pdf": "पीडीएफ", "excel": "एक्सेल", "google": "गूगल", "play": "प्ले", "store": "स्टोर", "chrome": "क्रोम", "ok": "ठीक", "yes": "हाँ", "cancel": "रद्द", "close": "बंद", "open": "खोलिए", "edit": "बदलिए", "view": "देखिए", "search": "खोजिए", "filter": "छाँटिए", "sort": "क्रम", "back": "वापस", "next": "आगे", "submit": "जमा", "amount": "रकम", "paid": "जमा", "unpaid": "बाकी", "payable": "देय", "received": "प्राप्त", "father": "पिता", "mother": "माता", "guardian": "अभिभावक", "gender": "लिंग", "male": "पुरुष", "female": "महिला", "boy": "लड़का", "girl": "लड़की", "boys": "लड़के", "girls": "लड़कियाँ", "religion": "धर्म", "caste": "जाति", "author": "लेखक", "title": "शीर्षक", "copies": "प्रतियाँ", "available": "उपलब्ध", "issued": "जारी", "returned": "वापस", "contacted": "संपर्क किया", "visit": "भेंट", "admitted": "प्रवेश हुआ", "interested": "इच्छुक", "sick": "बीमारी", "casual": "आकस्मिक", "item": "वस्तु", "items": "वस्तु", "quantity": "मात्रा", "unit": "इकाई", "purpose": "उद्देश्य", "timing": "समय", "timings": "समय", "document": "दस्तावेज़", "documents": "दस्तावेज़", "file": "फ़ाइल", "files": "फ़ाइल", "size": "आकार", "name": "नाम", "names": "नाम", "type": "प्रकार", "status": "स्थिति", "all": "सब", "more": "ज़्यादा", "less": "कम", "first": "पहले", "last": "अंतिम", "start": "शुरू", "end": "ख़त्म", "from": "से", "to": "तक", "in": "अंदर", "on": "पर", "off": "बंद", "by": "द्वारा", "for": "के लिए", "with": "साथ", "without": "बिना", "please": "कृपया", "thank": "धन्यवाद", "welcome": "स्वागत", "hello": "नमस्ते", "namaste": "नमस्ते", "group": "समूह", "groups": "समूह", "individual": "व्यक्तिगत", "combined": "एक साथ", "separate": "अलग", "each": "हर", "every": "हर", "both": "दोनों", "together": "एक साथ", "alone": "अकेले", "morning": "सुबह", "evening": "शाम", "night": "रात", "afternoon": "दोपहर", "time": "समय", "times": "समय", "hour": "घंटा", "hours": "घंटे", "minute": "मिनट", "minutes": "मिनट", "week": "सप्ताह", "weekly": "साप्ताहिक", "daily": "रोज़", "monthly": "मासिक", "yearly": "वार्षिक", "annual": "वार्षिक", "current": "वर्तमान", "old": "पुराना", "past": "पुराना", "future": "आगामी", "upcoming": "आगामी", "recent": "हाल का", "important": "ज़रूरी", "required": "ज़रूरी", "optional": "वैकल्पिक", "free": "निःशुल्क", "price": "मूल्य", "cost": "ख़र्च", "rate": "दर", "percent": "प्रतिशत", "percentage": "प्रतिशत", "average": "औसत", "maximum": "अधिकतम", "minimum": "न्यूनतम", "sum": "योग", "count": "संख्या", "numbers": "नंबर", "serial": "क्रम", "order": "क्रम", "level": "स्तर", "grade": "श्रेणी", "section": "खंड", "part": "भाग", "chapter": "अध्याय", "topic": "विषय", "question": "प्रश्न", "questions": "प्रश्न", "answer": "उत्तर", "answers": "उत्तर", "solution": "हल", "practice": "अभ्यास", "revision": "दोहराव", "syllabus": "पाठ्यक्रम", "lesson": "पाठ", "lecture": "व्याख्यान", "offline": "ऑफ़लाइन", "live": "लाइव", "recorded": "रिकॉर्ड", "video": "वीडियो", "audio": "ऑडियो", "voice": "आवाज़", "message": "संदेश", "messages": "संदेश", "notification": "सूचना", "alert": "चेतावनी", "warning": "चेतावनी", "error": "त्रुटि", "success": "सफल", "failed": "असफल", "loading": "लोड हो रहा है", "wait": "प्रतीक्षा", "processing": "प्रक्रिया", "done": "हो गया", "complete": "पूरा", "completed": "पूरा", "incomplete": "अधूरा", "ready": "तैयार", "not": "नहीं", "is": "है", "are": "हैं", "was": "था", "were": "थे", "will": "होगा", "would": "होगा", "should": "चाहिए", "must": "ज़रूरी", "might": "सकता", "do": "कीजिए", "does": "करता", "did": "किया", "have": "है", "has": "है", "had": "था", "get": "लीजिए", "give": "दीजिए", "take": "लीजिए", "make": "बनाइए", "made": "बनाया", "create": "बनाइए", "created": "बनाया", "update": "बदलाव", "updated": "बदला गया", "remove": "हटाइए", "removed": "हटाया गया", "select": "चुनिए", "selected": "चुना गया", "choose": "चुनिए", "enter": "डालिए", "entered": "डाला गया", "fill": "भरिए", "filled": "भरा गया", "write": "लिखिए", "read": "पढ़िए", "send": "भेजिए", "sent": "भेजा गया", "receive": "प्राप्त", "show": "दिखाइए", "hide": "छिपाइए", "visible": "दिखाई दे रहा", "hidden": "छिपा", "enable": "चालू कीजिए", "disable": "बंद कीजिए", "enabled": "चालू", "disabled": "बंद", "allow": "अनुमति", "permission": "अनुमति", "approve": "मंज़ूर कीजिए", "approved": "मंज़ूर", "verify": "जाँचिए", "verified": "जाँचा गया", "validate": "जाँचिए", "cancelled": "रद्द", "retry": "फिर प्रयास", "try": "प्रयास", "again": "फिर", "refresh": "ताज़ा कीजिए", "reload": "फिर लोड कीजिए", "clear": "साफ़ कीजिए", "apply": "लागू कीजिए", "applied": "लागू", "changed": "बदला गया", "modify": "बदलिए", "deleted": "हटाया गया", "archive": "संग्रह", "export": "निर्यात", "import": "आयात", "backup": "बैकअप", "sync": "मिलाइए", "connect": "जोड़िए", "connected": "जुड़ा", "disconnect": "अलग कीजिए", "network": "नेटवर्क", "server": "सर्वर", "database": "जानकारी-भंडार", "cloud": "क्लाउड", "local": "स्थानीय", "remote": "दूरस्थ", "security": "सुरक्षा", "privacy": "गोपनीयता", "public": "सार्वजनिक", "private": "निजी", "official": "आधिकारिक", "trusted": "भरोसेमंद", "safe": "सुरक्षित", "secure": "सुरक्षित", "fast": "तेज़", "slow": "धीमा", "easy": "आसान", "simple": "सरल", "advanced": "उन्नत", "basic": "मूल", "special": "विशेष", "specific": "विशेष", "particular": "विशेष", "regular": "नियमित", "normal": "सामान्य", "custom": "अपनी पसंद", "automatic": "स्वतः", "smart": "स्मार्ट", "digital": "डिजिटल", "electronic": "इलेक्ट्रॉनिक", "computer": "कंप्यूटर", "laptop": "लैपटॉप", "tablet": "टैबलेट", "device": "उपकरण", "keyboard": "कीबोर्ड", "mouse": "माउस", "printer": "प्रिंटर", "camera": "कैमरा", "page": "पृष्ठ", "pages": "पृष्ठ", "form": "फ़ॉर्म", "field": "खाना", "fields": "खाना", "box": "खाना", "input": "डालिए", "output": "परिणाम", "option": "विकल्प", "options": "विकल्प", "choice": "पसंद", "choices": "पसंद", "preference": "पसंद", "configuration": "व्यवस्था", "setup": "व्यवस्था", "install": "लगाइए", "installed": "लगा हुआ", "uninstall": "हटाइए", "upgrade": "उन्नत कीजिए", "version": "संस्करण", "latest": "नवीनतम", "final": "अंतिम", "initial": "शुरुआती", "beginning": "शुरुआत", "ending": "समाप्ति", "finish": "ख़त्म", "waiting": "प्रतीक्षा", "unavailable": "उपलब्ध नहीं", "busy": "व्यस्त", "closed": "बंद", "locked": "लॉक", "unlocked": "खुला", "shown": "दिखाया गया", "displayed": "दिखाया गया", "listed": "सूची में", "sorted": "क्रम में", "filtered": "छाँटा गया", "searched": "खोजा गया", "found": "मिला", "missing": "गायब", "empty": "खाली", "blank": "खाली", "valid": "सही", "invalid": "ग़लत", "correct": "सही", "wrong": "ग़लत", "true": "सही", "false": "ग़लत", "cut": "काटिए", "location": "स्थान", "place": "स्थान", "city": "शहर", "district": "ज़िला", "state": "राज्य", "country": "देश", "pin": "पिन", "code": "कोड", "second": "सेकंड", "cash": "नकद", "printing": "छपाई", "cgpsc": "सीजीपीएससी", "cgssb": "सीजीएसएसबी", "navodaya": "नवोदय", "sainik": "सैनिक", "prayas": "प्रयास", "stationery": "स्टेशनरी", "or": "या", "then": "तो", "here": "यहाँ", "be": "हो", "this": "यह", "gone": "गए", "members": "सदस्य", "alphabetical": "वर्णक्रम", "authenticator": "ऑथेंटिकेटर"};
+const WORD_HI = {"fees": "फीस", "fee": "फीस", "batch": "बैच", "batches": "बैच", "admin": "एडमिन", "library": "लाइब्रेरी", "save": "सहेजिए", "student": "विद्यार्थी", "students": "विद्यार्थी", "email": "ईमेल", "attendance": "उपस्थिति", "staff": "कर्मचारी", "teacher": "शिक्षक", "teachers": "शिक्षक", "active": "सक्रिय", "login": "लॉगिन", "logout": "लॉग आउट", "salary": "वेतन", "sms": "SMS", "family": "परिवार", "inactive": "निष्क्रिय", "upi": "यूपीआई", "admission": "प्रवेश", "add": "जोड़िए", "advance": "अग्रिम", "seat": "सीट", "seats": "सीट", "payment": "भुगतान", "payments": "भुगतान", "entry": "प्रविष्टि", "entries": "प्रविष्टि", "academy": "अकादमी", "password": "पासवर्ड", "link": "लिंक", "record": "अभिलेख", "records": "अभिलेख", "tick": "टिक", "member": "सदस्य", "members": "सदस्य", "date": "तारीख़", "id": "आईडी", "logo": "लोगो", "parent": "अभिभावक", "parents": "अभिभावक", "profile": "प्रोफ़ाइल", "test": "टेस्ट", "tests": "टेस्ट", "band": "बंद", "confirm": "पुष्टि", "stock": "स्टॉक", "alumni": "पूर्व विद्यार्थी", "utr": "यूटीआर", "system": "प्रणाली", "share": "साझा", "terms": "शर्तें", "receipt": "रसीद", "receipts": "रसीद", "online": "ऑनलाइन", "heads": "मद", "head": "मद", "enquiry": "पूछताछ", "enquiries": "पूछताछ", "visitor": "आगंतुक", "visitors": "आगंतुक", "screen": "स्क्रीन", "principal": "प्राचार्य", "session": "सत्र", "teaching": "शिक्षण", "user": "उपयोगकर्ता", "users": "उपयोगकर्ता", "rights": "अधिकार", "right": "अधिकार", "copy": "प्रतिलिपि", "whatsapp": "WhatsApp", "print": "छापिए", "letter": "पत्र", "letters": "पत्र", "result": "परिणाम", "results": "परिणाम", "trash": "हटाए गए", "permanent": "स्थायी", "reminder": "रिमाइंडर", "list": "सूची", "portal": "पोर्टल", "payroll": "वेतन", "report": "रिपोर्ट", "reports": "रिपोर्ट", "notice": "सूचना", "timetable": "समय-सारणी", "account": "खाता", "photo": "फोटो", "wise": "वार", "slip": "पर्ची", "gap": "अंतराल", "class": "कक्षा", "classes": "कक्षा", "marks": "अंक", "app": "ऐप", "psc": "पीएससी", "non": "गैर", "income": "आय", "csv": "सीएसवी", "role": "भूमिका", "roles": "भूमिका", "late": "विलंब", "setting": "सेटिंग", "settings": "सेटिंग", "tap": "टैप", "expense": "ख़र्च", "expenses": "ख़र्च", "image": "छवि", "images": "छवि", "bank": "बैंक", "sim": "सिम", "data": "जानकारी", "mobile": "मोबाइल", "button": "बटन", "history": "इतिहास", "download": "डाउनलोड", "card": "कार्ड", "out": "बाहर", "number": "नंबर", "pending": "लंबित", "leave": "छुट्टी", "register": "रजिस्टर", "access": "पहुँच", "clerk": "क्लर्क", "set": "सेट", "bonus": "बोनस", "deduction": "कटौती", "deductions": "कटौती", "net": "शुद्ध", "sheet": "शीट", "delete": "हटाइए", "hra": "एचआरए", "pf": "पीएफ", "note": "नोट", "notes": "नोट्स", "manage": "प्रबंधन", "line": "पंक्ति", "term": "शर्त", "upload": "अपलोड", "phone": "फ़ोन", "change": "बदलाव", "subject": "विषय", "subjects": "विषय", "mm": "पूर्णांक", "auto": "स्वतः", "reject": "अस्वीकार", "partial": "आंशिक", "event": "कार्यक्रम", "events": "कार्यक्रम", "inventory": "भंडार", "activity": "गतिविधि", "no": "नहीं", "dob": "जन्म-तिथि", "map": "नक्शा", "bijli": "बिजली", "category": "श्रेणी", "hisab": "हिसाब", "undo": "पूर्ववत", "redo": "फिर से", "previous": "पिछला", "balance": "शेष", "allowance": "भत्ता", "allowances": "भत्ता", "menu": "मेनू", "emergency": "आपातकालीन", "contact": "संपर्क", "naam": "नाम", "loan": "ऋण", "collect": "जमा", "joining": "नियुक्ति", "conditions": "शर्तें", "due": "बाकी", "attach": "संलग्न", "exam": "परीक्षा", "personal": "व्यक्तिगत", "qr": "क्यूआर", "transaction": "लेन-देन", "default": "डिफ़ॉल्ट", "one": "एक", "management": "प्रबंधन", "overview": "अवलोकन", "charts": "चार्ट", "chart": "चार्ट", "reset": "रीसेट", "check": "जाँचिए", "spam": "स्पैम", "junk": "जंक", "folder": "फ़ोल्डर", "kb": "केबी", "collection": "संग्रह", "call": "कॉल", "click": "क्लिक", "st": "एसटी", "sc": "एससी", "obc": "ओबीसी", "general": "सामान्य", "restore": "बहाल", "overdue": "अतिदेय", "rent": "किराया", "kiraya": "किराया", "internet": "इंटरनेट", "duplicate": "दोहरा", "new": "नया", "manual": "मैनुअल", "total": "कुल", "post": "पद", "peon": "चपरासी", "lock": "लॉक", "defaulters": "बाकी वाले", "defaulter": "बाकी वाला", "paste": "चिपकाइए", "ramanujganj": "रामानुजगंज", "particulars": "विवरण", "registration": "पंजीकरण", "books": "किताबें", "book": "किताब", "series": "श्रृंखला", "fine": "जुर्माना", "other": "अन्य", "present": "उपस्थित", "absent": "अनुपस्थित", "pass": "उत्तीर्ण", "course": "पाठ्यक्रम", "demo": "डेमो", "marker": "मार्कर", "maths": "गणित", "math": "गणित", "piece": "नग", "packet": "पैकेट", "qualification": "योग्यता", "experience": "अनुभव", "address": "पता", "aadhaar": "आधार", "ifsc": "आईएफ़एससी", "ledger": "खाता-बही", "base": "मूल", "issue": "जारी", "header": "शीर्षक", "text": "पाठ", "use": "उपयोग", "rank": "स्थान", "merit": "मेधा", "discount": "छूट", "room": "कमरा", "can": "सकते", "see": "देख", "only": "सिर्फ़", "their": "अपने", "own": "अपने", "child": "बच्चे", "confirmed": "पुष्ट", "rejected": "अस्वीकृत", "scan": "स्कैन", "standard": "मानक", "details": "विवरण", "android": "एंड्रॉयड", "website": "वेबसाइट", "regards": "सादर", "dashboard": "डैशबोर्ड", "home": "मुख्य", "month": "महीना", "months": "महीने", "year": "साल", "years": "साल", "day": "दिन", "days": "दिन", "today": "आज", "tomorrow": "कल", "yesterday": "कल", "january": "जनवरी", "february": "फ़रवरी", "march": "मार्च", "april": "अप्रैल", "may": "मई", "june": "जून", "july": "जुलाई", "august": "अगस्त", "september": "सितंबर", "october": "अक्टूबर", "november": "नवंबर", "december": "दिसंबर", "monday": "सोमवार", "tuesday": "मंगलवार", "wednesday": "बुधवार", "thursday": "गुरुवार", "friday": "शुक्रवार", "saturday": "शनिवार", "sunday": "रविवार", "mon": "सोम", "tue": "मंगल", "wed": "बुध", "thu": "गुरु", "fri": "शुक्र", "sat": "शनि", "sun": "रवि", "ward": "वार्ड", "durga": "दुर्गा", "mandap": "मंडप", "jail": "जेल", "road": "रोड", "balrampur": "बलरामपुर", "chhattisgarh": "छत्तीसगढ़", "tathagata": "तथागत", "half": "आधा", "full": "पूरा", "guard": "गार्ड", "driver": "चालक", "librarian": "लाइब्रेरीाध्यक्ष", "accountant": "लेखाकार", "safai": "सफ़ाई", "grammar": "व्याकरण", "english": "अंग्रेज़ी", "hindi": "हिंदी", "science": "विज्ञान", "social": "सामाजिक", "reasoning": "तर्क", "evs": "ईवीएस", "pdf": "पीडीएफ", "excel": "एक्सेल", "google": "गूगल", "play": "प्ले", "store": "स्टोर", "chrome": "क्रोम", "ok": "ठीक", "yes": "हाँ", "cancel": "रद्द", "close": "बंद", "open": "खोलिए", "edit": "बदलिए", "view": "देखिए", "search": "खोजिए", "filter": "छाँटिए", "sort": "क्रम", "back": "वापस", "next": "आगे", "submit": "जमा", "amount": "रकम", "paid": "जमा", "unpaid": "बाकी", "payable": "देय", "received": "प्राप्त", "father": "पिता", "mother": "माता", "guardian": "अभिभावक", "gender": "लिंग", "male": "पुरुष", "female": "महिला", "boy": "लड़का", "girl": "लड़की", "boys": "लड़के", "girls": "लड़कियाँ", "religion": "धर्म", "caste": "जाति", "author": "लेखक", "title": "शीर्षक", "copies": "प्रतियाँ", "available": "उपलब्ध", "issued": "जारी", "returned": "वापस", "contacted": "संपर्क किया", "visit": "भेंट", "admitted": "प्रवेश हुआ", "interested": "इच्छुक", "sick": "बीमारी", "casual": "आकस्मिक", "item": "वस्तु", "items": "वस्तु", "quantity": "मात्रा", "unit": "इकाई", "purpose": "उद्देश्य", "timing": "समय", "timings": "समय", "document": "दस्तावेज़", "documents": "दस्तावेज़", "file": "फ़ाइल", "files": "फ़ाइल", "size": "आकार", "name": "नाम", "names": "नाम", "type": "प्रकार", "status": "स्थिति", "all": "सब", "more": "ज़्यादा", "less": "कम", "first": "पहले", "last": "अंतिम", "start": "शुरू", "end": "ख़त्म", "from": "से", "to": "तक", "in": "अंदर", "on": "पर", "off": "बंद", "by": "द्वारा", "for": "के लिए", "with": "साथ", "without": "बिना", "please": "कृपया", "thank": "धन्यवाद", "welcome": "स्वागत", "hello": "नमस्ते", "namaste": "नमस्ते", "group": "समूह", "groups": "समूह", "individual": "व्यक्तिगत", "combined": "एक साथ", "separate": "अलग", "each": "हर", "every": "हर", "both": "दोनों", "together": "एक साथ", "alone": "अकेले", "morning": "सुबह", "evening": "शाम", "night": "रात", "afternoon": "दोपहर", "time": "समय", "times": "समय", "hour": "घंटा", "hours": "घंटे", "minute": "मिनट", "minutes": "मिनट", "week": "सप्ताह", "weekly": "साप्ताहिक", "daily": "रोज़", "monthly": "मासिक", "yearly": "वार्षिक", "annual": "वार्षिक", "current": "वर्तमान", "old": "पुराना", "past": "पुराना", "future": "आगामी", "upcoming": "आगामी", "recent": "हाल का", "important": "ज़रूरी", "required": "ज़रूरी", "optional": "वैकल्पिक", "free": "निःशुल्क", "price": "मूल्य", "cost": "ख़र्च", "rate": "दर", "percent": "प्रतिशत", "percentage": "प्रतिशत", "average": "औसत", "maximum": "अधिकतम", "minimum": "न्यूनतम", "sum": "योग", "count": "संख्या", "numbers": "नंबर", "serial": "क्रम", "order": "क्रम", "level": "स्तर", "grade": "श्रेणी", "section": "खंड", "part": "भाग", "chapter": "अध्याय", "topic": "विषय", "question": "प्रश्न", "questions": "प्रश्न", "answer": "उत्तर", "answers": "उत्तर", "solution": "हल", "practice": "अभ्यास", "revision": "दोहराव", "syllabus": "पाठ्यक्रम", "lesson": "पाठ", "lecture": "व्याख्यान", "offline": "ऑफ़लाइन", "live": "लाइव", "recorded": "रिकॉर्ड", "video": "वीडियो", "audio": "ऑडियो", "voice": "आवाज़", "message": "संदेश", "messages": "संदेश", "notification": "सूचना", "alert": "चेतावनी", "warning": "चेतावनी", "error": "त्रुटि", "success": "सफल", "failed": "असफल", "loading": "लोड हो रहा है", "wait": "प्रतीक्षा", "processing": "प्रक्रिया", "done": "हो गया", "complete": "पूरा", "completed": "पूरा", "incomplete": "अधूरा", "ready": "तैयार", "not": "नहीं", "is": "है", "are": "हैं", "was": "था", "were": "थे", "will": "होगा", "would": "होगा", "should": "चाहिए", "must": "ज़रूरी", "might": "सकता", "do": "कीजिए", "does": "करता", "did": "किया", "have": "है", "has": "है", "had": "था", "get": "लीजिए", "give": "दीजिए", "take": "लीजिए", "make": "बनाइए", "made": "बनाया", "create": "बनाइए", "created": "बनाया", "update": "बदलाव", "updated": "बदला गया", "remove": "हटाइए", "removed": "हटाया गया", "select": "चुनिए", "selected": "चुना गया", "choose": "चुनिए", "enter": "डालिए", "entered": "डाला गया", "fill": "भरिए", "filled": "भरा गया", "write": "लिखिए", "read": "पढ़िए", "send": "भेजिए", "sent": "भेजा गया", "receive": "प्राप्त", "show": "दिखाइए", "hide": "छिपाइए", "visible": "दिखाई दे रहा", "hidden": "छिपा", "enable": "चालू कीजिए", "disable": "बंद कीजिए", "enabled": "चालू", "disabled": "बंद", "allow": "अनुमति", "permission": "अनुमति", "approve": "मंज़ूर कीजिए", "approved": "मंज़ूर", "verify": "जाँचिए", "verified": "जाँचा गया", "validate": "जाँचिए", "cancelled": "रद्द", "retry": "फिर प्रयास", "try": "प्रयास", "again": "फिर", "refresh": "ताज़ा कीजिए", "reload": "फिर लोड कीजिए", "clear": "साफ़ कीजिए", "apply": "लागू कीजिए", "applied": "लागू", "changed": "बदला गया", "modify": "बदलिए", "deleted": "हटाया गया", "archive": "संग्रह", "export": "निर्यात", "import": "आयात", "backup": "बैकअप", "sync": "मिलाइए", "connect": "जोड़िए", "connected": "जुड़ा", "disconnect": "अलग कीजिए", "network": "नेटवर्क", "server": "सर्वर", "database": "जानकारी-भंडार", "cloud": "क्लाउड", "local": "स्थानीय", "remote": "दूरस्थ", "security": "सुरक्षा", "privacy": "गोपनीयता", "public": "सार्वजनिक", "private": "निजी", "official": "आधिकारिक", "trusted": "भरोसेमंद", "safe": "सुरक्षित", "secure": "सुरक्षित", "fast": "तेज़", "slow": "धीमा", "easy": "आसान", "simple": "सरल", "advanced": "उन्नत", "basic": "मूल", "special": "विशेष", "specific": "विशेष", "particular": "विशेष", "regular": "नियमित", "normal": "सामान्य", "custom": "अपनी पसंद", "automatic": "स्वतः", "smart": "स्मार्ट", "digital": "डिजिटल", "electronic": "इलेक्ट्रॉनिक", "computer": "कंप्यूटर", "laptop": "लैपटॉप", "tablet": "टैबलेट", "device": "उपकरण", "keyboard": "कीबोर्ड", "mouse": "माउस", "printer": "प्रिंटर", "camera": "कैमरा", "page": "पृष्ठ", "pages": "पृष्ठ", "form": "फ़ॉर्म", "field": "खाना", "fields": "खाना", "box": "खाना", "input": "डालिए", "output": "परिणाम", "option": "विकल्प", "options": "विकल्प", "choice": "पसंद", "choices": "पसंद", "preference": "पसंद", "configuration": "व्यवस्था", "setup": "व्यवस्था", "install": "लगाइए", "installed": "लगा हुआ", "uninstall": "हटाइए", "upgrade": "उन्नत कीजिए", "version": "संस्करण", "latest": "नवीनतम", "final": "अंतिम", "initial": "शुरुआती", "beginning": "शुरुआत", "ending": "समाप्ति", "finish": "ख़त्म", "waiting": "प्रतीक्षा", "unavailable": "उपलब्ध नहीं", "busy": "व्यस्त", "closed": "बंद", "locked": "लॉक", "unlocked": "खुला", "shown": "दिखाया गया", "displayed": "दिखाया गया", "listed": "सूची में", "sorted": "क्रम में", "filtered": "छाँटा गया", "searched": "खोजा गया", "found": "मिला", "missing": "गायब", "empty": "खाली", "blank": "खाली", "valid": "सही", "invalid": "ग़लत", "correct": "सही", "wrong": "ग़लत", "true": "सही", "false": "ग़लत", "cut": "काटिए", "location": "स्थान", "place": "स्थान", "city": "शहर", "district": "ज़िला", "state": "राज्य", "country": "देश", "pin": "पिन", "code": "कोड", "second": "सेकंड", "cash": "नकद", "printing": "छपाई", "cgpsc": "सीजीपीएससी", "cgssb": "सीजीएसएसबी", "navodaya": "नवोदय", "sainik": "सैनिक", "prayas": "प्रयास", "stationery": "स्टेशनरी", "or": "या", "then": "तो", "here": "यहाँ", "be": "हो", "this": "यह", "gone": "गए", "members": "सदस्य", "alphabetical": "वर्णक्रम", "authenticator": "ऑथेंटिकेटर"};
 const WORD_EN = {"कृपया": "Please", "पहले": "first", "टेस्ट": "test", "जोड़ें": "add", "जोड़िए": "add", "कीजिए": "do", "नहीं": "no", "है": "is", "हैं": "are", "जमा": "submit", "बाकी": "remaining", "महीना": "month", "महीने": "month", "फीस": "fees", "विद्यार्थी": "student", "शिक्षक": "teacher", "कर्मचारी": "staff", "उपस्थिति": "attendance", "लाइब्रेरी": "library", "बैच": "batch", "प्रवेश": "admission", "वेतन": "salary", "रसीद": "receipt", "सूचना": "notice", "परिणाम": "result", "अंक": "marks", "नाम": "name", "नंबर": "number", "तारीख़": "date", "कुल": "total", "आज": "today", "कल": "tomorrow", "दिन": "day", "साल": "year", "समय": "time", "जानकारी": "information", "अभिभावक": "parent", "पिता": "father", "माता": "mother", "पता": "address", "संपर्क": "contact", "शुल्क": "fee", "छूट": "discount", "किताब": "book", "किताबें": "books", "सदस्य": "member", "सीट": "seat", "सक्रिय": "active", "निष्क्रिय": "inactive", "बंद": "close", "चालू": "active", "अभी": "now", "फिर": "again", "नया": "new", "नई": "new", "पुराना": "old", "सब": "all", "हर": "every", "एक": "one", "दो": "two", "तीन": "three", "चार": "four", "पाँच": "five", "छह": "six", "सात": "seven", "आठ": "eight", "नौ": "nine", "दस": "ten", "सिर्फ़": "only", "और": "and", "या": "or", "से": "from", "में": "in", "पर": "on", "का": "of", "की": "of", "के": "of", "को": "to", "लिए": "for", "साथ": "with", "बाद": "after", "ऊपर": "above", "नीचे": "below", "यहाँ": "here", "वहाँ": "there", "यह": "this", "वह": "that", "आप": "you", "आपका": "your", "आपकी": "your", "अपने": "own", "अपना": "own", "अपनी": "own", "बच्चे": "child", "बच्चा": "child", "भाई": "brother", "बहन": "sister", "परिवार": "family", "तथागत": "Tathagata", "अकादमी": "Academy", "लाइब्रेरी": "library", "शर्तें": "terms", "पत्र": "letter", "प्रोफ़ाइल": "profile", "खाता": "account", "भुगतान": "payment", "ऑनलाइन": "online", "लिंक": "link", "विवरण": "details", "सादर": "Regards", "जनवरी": "January", "फ़रवरी": "February", "मार्च": "March", "अप्रैल": "April", "मई": "May", "जून": "June", "जुलाई": "July", "अगस्त": "August", "सितंबर": "September", "अक्टूबर": "October", "नवंबर": "November", "दिसंबर": "December", "सोमवार": "Monday", "मंगलवार": "Tuesday", "बुधवार": "Wednesday", "गुरुवार": "Thursday", "शुक्रवार": "Friday", "शनिवार": "Saturday", "रविवार": "Sunday", "सुबह": "morning", "शाम": "evening", "रात": "night", "दोपहर": "afternoon", "हाज़िर": "present", "अनुपस्थित": "absent", "छुट्टी": "leave", "आधा": "half", "पूरा": "full", "पूरी": "full", "पूरे": "full", "आंशिक": "partial", "अग्रिम": "advance", "पिछला": "previous", "अगला": "next", "शेष": "balance", "आय": "income", "ख़र्चा": "expense", "ख़र्च": "expense", "हिसाब": "accounts", "रिपोर्ट": "report", "सूची": "list", "मेधा": "merit", "शीर्ष": "top", "खोजिए": "search", "चुनिए": "select", "लिखिए": "write", "भरिए": "fill", "भेजिए": "send", "बनाइए": "create", "बदलिए": "edit", "हटाइए": "delete", "डालिए": "enter", "रखिए": "keep", "देखिए": "view", "खोलिए": "open", "दबाइए": "press", "कहिए": "say", "सहेजिए": "save", "सहेजें": "save", "रद्द": "cancel", "वापस": "back", "आगे": "next", "ज़्यादा": "more", "कम": "less", "सही": "correct", "ग़लत": "wrong", "ज़रूरी": "required", "खाली": "empty", "उपलब्ध": "available", "तय": "fixed", "अलग": "separate", "बीच": "between", "कारण": "reason", "प्रकार": "type", "श्रेणी": "category", "लिंग": "gender", "जन्म": "birth", "धर्म": "religion", "योग्यता": "qualification", "अनुभव": "experience", "पद": "post", "नियुक्ति": "joining", "भत्ता": "allowance", "कटौती": "deduction", "बोनस": "bonus", "ऋण": "loan", "बैंक": "bank", "आधार": "Aadhaar", "मोबाइल": "mobile", "ईमेल": "email", "पासवर्ड": "password", "लॉगिन": "login", "एडमिन": "Admin", "प्राचार्य": "Principal", "भूमिका": "role", "अधिकार": "rights", "प्रणाली": "system", "स्क्रीन": "screen", "बटन": "button", "मेनू": "menu", "डैशबोर्ड": "dashboard", "छवि": "image", "फोटो": "photo", "लोगो": "logo", "सेटिंग": "settings", "इतिहास": "history", "पूर्ववत": "undo", "छापिए": "print", "साझा": "share", "डाउनलोड": "download", "अपलोड": "upload", "प्रतिलिपि": "copy", "कार्ड": "card", "पर्ची": "slip", "शीट": "sheet", "मद": "heads", "विषय": "subject", "कक्षा": "class", "परीक्षा": "exam", "पूछताछ": "enquiry", "आगंतुक": "visitor", "भंडार": "inventory", "स्टॉक": "stock", "वस्तु": "item", "मात्रा": "quantity", "कार्यक्रम": "event", "गतिविधि": "activity", "सत्र": "session", "स्थायी": "permanent", "रिमाइंडर": "reminder", "लंबित": "pending", "पुष्टि": "confirm", "अस्वीकार": "reject", "अस्वीकृत": "rejected", "पुष्ट": "confirmed", "अतिदेय": "overdue", "किराया": "rent", "बिजली": "electricity", "गया": "gone", "गई": "gone", "गए": "gone", "हुआ": "done", "हुई": "done", "हो": "be", "होगा": "will be", "होगी": "will be", "रहेगा": "will remain", "रहेगी": "will remain", "चाहिए": "should", "सकते": "can", "सकता": "can", "सकती": "can", "कर": "do", "करके": "by doing", "करना": "to do", "करने": "to do", "किया": "did", "दी": "gave", "दिया": "gave", "दीजिए": "give", "लीजिए": "take", "आया": "came", "आई": "came", "आ": "come", "जाएगा": "will go", "जाएगी": "will go", "बना": "made", "बन": "become", "बदल": "change", "बदला": "changed", "हट": "remove", "हटाया": "removed", "जुड़": "join", "जुड़ा": "joined", "जोड़ा": "added", "जोड़": "add", "लग": "apply", "लगी": "applied", "लगेगा": "will apply", "लगेगी": "will apply", "दिखेगा": "will show", "दिखेगी": "will show", "दिखता": "shows", "रहा": "remaining", "रही": "remaining", "था": "was", "थी": "was", "अब": "now", "तो": "then", "ही": "only", "भी": "also", "तक": "till", "जैसे": "like", "कब": "when", "किस": "which", "किसी": "some", "कोई": "any", "जो": "which", "जिस": "which", "यही": "this", "वही": "that", "उसी": "same", "उसका": "his", "उसकी": "her", "उसके": "his", "उसे": "him", "उससे": "from him", "इसी": "this", "इस": "this", "उस": "that", "कितना": "how much", "कितनी": "how much", "कितने": "how many", "कहाँ": "where", "कैसे": "how", "क्यों": "why", "क्या": "what", "कौन": "who", "किसका": "whose", "किसकी": "whose", "किसके": "whose", "मेरा": "my", "मेरी": "my", "मेरे": "my", "हमारा": "our", "हमारी": "our", "हमारे": "our", "तुम्हारा": "your", "तुम्हारी": "your", "तुम्हारे": "your", "उनका": "their", "उनकी": "their", "उनके": "their", "सबका": "everyone's", "सबकी": "everyone's", "सबके": "everyone's", "रकम": "amount", "पैसा": "money", "रुपया": "rupee", "रुपये": "rupees", "नकद": "cash", "उधार": "credit", "किस्त": "instalment", "किस्तें": "instalments", "विलंब": "late", "जुर्माना": "fine", "माफ़": "waived", "रियायत": "concession", "निकासी": "withdrawal", "शाखा": "branch", "फ़ोन": "phone", "वेबसाइट": "website", "पृष्ठ": "page", "फ़ॉर्म": "form", "खाना": "field", "विकल्प": "option", "पसंद": "choice", "व्यवस्था": "setup", "संस्करण": "version", "नवीनतम": "latest", "शुरुआती": "initial", "शुरुआत": "beginning", "समाप्ति": "ending", "ख़त्म": "finish", "अधूरा": "incomplete", "प्रतीक्षा": "waiting", "प्रक्रिया": "processing", "तैयार": "ready", "व्यस्त": "busy", "निःशुल्क": "free", "खुला": "open", "लॉक": "locked", "छिपा": "hidden", "दिखाया": "shown", "गायब": "missing", "हाँ": "yes", "ठीक": "ok", "लागू": "apply", "बदलाव": "update", "दिखाइए": "show", "छिपाइए": "hide", "रीसेट": "reset", "साफ़": "clear", "छाँटिए": "filter", "क्रम": "sort", "चिपकाइए": "paste", "काटिए": "cut", "पढ़िए": "read", "प्राप्त": "receive", "कॉल": "call", "संदेश": "message", "स्थान": "location", "शहर": "city", "ज़िला": "district", "राज्य": "state", "देश": "country", "पिन": "pin", "कोड": "code", "सप्ताह": "week", "घंटा": "hour", "मिनट": "minute", "सेकंड": "second", "लगाइए": "apply", "ताकि": "so that", "न": "not", "जाएँ": "go", "देख": "see", "लगा": "applied", "सकेगा": "will be able", "कई": "many", "दे": "give", "मिलते": "get"};
 const HI_PHRASES = [
   ["Student / parent can see only their own child profile.", "विद्यार्थी / अभिभावक केवल अपने बच्चे की प्रोफ़ाइल देख सकते हैं।"],
@@ -3783,7 +3783,7 @@ const HI_PHRASES = [
 const EN_PHRASES = [
   ["कृपया पहले टेस्ट जोड़ें।", "Please add a test first."],
   ["कृपया पहले टेस्ट जोड़िए।", "Please add a test first."],
-  ["तथागत पीएससी अकादमी", "Tathagata PSC Academy"],
+  ["तथागत PSC अकादमी", "Tathagata PSC Academy"],
   ["तथागत लाइब्रेरी", "Tathagata Library"],
   ["नियम और शर्तें", "Terms and conditions"],
 ];
@@ -4807,12 +4807,12 @@ function docSendButtons(mobile, txt) {
   const num = docNumber(mobile);
   if (!num) return "";
   const msg = encodeURIComponent(txt); // dastavej jaisa hai waisa jayega
-  return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">व्हाट्सऐप</a>
-       <a class="btn small ghost" href="sms:${num}?body=${msg}">एसएमएस</a>`;
+  return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">WhatsApp</a>
+       <a class="btn small ghost" href="sms:${num}?body=${msg}">SMS</a>`;
 }
 function docSendNotice(mobile) {
   return docNumber(mobile) ? ""
-    : '<div class="notice">मोबाइल नंबर नहीं है — व्हाट्सऐप/एसएमएस भेजने के लिए जानकारी में नंबर जोड़िए।</div>';
+    : '<div class="notice">मोबाइल नंबर नहीं है — WhatsApp/SMS भेजने के लिए जानकारी में नंबर जोड़िए।</div>';
 }
 
 // ---------- Document image (PNG): branded, share sheet se WhatsApp ----------
@@ -5037,7 +5037,7 @@ function loadDocLogo() {
 }
 // Document (receipt/letter/slip) ke upar logo + academy naam
 const docHeadHtml = (en) =>
-  `<div class="receipt-head"><img class="doc-logo" src="${logoSrc()}" alt=""><h3>${en ? "Tathagata PSC Academy, Ramanujganj" : "तथागत पीएससी अकादमी, रामानुजगंज"}</h3></div>`;
+  `<div class="receipt-head"><img class="doc-logo" src="${logoSrc()}" alt=""><h3>${en ? "Tathagata PSC Academy, Ramanujganj" : "तथागत PSC अकादमी, रामानुजगंज"}</h3></div>`;
 function applyAcademyLogo() {
   const src = logoSrc();
   ["brandLogo", "loginLogo"].forEach(id => {
@@ -5174,7 +5174,7 @@ applyAcademyLogo();   // login screen par bhi logo (upload wala aane tak embedde
 function docImageButtons() {
   prewarmDocImage();   // dastavej khulte hi image peeche taiyar — share turant
   return `<button class="btn small" onclick="shareDocImage(this)">WhatsApp पर भेजिए</button>
-       <button class="btn small ghost" onclick="downloadDocImage(this)">छवि उतारिए</button>`;
+       <button class="btn small ghost" onclick="downloadDocImage(this)">छवि डाउनलोड कीजिए</button>`;
 }
 function docImageNote() {
   return '<div class="muted" style="margin-top:8px">साझा सूची से WhatsApp चुनिए।</div>';
@@ -5257,7 +5257,7 @@ async function makeDocImageBlob() {
   while (blocks.length) {
     const b = blocks[blocks.length - 1];
     const t = b.type === "row" ? b.label : (b.text || "");
-    if (b.type === "gap" || /^तथागत पीएससी अकादमी/.test(t) || t === "संपर्क" || t === "धन्यवाद!") blocks.pop();
+    if (b.type === "gap" || /^तथागत PSC अकादमी/.test(t) || t === "संपर्क" || t === "धन्यवाद!") blocks.pop();
     else break;
   }
 
@@ -5331,8 +5331,8 @@ async function makeDocImageBlob() {
       while (fs > 20 && x.measureText(text).width > maxW) { fs -= 2; x.font = F(weight, fs); }
     };
     x.fillStyle = "#fff";
-    fitFont("तथागत पीएससी अकादमी", 800, 54, CW - PAD - 170);
-    x.fillText("तथागत पीएससी अकादमी", lx + 92, ly - 30);
+    fitFont("तथागत PSC अकादमी", 800, 54, CW - PAD - 170);
+    x.fillText("तथागत PSC अकादमी", lx + 92, ly - 30);
     x.fillStyle = "rgba(255,255,255,.88)";
     fitFont("वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज", 500, 31, CW - PAD - 172);
     x.fillText("वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज", lx + 94, ly + 34);
@@ -5489,7 +5489,7 @@ window.shareDocImage = async btn => {
       await navigator.share({ files: [file], title: window._lastDocTitle || "Tathagata PSC Academy" });
     } else {
       downloadBlob(blob);
-      toast("इस फ़ोन पर छवि साझा नहीं हो पाई — छवि उतारकर व्हाट्सऐप में लगा दीजिए।");
+      toast("इस फ़ोन पर छवि साझा नहीं हो पाई — छवि उतारकर WhatsApp में लगा दीजिए।");
     }
   } catch (e) {
     if (e && e.name !== "AbortError") toast("छवि नहीं बन पाई — फिर कोशिश कीजिए।");
@@ -6168,6 +6168,8 @@ setupPicker("familyFee", () => familyPickItems(), () => renderFamilyFeeRows(fals
 setupPicker("instStudent", feeStudentPickItems, null);
 setupPicker("familySibling", () => siblingPickItems(), null);
 
+function fmtDate(iso){if(!iso)return "—";const d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;return d.toLocaleDateString(document.documentElement.lang==="en"?"en-IN":"hi-IN",{day:"numeric",month:"long",year:"numeric"});}
+function fmtMoney(n){return "₹"+Number(n||0).toLocaleString("en-IN");}
 let refreshInFlight = null, refreshQueued = false;
 async function refreshAll() {
   if (refreshInFlight) { refreshQueued = true; return refreshInFlight; }
@@ -6462,7 +6464,7 @@ async function renderDashboard() {
     <div class="stat"><b>${libSettings?.total_seats ? Math.max(libSettings.total_seats - libMembers.filter(m=>m.active&&!m.deleted_at&&m.seat_no).length,0) : "—"}</b><span>Library खाली seat</span></div>
     <div class="stat"><b>${staff.filter(x=>x.active&&!x.deleted_at).length}</b><span>Non-teaching staff</span></div>`;
   if ($("backupRemind")) $("backupRemind").innerHTML = backupDue() && isSuperAdmin()
-    ? '<div class="notice">💾 पूरी प्रति उतारे एक महीने से ज़्यादा हो गया है। <button class="btn small" onclick="goBackup()">अभी उतारिए</button></div>' : "";
+    ? '<div class="notice">💾 पूरी प्रति उतारे एक महीने से ज़्यादा हो गया है। <button class="btn small" onclick="goBackup()">अभी डाउनलोड कीजिए</button></div>' : "";
   renderDueList($("dashDue"), fees);
   // Fees chart — pichhle 6 mahine
   const monthNames = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
@@ -6978,7 +6980,7 @@ function reminderLinks(s, balance, month) {
   const mob = String(s.mobile || s.father_mobile || s.mother_mobile || "").replace(/\D/g, "");
   if (!mob) return "";
   const num = mob.length === 10 ? "91" + mob : mob;
-  const msg = encodeURIComponent(`नमस्ते, ${s.name} की इस महीने की फीस ₹${balance} बाकी है। कृपया जमा कर दीजिए। — तथागत पीएससी अकादमी`);
+  const msg = encodeURIComponent(`नमस्ते, ${s.name} की इस महीने की फीस ₹${balance} बाकी है। कृपया जमा कर दीजिए। — तथागत PSC अकादमी`);
   return `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}">WhatsApp reminder</a>
     <a class="btn small ghost" href="sms:${num}?body=${msg}">SMS</a>`;
 }
@@ -7577,7 +7579,7 @@ function admissionLetterText(s) {
   const terms = termsLines(admissionTermsText, DEFAULT_ADMISSION_TERMS, OLD_ADMISSION_TERMS);
   return [DOC_HEAD, "प्रवेश पत्र", "",
     "प्रिय अभिभावक,", "",
-    `${s.name} का प्रवेश तथागत पीएससी अकादमी में हो गया है।`,
+    `${s.name} का प्रवेश तथागत PSC अकादमी में हो गया है।`,
     "नाम: " + s.name,
     "बैच: " + batchName(s.batch_id),
     s.admission_no ? "प्रवेश क्रमांक: " + s.admission_no : "",
@@ -7586,11 +7588,11 @@ function admissionLetterText(s) {
     "", "नियम और शर्तें:",
     ...terms.map((x, i) => (i + 1) + ". " + x),
     "", "ऊपर की शर्तें मानकर प्रवेश लिया गया है।",
-    "", "धन्यवाद!", "तथागत पीएससी अकादमी · वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज",
+    "", "धन्यवाद!", "तथागत PSC अकादमी · वार्ड नंबर 04, दुर्गा मंडप, जेल रोड, रामानुजगंज",
     "संपर्क: 89594 83233"].filter(Boolean).join("\n");
 }
 function idCardHtml(s) {
-  return `<div class="idcard"><img class="id-logo" src="${logoSrc()}" alt=""><h3>तथागत पीएससी अकादमी</h3>
+  return `<div class="idcard"><img class="id-logo" src="${logoSrc()}" alt=""><h3>तथागत PSC अकादमी</h3>
     <div class="muted" style="text-align:center">रामानुजगंज · विद्यार्थी पहचान-पत्र</div>
     <div class="photo">${photoSrc(s) ? `<img src="${esc(photoSrc(s))}" alt="">` : "फ़ोटो"}</div>
     <div class="rrow" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border)"><span>नाम</span><b>${esc(s.name)}</b></div>
@@ -10247,9 +10249,9 @@ window.showJoiningLetter = async (kind, id, showSalary) => {
       part: "अंशकालिक", full: "पूर्णकालिक", batch: "बैच: ",
       joining: "जुड़ने की तारीख़: ", salary: "मासिक वेतन: ₹",
       termsHead: "नियम और शर्तें:",
-      closing: "ऊपर की शर्तें मानकर आप तथागत पीएससी अकादमी से जुड़ रहे हैं। आपका हार्दिक स्वागत है।",
+      closing: "ऊपर की शर्तें मानकर आप तथागत PSC अकादमी से जुड़ रहे हैं। आपका हार्दिक स्वागत है।",
       sign: "हस्ताक्षर: _______________",
-      foot: "तथागत पीएससी अकादमी, रामानुजगंज",
+      foot: "तथागत PSC अकादमी, रामानुजगंज",
       print: "छापिए", share: "साझा कीजिए",
       hideSal: "वेतन छिपाइए", showSal: "वेतन दिखाइए", editTerms: "शर्तें",
     };
@@ -11742,7 +11744,7 @@ function docSectionHtml(kind, ownerId, prefix) {
       <small>${docSizeLabel(Number(d.file_size || 0))} · ${esc(String(d.created_at || "").slice(0, 10))}</small></span>
       <span class="row" style="justify-content:flex-end">
         <button class="btn small ghost" onclick="viewDocument('${d.id}')">देखिए</button>
-        <button class="btn small ghost" onclick="downloadDocument('${d.id}')">उतारिए</button>
+        <button class="btn small ghost" onclick="downloadDocument('${d.id}')">डाउनलोड कीजिए</button>
         ${canManage ? `<button class="btn small danger" onclick="deleteDocument('${d.id}')">हटाइए</button>` : ""}
       </span></div>`).join("")
       : '<p class="muted">अभी कोई दस्तावेज़ नहीं है।</p>'}
@@ -15046,7 +15048,7 @@ function examSheetText(sh) {
       (examTimeLabel(r) ? " · " + examTimeLabel(r) : "")),
     ...(sh.note ? ["", "विशेष सूचना: " + sh.note] : []),
     "", "कृपया समय पर पहुँचिए।", "धन्यवाद!",
-    "तथागत पीएससी अकादमी · संपर्क: 89594 83233"].join("\n");
+    "तथागत PSC अकादमी · संपर्क: 89594 83233"].join("\n");
 }
 function renderExamSheets() {
   const box = $("examSheetList"); if (!box) return;
@@ -15139,7 +15141,7 @@ window.showExamSheet = id => {
       <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
       ${docImageButtons()}
     </div>${docImageNote()}
-    <h3 style="margin-top:14px">व्हाट्सऐप से एक-एक करके</h3>
+    <h3 style="margin-top:14px">WhatsApp से एक-एक करके</h3>
     ${kids.length ? kids.map(s => `<div class="item"><div class="name">${esc(s.name)}</div>
       <div class="row">${docSendButtons(smsMobileOf(s), txt) ||
         '<span class="muted">मोबाइल नंबर नहीं है</span>'}</div></div>`).join("")
@@ -15210,8 +15212,8 @@ function certificateText(s, type, reason, date) {
     ...(reason ? ["", reason] : []),
     "", "को " + (CERT_TYPES[type] || "प्रमाण-पत्र") + " दिया जाता है।",
     "", "तारीख़: " + repDateLabel(date),
-    "हस्ताक्षर: तथागत पीएससी अकादमी",
-    "", "धन्यवाद!", "तथागत पीएससी अकादमी · संपर्क: 89594 83233"].join("\n");
+    "हस्ताक्षर: तथागत PSC अकादमी",
+    "", "धन्यवाद!", "तथागत PSC अकादमी · संपर्क: 89594 83233"].join("\n");
 }
 window.showCertificate = () => {
   const s = students.find(x => x.id === certStudentId);
@@ -15231,7 +15233,7 @@ window.showCertificate = () => {
     ${reason ? `<p>${esc(reason)}</p>` : ""}
     <p>को ${esc(CERT_TYPES[type] || "प्रमाण-पत्र")} दिया जाता है।</p>
     <p class="muted">तारीख़: ${esc(repDateLabel(date))}</p>
-    <p style="margin-top:26px">हस्ताक्षर: तथागत पीएससी अकादमी</p></div>
+    <p style="margin-top:26px">हस्ताक्षर: तथागत PSC अकादमी</p></div>
     <div class="doc-actions" style="margin-top:12px">
       <button class="btn small" onclick="printReceipt()">छापिए</button>
       <button class="btn small ghost" onclick="shareReceipt()">साझा कीजिए</button>
@@ -15283,7 +15285,7 @@ function admitCardText(s, src) {
     ...src.rows.map(r => `${r.subject} — ${examDayLabel(r.date)}` +
       (examTimeLabel(r) ? " · " + examTimeLabel(r) : "")),
     "", "कृपया समय पर पहुँचिए। प्रवेश-पत्र साथ लाइए।",
-    "धन्यवाद!", "तथागत पीएससी अकादमी · संपर्क: 89594 83233"].join("\n");
+    "धन्यवाद!", "तथागत PSC अकादमी · संपर्क: 89594 83233"].join("\n");
 }
 function admitCardHtml(s, src) {
   return `<div class="receipt">${docHeadHtml()}
@@ -15646,7 +15648,7 @@ document.querySelectorAll("[data-csv]").forEach(btn => btn.onclick = async () =>
 
 
 // ---------- Upayog margdarshika (Guide) ----------
-const GUIDE_TEXT = "तथागत पीएससी अकादमी — व्यवस्था उपयोग मार्गदर्शिका\n================================================\n\n1. प्रवेश (Login) और पासवर्ड\n- एडमिन पहले शिक्षक/कर्मचारी/विद्यार्थी का अभिलेख बनाकर ईमेल भरता है।\n- फिर वह व्यक्ति login screen पर \"नया खाता बनाइए\" से उसी ईमेल पर अपना\n  पासवर्ड बनाता है। पासवर्ड कम से कम 8 अक्षर का हो, एक अंक ज़रूर हो।\n- पुष्टि ईमेल आए तो link खोलिए। ईमेल न आए तो \"पुष्टि ईमेल नहीं आया?\n  फिर भेजिए\" दबाइए, कचरा/स्पैम वाला खाना भी देखिए।\n- पासवर्ड भूल जाएँ तो \"पासवर्ड भूल गए?\" से नया link मँगाइए।\n- जिसे एडमिन ने नहीं जोड़ा, वह अंदर कुछ नहीं देख पाएगा।\n\n2. नीचे के 5 Tab और ऊपर के Button\n- नीचे 5 tab हैं: डैशबोर्ड · विद्यार्थी · उपस्थिति · फीस · ज़्यादा।\n  लाइब्रेरी ज़्यादा के अंदर है। शिक्षक को उसके काम के tab ही दिखेंगे।\n- ऊपर 🔍 खोज है — नाम, मोबाइल या प्रवेश क्रमांक लिखते ही विद्यार्थी\n  का profile खुल जाएगा।\n- ऊपर + जल्दी जोड़िए से नया विद्यार्थी, फीस या उपस्थिति सीधे खुलती है।\n- ऊपर 🔔 सूचना केंद्र में बाकी काम दिखता है: किस्त देय, ऑनलाइन भुगतान\n  पुष्टि, किताब देर से, पूछताछ, बाकी SMS और आज का जन्मदिन।\n  \"देखिए\" दबाते ही वही screen खुल जाएगी।\n- phone का Back button दबाने पर पिछली screen आएगी, app बंद नहीं होगी।\n\n3. डैशबोर्ड\n- ऊपर नमस्ते, नाम और तारीख़ दिखती है।\n- उसके नीचे मुख्य कार्ड हैं: आज की वसूली, महीने की वसूली, कुल बकाया,\n  आज की उपस्थिति, नए प्रवेश और खुली पूछताछ। कार्ड दबाने पर वही सूची\n  खुल जाएगी। कुल वसूली सिर्फ़ एडमिन को दिखती है।\n- \"आज क्या करना है\" सूची में बाकी काम एक-टैप button के साथ आता है।\n  कुछ बाकी न हो तो \"सब ठीक है ✅\" दिखेगा।\n- नीचे chart हैं: 6 महीने की वसूली, उपस्थिति और बैच-वार वसूली।\n\n4. अधिकार (किसे क्या दिखेगा)\n- एडमिन सबसे ऊपर है — वेतन, कुल जमा, settings और सबके अधिकार उसी के पास हैं।\n- प्राचार्य रोज़ का बड़ा काम कर सकता है, फीस जोड़ सकता है, पर वेतन\n  और कुल जमा नहीं देख सकता।\n- शिक्षक सिर्फ़ अपने tick वाले बैच की उपस्थिति, विद्यार्थी और टेस्ट देखता है।\n- User / Rights में हर शिक्षक के लिए अलग tick हैं: बैच, लाइब्रेरी और\n  प्रवेश (Admission)। प्रवेश tick वाला शिक्षक नया विद्यार्थी जोड़ सकता\n  है; फीस/हिसाब/वेतन उससे नहीं खुलेगा।\n- अभिभावक/विद्यार्थी सिर्फ़ अपने बच्चे का profile देखता है।\n\n5. शिक्षक का डैशबोर्ड\n- शिक्षक login करते ही अपना डैशबोर्ड देखेगा: आज की कक्षा, समय-सारणी,\n  आने वाले टेस्ट, अपनी उपस्थिति और अपना वेतन।\n- एडमिन वाले कार्ड उसे नहीं दिखेंगे।\n\n6. विद्यार्थी, प्रवेश और Profile\n- नया विद्यार्थी: विद्यार्थी tab → नया विद्यार्थी। प्रवेश क्रमांक अपने आप आता है।\n- धर्म और वर्ग drop-down से चुनिए। फीस में बैच की फीस या नई फीस चुनिए।\n- Photo चुनने पर गोला खुलेगा — चेहरा बीच में रखकर सहेजिए,\n  आकार अपने आप छोटा होगा।\n- सूची के ऊपर छाँटने के button हैं: सब · फीस बाकी · फीस पूरी ·\n  लड़के · लड़कियाँ। नाम दबाने पर profile खुलेगा।\n- Profile में 5 tab हैं: सारांश · फीस · उपस्थिति · अंक · दस्तावेज़।\n  एक समय एक ही tab दिखेगा।\n- प्रवेश के बाद पत्र छाप/साझा कर सकते हैं, अभिभावक को SMS चला जाता है।\n\n7. उपस्थिति\n- उपस्थिति tab में बैच खोलिए, सब पहले से उपस्थित रहते हैं।\n- सिर्फ़ अनुपस्थित/छुट्टी वाले को दबाइए। ऊपर कुल · हाज़िर ·\n  अनुपस्थित का सारांश दिखेगा।\n- नीचे चिपका बड़ा button \"सहेजिए\" दबाइए। हर बैच अलग भी सहेज सकते हैं।\n- ← कल / कल → से तारीख़ बदल सकते हैं।\n\n8. फीस (3 कदम में)\n- फीस हर महीने की 7 तारीख़ तक; उसके बाद ₹100 विलंब शुल्क अपने आप लगेगा।\n- कदम 1: नाम के 3 अक्षर लिखिए, विद्यार्थी चुनिए।\n- कदम 2: रकम पहले से भरी मिलेगी, ज़रूरत हो तो बदलिए।\n- कदम 3: Cash / UPI / Bank चुनकर बड़ा जमा button दबाइए।\n- रसीद पर WhatsApp, SMS और छवि के button हैं; \"अगला विद्यार्थी\"\n  दबाकर सीधे अगले की फीस जमा कीजिए।\n- आंशिक/अग्रिम फीस भी चलती है। बाकी वालों की सूची में आंशिक जमा\n  वाले भी दिखते हैं। किस्त भी बना सकते हैं।\n\n9. SMS, Parent Link और जन्मदिन\n- SMS Android app से आपके SIM द्वारा जाता है; website पर pending\n  रहेगा, app खोलते ही चला जाएगा। हर SMS एक ही गिनता है\n  (देवनागरी 70 अक्षर तक)।\n- SMS के link से अभिभावक बिना login अपने बच्चे की पूरी जानकारी\n  देखता है: उपस्थिति, फीस, अंक, समय-सारणी और लाइब्रेरी।\n- Link कितने दिन चले, यह सिर्फ़ एडमिन बदल सकता है\n  (ज़्यादा → SMS / Parent Link में)।\n- जन्मदिन शुभकामना अपने आप नहीं जाती — डैशबोर्ड में नाम के सामने\n  🎂 शुभकामना भेजिए button दबाने पर ही जाती है।\n- शुभकामना का संदेश Settings में बदल सकते हैं; {naam} की जगह\n  विद्यार्थी का पूरा नाम अपने आप आएगा, जैसा लिखा है वैसा ही।\n\n10. लाइब्रेरी\n- सदस्य, सीट का नक्शा, किताबें और किताब देना/वापस लेना ज़्यादा →\n  लाइब्रेरी में है। सीट हरी खाली, लाल भरी दिखती है।\n- लाइब्रेरी का काम सिर्फ़ tick वाले शिक्षक को दिखता है।\n- देर से किताब लौटे तो जुर्माना अपने आप गिनेगा।\n\n11. पूछताछ और टेस्ट\n- पूछताछ बोर्ड में स्थिति के स्तंभ हैं; ◀ ▶ से स्थिति बदलिए।\n  ऊपर कुल पूछताछ, प्रवेश और प्रवेश दर दिखती है।\n- टेस्ट के परिणाम में कक्षा औसत, विषय-वार औसत और सबसे कमज़ोर\n  विषय दिखता है।\n\n12. भाषा और Dark Mode\n- ऊपर के button से हिंदी/English बदलिए। हिंदी में सब हिंदी,\n  English में सब English। Tab के नाम में हर शब्द का पहला अक्षर बड़ा रहेगा।\n- नाम, बैच और विषय जैसे लिखे हैं वैसे ही रहेंगे।\n- प्रवेश पत्र की शर्तें हमेशा हिंदी देवनागरी में रहती हैं।\n- ऊपर 🌙 दबाने से dark mode होगा, ☀️ से वापस हल्का।\n  रसीद और पत्र हमेशा सफ़ेद ही छपेंगे।\n\n13. पूरी प्रति (Backup) और वापस चढ़ाना\n- ज़्यादा → Settings → पूरी प्रति उतारिए। फ़ाइल Drive में रखिए,\n  किसी और को मत भेजिए — इसमें विद्यार्थियों और वेतन की जानकारी है।\n- हर महीने एक प्रति ज़रूर उतारिए। रोज़ रात 8 बजे याद आएगी।\n- गड़बड़ हो जाए तो वही फ़ाइल \"प्रति वापस चढ़ाइए\" से चुनकर बहाल कीजिए।\n  वापस चढ़ाने से अभी की जानकारी हटेगी नहीं; वही अभिलेख बदल जाएगा,\n  नया जुड़ जाएगा।\n- Photo/दस्तावेज़ की फ़ाइलें प्रति में नहीं आतीं, सिर्फ़ उनकी जानकारी आती है।\n\n14. सुरक्षा\n- एडमिन दोहरी पुष्टि चालू करे (Settings में) और गुप्त कुंजी काग़ज़ पर\n  लिखकर सुरक्षित रखे। phone बदलने पर वही कुंजी काम आएगी।\n- अपना पासवर्ड किसी को मत दीजिए। विद्यार्थियों की जानकारी किसी\n  सार्वजनिक जगह मत रखिए।\n- ग़लती से कुछ हट जाए तो नीचे \"पूर्ववत कीजिए\" button 10 second\n  दिखता है, दबाते ही वापस आ जाएगा।\n";
+const GUIDE_TEXT = "तथागत PSC अकादमी — व्यवस्था उपयोग मार्गदर्शिका\n================================================\n\n1. प्रवेश (Login) और पासवर्ड\n- एडमिन पहले शिक्षक/कर्मचारी/विद्यार्थी का अभिलेख बनाकर ईमेल भरता है।\n- फिर वह व्यक्ति login screen पर \"नया खाता बनाइए\" से उसी ईमेल पर अपना\n  पासवर्ड बनाता है। पासवर्ड कम से कम 8 अक्षर का हो, एक अंक ज़रूर हो।\n- पुष्टि ईमेल आए तो link खोलिए। ईमेल न आए तो \"पुष्टि ईमेल नहीं आया?\n  फिर भेजिए\" दबाइए, कचरा/स्पैम वाला खाना भी देखिए।\n- पासवर्ड भूल जाएँ तो \"पासवर्ड भूल गए?\" से नया link मँगाइए।\n- जिसे एडमिन ने नहीं जोड़ा, वह अंदर कुछ नहीं देख पाएगा।\n\n2. नीचे के 5 Tab और ऊपर के Button\n- नीचे 5 tab हैं: डैशबोर्ड · विद्यार्थी · उपस्थिति · फीस · ज़्यादा।\n  लाइब्रेरी ज़्यादा के अंदर है। शिक्षक को उसके काम के tab ही दिखेंगे।\n- ऊपर 🔍 खोज है — नाम, मोबाइल या प्रवेश क्रमांक लिखते ही विद्यार्थी\n  का profile खुल जाएगा।\n- ऊपर + जल्दी जोड़िए से नया विद्यार्थी, फीस या उपस्थिति सीधे खुलती है।\n- ऊपर 🔔 सूचना केंद्र में बाकी काम दिखता है: किस्त देय, ऑनलाइन भुगतान\n  पुष्टि, किताब देर से, पूछताछ, बाकी SMS और आज का जन्मदिन।\n  \"देखिए\" दबाते ही वही screen खुल जाएगी।\n- phone का Back button दबाने पर पिछली screen आएगी, app बंद नहीं होगी।\n\n3. डैशबोर्ड\n- ऊपर नमस्ते, नाम और तारीख़ दिखती है।\n- उसके नीचे मुख्य कार्ड हैं: आज की वसूली, महीने की वसूली, कुल बकाया,\n  आज की उपस्थिति, नए प्रवेश और खुली पूछताछ। कार्ड दबाने पर वही सूची\n  खुल जाएगी। कुल वसूली सिर्फ़ एडमिन को दिखती है।\n- \"आज क्या करना है\" सूची में बाकी काम एक-टैप button के साथ आता है।\n  कुछ बाकी न हो तो \"सब ठीक है ✅\" दिखेगा।\n- नीचे chart हैं: 6 महीने की वसूली, उपस्थिति और बैच-वार वसूली।\n\n4. अधिकार (किसे क्या दिखेगा)\n- एडमिन सबसे ऊपर है — वेतन, कुल जमा, settings और सबके अधिकार उसी के पास हैं।\n- प्राचार्य रोज़ का बड़ा काम कर सकता है, फीस जोड़ सकता है, पर वेतन\n  और कुल जमा नहीं देख सकता।\n- शिक्षक सिर्फ़ अपने tick वाले बैच की उपस्थिति, विद्यार्थी और टेस्ट देखता है।\n- User / Rights में हर शिक्षक के लिए अलग tick हैं: बैच, लाइब्रेरी और\n  प्रवेश (Admission)। प्रवेश tick वाला शिक्षक नया विद्यार्थी जोड़ सकता\n  है; फीस/हिसाब/वेतन उससे नहीं खुलेगा।\n- अभिभावक/विद्यार्थी सिर्फ़ अपने बच्चे का profile देखता है।\n\n5. शिक्षक का डैशबोर्ड\n- शिक्षक login करते ही अपना डैशबोर्ड देखेगा: आज की कक्षा, समय-सारणी,\n  आने वाले टेस्ट, अपनी उपस्थिति और अपना वेतन।\n- एडमिन वाले कार्ड उसे नहीं दिखेंगे।\n\n6. विद्यार्थी, प्रवेश और Profile\n- नया विद्यार्थी: विद्यार्थी tab → नया विद्यार्थी। प्रवेश क्रमांक अपने आप आता है।\n- धर्म और वर्ग drop-down से चुनिए। फीस में बैच की फीस या नई फीस चुनिए।\n- Photo चुनने पर गोला खुलेगा — चेहरा बीच में रखकर सहेजिए,\n  आकार अपने आप छोटा होगा।\n- सूची के ऊपर छाँटने के button हैं: सब · फीस बाकी · फीस पूरी ·\n  लड़के · लड़कियाँ। नाम दबाने पर profile खुलेगा।\n- Profile में 5 tab हैं: सारांश · फीस · उपस्थिति · अंक · दस्तावेज़।\n  एक समय एक ही tab दिखेगा।\n- प्रवेश के बाद पत्र छाप/साझा कर सकते हैं, अभिभावक को SMS चला जाता है।\n\n7. उपस्थिति\n- उपस्थिति tab में बैच खोलिए, सब पहले से उपस्थित रहते हैं।\n- सिर्फ़ अनुपस्थित/छुट्टी वाले को दबाइए। ऊपर कुल · हाज़िर ·\n  अनुपस्थित का सारांश दिखेगा।\n- नीचे चिपका बड़ा button \"सहेजिए\" दबाइए। हर बैच अलग भी सहेज सकते हैं।\n- ← कल / कल → से तारीख़ बदल सकते हैं।\n\n8. फीस (3 कदम में)\n- फीस हर महीने की 7 तारीख़ तक; उसके बाद ₹100 विलंब शुल्क अपने आप लगेगा।\n- कदम 1: नाम के 3 अक्षर लिखिए, विद्यार्थी चुनिए।\n- कदम 2: रकम पहले से भरी मिलेगी, ज़रूरत हो तो बदलिए।\n- कदम 3: Cash / UPI / Bank चुनकर बड़ा जमा button दबाइए।\n- रसीद पर WhatsApp, SMS और छवि के button हैं; \"अगला विद्यार्थी\"\n  दबाकर सीधे अगले की फीस जमा कीजिए।\n- आंशिक/अग्रिम फीस भी चलती है। बाकी वालों की सूची में आंशिक जमा\n  वाले भी दिखते हैं। किस्त भी बना सकते हैं।\n\n9. SMS, Parent Link और जन्मदिन\n- SMS Android app से आपके SIM द्वारा जाता है; website पर pending\n  रहेगा, app खोलते ही चला जाएगा। हर SMS एक ही गिनता है\n  (देवनागरी 70 अक्षर तक)।\n- SMS के link से अभिभावक बिना login अपने बच्चे की पूरी जानकारी\n  देखता है: उपस्थिति, फीस, अंक, समय-सारणी और लाइब्रेरी।\n- Link कितने दिन चले, यह सिर्फ़ एडमिन बदल सकता है\n  (ज़्यादा → SMS / Parent Link में)।\n- जन्मदिन शुभकामना अपने आप नहीं जाती — डैशबोर्ड में नाम के सामने\n  🎂 शुभकामना भेजिए button दबाने पर ही जाती है।\n- शुभकामना का संदेश Settings में बदल सकते हैं; {naam} की जगह\n  विद्यार्थी का पूरा नाम अपने आप आएगा, जैसा लिखा है वैसा ही।\n\n10. लाइब्रेरी\n- सदस्य, सीट का नक्शा, किताबें और किताब देना/वापस लेना ज़्यादा →\n  लाइब्रेरी में है। सीट हरी खाली, लाल भरी दिखती है।\n- लाइब्रेरी का काम सिर्फ़ tick वाले शिक्षक को दिखता है।\n- देर से किताब लौटे तो जुर्माना अपने आप गिनेगा।\n\n11. पूछताछ और टेस्ट\n- पूछताछ बोर्ड में स्थिति के स्तंभ हैं; ◀ ▶ से स्थिति बदलिए।\n  ऊपर कुल पूछताछ, प्रवेश और प्रवेश दर दिखती है।\n- टेस्ट के परिणाम में कक्षा औसत, विषय-वार औसत और सबसे कमज़ोर\n  विषय दिखता है।\n\n12. भाषा और Dark Mode\n- ऊपर के button से हिंदी/English बदलिए। हिंदी में सब हिंदी,\n  English में सब English। Tab के नाम में हर शब्द का पहला अक्षर बड़ा रहेगा।\n- नाम, बैच और विषय जैसे लिखे हैं वैसे ही रहेंगे।\n- प्रवेश पत्र की शर्तें हमेशा हिंदी देवनागरी में रहती हैं।\n- ऊपर 🌙 दबाने से dark mode होगा, ☀️ से वापस हल्का।\n  रसीद और पत्र हमेशा सफ़ेद ही छपेंगे।\n\n13. पूरी प्रति (Backup) और वापस चढ़ाना\n- ज़्यादा → Settings → पूरी प्रति डाउनलोड कीजिए। फ़ाइल Drive में रखिए,\n  किसी और को मत भेजिए — इसमें विद्यार्थियों और वेतन की जानकारी है।\n- हर महीने एक प्रति ज़रूर डाउनलोड कीजिए। रोज़ रात 8 बजे याद आएगी।\n- गड़बड़ हो जाए तो वही फ़ाइल \"प्रति वापस चढ़ाइए\" से चुनकर बहाल कीजिए।\n  वापस चढ़ाने से अभी की जानकारी हटेगी नहीं; वही अभिलेख बदल जाएगा,\n  नया जुड़ जाएगा।\n- Photo/दस्तावेज़ की फ़ाइलें प्रति में नहीं आतीं, सिर्फ़ उनकी जानकारी आती है।\n\n14. सुरक्षा\n- एडमिन दोहरी पुष्टि चालू करे (Settings में) और गुप्त कुंजी काग़ज़ पर\n  लिखकर सुरक्षित रखे। phone बदलने पर वही कुंजी काम आएगी।\n- अपना पासवर्ड किसी को मत दीजिए। विद्यार्थियों की जानकारी किसी\n  सार्वजनिक जगह मत रखिए।\n- ग़लती से कुछ हट जाए तो नीचे \"पूर्ववत कीजिए\" button 10 second\n  दिखता है, दबाते ही वापस आ जाएगा।\n";
 if ($("guideOpen")) $("guideOpen").onclick = () => {
   const box = $("guideBox");
   box.classList.toggle("hidden");
