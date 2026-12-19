@@ -1427,7 +1427,7 @@ input[type="time"]{min-height:44px}
       <p class="muted">हर SMS छोटा रखा गया है ताकि एक SMS एक ही गिने — देवनागरी में 70 अक्षर तक एक SMS, उससे लंबा हो तो 2 गिन जाता है। नीचे हर SMS की लंबाई और संख्या दिखती है। Link बिना https के छोटा आता है, खोलने पर बिना login अपनी slip दिखती है। Android app में SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।</p>
       <div id="smsNotice"></div>
       <div id="smsStatus" style="margin-top:8px"></div>
-      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsAutoToggle" style="width:auto"> Auto SMS चालू रखिए (admission / fees / reminder / salary / जन्मदिन पर)</label>
+      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsAutoToggle" style="width:auto"> Auto SMS चालू रखिए (admission / fees / reminder / salary पर)</label>
       <label class="row hidden" id="smsPhoneRow" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="smsPhoneToggle" style="width:auto"> इस phone के SIM से SMS भेजिए (सिर्फ़ app में)</label>
       <div class="row">
         <div><label>Parent link कितने दिन चले</label><input id="smsLinkDays" inputmode="numeric"></div>
@@ -1532,6 +1532,13 @@ input[type="time"]{min-height:44px}
       <textarea id="admissionTerms" rows="9" style="width:100%"></textarea>
       <button class="btn small" id="admTermsSave">Admission Terms Save कीजिए</button>
       <div class="err" id="admTermsErr"></div>
+      <h2 style="margin-top:16px">🎂 जन्मदिन SMS — संदेश बदलिए</h2>
+      <p class="muted">जन्मदिन का SMS अपने आप नहीं जाएगा। Dashboard में जन्मदिन के सामने “🎂 शुभकामना भेजिए” बटन दबाएँगे, तभी जाएगा। नाम की जगह {naam} लिखिए — भेजते समय पहला नाम अपने आप भर जाएगा। देवनागरी में 70 अक्षर तक एक SMS गिनता है, उससे लंबा हो तो 2 SMS गिनेगा।</p>
+      <label>जन्मदिन का संदेश</label>
+      <textarea id="birthdayTemplate" rows="3" style="width:100%" data-no-i18n></textarea>
+      <div class="muted" id="birthdayTemplatePreview"></div>
+      <button class="btn small" id="birthdayTemplateSave">जन्मदिन संदेश Save कीजिए</button>
+      <div class="err" id="birthdayTemplateErr"></div>
     </div>
     <div class="card" id="reportsCard">
       <div class="inner-part" id="part-repCard">
@@ -1780,6 +1787,8 @@ let empAttCache = {};        // "teacher:id:month" -> {present,absent,leave,half
 let joiningTermsText = null; // app_settings se; null = default terms
 let joiningTermsEnText = null; // English niyukti shartein alag se
 let admissionTermsText = null; // app_settings se; null = default admission terms
+let birthdayTemplateText = null; // app_settings 'birthday_sms_template'; null = default
+const DEFAULT_BIRTHDAY_TEMPLATE = "प्रिय {naam}, जन्मदिन की हार्दिक शुभकामनाएँ! -तथागत अकादमी";
 let academyLogoPath = null;  // app_settings 'academy_logo' = photos bucket ka path
 let academyLogoUrl = "";     // download kiya logo (object URL); khali = embedded fallback
 let academyLogoErr = false;  // app_settings/logo load nahi hua (migration baki)
@@ -2483,7 +2492,18 @@ const I18N = [
 ["कुल आना चाहिए (अंदाज़ा)","Expected total"],["जमा हो गई","Collected"],["बाकी है","Remaining"],
 ["लड़के ","Boys "],["लड़कियाँ ","Girls "],["लिंग नहीं लिखा ","Gender not recorded "],
 ["आज/कल किसी का जन्मदिन नहीं है।","No birthdays today or tomorrow."],
-["🎂 शुभकामना भेजिए","🎂 Send wishes"],["शुभकामना गई ✓","Wishes sent ✓"],
+["🎂 शुभकामना भेजिए","🎂 Send wishes"],
+["🎂 जन्मदिन SMS — संदेश बदलिए","🎂 Birthday SMS — edit the message"],
+["जन्मदिन का SMS अपने आप नहीं जाएगा। Dashboard में जन्मदिन के सामने “🎂 शुभकामना भेजिए” बटन दबाएँगे, तभी जाएगा। नाम की जगह {naam} लिखिए — भेजते समय पहला नाम अपने आप भर जाएगा। देवनागरी में 70 अक्षर तक एक SMS गिनता है, उससे लंबा हो तो 2 SMS गिनेगा।","The birthday SMS will not go automatically. It goes only when you press the “🎂 Send wishes” button next to the birthday on the Dashboard. Write {naam} where the name should come — the first name fills in automatically when sending. Up to 70 characters in Devanagari counts as one SMS; longer counts as two."],
+["जन्मदिन का संदेश","Birthday message"],
+["जन्मदिन संदेश Save कीजिए","Save birthday message"],
+["जन्मदिन का संदेश खाली नहीं हो सकता।","The birthday message cannot be empty."],
+["जन्मदिन संदेश सिर्फ़ Admin बदल सकता है।","Only the Admin can change the birthday message."],
+["जन्मदिन संदेश सहेजा नहीं गया। कृपया फिर प्रयास कीजिए।","The birthday message was not saved. Please try again."],
+["जन्मदिन संदेश save हो गया — Dashboard के बटन से यही जाएगा","Birthday message saved — this is what the Dashboard button will send"],
+["⚠️ यह संदेश लंबा है — 2 SMS गिनेगा। छोटा कर लीजिए तो 1 SMS में जाएगा।","⚠️ This message is long — it will count as 2 SMS. Shorten it and it will go in 1 SMS."],
+["नाम की जगह {naam} नहीं लिखा है — संदेश बिना नाम के जाएगा।","{naam} is not written where the name should come — the message will go without a name."],
+["ऐसा दिखेगा: ","It will look like this: "],["शुभकामना गई ✓","Wishes sent ✓"],
 ["नंबर नहीं है","No number"],["जन्मदिन शुभकामना","Birthday wishes"],
 ["⚠️ लगातार 5 दिन ग़ैरहाज़िर","⚠️ Absent for 5 days in a row"],
 ["लगातार 5 दिन ग़ैरहाज़िर","Absent for 5 days in a row"],
@@ -2498,7 +2518,7 @@ const I18N = [
 ["यह student अभी Inactive है — पूरा record यहीं दिख रहा है, Active करने की ज़रूरत नहीं है। बाकी fees भी यहीं से जमा हो जाएगी।","This student is currently inactive — the full record is shown here, there is no need to activate. Pending fees can also be collected from here."],
 ["जन्मदिन का संदेश चला गया 🎂","Birthday message sent 🎂"],
 ["जन्मदिन का संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए","Birthday message created — it will go from the app, or send it from the message list"],
-["आज का जन्मदिन संदेश पहले से गया है या स्वतः संदेश बंद है।","Today's birthday message has already gone, or auto messages are off."],
+["आज का जन्मदिन संदेश पहले से गया है।","Today's birthday message has already gone."],
 ["संदेश अभी चालू नहीं है।","Messages are not active yet."],
 ["आज","Today"],["कल","Tomorrow"],
 ["ID Card","ID card"],["Admission Letter","Admission letter"],
@@ -3065,7 +3085,7 @@ const I18N = [
 ["📩 SMS / Parent Link","📩 SMS / Parent Link"],
 ["SMS / Parent Link","SMS / Parent Link"],
 ["हर SMS छोटा रखा गया है ताकि एक SMS एक ही गिने — देवनागरी में 70 अक्षर तक एक SMS, उससे लंबा हो तो 2 गिन जाता है। नीचे हर SMS की लंबाई और संख्या दिखती है। Link बिना https के छोटा आता है, खोलने पर बिना login अपनी slip दिखती है। Android app में SMS आपके SIM से अपने आप जाता है; website पर हों तो नीचे pending list से one-tap भेजिए, या app खोलते ही pending SMS अपने आप चले जाएँगे।","Every SMS is kept short so one SMS counts as one — up to 70 characters in Devanagari is one SMS, longer counts as two. The length and count of every SMS is shown below. The link comes short, without https, and opens the slip without login. In the Android app the SMS goes automatically from your SIM; on the website, send it one-tap from the pending list below, or open the app and pending SMS will go automatically."],
-["Auto SMS चालू रखिए (admission / fees / reminder / salary / जन्मदिन पर)","Keep auto SMS on (on admission / fees / reminder / salary / birthday)"],
+["Auto SMS चालू रखिए (admission / fees / reminder / salary पर)","Keep auto SMS on (on admission / fees / reminder / salary)"],
 ["इस phone के SIM से SMS भेजिए (सिर्फ़ app में)","Send SMS from this phone's SIM (app only)"],
 ["Parent link कितने दिन चले","Parent link valid for (days)"],
 ["SMS setting save कीजिए","Save SMS settings"],
@@ -5777,11 +5797,12 @@ async function refreshAllInner() {
     } else { teacherPrivate = {}; employeeAdvances = []; }
     if (isAdmin()) {   // joining + admission letter terms (Admin badle, Principal padhe)
       const ts = await sb.from("app_settings").select("*")
-        .in("key", ["joining_terms", "joining_terms_en", "admission_terms"]);
+        .in("key", ["joining_terms", "joining_terms_en", "admission_terms", "birthday_sms_template"]);
       const rows = ts.data || [];
       joiningTermsText = rows.find(r => r.key === "joining_terms")?.value || null;
       joiningTermsEnText = rows.find(r => r.key === "joining_terms_en")?.value || null;
       admissionTermsText = rows.find(r => r.key === "admission_terms")?.value || null;
+      birthdayTemplateText = rows.find(r => r.key === "birthday_sms_template")?.value || null;
       if (ts.error) staffPlusReady = false;
     }
     await loadAcademyLogo();   // upload wala logo (na ho to embedded fallback)
@@ -5794,6 +5815,10 @@ async function refreshAllInner() {
     const admTermsEl = $("admissionTerms");
     if (admTermsEl && document.activeElement !== admTermsEl)
       admTermsEl.value = termsLines(admissionTermsText, DEFAULT_ADMISSION_TERMS, OLD_ADMISSION_TERMS).join("\n");
+    const bdayTplEl = $("birthdayTemplate");
+    if (bdayTplEl && document.activeElement !== bdayTplEl)
+      bdayTplEl.value = birthdayTemplateText || DEFAULT_BIRTHDAY_TEMPLATE;
+    renderBirthdayTemplatePreview();
     if ($("termsNotice")) $("termsNotice").innerHTML = staffPlusReady ? "" :
       '<div class="notice">Terms बदलने का यह हिस्सा अभी चालू नहीं है। तब तक default terms से letter बनेगा।</div>';
     if ($("admTermsNotice")) $("admTermsNotice").innerHTML = staffPlusReady ? "" :
@@ -5924,7 +5949,8 @@ async function refreshAllInner() {
   checkFeeAutoReminder(); checkBookReturnReminder(); checkInstallmentReminder(); renderInstallments();
   renderFamilyFees(); renderOnlinePayments(); renderSmsCard();
   processSmsQueue();   // app me ho to pending SMS SIM se apne aap jayenge
-  checkBirthdaySms();  // aaj ke janmdin SMS apne aap (dedupe: din me ek baar)
+  // Janmdin SMS apne aap NAHI jayega (19 Dec 2026, Tathagata) —
+  // sirf Dashboard ke "shubhkamna bhejiye" button se jayega.
 }
 const batchName = id => (batches.find(b => b.id === id) || {}).name || "—";
 const isSuperAdmin = () => me && me.role === "admin"; // Admin sabse upar: salary, settings, delete, user/role rights
@@ -6097,7 +6123,7 @@ async function renderDashboard() {
       .map(r => r.dedupe_key));
     return list.map(({ kind, x, sub }) => {
       const done = sentToday.has(`birthday:${kind}:${x.id}:${today()}`);
-      const btn = label !== "आज" ? ""
+      const btn = label !== "आज" || !isAdmin() ? ""
         : done ? '<span class="badge">शुभकामना गई ✓</span>'
         : smsMobileOf(x)
           ? `<button class="btn small ghost" onclick="smsBirthday('${kind}','${x.id}')">🎂 शुभकामना भेजिए</button>`
@@ -9647,6 +9673,24 @@ $("admTermsSave").onclick = async () => {
     "Admission letter terms बदले", before, after);
   toast("Admission terms save हो गए — अब हर admission letter इन्हीं terms से बनेगा", true);
 };
+$("birthdayTemplate")?.addEventListener("input", renderBirthdayTemplatePreview);
+$("birthdayTemplateSave").onclick = async () => {
+  if (!isSuperAdmin()) return $("birthdayTemplateErr").textContent = "जन्मदिन संदेश सिर्फ़ Admin बदल सकता है।";
+  const value = $("birthdayTemplate").value.trim();
+  if (!value) return $("birthdayTemplateErr").textContent = "जन्मदिन का संदेश खाली नहीं हो सकता।";
+  $("birthdayTemplateErr").textContent = "";
+  const before = { key: "birthday_sms_template", value: birthdayTemplateText || DEFAULT_BIRTHDAY_TEMPLATE };
+  const { data: after, error } = await sb.from("app_settings")
+    .upsert({ key: "birthday_sms_template", value, updated_at: new Date().toISOString() })
+    .select().single();
+  if (error) return $("birthdayTemplateErr").textContent =
+    "जन्मदिन संदेश सहेजा नहीं गया। कृपया फिर प्रयास कीजिए।";
+  birthdayTemplateText = value;
+  renderBirthdayTemplatePreview();
+  await logAction("update", "app_settings", null,
+    "जन्मदिन SMS संदेश बदला", before, after);
+  toast("जन्मदिन संदेश save हो गया — Dashboard के बटन से यही जाएगा", true);
+};
 // Chuna hua vyakti: picker value "teacher:<id>" / "staff:<id>"
 function payPerson() {
   const v = $("staffPayStaff").value || "";
@@ -12654,9 +12698,9 @@ async function makeParentLink({ studentId, memberId, familyId, teacherId, staffI
 }
 // Queue me SMS dalo; app me ho to turant SIM se bhej do.
 // build(linkUrl) -> poora message. Mobile na ho / auto band ho to kuch nahi.
-async function queueSms({ kind, student, member, familyId, teacher, staffPerson, mobile, month, dedupe, build, noLink }) {
+async function queueSms({ kind, student, member, familyId, teacher, staffPerson, mobile, month, dedupe, build, noLink, manual }) {
   try {
-    if (!smsReady || !smsAutoOn()) return null;
+    if (!smsReady || (!manual && !smsAutoOn())) return null; // manual = button dabakar bheja gaya (janmdin), auto band ho tab bhi jaye
     const mob = smsMobileOf({ mobile }) || mobile;
     if (!mob || String(mob).replace(/\D/g, "").length !== 10) return null;
     const link = noLink ? null : await makeParentLink({
@@ -12847,16 +12891,32 @@ async function smsSalaryPaid(row, payment, baki) {
            `${smsFirst(row.x.name)} वेतन ${smsAmt(payment.amount)} दिया।`], link) });
 }
 // ---------- Janmdin shubhkamna SMS ----------
-// Naam jaisa likha hai waisa hi jayega; baaki shisht Devanagari.
-function birthdaySmsText(name) {
-  return smsFit([
-    `प्रिय ${smsFirst(name)}, जन्मदिन की हार्दिक शुभकामनाएँ! -तथागत अकादमी`,
-    `प्रिय ${smsFirst(name)}, जन्मदिन की शुभकामनाएँ! -तथागत`,
-  ]);
+// Apne aap NAHI jayega (19 Dec 2026, Tathagata): sirf Dashboard ke
+// "🎂 शुभकामना भेजिए" button dabane par jayega, ek din me ek baar.
+// Sandesh Admin Settings me badal sakta hai; {naam} ki jagah pehla
+// naam (jaisa likha hai waisa) apne aap bhar jata hai.
+function birthdaySmsText(name, template) {
+  const tpl = String(template ?? birthdayTemplateText ?? DEFAULT_BIRTHDAY_TEMPLATE).trim()
+    || DEFAULT_BIRTHDAY_TEMPLATE;
+  return tpl.replaceAll("{naam}", smsFirst(name)).replaceAll("{name}", smsFirst(name));
+}
+function renderBirthdayTemplatePreview() {
+  const el = $("birthdayTemplate"), box = $("birthdayTemplatePreview");
+  if (!el || !box) return;
+  const tpl = el.value.trim();
+  if (!tpl) { box.textContent = ""; return; }
+  const sample = birthdaySmsText("Kartik", tpl);
+  const warn = [];
+  if (smsParts(sample) > 1)
+    warn.push("⚠️ यह संदेश लंबा है — 2 SMS गिनेगा। छोटा कर लीजिए तो 1 SMS में जाएगा।");
+  if (!tpl.includes("{naam}") && !tpl.includes("{name}"))
+    warn.push("नाम की जगह {naam} नहीं लिखा है — संदेश बिना नाम के जाएगा।");
+  box.textContent = "ऐसा दिखेगा: " + sample + " (" + smsLenLabel(sample) + ")"
+    + (warn.length ? " " + warn.join(" ") : "");
 }
 async function queueBirthdaySms(kind, x) {
   if (!x || !smsMobileOf(x)) return null;
-  return queueSms({ kind: "birthday", noLink: true,
+  return queueSms({ kind: "birthday", noLink: true, manual: true,
     student: kind === "student" ? x : null,
     teacher: kind === "teacher" ? x : null,
     staffPerson: kind === "staff" ? x : null,
@@ -12864,24 +12924,8 @@ async function queueBirthdaySms(kind, x) {
     dedupe: `birthday:${kind}:${x.id}:${today()}`,
     build: () => birthdaySmsText(x.name) });
 }
-function todaysBirthdays() {
-  const md = today().slice(5);
-  const pick = (list, kind) => list
-    .filter(x => x.active && !x.deleted_at && x.dob && x.dob.slice(5) === md)
-    .map(x => ({ kind, x }));
-  return [...pick(students, "student"), ...pick(teachers, "teacher"),
-          ...pick(staff, "staff")];
-}
-// App/website khulne par aaj ke janmdin SMS apne aap banein;
-// dedupe se ek din me dobara nahi jayenge. Sirf Admin/Principal
-// ke kholne par, kyunki SIM unhi ke phone ka hai.
-let birthdayCheckedOn = "";
-async function checkBirthdaySms() {
-  if (!isAdmin() || birthdayCheckedOn === today()) return;
-  birthdayCheckedOn = today();
-  for (const b of todaysBirthdays()) await queueBirthdaySms(b.kind, b.x);
-}
 window.smsBirthday = async (kind, id) => {
+  if (!isAdmin()) return;
   const list = kind === "student" ? students
     : kind === "teacher" ? teachers : staff;
   const x = list.find(v => v.id === id); if (!x) return;
@@ -12891,7 +12935,7 @@ window.smsBirthday = async (kind, id) => {
   toast(row ? (row.status === "sent"
       ? "जन्मदिन का संदेश चला गया 🎂"
       : "जन्मदिन का संदेश बन गया — ऐप से जाएगा या संदेश सूची से भेजिए")
-    : smsReady ? "आज का जन्मदिन संदेश पहले से गया है या स्वतः संदेश बंद है।"
+    : smsReady ? "आज का जन्मदिन संदेश पहले से गया है।"
                : "संदेश अभी चालू नहीं है।");
   renderDashboard();
 };

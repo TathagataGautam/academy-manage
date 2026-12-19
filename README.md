@@ -713,3 +713,26 @@ Theek kiya:
 - APK version 1.1 (code 2), wahi debug.keystore — update ki tarah
   install hoga, login/data bana rahega. Tathagata ko naya APK
   install karna hoga; sirf website push se app wala hissa nahi badlega.
+
+## Section 46 — Janmdin SMS: button se, template edit (19 Dec 2026)
+
+Tathagata ki maang par:
+- Janmdin SMS ab apne aap NAHI jayega — app/website khulne par
+  automatic bhejna band kar diya (`checkBirthdaySms` hataya).
+  Dashboard ke janmdin hisse me aaj ke vyakti ke saamne chhota
+  button "🎂 शुभकामना भेजिए" hai (sirf Admin/Principal ko dikhta
+  hai); dabane par hi SMS jayega. Gaya ho to "शुभकामना गई ✓"
+  dikhega aur dedupe se ek din me dobara nahi jayega.
+- Button se bheja gaya SMS auto-SMS band hone par bhi jayega
+  (`queueSms` me `manual` rasta); baaki SMS (fees, absent aadi)
+  pehle jaise hi hain. Auto SMS wale tick ke label se "janmdin"
+  hata diya gaya.
+- Template Admin Settings (Settings / Data) me badal sakta hai:
+  "🎂 जन्मदिन SMS — संदेश बदलिए". Naam ki jagah `{naam}` likhna
+  hai, bhejte samay pehla naam apne aap bhar jata hai. Default
+  wahi purana: "प्रिय {naam}, जन्मदिन की हार्दिक शुभकामनाएँ!
+  -तथागत अकादमी". Neeche namuna aur akshar/SMS ginati dikhti
+  hai; 70 akshar se lamba ho to "2 SMS ginega" ki chetavni, aur
+  {naam} na likha ho to uski bhi chetavni dikhti hai.
+- Template `app_settings` me key `birthday_sms_template` se
+  save hota hai — koi naya migration nahi chahiye.
