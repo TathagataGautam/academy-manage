@@ -674,7 +674,7 @@ html[data-theme="dark"] #docBox,html[data-theme="dark"] #printArea{--card:#fff;-
       <div class="att-date-nav"><button type="button" class="btn small ghost" id="attPrevDay" data-i18n="att.prevDay">← कल</button><div><label>तारीख़</label><input id="attDate" type="date"></div><button type="button" class="btn small ghost" id="attNextDay" data-i18n="att.nextDay">कल →</button></div>
       <label data-i18n="att.search">Student खोजिए</label><input id="attSearch" placeholder="नाम के अक्षर लिखिए…" data-i18n-ph="att.searchPh">
       <div id="attNotice"></div>
-      <div id="attSummary" class="muted" style="margin-top:10px"></div>
+      <div id="attSummary" class="muted" style="margin-top:10px" data-no-i18n></div>
       <div id="attSections"></div>
       <div class="sticky-save" id="attSaveWrap"><button class="btn" id="attSave" data-i18n="att.saveAll">सबकी Attendance Save कीजिए</button></div>
       <div class="err" id="attErr"></div>
@@ -3760,6 +3760,8 @@ const T = {
   "att.search": {hi:"विद्यार्थी खोजिए", en:"Search Student"},
   "att.searchPh": {hi:"नाम के अक्षर लिखिए…", en:"Type letters of the name…"},
   "att.saveAll": {hi:"सबकी उपस्थिति सहेजिए", en:"Save Everyone's Attendance"},
+  "att.summary": {hi:"कुल {total} · उपस्थित {present} · अनुपस्थित {absent} · {batches} में से {done} बैच की उपस्थिति लग चुकी है", en:"Total {total} · Present {present} · Absent {absent} · Attendance marked for {done} of {batches} batches"},
+  "att.saveAbsent": {hi:"सहेजिए ({absent} अनुपस्थित)", en:"Save ({absent} absent)"},
   "fees.title": {hi:"फीस जमा कीजिए", en:"Collect Fees"},
   "fees.step1": {hi:"1 · विद्यार्थी चुनिए", en:"1 · Choose Student"},
   "fees.step2": {hi:"2 · रकम देखिए", en:"2 · Check Amount"},
@@ -7968,9 +7970,9 @@ function renderAttSummary() {
   const done = vis.filter(b => attMarked.has(b.id)).length;
   const present = Object.values(attState).filter(v => v === "present").length;
   const absent = Object.values(attState).filter(v => v === "absent").length;
-  $("attSummary").textContent =
-    `कुल ${Object.keys(attState).length} · हाज़िर ${present} · अनुपस्थित ${absent} · ${done}/${vis.length} batch लग चुकी`;
-  $("attSave").textContent = `सहेजिए (${absent} अनुपस्थित)`;
+  $("attSummary").textContent = t("att.summary", { total: Object.keys(attState).length,
+    present, absent, done, batches: vis.length });
+  $("attSave").textContent = t("att.saveAbsent", { absent });
   renderAttAbsentBox();
 }
 function renderAttAbsentBox() {
@@ -8089,7 +8091,18 @@ async function saveAttendance(onlyBatchIds) {
     beforeForUndo, after);
   toast(onlyBatchIds ? "इस batch की attendance save हो गई" : "Attendance save हो गई", true);
   await renderAttendance();
-  if (onlyBatchIds) { const sec = $("attSec-" + onlyBatchIds[0]); if (sec) sec.classList.add("open"); }
+  // Save ke baad vah batch apne aap simat jaye; agla bina-laga batch khule
+  document.querySelectorAll(".att-sec.open").forEach(x => x.classList.remove("open"));
+  if (onlyBatchIds) {
+    const order = visibleAttBatches();
+    const at = order.findIndex(b => b.id === onlyBatchIds[0]);
+    const next = order.slice(at + 1).concat(order.slice(0, at + 1))
+      .find(b => !attMarked.has(b.id));
+    if (next) {
+      const sec = $("attSec-" + next.id);
+      if (sec) { sec.classList.add("open"); sec.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }
+  }
   renderDashboard();
 }
 
