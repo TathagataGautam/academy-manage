@@ -800,3 +800,10 @@ Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a2
 - "Aaj kya karna hai" suchi: kisst dey, 5 din anupasthit, upasthiti baki batch, online bhugtan pushti, library kitab der se — ek-tap button ke saath; kuch na ho to "sab theek hai".
 - Batch-wise vasuli chart (jama/baki patti) maujooda loaded data se; naya RPC nahi banaya.
 - Teacher dashboard me "Aane wale test" hissa joda. Parent dashboard pehle se dash-hero/ring wala hai, vaisa hi rakha.
+
+## Section 52 — Phase 4 student/profile/fees/attendance (19 Dec 2026)
+- Vidyarthi suchi: filter chips (sab, fees baki, fees poori, ladke, ladkiyan), ginati, card roop me suchi, fees-baki badge, call/WhatsApp button, 50-50 karke "aur dikhaiye".
+- Profile ke andar tabs: Saransh, Fees, Upasthiti, Ank, Dastavej (vyavhar tippani dastavej tab me). Ek samay ek tab.
+- 3-tap fees: kadam patti (vidyarthi, rakam, jama), Cash/UPI/Bank chip button, chipka hua bada jama button, raseed par WhatsApp/SMS/image ke saath "Agla vidyarthi" button.
+- Tez upasthiti: kal/kal date button, kul/haazir/anupasthit saransh, chipka hua bada "Sahajiye (X anupasthit)" button.
+- Save ke baad poora refreshAll kam: fees jama aur vidyarthi save par sthaniya update (cache/suchi taza), upasthiti pehle se sthaniya thi. Baaki jagah suraksha ke liye refreshAll vaisa hi hai.

@@ -365,6 +365,26 @@ input[type="time"]{min-height:44px}
 .rep-table th,.rep-table td{border:1px solid var(--border);padding:3px 5px;text-align:center;white-space:nowrap}
 .rep-table th{background:var(--accent-soft)}
 .rep-table td.rep-name{text-align:left;font-weight:600;position:sticky;left:0;background:var(--card,#fff)}
+/* Phase 4: student cards, profile tabs, 3-tap fees, tez attendance */
+.filter-chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.filter-chip{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.filter-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.stu-card{border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px;background:#fff}
+.stu-card .row{flex-wrap:wrap}
+.prof-tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.prof-tabs::-webkit-scrollbar{display:none}
+.prof-tab{flex:0 0 auto;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:99px;padding:9px 15px;font-weight:750;cursor:pointer;min-height:42px;text-transform:capitalize}
+.prof-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.prof-panel.hidden{display:none}
+.fee-steps{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.fee-step{background:var(--accent-soft);color:var(--accent-dark);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:750}
+.method-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.method-chip{flex:1;border:1px solid var(--border);background:#fff;border-radius:12px;padding:12px;font-weight:800;cursor:pointer;min-height:48px;color:var(--muted)}
+.method-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sticky-save{position:sticky;bottom:76px;z-index:20;background:#fff;padding:8px 0}
+.sticky-save .btn{width:100%;min-height:56px;font-size:16px;box-shadow:0 8px 24px rgba(20,83,45,.25)}
+.att-date-nav{display:flex;gap:8px;align-items:end}.att-date-nav>div{flex:1}
+@media(min-width:900px){.sticky-save{bottom:12px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
@@ -482,6 +502,14 @@ input[type="time"]{min-height:44px}
       <h2>Student</h2>
       <input id="stuSearch" placeholder="नाम या प्रवेश क्रमांक से खोजिए…">
       <label>Batch से छाँटिए</label><select id="stuBatchFilter"><option value="">सब बैच</option></select>
+      <div class="filter-chips" id="stuFilterChips">
+        <button type="button" class="filter-chip on" data-stufilter="all">सब विद्यार्थी</button>
+        <button type="button" class="filter-chip" data-stufilter="due">फीस बाकी</button>
+        <button type="button" class="filter-chip" data-stufilter="paid">फीस पूरी</button>
+        <button type="button" class="filter-chip" data-stufilter="male">लड़के</button>
+        <button type="button" class="filter-chip" data-stufilter="female">लड़कियाँ</button>
+      </div>
+      <p class="muted" id="stuCount"></p>
       <p class="muted">यहाँ Active student दिखते हैं। नाम खोजने पर Inactive student भी आएगा — नाम दबाकर उसका पूरा record बिना Active किए देखिए और fees भी जमा कीजिए। Inactive / Delete के लिए ज़्यादा → Active / inactive screen पर जाइए।</p>
       <div id="stuList"></div>
       <button class="btn" id="stuAddBtn">+ नया Student</button>
@@ -556,12 +584,12 @@ input[type="time"]{min-height:44px}
     <div class="card" id="attCard">
       <h2>Student attendance</h2>
       <p class="muted">सारे batch एक ही page पर हैं — तारीख़ चुनिए, हर batch में उपस्थिति लगाइए, एक ही Save से सब save होगा।</p>
-      <label>तारीख़</label><input id="attDate" type="date">
+      <div class="att-date-nav"><button type="button" class="btn small ghost" id="attPrevDay">← कल</button><div><label>तारीख़</label><input id="attDate" type="date"></div><button type="button" class="btn small ghost" id="attNextDay">कल →</button></div>
       <label>Student खोजिए</label><input id="attSearch" placeholder="नाम के अक्षर लिखिए…">
       <div id="attNotice"></div>
       <div id="attSummary" class="muted" style="margin-top:10px"></div>
       <div id="attSections"></div>
-      <button class="btn" id="attSave" style="width:100%">सबकी Attendance Save कीजिए</button>
+      <div class="sticky-save" id="attSaveWrap"><button class="btn" id="attSave">सबकी Attendance Save कीजिए</button></div>
       <div class="err" id="attErr"></div>
     </div>
   </section>
@@ -572,6 +600,7 @@ input[type="time"]{min-height:44px}
     <div class="backbar hidden" id="back-fees"><button class="btn small ghost" onclick="resetFocus('fees')">← मेनू</button><span class="back-title" id="backTitle-fees"></span></div>
     <div class="card" id="feeCollectCard">
       <h2>Fees जमा कीजिए</h2>
+      <div class="fee-steps"><span class="fee-step">1 · विद्यार्थी चुनिए</span><span class="fee-step">2 · रकम देखिए</span><span class="fee-step">3 · जमा कीजिए</span></div>
       <label>Student — नाम के 3 अक्षर लिखिए</label>
       <div class="pick"><input id="feeStudentSearch" placeholder="नाम के 3 अक्षर लिखिए…" autocomplete="off"><input type="hidden" id="feeStudent"><div class="pick-list hidden" id="feeStudentList"></div><div class="pick-chosen hidden" id="feeStudentChosen"></div></div>
       <div class="row">
@@ -590,11 +619,17 @@ input[type="time"]{min-height:44px}
         <div><label>तारीख़</label><input id="feeDate" type="date"></div>
       </div>
       <label>तरीका</label>
-      <select id="feeMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select>
+      <select id="feeMethod" class="hidden"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">और</option></select>
+      <div class="method-chips" id="feeMethodChips">
+        <button type="button" class="method-chip on" data-method="cash">Cash</button>
+        <button type="button" class="method-chip" data-method="upi">UPI</button>
+        <button type="button" class="method-chip" data-method="bank">Bank</button>
+        <button type="button" class="method-chip" data-method="other">और</button>
+      </div>
       <div id="feeHeadsBox"></div><div id="feeBreak" class="fee-break hidden"></div>
       <div id="feeLateInfo" class="muted" style="margin-top:8px"></div>
       <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="feeWaive" style="width:auto"> Late fee माफ़ कीजिए</label>
-      <button class="btn" id="feeSave" style="width:100%">Fees Save कीजिए</button>
+      <div class="sticky-save"><button class="btn" id="feeSave">Fees जमा कीजिए</button></div>
       <div class="err" id="feeErr"></div>
     </div>
     <div class="card" id="familyFeeCard">
@@ -3195,6 +3230,11 @@ const I18N = [
 ["चालू नहीं हुआ: ","Could not turn on: "],
 ["बंद नहीं हुई: ","Could not turn off: "],
 ["पुष्टि लिंक फिर भेजिए","Send the confirmation link again"],
+["सब विद्यार्थी","All Students"],["फीस बाकी","Fees Due"],["फीस पूरी","Fees Paid"],
+["लड़के","Boys"],["लड़कियाँ","Girls"],["सारांश","Summary"],["दस्तावेज़","Documents"],
+["विद्यार्थी चुनिए","Choose Student"],["रकम देखिए","Check Amount"],
+["अगला विद्यार्थी","Next Student"],["और विद्यार्थी दिखाइए","Show More Students"],
+["दस्तावेज़ सिर्फ़ Admin को दिखते हैं।","Documents are visible only to Admin."],
 ["अभी कोई parent link नहीं बना।","No parent link created yet."],
 ["Link बंद कीजिए","Close link"],
 ["चालू","Active"],
@@ -5359,6 +5399,12 @@ function batchHistoryHtml(s) {
     ${batchChangeReady ? "" : '<div class="notice">Batch-change record अभी चालू नहीं है। तब तक सिर्फ़ batch बदलेगा, history और fees का महीना हाथ से देखना होगा।</div>'}
   </div>`;
 }
+window.showProfTab = key => {
+  document.querySelectorAll("[data-proftab]").forEach(b =>
+    b.classList.toggle("on", b.dataset.proftab === key));
+  document.querySelectorAll("[data-profpanel]").forEach(p =>
+    p.classList.toggle("hidden", p.dataset.profpanel !== key));
+};
 window.showStudentProfile = async id => {
   behaviourEditId = null;
   const s = students.find(x => x.id === id); if (!s) return;
@@ -5397,11 +5443,19 @@ window.showStudentProfile = async id => {
     <button class="btn small ghost" onclick="openFamilyLink('${s.id}')">भाई-बहन / Family जोड़िए</button>
     ${s.family_id ? `<button class="btn small ghost" onclick="goFamilyFees('${s.family_id}')">Family fees जमा कीजिए</button>` : ""}` : ""}
   </div>`;
+  const profTabs = [["summary","सारांश"],["fees","फीस"],["attendance","उपस्थिति"],["marks","अंक"],["docs","दस्तावेज़"]];
   openProfile("student", id, "Student profile",
-    head + inactiveNote + details +
-    (isAdmin() ? `<div class="prof-sec" id="profDocs">${docSectionHtml("student", s.id, "stu")}</div>` : "") +
-    (canManageBatch(s.batch_id) ? `<div class="prof-sec" id="profBehaviour">${behaviourSectionHtml(s)}</div>` : "") +
-    `<div class="prof-sec" id="profFeesAtt"><p class="muted">जानकारी आ रही है…</p></div>` + actions);
+    head + inactiveNote +
+    `<div class="prof-tabs" role="tablist">${profTabs.map(([k,label],i) =>
+      `<button type="button" class="prof-tab ${i === 0 ? "on" : ""}" data-proftab="${k}" onclick="showProfTab('${k}')">${label}</button>`).join("")}</div>
+    <div class="prof-panel" data-profpanel="summary">${details}<div id="profSummaryExtra"><p class="muted">जानकारी आ रही है…</p></div></div>
+    <div class="prof-panel hidden" data-profpanel="fees"><div id="profFeesPanel"><p class="muted">जानकारी आ रही है…</p></div></div>
+    <div class="prof-panel hidden" data-profpanel="attendance"><div id="profAttPanel"><p class="muted">जानकारी आ रही है…</p></div></div>
+    <div class="prof-panel hidden" data-profpanel="marks"><div id="profMarksPanel"><p class="muted">जानकारी आ रही है…</p></div></div>
+    <div class="prof-panel hidden" data-profpanel="docs">
+      ${isAdmin() ? `<div class="prof-sec" id="profDocs">${docSectionHtml("student", s.id, "stu")}</div>` : '<p class="muted">दस्तावेज़ सिर्फ़ Admin को दिखते हैं।</p>'}
+      ${canManageBatch(s.batch_id) ? `<div class="prof-sec" id="profBehaviour">${behaviourSectionHtml(s)}</div>` : ""}
+    </div>` + actions);
   // Fees + is mahine ki attendance maujooda tables se
   const month = thisMonth();
   const mStart = month + "-01";
@@ -5454,7 +5508,8 @@ window.showStudentProfile = async id => {
         <div class="when">${esc(dashMonthLabel(f.month))} की फीस${f.paid_on ? " · " + esc(dashDateLabel(f.paid_on)) : ""}</div></div>
         <span class="dash-pill">जमा ✓</span></div>`).join("")}
     </div>`;
-  $("profFeesAtt").innerHTML = dashHtml + `
+  $("profSummaryExtra").innerHTML = dashHtml;
+  $("profFeesPanel").innerHTML = `
     <h3 style="margin-top:14px">Fees</h3>
     ${calc.base ? profRow("तय fees", "₹" + gapCalc.due.toLocaleString("en-IN") + (calc.discount ? " (छूट ₹" + calc.discount.toLocaleString("en-IN") + ")" : "")) : ""}
     ${gapCalc.batchNote ? profRow("Batch", esc(gapCalc.batchNote)) : ""}
@@ -5469,13 +5524,14 @@ window.showStudentProfile = async id => {
     ${recent.length ? recent.map(f => `<div class="prof-row"><span>${esc(f.month)} · ${esc(f.paid_on || "")}</span>
       <b>₹${Number(f.amount_paid).toLocaleString("en-IN")}${f.receipt_no ? " · " + esc(f.receipt_no) : ""}${f.family_group ? "<br>Family payment के साथ जमा · अपना हिस्सा" : ""}${f.payment_request_id ? "<br>Online UPI से जमा" : ""}</b></div>`).join("")
       : '<p class="muted">अभी कोई fees जमा नहीं हुई है।</p>'}
+    ${installmentProfileHtml(id)}`;
+  $("profAttPanel").innerHTML = `
     <h3 style="margin-top:12px">इस महीने की attendance</h3>
     ${profRow("हाज़िर", cnt("present"))}${profRow("अनुपस्थित", cnt("absent"))}${profRow("छुट्टी", cnt("leave"))}
     <h3 style="margin-top:12px">कुल attendance (पूरा record)</h3>
     ${profRow("कुल हाज़िर", cntAll("present"))}${profRow("कुल अनुपस्थित", cntAll("absent"))}${profRow("कुल छुट्टी", cntAll("leave"))}
-    ${lastAtt ? profRow("आख़िरी attendance", esc(lastAtt)) : ""}
-    ${installmentProfileHtml(id)}
-    ${studentTestHistoryHtml(id)}`;
+    ${lastAtt ? profRow("आख़िरी attendance", esc(lastAtt)) : ""}`;
+  $("profMarksPanel").innerHTML = studentTestHistoryHtml(id);
 };
 window.editStudentFromProfile = id => {
   profileReturn = null; currentProfile = null;
@@ -6811,14 +6867,24 @@ function suggestAdmissionNo() {
   });
   return (max + 1) + "-" + yy;
 }
+let stuFilter = "all", stuShowLimit = 50;
 function renderStudents() {
   const q = $("stuSearch").value.trim().toLowerCase();
+  const dueMap = {};
+  try { dueRows(feePaymentsCache, thisMonth()).forEach(r => dueMap[r.s.id] = r.balance); } catch (e) {}
   let list = students.filter(s => !s.deleted_at && (s.active || q)).filter(s => !$("stuBatchFilter").value || s.batch_id === $("stuBatchFilter").value)
-  .filter(s => !q || s.name.toLowerCase().includes(q) || (s.admission_no||"").toLowerCase().includes(q) || (s.mobile||"").includes(q));
+  .filter(s => !q || s.name.toLowerCase().includes(q) || (s.admission_no||"").toLowerCase().includes(q) || (s.mobile||"").includes(q))
+  .filter(s => stuFilter === "all" ? true
+    : stuFilter === "due" ? (dueMap[s.id] || 0) > 0
+    : stuFilter === "paid" ? s.active && !(dueMap[s.id] > 0)
+    : s.gender === stuFilter);
+  if ($("stuCount")) $("stuCount").textContent = list.length + " विद्यार्थी";
+  const totalList = list.length;
+  list = list.slice(0, stuShowLimit);
   $("stuList").innerHTML = list.length ? list.map(s => `
-    <div class="item"><div class="person-line">${avatarHtml(s)}<div>
+    <div class="stu-card"><div class="person-line">${avatarHtml(s)}<div>
       <div class="name"><span class="name-link" onclick="showStudentProfile('${s.id}')">${esc(s.name)}</span> <span class="badge ${s.active && !s.deleted_at ? "" : "off"}">${s.deleted_at ? "Trash" : s.active ? "Active" : "Inactive"}</span></div>
-      <div class="sub">${s.admission_no ? "ID " + esc(s.admission_no) + " · " : ""}${esc(batchName(s.batch_id))}${s.mobile ? " · " + esc(s.mobile) : ""}${Number(s.discount) ? " · छूट ₹" + Number(s.discount) : ""}</div>
+      <div class="sub">${s.admission_no ? "ID " + esc(s.admission_no) + " · " : ""}${esc(batchName(s.batch_id))}${s.mobile ? " · " + esc(s.mobile) : ""}${Number(s.discount) ? " · छूट ₹" + Number(s.discount) : ""}${dueMap[s.id] ? ' <span class="badge due">फीस बाकी ₹' + dueMap[s.id].toLocaleString("en-IN") + "</span>" : ""}</div>
       <details><summary style="cursor:pointer" class="sub">पूरी जानकारी</summary><div class="sub">
       ${s.father_name ? "पिता: " + esc(s.father_name) + (s.father_mobile ? " (" + esc(s.father_mobile) + ")" : "") + (s.father_occupation ? " · " + esc(s.father_occupation) : "") + "<br>" : ""}
       ${s.mother_name ? "माता: " + esc(s.mother_name) + (s.mother_mobile ? " (" + esc(s.mother_mobile) + ")" : "") + (s.mother_occupation ? " · " + esc(s.mother_occupation) : "") + "<br>" : ""}
@@ -6830,11 +6896,18 @@ function renderStudents() {
       ${isAdmin() ? `<button class="btn small ghost" onclick="openBatchChange('${s.id}')">Batch बदलिए</button>` : ""}
       <button class="btn small ghost" onclick="showIdCard('${s.id}')">पहचान-पत्र</button>
       <button class="btn small ghost" onclick="showAdmissionLetter('${s.id}')">प्रवेश पत्र</button>
-    </div></div>`).join("")
+      ${(s.mobile || s.father_mobile || s.mother_mobile) ? contactBtns(s.mobile || s.father_mobile || s.mother_mobile) : ""}
+    </div></div>`).join("") + (totalList > list.length
+      ? `<button class="btn ghost show-more-btn" onclick="stuShowLimit += 50; renderStudents()">और विद्यार्थी दिखाइए (${totalList - list.length} बचे)</button>` : "")
     : '<p class="muted">कोई student नहीं मिला।</p>';
   $("stuAddBtn").style.display = canAdmission() ? "" : "none";
 }
-$("stuSearch").oninput = renderStudents;
+$("stuSearch").oninput = () => { stuShowLimit = 50; renderStudents(); };
+document.querySelectorAll("[data-stufilter]").forEach(b => b.onclick = () => {
+  stuFilter = b.dataset.stufilter; stuShowLimit = 50;
+  document.querySelectorAll("[data-stufilter]").forEach(x => x.classList.toggle("on", x === b));
+  renderStudents();
+});
 $("stuBatchFilter").onchange = renderStudents;
 $("stuBatch").onchange = stuFeeModeChanged;
 $("stuAddBtn").onclick = () => {
@@ -6938,7 +7011,10 @@ $("stuSave").onclick = async () => {
   }
   await logAction(id ? "update" : "insert", "students", after.id,
     (id ? "Student बदला: " : "Student जोड़ा: ") + name, before, after);
-  await refreshAll();
+  // Phase 4: poora refreshAll nahi — student suchi sthaniya roop se taza
+  students = id ? students.map(x => x.id === after.id ? after : x)
+    : [...students, after].sort((a, b) => a.name.localeCompare(b.name));
+  renderStudents(); renderDashboard();
   toast(stuPhoto.photoErr || (portalStripped
     ? "Portal / Family / Online payment अभी चालू नहीं है। तब तक बाकी system चलता रहेगा।"
     : "Student save हो गया"), !stuPhoto.photoErr && !portalStripped);
@@ -7383,10 +7459,10 @@ async function renderAttendance() {
     $("attSections").innerHTML = isAdmin()
       ? '<p class="muted">कोई batch नहीं है — पहले batch बनाइए।</p>' : "";
     $("attSummary").textContent = "";
-    $("attSave").style.display = "none";
+    $("attSaveWrap").style.display = "none";
     return;
   }
-  $("attSave").style.display = "";
+  $("attSaveWrap").style.display = "";
   $("attSections").innerHTML = vis.map(b => {
     const list = stuOf(b);
     const done = attMarked.has(b.id);
@@ -7423,8 +7499,10 @@ function renderAttSummary() {
   if (!vis.length) { $("attSummary").textContent = ""; return; }
   const done = vis.filter(b => attMarked.has(b.id)).length;
   const present = Object.values(attState).filter(v => v === "present").length;
+  const absent = Object.values(attState).filter(v => v === "absent").length;
   $("attSummary").textContent =
-    `${done}/${vis.length} batch की attendance लग चुकी · ${present} student हाज़िर चुने हैं`;
+    `कुल ${Object.keys(attState).length} · हाज़िर ${present} · अनुपस्थित ${absent} · ${done}/${vis.length} batch लग चुकी`;
+  $("attSave").textContent = `सहेजिए (${absent} अनुपस्थित)`;
 }
 window.setAtt = (sid, status, btn) => {
   attState[sid] = status;
@@ -7454,6 +7532,14 @@ window.markAllPresent = batchId => {
   renderAttSummary();
 };
 $("attDate").onchange = renderAttendance;
+const shiftAttDay = n => {
+  const d = new Date(($("attDate").value || today()) + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  $("attDate").value = d.toLocaleDateString("en-CA");
+  renderAttendance();
+};
+$("attPrevDay").onclick = () => shiftAttDay(-1);
+$("attNextDay").onclick = () => shiftAttDay(1);
 $("attSearch").oninput = () => {
   const q = $("attSearch").value.trim().toLowerCase();
   document.querySelectorAll(".att-sec").forEach(sec => {
@@ -7588,6 +7674,11 @@ function feeHeadsChosen() {
 }
 
 // ---------- Fees ----------
+document.querySelectorAll("[data-method]").forEach(b => b.onclick = () => {
+  $("feeMethod").value = b.dataset.method;
+  document.querySelectorAll("[data-method]").forEach(x =>
+    x.classList.toggle("on", x === b));
+});
 function renderFeeForm() {
   refreshPicker("feeStudent");
   if ($("feeStudent").value) feeStudentChanged();
@@ -7787,7 +7878,10 @@ $("feeSave").onclick = async () => {
   $("feeDue").value = ""; $("feePaid").value = ""; $("feeBreak").classList.add("hidden");
   $("feeType").value = "normal"; $("feeType").onchange();
   renderFeeHeadsForm(null);
-  renderFeesLists(); renderDashboard();
+  // Phase 4: poora refreshAll nahi — nayi entry cache me jodkar wahi dikhao
+  feePaymentsCache = [...after, ...feePaymentsCache.filter(f =>
+    !after.some(a => a.id === f.id))];
+  renderFeesLists(true); renderDashboard(); renderStudents();
 };
 // ---------- Receipt: print / share ----------
 function receiptText(kind, r, person) {
@@ -7885,8 +7979,17 @@ function showReceipt(kind, r, person) {
       <button class="btn small ghost" onclick="shareReceipt()">रसीद साझा कीजिए</button>
       ${docImageButtons()}
       ${docSendButtons(sendMobile, txt)}
+      ${kind === "fees" ? '<button class="btn small ghost" onclick="nextFeeStudent()">अगला विद्यार्थी</button>' : ""}
     </div>${docImageNote()}${docSendNotice(sendMobile)}</div>`);
 }
+window.nextFeeStudent = () => {
+  closeDoc();
+  showView("fees", true);
+  focusSection("fees", "feeCollectCard", "Fees जमा कीजिए");
+  buildMenus();
+  $("feeStudentSearch").focus();
+  window.scrollTo(0, 0);
+};
 window.printReceipt = () => {
   $("printArea").innerHTML = `<pre style="font-family:inherit;font-size:15px;white-space:pre-wrap;padding:24px">${esc(window._lastReceiptText || "")}</pre>`;
   window.print();
@@ -7904,11 +8007,17 @@ window.showFeeReceipt = id => {
   const r = feePaymentsCache.find(f => f.id === id); if (!r) return;
   showReceipt("fees", r, students.find(x => x.id === r.student_id));
 };
-async function renderFeesLists() {
-  const { data } = await fetchAllRows(() => sb.from("fees_payments").select("*")
-    .is("deleted_at", null).order("created_at", {ascending:false}).order("id"));
-  const all = data || [];
-  feePaymentsCache = all;
+async function renderFeesLists(useCache) {
+  let all;
+  if (useCache && feePaymentsCache.length) {
+    all = [...feePaymentsCache].sort((a, b) =>
+      String(b.created_at || "").localeCompare(String(a.created_at || "")));
+  } else {
+    const { data } = await fetchAllRows(() => sb.from("fees_payments").select("*")
+      .is("deleted_at", null).order("created_at", {ascending:false}).order("id"));
+    all = data || [];
+    feePaymentsCache = all;
+  }
   const defMonth = $("defMonth").value || thisMonth();
   renderDueList($("feeDueList"), all, defMonth); // poori fees: pichhla baki sahi aaye
   const recentRows = isSuperAdmin() ? all : all.filter(f => f.collected_by === me.id);
