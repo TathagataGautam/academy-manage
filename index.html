@@ -6296,6 +6296,7 @@ function fmtDate(iso){if(!iso)return "—";const d=new Date(iso+"T00:00:00");if(
 function fmtMoney(n){return "₹"+Number(n||0).toLocaleString("en-IN");}
 let refreshInFlight = null, refreshQueued = false;
 async function refreshAll() {
+  perfStats.refreshAll++;
   if (refreshInFlight) { refreshQueued = true; return refreshInFlight; }
   empAttCache = {};
   const bar = $("loadBar");
@@ -6305,10 +6306,64 @@ async function refreshAll() {
     finally {
       if (bar) { bar.style.width = "100%"; setTimeout(() => { bar.style.opacity = "0"; bar.style.width = "0"; }, 250); }
       refreshInFlight = null;
-      if (refreshQueued) { refreshQueued = false; refreshAll(); }
+      if (refreshQueued) { refreshQueued = false; refreshAll(); } showPerfPanel();
     }
   })();
   return refreshInFlight;
+}
+
+// Phase E: selective refresh — save par sirf badli table taza, poora data nahi.
+const perfStats={refreshAll:0,refreshTables:0,lastMs:0,boot:performance.now()};
+const TABLE_LOADERS={
+ students:async()=>{const r=await sb.from("students").select("*").order("name");students=r.data||students;},
+ teachers:async()=>{const r=await sb.from("teachers").select("*").order("name");teachers=r.data||teachers;},
+ staff:async()=>{const r=await sb.from("staff").select("*").order("name");staff=r.data||staff;},
+ batches:async()=>{const r=await sb.from("batches").select("*").is("deleted_at",null).order("name");batches=r.data||batches;},
+ library_members:async()=>{const r=await sb.from("library_members").select("*").order("seat_no",{nullsFirst:false}).order("name");libMembers=r.data||libMembers;},
+ library_payments:async()=>{const r=await fetchAllRows(()=>sb.from("library_payments").select("*").is("deleted_at",null).order("created_at",{ascending:false}).order("id"));libPayments=r.data||libPayments;},
+ library_settings:async()=>{const r=await sb.from("library_settings").select("*").eq("id",1).maybeSingle();libSettings=r.data||libSettings;},
+ books:async()=>{const r=await sb.from("books").select("*").is("deleted_at",null).order("title");books=r.data||books;},
+ book_issues:async()=>{const r=await sb.from("book_issues").select("*").is("deleted_at",null).order("due_date");bookIssues=r.data||bookIssues;},
+ fee_heads:async()=>{const r=await sb.from("fee_heads").select("*").is("deleted_at",null);feeHeads=r.data||feeHeads;},
+ tests:async()=>{const[ts,tm]=await Promise.all([sb.from("tests").select("*").is("deleted_at",null).order("test_date",{ascending:false}).limit(500),sb.from("test_marks").select("*").is("deleted_at",null).limit(5000)]);tests=ts.data||tests;testMarks=tm.data||testMarks;},
+ timetable:async()=>{const r=await sb.from("timetable").select("*").is("deleted_at",null).order("start_time",{ascending:true,nullsFirst:false}).limit(1000);timetable=r.data||timetable;},
+ fee_installments:async()=>{const r=await sb.from("fee_installments").select("*").is("deleted_at",null).order("due_date",{ascending:true}).limit(2000);installments=r.data||installments;},
+ exam_sheets:async()=>{const r=await sb.from("exam_sheets").select("*").is("deleted_at",null).order("created_at",{ascending:false}).limit(200);examSheets=r.data||examSheets;},
+ student_gaps:async()=>{const r=await sb.from("student_gaps").select("*").is("deleted_at",null).order("from_date",{ascending:true}).limit(2000);studentGaps=r.data||studentGaps;},
+ student_batch_changes:async()=>{const r=await sb.from("student_batch_changes").select("*").is("deleted_at",null).order("change_date",{ascending:true}).limit(2000);batchChanges=r.data||batchChanges;},
+ families:async()=>{const r=await sb.from("families").select("*").is("deleted_at",null).order("name");families=r.data||families;},
+ sms_queue:async()=>{const r=await sb.from("sms_queue").select("*").order("created_at",{ascending:false}).limit(200);smsQueue=r.data||smsQueue;},
+ profiles:async()=>{if(isSuperAdmin()){const r=await sb.from("profiles").select("*").order("name");profiles=r.data||profiles;}},
+ profile_rights:async()=>{const r=await sb.from("profile_rights").select("*");profileRights=r.data||profileRights;},
+ profile_batches:async()=>{const r=await sb.from("profile_batches").select("*");profileBatches=r.data||profileBatches;},
+ online_payment_requests:async()=>{if(isAdmin()){const r=await sb.from("online_payment_requests").select("*").is("deleted_at",null).order("created_at",{ascending:false}).limit(200);onlinePayments=r.data||onlinePayments;}},
+ enquiries:async()=>{const r=await sb.from("enquiries").select("*").is("deleted_at",null).order("follow_up_date",{ascending:true}).limit(500);enquiries=r.data||enquiries;},
+ notices:async()=>{const r=await sb.from("notices").select("*").is("deleted_at",null).order("created_at",{ascending:false}).limit(500);notices=r.data||notices;},
+ inventory:async()=>{const[a,b]=await Promise.all([sb.from("inventory_items").select("*").is("deleted_at",null).order("name").limit(500),sb.from("inventory_moves").select("*").is("deleted_at",null).order("created_at",{ascending:false}).limit(500)]);inventoryItems=a.data||inventoryItems;inventoryMoves=b.data||inventoryMoves;},
+ hisab:async()=>{if(!isAdmin())return;const[inc,exp,rec]=await Promise.all([fetchAllRows(()=>sb.from("income_entries").select("*").order("date",{ascending:false}).order("id")),fetchAllRows(()=>sb.from("expenses").select("*").order("date",{ascending:false}).order("id")),sb.from("recurring_expenses").select("*").order("name")]);incomeEntries=inc.data||incomeEntries;expenses=exp.data||expenses;recurringExpenses=rec.data||recurringExpenses;},
+ staff_payments:async()=>{if(!isSuperAdmin())return;const r=await fetchAllRows(()=>sb.from("staff_payments").select("*").is("deleted_at",null).order("created_at",{ascending:false}).order("id"));staffPayments=r.data||staffPayments;}
+};
+function renderAllScreens(){
+  fillBatchSelects();renderStudents();renderTeachers();renderBatches();renderStaff();renderUsers();
+  renderActiveScreen();renderPro();renderCombinedAttendance();renderAttendance();renderFeeForm();
+  renderLibrary();renderHisab();renderDashboard();renderTests();renderTimetable();renderFeeReport();
+  renderPromote();renderExamSheets();renderMyCard();renderCertCard();renderInstallments();
+  renderFamilyFees();renderOnlinePayments();renderSmsCard();
+}
+async function refreshTables(names){
+  const t0=performance.now();perfStats.refreshTables++;
+  const list=(Array.isArray(names)?names:[names]).filter(n=>TABLE_LOADERS[n]);
+  if(!list.length)return refreshAll();
+  await Promise.all(list.map(n=>TABLE_LOADERS[n]().catch(()=>{})));
+  await resolvePhotoUrls();renderAllScreens();processSmsQueue();
+  perfStats.lastMs=Math.round(performance.now()-t0);showPerfPanel();
+}
+function showPerfPanel(){
+  if(!new URLSearchParams(location.search).has("perf"))return;
+  let el=document.getElementById("perfPanel");
+  if(!el){el=document.createElement("div");el.id="perfPanel";el.style.cssText="position:fixed;left:8px;bottom:76px;z-index:9999;background:#14532d;color:#fff;padding:8px 12px;border-radius:10px;font-size:12px";document.body.appendChild(el);}
+  const nav=performance.getEntriesByType("navigation")[0];
+  el.textContent="Load "+Math.round(nav?nav.domContentLoadedEventEnd:0)+"ms · refreshAll "+perfStats.refreshAll+" · selective "+perfStats.refreshTables+" · last "+perfStats.lastMs+"ms";
 }
 // Hisab wali list poori lao — ek baar me sirf 1000 row aati hain,
 // limit bada likhne se bhi purani entry chhoot sakti hai aur purane
@@ -7482,7 +7537,7 @@ $("gapSave").onclick = async () => {
       `${s.name} Inactive हुआ (band: ${date})`,
       { student: s, gap: null }, { student: after, gap });
     closeGapModal();
-    await refreshAll(); toast("Inactive हो गया", true);
+    await refreshTables(["students","student_gaps"]); toast("Inactive हो गया", true);
     return;
   }
   // rejoin: gap band karo, student Active, admission date waisi hi
@@ -7516,7 +7571,7 @@ $("gapSave").onclick = async () => {
     `${s.name} वापस Active हुआ (फिर शुरू: ${date})`,
     { student: s, gap: open || null }, { student: after, gap: gapAfter });
   closeGapModal();
-  await refreshAll(); toast("Active हो गया", true);
+  await refreshTables(["students","student_gaps"]); toast("Active हो गया", true);
 };
 // Profile se gap ka fees-tareeka badalna / galti wala gap hatana (Admin)
 window.setGapFeeMode = async (gapId, feeMode) => {
@@ -7527,7 +7582,7 @@ window.setGapFeeMode = async (gapId, feeMode) => {
   if (error) return toast(error.message);
   await logAction("update", "student_gaps", gapId,
     "Gap की fees का तरीका बदल गया", g, after);
-  await refreshAll(); toast("Gap की fees का तरीका बदल गया", true);
+  await refreshTables(["students","student_gaps"]); toast("Gap की fees का तरीका बदल गया", true);
   if (currentProfile?.kind === "student") showStudentProfile(currentProfile.id);
 };
 window.deleteGap = async gapId => {
@@ -7538,7 +7593,7 @@ window.deleteGap = async gapId => {
     .eq("id", gapId).select().single();
   if (error) return toast(error.message);
   await logAction("delete", "student_gaps", gapId, "Gap record हट गया", g, after);
-  await refreshAll(); toast("Gap record हट गया", true);
+  await refreshTables(["students","student_gaps"]); toast("Gap record हट गया", true);
   if (currentProfile?.kind === "student") showStudentProfile(currentProfile.id);
 };
 window.deleteStudent = async id => {
@@ -7683,7 +7738,7 @@ window.deleteBatchChange = async changeId => {
   await logAction("delete", "student_batch_change", c.student_id,
     "Batch-change record हट गया", { student: s, change: c },
     { student: stuAfter, change: after });
-  await refreshAll(); toast("Batch-change record हट गया", true);
+  await refreshTables(["students","student_batch_changes"]); toast("Batch-change record हट गया", true);
   if (currentProfile?.kind === "student") showStudentProfile(currentProfile.id);
 };
 
@@ -8078,7 +8133,7 @@ $("headSave").onclick = async () => {
       `Fee head तय: ${head} ₹${amount} (${batchId ? batchName(batchId) : "सब बैच"})`,
       existing || null, after);
   }
-  await refreshAll(); toast("Fee heads save हो गए", true);
+  await refreshTables("fee_heads"); toast("Fee heads save हो गए", true);
 };
 function renderFeeHeadsForm(student) {
   const box = $("feeHeadsBox");
@@ -8672,7 +8727,7 @@ window.deleteTest = async id => {
     .eq("id", id).select().single();
   if (error) return toast(error.message);
   await logAction("delete", "tests", id, "Test हटाया: " + t.title, t, after);
-  await refreshAll(); toast("Test हट गया", true);
+  await refreshTables("tests"); toast("Test हट गया", true);
 };
 window.openMarks = id => {
   const t = tests.find(x => x.id === id); if (!t) return;
@@ -9727,7 +9782,7 @@ window.deleteTimetable = async id => {
   if (error) return toast(error.message);
   await logAction("delete", "timetable", id,
     "Timetable class हटाई: " + batchName(x.batch_id) + " · " + DAY_NAMES[x.day_of_week], x, after);
-  await refreshAll(); toast("Class हट गई", true);
+  await refreshTables("timetable"); toast("Class हट गई", true);
 };
 
 // ---------- Teacher / staff poori jaankari (Staff Plus) ----------
@@ -9911,7 +9966,7 @@ window.deleteTeacher = async id => {
   if (error) return toast(error.message);
   if (t.profile_id) await sb.from("profiles").update({active: false}).eq("id", t.profile_id);
   await logAction("delete", "teachers", id, "Teacher हटाया: " + t.name, t, after);
-  await refreshAll(); toast("Teacher हट गया", true);
+  await refreshTables("teachers"); toast("Teacher हट गया", true);
 };
 
 window.restoreTeacher = async id => {
@@ -10926,7 +10981,7 @@ $("batchSave").onclick = async () => {
   await logAction(id ? "update" : "insert", "batches", after.id,
     (id ? "Batch बदला: " : "Batch बनाया: ") + name, before, after);
   closeBatchForm();
-  await refreshAll(); toast("Batch save हो गया", true);
+  await refreshTables("batches"); toast("Batch save हो गया", true);
 };
 window.toggleBatch = async id => {
   const b = batches.find(x => x.id === id);
@@ -10934,7 +10989,7 @@ window.toggleBatch = async id => {
     .update({active: !b.active, updated_at: new Date().toISOString()}).eq("id", id).select().single();
   if (error) return toast(error.message);
   await logAction("update", "batches", id, b.name + (after.active ? " चालू" : " बंद"), b, after);
-  await refreshAll(); toast(after.active ? "Batch चालू" : "Batch बंद", true);
+  await refreshTables("batches"); toast(after.active ? "Batch चालू" : "Batch बंद", true);
 };
 
 // ---------- Library ----------
@@ -11001,7 +11056,7 @@ $("libSettingsSave").onclick = async () => {
   }
   if (error) return toast(error.message);
   await logAction("update", "library_settings", null, "Library setting बदली: कुल seat " + (rec.total_seats ?? "—"), libSettings, after);
-  await refreshAll(); toast("Library setting save हो गई", true);
+  await refreshTables("library_settings"); toast("Library setting save हो गई", true);
 };
 
 function renderLibMembers() {
@@ -11097,7 +11152,7 @@ window.toggleLibMember = async id => {
   if (error) return toast(error.message.includes("idx_library_seat_unique")
     ? "उसकी seat किसी और को मिल गई है — पहले seat बदलिए, फिर Active कीजिए।" : error.message);
   await logAction("update", "library_members", id, m.name + (after.active ? " Active" : " Inactive (seat खाली)"), m, after);
-  await refreshAll(); toast(after.active ? "Active हो गया" : "Inactive — seat खाली", true);
+  await refreshTables("library_members"); toast(after.active ? "Active हो गया" : "Inactive — seat खाली", true);
 };
 window.deleteLibMember = async id => {
   const m = libMembers.find(x => x.id === id);
@@ -11237,7 +11292,7 @@ $("bookSave").onclick = async () => {
   await logAction(id ? "update" : "insert", "books", after.id,
     (id ? "किताब बदली: " : "किताब जोड़ी: ") + title, before, after);
   $("bookForm").classList.add("hidden");
-  await refreshAll(); toast("किताब save हो गई", true);
+  await refreshTables("books"); toast("किताब save हो गई", true);
 };
 window.deleteBook = async id => {
   const b = books.find(x => x.id === id);
@@ -11247,7 +11302,7 @@ window.deleteBook = async id => {
     .update({deleted_at: new Date().toISOString(), active: false}).eq("id", id).select().single();
   if (error) return toast(error.message);
   await logAction("delete", "books", id, "किताब हटाई: " + b.title, b, after);
-  await refreshAll(); toast("किताब हट गई", true);
+  await refreshTables("books"); toast("किताब हट गई", true);
 };
 
 // ---------- Ek saath bahut kitabein (soochi chipkaiye / file) ----------
@@ -11388,7 +11443,7 @@ $("issueSave").onclick = async () => {
   if (error) return $("issueErr").textContent = error.message;
   await logAction("insert", "book_issues", after.id,
     `किताब दी: ${b.title} → ${libMemberName(memberId)} (वापस ${rec.due_date})`, null, after);
-  await refreshAll(); toast("किताब दे दी", true);
+  await refreshTables(["books","book_issues"]); toast("किताब दे दी", true);
 };
 window.returnBook = async id => {
   const i = bookIssues.find(x => x.id === id); if (!i) return;
@@ -11634,7 +11689,7 @@ if ($("instSave")) $("instSave").onclick = async () => {
   await logAction(id ? "update" : "insert", "fee_installments", after.id,
     (id ? "किस्त बदली: " : "किस्त तय: ") + (stu?.name || "") + " ₹" + amount + " (" + due + ")", before, after);
   instFormClear();
-  await refreshAll(); toast("किस्त सहेज गई", true);
+  await refreshTables("fee_installments"); toast("किस्त सहेज गई", true);
 };
 if ($("instPlanSave")) $("instPlanSave").onclick = async () => {
   const err = m => $("instErr").textContent = m;
@@ -11668,7 +11723,7 @@ if ($("instPlanSave")) $("instPlanSave").onclick = async () => {
   await logAction("insert", "fee_installments", after?.[0]?.id || null,
     "किस्त-योजना बनी: " + (stu?.name || "") + " ₹" + total + " · " + count + " किस्तें", null, after);
   instFormClear(); $("instPlanTotal").value = "";
-  await refreshAll(); toast(count + " किस्तें बन गईं", true);
+  await refreshTables("fee_installments"); toast(count + " किस्तें बन गईं", true);
 };
 window.editInstallment = id => {
   const x = installments.find(v => v.id === id); if (!x) return;
@@ -11689,7 +11744,7 @@ window.deleteInstallment = async id => {
   if (error) return toast(error.message);
   await logAction("delete", "fee_installments", id,
     "किस्त हटाई: " + (stu?.name || "") + " ₹" + x.amount, x, after);
-  await refreshAll(); toast("किस्त हट गई", true);
+  await refreshTables("fee_installments"); toast("किस्त हट गई", true);
 };
 window.waiveInstallment = async (id, waive) => {
   const x = installments.find(v => v.id === id); if (!x) return;
@@ -11702,7 +11757,7 @@ window.waiveInstallment = async (id, waive) => {
   if (error) return toast(error.message);
   await logAction("update", "fee_installments", id,
     (waive ? "किस्त माफ़: " : "किस्त की माफ़ी हटाई: ") + (stu?.name || ""), x, after);
-  await refreshAll(); toast(waive ? "किस्त माफ़ हो गई" : "माफ़ी हट गई", true);
+  await refreshTables("fee_installments"); toast(waive ? "किस्त माफ़ हो गई" : "माफ़ी हट गई", true);
 };
 window.collectInstallment = id => {
   const x = installments.find(v => v.id === id); if (!x) return;
@@ -11896,7 +11951,7 @@ window.waiveFine = async id => {
   if (error) return toast(error.message);
   await logAction("update", "book_issues", id,
     "जुर्माना माफ़: " + libMemberName(i.member_id) + " ₹" + fineBalance(i), i, after);
-  await refreshAll(); toast("जुर्माना माफ़ हो गया", true);
+  await refreshTables(["book_issues","books"]); toast("जुर्माना माफ़ हो गया", true);
 };
 
 // ---------- दस्तावेज़ (विद्यार्थी + लाइब्रेरी सदस्य, अधिकतम 300KB) ----------
@@ -12222,7 +12277,7 @@ window.rejectPendingUser = async id => {
     ({ data: after, error } = await sb.from("profiles").delete().eq("id", id).select().single());
   if (error) return $("userErr").textContent = error.message;
   await logAction("update", "profiles", id, "Pending account हटाया: " + u.name, u, after);
-  await refreshAll(); toast("Pending account हट गया", true);
+  await refreshTables("profiles"); toast("Pending account हट गया", true);
 };
 window.saveUser = async id => {
   const u = profiles.find(x => x.id === id);
@@ -12301,7 +12356,7 @@ window.saveUser = async id => {
       `अधिकार बदले: ${u.name} — ${chosenRights.map(rightLabel).join(", ") || "कोई अधिकार नहीं"}`,
       beforeRights, afterRights);
   }
-  await refreshAll(); toast("Rights save हो गए", true);
+  await refreshTables(["profile_rights","profile_batches","profiles"]); toast("Rights save हो गए", true);
 };
 
 // ---------- Hisab: Session + Income + Expense ----------
@@ -12700,7 +12755,7 @@ window.markAlumni = async id => {
   }
   await logAction("update", "student_gap_toggle", id, "Alumni बना: " + x.name,
     { student: x, gap: null }, { student: after, gap });
-  await refreshAll(); toast("Alumni बन गया 🎓", true);
+  await refreshTables("students"); toast("Alumni बन गया 🎓", true);
 };
 
 // ---------- Pro features: Enquiry / Leave / Payroll heads / Notice / Visitor / Stock ----------
@@ -15303,7 +15358,7 @@ if ($("examSheetSave")) $("examSheetSave").onclick = async () => {
   await logAction(sh.id ? "update" : "insert", "exam_sheets", after.id,
     (sh.id ? "तिथि-पत्रक बदला: " : "तिथि-पत्रक बनाया: ") + sh.title, before, after);
   $("examSheetId").value = after.id;
-  await refreshAll(); toast("तिथि-पत्रक सहेज गया", true);
+  await refreshTables("exam_sheets"); toast("तिथि-पत्रक सहेज गया", true);
 };
 window.deleteExamSheet = async id => {
   const sh = examSheets.find(x => x.id === id); if (!sh) return;
@@ -15313,7 +15368,7 @@ window.deleteExamSheet = async id => {
       updated_at: new Date().toISOString() }).eq("id", id).select().single();
   if (error) return toast(error.message);
   await logAction("delete", "exam_sheets", id, "तिथि-पत्रक हटाया: " + sh.title, sh, after);
-  await refreshAll(); toast("तिथि-पत्रक हट गया", true);
+  await refreshTables("exam_sheets"); toast("तिथि-पत्रक हट गया", true);
 };
 window.showExamSheet = id => {
   const sh = id ? examSheets.find(x => x.id === id) : examSheetFromForm();

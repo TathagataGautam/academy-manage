@@ -885,3 +885,8 @@ Header mobile par ek panti: logo + naam ek line, khoj, ghanti, avatar menu (bhas
 - प्रवेश-पत्र: विद्यार्थी तालिका + फ़ोटो frame, शर्तें क्रमांकित, अभिभावक/प्राचार्य हस्ताक्षर रेखा; मासिक फीस भरी हो तो रकम, न हो तो "अकादमी में तय करके बता दी जाएगी"।
 - दस्तावेज़ भाषा चयन ऊपर हिंदी/English (रसीद/ID/प्रमाण/प्रवेश-पत्र/वेतन), UI भाषा अलग। प्रवेश-पत्र की शर्तें हमेशा हिंदी देवनागरी नियम के कारण प्रवेश-पत्र हमेशा हिंदी।
 - Print: letterhead HTML A4 एक पन्ना (button/notice print में नहीं), mobile पर चौड़ाई अनुसार। Button पट्टी छोटी professional grid।
+
+## Section 60 — v2 Phase E speed (19 Dec 2026)
+- Selective refresh: `refreshTables([...])` — save par sirf badli table taza hoti hai (26 jagah: student inactive/gap/batch-change, fee heads, test, timetable, teacher, batch, library setting/member, kitab/issue/jurmana, kist, rights, alumni, exam sheet). Baaki jagah galat data ke khatre par poora `refreshAll()` rakha hai.
+- `sw.js` asli app-shell cache: index/manifest/icon versioned cache, page network-first 3s timeout phir cache, static stale-while-revalidate, Supabase API kabhi cache nahi.
+- `?perf=1` panel: load samay, refreshAll/selective ginati, aakhri refresh samay.
