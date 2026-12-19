@@ -2056,6 +2056,8 @@ let attState = {};         // student_id -> status
 let profileBatches = [];   // profile_batches rows (batch-wise attendance rights)
 let rightsReady = false;   // schema_attendance_rights.sql chala hai ya nahi
 let attMarked = new Set(); // is date par jin batch ki attendance lag chuki
+let attOpenBatch = null;   // khula batch — re-render ke baad bhi yahi khula rahe, baki band
+let attRenderSeq = 0;      // purani dheemi render nayi ko na kuchle
 let lastAction = null;     // undo के लिए activity_log row
 let feePaidDirty = false;  // fees जमा रकम user ne haath se badli hai kya
 let feePaymentsCache = []; // हाल की fees (पहले से जमा जाँच के लिए)
@@ -7903,6 +7905,7 @@ function visibleAttBatches() {
 }
 async function renderAttendance() {
   if (!me) return;
+  const seq = ++attRenderSeq;
   const date = $("attDate").value || today();
   const vis = visibleAttBatches();
   // Notice: migration baki / koi batch right nahi
@@ -7918,6 +7921,7 @@ async function renderAttendance() {
       .eq("date", date).in("batch_id", vis.map(b => b.id)).is("deleted_at", null);
     saved = data || [];
   }
+  if (seq !== attRenderSeq) return; // is beech nayi render shuru ho gayi
   saved.forEach(a => { attState[a.student_id] = a.status; if (a.remark) attRemark[a.student_id] = a.remark; attMarked.add(a.batch_id); });
   const stuOf = b => students.filter(x => x.active && !x.deleted_at && batchOnDate(x, date) === b.id
     && !isGapDate(x.id, date));   // gap ke din attendance nahi, absent bhi nahi; batch us date wala
@@ -7937,7 +7941,7 @@ async function renderAttendance() {
     const list = stuOf(b);
     const done = attMarked.has(b.id);
     const present = list.filter(x => attState[x.id] === "present").length;
-    return `<div class="att-sec ${done ? "done" : ""}" id="attSec-${b.id}">
+    return `<div class="att-sec ${done ? "done" : ""} ${b.id === attOpenBatch ? "open" : ""}" id="attSec-${b.id}">
       <div class="att-sec-head" onclick="toggleAttSec(this,event)">
         <div class="t">${esc(b.name)} <span class="badge ${done ? "" : "due"}">${done ? "लग चुकी ✓" : "अभी नहीं लगी"}</span>
         <span class="sub muted">${present}/${list.length} हाज़िर${gapOf(b) ? ` · ${gapOf(b)} gap में हैं — attendance नहीं लगेगी` : ""}</span></div>
@@ -8024,6 +8028,7 @@ window.toggleAttSec = (head, ev) => {
   const sec = head.closest(".att-sec");
   const was = sec.classList.contains("open");
   document.querySelectorAll(".att-sec.open").forEach(x => x.classList.remove("open"));
+  attOpenBatch = was ? null : sec.id.replace("attSec-", "");
   if (!was) sec.classList.add("open");   // ek samay ek hi batch khula
 };
 window.markAllPresent = batchId => {
@@ -8057,7 +8062,7 @@ $("attSearch").oninput = () => {
       if (show) any = true;
     });
     sec.style.display = any || !q ? "" : "none";
-    sec.classList.toggle("open", !!q && any);   // khoj par match wala batch khul jaye
+    sec.classList.toggle("open", q ? any : sec.id === "attSec-" + attOpenBatch); // khoj par match khule, khoj saaf par wahi batch jo khula tha
   });
 };
 window.saveBatchAttendance = batchId => saveAttendance([batchId]);
@@ -8074,6 +8079,11 @@ async function saveAttendance(onlyBatchIds) {
       status: attState[x.id] || "present", marked_by: me.id, deleted_at: null,
       remark: attState[x.id] === "leave" ? (attRemark[x.id] || null) : null })));
   if (!rows.length) return $("attErr").textContent = "कोई Active student नहीं है।";
+  // Save dabate hi batch turant simat jaye — network ka intezaar na ho.
+  // Galti ho to wahi batch phir khol denge taaki sudhar sakein.
+  const wasOpen = attOpenBatch;
+  attOpenBatch = null;
+  document.querySelectorAll(".att-sec.open").forEach(x => x.classList.remove("open"));
   const { data: before } = await sb.from("attendance").select("*")
     .eq("date", date).in("batch_id", vis.map(b => b.id));
   let { data: after, error } = await sb.from("attendance")
@@ -8082,7 +8092,12 @@ async function saveAttendance(onlyBatchIds) {
     ({ data: after, error } = await sb.from("attendance")
       .upsert(rows.map(({remark, ...r}) => r), { onConflict: "student_id,date" }).select());
   }
-  if (error) return $("attErr").textContent = error.message;
+  if (error) {
+    attOpenBatch = wasOpen;
+    const sec = wasOpen && $("attSec-" + wasOpen);
+    if (sec) sec.classList.add("open");
+    return $("attErr").textContent = error.message;
+  }
   const beforeIds = new Set((before || []).map(r => r.id));
   const beforeForUndo = (after || []).map(r =>
     beforeIds.has(r.id) ? (before.find(b => b.id === r.id)) : { id: r.id, _deleted: true });
@@ -8091,17 +8106,20 @@ async function saveAttendance(onlyBatchIds) {
     beforeForUndo, after);
   toast(onlyBatchIds ? "इस batch की attendance save हो गई" : "Attendance save हो गई", true);
   await renderAttendance();
-  // Save ke baad vah batch apne aap simat jaye; agla bina-laga batch khule
-  document.querySelectorAll(".att-sec.open").forEach(x => x.classList.remove("open"));
+  // Save wala batch band hi rahe; agla bina-laga batch khule.
+  // attOpenBatch me rakhne se baad ke re-render (refresh/bhasha) par bhi yahi sthiti bani rahegi.
+  attOpenBatch = null;
   if (onlyBatchIds) {
     const order = visibleAttBatches();
     const at = order.findIndex(b => b.id === onlyBatchIds[0]);
     const next = order.slice(at + 1).concat(order.slice(0, at + 1))
       .find(b => !attMarked.has(b.id));
-    if (next) {
-      const sec = $("attSec-" + next.id);
-      if (sec) { sec.classList.add("open"); sec.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    }
+    if (next) attOpenBatch = next.id;
+  }
+  document.querySelectorAll(".att-sec.open").forEach(x => x.classList.remove("open"));
+  if (attOpenBatch) {
+    const sec = $("attSec-" + attOpenBatch);
+    if (sec) { sec.classList.add("open"); sec.scrollIntoView({ behavior: "smooth", block: "start" }); }
   }
   renderDashboard();
 }

@@ -1,5 +1,5 @@
 // Academy Manage service worker — app shell cache, Supabase API kabhi cache nahi.
-const CACHE = "academy-manage-v2";
+const CACHE = "academy-manage-v3";
 const SHELL = ["./", "index.html", "manifest.json", "icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
