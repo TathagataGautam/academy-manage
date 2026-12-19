@@ -793,3 +793,10 @@ Spec Section 1/5 ke hisab se: rang tokens (#15803d, #14532d, #e6f5ec, gold #c8a2
 - Bottom tab emoji ki jagah ek jaise SVG icon.
 - Upar search (Ctrl+K bhi), "+ Quick add" aur notification centre; search naam/mobile/Admission No. se student profile kholta hai.
 - Android/browser Back: history.pushState se pichle tab par wapas, app seedha band nahi hoti.
+
+## Section 51 — Phase 3 dashboard (19 Dec 2026)
+- Admin/Principal dashboard: namaste + tarikh, KPI card (aaj ki vasuli kal se tulna ke saath, mahine ki vasuli/lakshya %, kul bakaya, aaj upasthiti %, naye pravesh, khuli poochtaachh) — card dabane par sambandhit screen khulti hai.
+- Kul vasuli sirf Admin ko: Principal ko vasuli KPI aur batch-vasuli chart nahi dikhte, "kul jama sirf Admin ko" sandesh aata hai.
+- "Aaj kya karna hai" suchi: kisst dey, 5 din anupasthit, upasthiti baki batch, online bhugtan pushti, library kitab der se — ek-tap button ke saath; kuch na ho to "sab theek hai".
+- Batch-wise vasuli chart (jama/baki patti) maujooda loaded data se; naya RPC nahi banaya.
+- Teacher dashboard me "Aane wale test" hissa joda. Parent dashboard pehle se dash-hero/ring wala hai, vaisa hi rakha.

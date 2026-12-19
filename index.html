@@ -278,6 +278,18 @@ input[type="time"]{min-height:44px}
 .family-row{border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-top:10px;background:#fff}
 .family-row .row{align-items:end}
 /* Sundar dashboard: student/parent portal + teacher apna (eSkooly se achha) */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(min-width:900px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kpi{border:1px solid var(--border);border-radius:16px;padding:14px;background:linear-gradient(180deg,#fff,#f6fbf7);text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.kpi b{display:block;font-size:22px;color:var(--accent-dark);line-height:1.2}
+.kpi span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.kpi .sub2{font-size:12.5px;font-weight:700;margin-top:5px}
+.act-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.act-row:last-child{border-bottom:0}
+.act-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%}
+.batch-bar-row{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.batch-bar{height:14px;border-radius:7px;background:#f3d9d9;overflow:hidden}
+.batch-bar i{display:block;height:100%;background:var(--accent)}
 .dash-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#14532d,#1d7a43 60%,#2ea36b);color:#fff;border-radius:18px;padding:18px 16px;box-shadow:0 8px 22px rgba(20,83,45,.28)}
 .dash-hero .prof-photo{flex:0 0 auto;width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:#fff;color:var(--accent-dark);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden}
 .dash-hero .prof-name{font-size:22px;font-weight:800;line-height:1.25}
@@ -436,16 +448,18 @@ input[type="time"]{min-height:44px}
   <section id="view-dashboard" class="hidden">
     <div class="card menu-card" id="tabMenuCard-dashboard"><div id="tabMenu-dashboard"></div></div>
     <div class="backbar hidden" id="back-dashboard"><button class="btn small ghost" onclick="resetFocus('dashboard')">← मेनू</button><span class="back-title" id="backTitle-dashboard"></span></div>
-    <div class="card" id="dashOverviewCard"><h2>Dashboard</h2><div id="backupRemind"></div><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="card" id="dashOverviewCard"><h2 id="dashGreet">Dashboard</h2><div id="dashKpi" class="kpi-grid"></div><div id="backupRemind"></div><div class="stats" id="dashStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="shortcuts" style="margin-top:14px">
       <button class="btn" onclick="goCollectFees()">💰 Fees जमा कीजिए</button>
       <button class="btn" onclick="goAttendance()">✅ Attendance लगाइए</button>
       <button class="btn ghost" onclick="goAddStudent()">🎒 नया Student</button>
       <button class="btn ghost" onclick="goLibrary()">📚 Library</button>
     </div></div>
+    <div class="card" id="dashActionCard" style="margin-top:14px"><h2>आज क्या करना है</h2><div id="dashActions"><div class="skel"></div></div></div>
     <div class="two-col" id="dashCharts">
       <div class="card"><h2>Fees collection — पिछले 6 महीने</h2><div id="dashFeesChart"><div class="skel"></div></div></div>
       <div class="card"><h2>Student attendance — पिछले 7 दिन</h2><div id="dashAttChart"><div class="skel"></div></div></div>
+      <div class="card" id="dashBatchChartCard"><h2>Batch-wise वसूली — इस महीने</h2><div id="dashBatchChart"><div class="skel"></div></div></div>
     </div>
     <div class="widget-grid" id="dashWidgets" style="margin-top:14px">
       <div class="card" id="dashAbsentCard"><h2>आज अनुपस्थित student</h2><div id="dashAbsent"></div></div>
@@ -2900,7 +2914,7 @@ const I18N = [
 ["पुरानी attendance और जमा fees पुराने batch में ही रहेंगी। नई attendance नए batch में लगेगी।", "Old attendance and paid fees stay in the old batch. New attendance will be marked in the new batch."],
 // Test / exam marks
 ["Test / exam","Test / exam"],["Test / result","Tests / results"],
-["नया Test बनाइए","Create a new test"],["आज की class","Today's classes"],
+["नया Test बनाइए","Create a new test"],["आज की class","Today's classes"],["आने वाले टेस्ट","Upcoming tests"],["आने वाला कोई टेस्ट नहीं है।","No upcoming tests."],["आज क्या करना है","What to do today"],["आज की वसूली","Collected today"],["इस महीने की वसूली","Collected this month"],["कुल बकाया","Total due"],["आज की उपस्थिति","Attendance today"],["नए प्रवेश — इस महीने","New admissions this month"],["खुली पूछताछ","Open enquiries"],["सब ठीक है ✅ आज कोई काम बाकी नहीं।","All good ✅ Nothing pending today."],["Batch-wise वसूली — इस महीने","Batch-wise collection — this month"],["इस महीने अभी कोई वसूली नहीं है।","No collection yet this month."],["याद दिलाइए","Remind"],["सूची देखिए","See list"],["जाँचिए","Check"],
 ["Timetable","Timetable"],["Batch timetable","Batch timetable"],["Fees report","Fees report"],
 ["📝 Test / exam — result","📝 Test / exam — results"],
 ["Test का नाम *","Test name *"],
@@ -6266,6 +6280,89 @@ async function renderDashboard() {
     <div class="item"><span>जमा हो गई</span><b>₹${collected.toLocaleString("en-IN")} (${pct}%)</b></div>
     <div class="item"><span>बाकी है</span><b>₹${remaining.toLocaleString("en-IN")}</b></div>
     <div class="progress"><i style="width:${pct}%"></i></div>`;
+
+  // Phase 3: namaste + 6 KPI + aaj kya karna hai + batch vasuli chart.
+  // Kul vasuli sirf Admin ko; Principal ko ye card/chart nahi dikhte.
+  const _now = new Date();
+  const _dateLabel = _now.toLocaleDateString(LANG === "hi" ? "hi-IN" : "en-IN",
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  if ($("dashGreet")) $("dashGreet").textContent =
+    "नमस्ते, " + (me.name || "") + " · " + _dateLabel;
+  const _todayPaid = fees.filter(f => f.paid_on === today())
+    .reduce((a,f) => a + Number(f.amount_paid), 0);
+  const _yest = new Date(Date.now() - 86400000).toLocaleDateString("en-CA");
+  const _yestPaid = fees.filter(f => f.paid_on === _yest)
+    .reduce((a,f) => a + Number(f.amount_paid), 0);
+  const _dueRowsAll = dueRows(fees);
+  const _attPct = activeStu ? Math.round((attCount || 0) / activeStu * 100) : 0;
+  const _newAdm = students.filter(s => !s.deleted_at &&
+    String(s.admission_date || "").slice(0,7) === thisMonth()).length;
+  const _openEnq = enquiries.filter(e => !e.deleted_at &&
+    e.status !== "admitted" && e.status !== "not_interested");
+  const _enqDue = _openEnq.filter(e => e.follow_up_date && e.follow_up_date <= today()).length;
+  const _rs = n => "₹" + Math.round(n).toLocaleString("en-IN");
+  const _kpi = (val, label, sub, onclick) =>
+    `<button type="button" class="kpi" onclick="${onclick}"><b>${val}</b><span>${label}</span>${sub ? `<div class="sub2">${sub}</div>` : ""}</button>`;
+  if ($("dashKpi")) $("dashKpi").innerHTML =
+    (isSuperAdmin() ? _kpi(_rs(_todayPaid), "आज की वसूली",
+      _yestPaid ? (_todayPaid >= _yestPaid ? "▲ कल से ज़्यादा" : "▼ कल से कम") + " (कल " + _rs(_yestPaid) + ")" : "",
+      "goCollectFees()") : "") +
+    (isSuperAdmin() ? _kpi(_rs(collected), "इस महीने की वसूली",
+      expected ? "लक्ष्य " + _rs(expected) + " · " + pct + "%" : "", "goCollectFees()") : "") +
+    _kpi(_rs(dueTotal), "कुल बकाया", _dueRowsAll.length + " विद्यार्थियों का", "document.getElementById('dashDueCard').scrollIntoView({behavior:'smooth'})") +
+    _kpi(_attPct + "%", "आज की उपस्थिति", (attCount || 0) + " / " + activeStu + " विद्यार्थी", "goAttendance()") +
+    _kpi(_newAdm, "नए प्रवेश — इस महीने", "", "goAddStudent()") +
+    _kpi(_openEnq.length, "खुली पूछताछ", _enqDue ? _enqDue + " का follow-up आज/देर से" : "", "showView('more',true);focusSection('more','enquiryCard','पूछताछ');buildMenus()");
+  const _instDue = installments.filter(x => !x.deleted_at && x.status !== "waived" &&
+    instBalance(x) > 0 && x.due_date && x.due_date <= today());
+  const _abs5 = absent5List(att45Res.data || []);
+  const _attBatchIds = new Set(attToday.map(a =>
+    (students.find(x => x.id === a.student_id) || {}).batch_id));
+  const _attPending = batches.filter(b => b.active && !b.deleted_at &&
+    students.some(s => s.active && !s.deleted_at && s.batch_id === b.id) &&
+    !_attBatchIds.has(b.id));
+  const _onlinePend = onlinePayments.filter(r => r.status === "pending");
+  const _bookOver = bookIssues.filter(i => i.status === "issued" && i.due_date < today());
+  const _act = (color, text, btn, onclick) =>
+    `<div class="act-row"><span class="act-dot" style="background:${color}"></span>
+     <div style="flex:1">${text}</div>
+     <button class="btn small ghost" onclick="${onclick}">${btn}</button></div>`;
+  const _acts = [];
+  if (_instDue.length) _acts.push(_act("#b91c1c",
+    _instDue.length + " विद्यार्थियों की किस्त आज देय है", "याद दिलाइए",
+    "showView('fees',true);focusSection('fees','instCard','किस्तें');buildMenus()"));
+  if (_abs5.length) _acts.push(_act("#b91c1c",
+    _abs5.length + " विद्यार्थी लगातार 5 दिन अनुपस्थित हैं", "सूची देखिए",
+    "document.getElementById('dashAbsent5Card').scrollIntoView({behavior:'smooth'})"));
+  if (_attPending.length) _acts.push(_act("#b45309",
+    _attPending.length + " बैच की उपस्थिति अभी नहीं लगी", "उपस्थिति लगाइए", "goAttendance()"));
+  if (_onlinePend.length) _acts.push(_act("#b45309",
+    _onlinePend.length + " ऑनलाइन भुगतान की पुष्टि बाकी है", "जाँचिए",
+    "showView('fees',true);focusSection('fees','onlinePayCard','ऑनलाइन भुगतान');buildMenus()"));
+  if (_bookOver.length) _acts.push(_act("#b45309",
+    "लाइब्रेरी की " + _bookOver.length + " किताबें देर से वापस हैं", "सूची देखिए", "goLibrary()"));
+  if ($("dashActions")) $("dashActions").innerHTML = _acts.length ? _acts.join("")
+    : '<p class="muted">सब ठीक है ✅ आज कोई काम बाकी नहीं।</p>';
+  if ($("dashBatchChart")) {
+    if (!isSuperAdmin()) $("dashBatchChart").innerHTML =
+      '<p class="muted">कुल जमा सिर्फ़ Admin को दिखता है।</p>';
+    else {
+      const rows = batches.filter(b => b.active && !b.deleted_at).map(b => {
+        const ids = new Set(students.filter(s => s.batch_id === b.id).map(s => s.id));
+        const got = fees.filter(f => f.month === thisMonth() && ids.has(f.student_id))
+          .reduce((a,f) => a + Number(f.amount_paid), 0);
+        const dueB = _dueRowsAll.filter(r => r.s.batch_id === b.id)
+          .reduce((a,r) => a + r.balance, 0);
+        return { name: b.name, got, dueB };
+      }).filter(r => r.got + r.dueB > 0);
+      $("dashBatchChart").innerHTML = rows.length ? rows.map(r => {
+        const p = Math.round(r.got / (r.got + r.dueB) * 100);
+        return `<div class="batch-bar-row"><div>${esc(r.name)}</div>
+          <div class="batch-bar"><i style="width:${p}%"></i></div>
+          <div>जमा ${_rs(r.got)} · बाकी ${_rs(r.dueB)}</div></div>`;
+      }).join("") : '<p class="muted">इस महीने अभी कोई वसूली नहीं है।</p>';
+    }
+  }
   $("dashBatchStrength").innerHTML = batches.filter(b => b.active && !b.deleted_at).map(b => {
     const list = students.filter(x => x.active && !x.deleted_at && x.batch_id === b.id);
     const boys = list.filter(x => x.gender === "male").length;
@@ -15062,7 +15159,13 @@ function renderMyCard() {
         : '<p class="muted">आज आपकी कोई कक्षा नहीं लगी है।</p>'}
       <h3 style="margin-top:16px"><span class="num">3</span>मेरी समय-सारणी</h3>
       ${ttHtml || '<p class="muted">आपके नाम कोई कक्षा नहीं लगी है।</p>'}</div>
-    <div class="dash-sec"><h3><span class="num">4</span>वेतन रिपोर्ट</h3>
+    <div class="dash-sec"><h3><span class="num">4</span>आने वाले टेस्ट</h3>
+      ${tests.filter(t => !t.deleted_at && t.test_date >= today() && myBatches.has(t.batch_id))
+        .sort((a,b) => String(a.test_date).localeCompare(String(b.test_date))).slice(0,5)
+        .map(t => `<div class="item"><div><div class="name">${esc(t.title || "टेस्ट")}</div>
+          <div class="sub">${esc(batchName(t.batch_id))} · ${esc(t.test_date)}</div></div></div>`).join("")
+        || '<p class="muted">आने वाला कोई टेस्ट नहीं है।</p>'}</div>
+    <div class="dash-sec"><h3><span class="num">5</span>वेतन रिपोर्ट</h3>
       <div class="dash-two">
         <div class="dash-mini"><div class="lab">महीने का वेतन</div>
           <div class="val">${mySalary.base != null ? "₹" + Number(mySalary.base).toLocaleString("en-IN") : "—"}</div></div>
