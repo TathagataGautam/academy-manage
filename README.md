@@ -692,3 +692,24 @@ Tathagata ki 18 Dec ki soochi ke 18 sudhaar:
 
 Migration: sirf `schema_parent_dashboard.sql` (parent_view dobara).
 Baaki sab bina migration ke chalega.
+
+## Section 45 — App se WhatsApp share (19 Dec 2026)
+
+Kaaran: app WebView me hai. (1) WhatsApp link `target="_blank"` the
+aur WebView me naye panne wale link band the — dabane par kuchh hota
+hi nahi tha. (2) WebView me `navigator.share` hota hi nahi, isliye
+image share sheet nahi khulti thi, sirf download hota tha.
+
+Theek kiya:
+- Android: `setSupportMultipleWindows(true)` + `onCreateWindow` —
+  naya panna wala link (wa.me, tel:, sms:, window.open) bahar ke
+  app me khulta hai. Text WhatsApp seedha number par jata hai.
+- Android bridge me `shareText` aur `shareFile(base64, naam, mime)`
+  jode; file cache/shared me rakhkar `SharedFileProvider`
+  (authority `in.tathagatapsc.manage.files`, exported=false) se
+  share sheet khulti hai — WhatsApp chuna ja sakta hai.
+- Website: dastavej image, raseed text aur poori prati share pehle
+  bridge se, na ho to purana browser rasta. Browser par koi badlav nahi.
+- APK version 1.1 (code 2), wahi debug.keystore — update ki tarah
+  install hoga, login/data bana rahega. Tathagata ko naya APK
+  install karna hoga; sirf website push se app wala hissa nahi badlega.

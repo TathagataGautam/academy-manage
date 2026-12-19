@@ -12,6 +12,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Message;
+import android.util.Base64;
 import android.telephony.SmsManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -22,6 +24,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.ArrayList;
 
 /**
@@ -59,6 +63,10 @@ public class MainActivity extends Activity {
         st.setSupportZoom(false);
         st.setBuiltInZoomControls(false);
         st.setMediaPlaybackRequiresUserGesture(false);
+        // target=_blank wale link (WhatsApp aadi) ke liye — bina iske
+        // WebView me wo link dabane par kuchh hota hi nahi tha
+        st.setSupportMultipleWindows(true);
+        st.setJavaScriptCanOpenWindowsAutomatically(true);
         st.setUserAgentString(st.getUserAgentString() + " TathagataManageApp/1.0");
 
         web.addJavascriptInterface(new SmsBridge(), "AndroidSms");
@@ -67,16 +75,31 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 String url = req.getUrl().toString();
                 if (url.startsWith("https://manage.tathagatapsc.in")) return false;
-                // WhatsApp / SMS / call / bahar ke link bahar ke app me khulein
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "Link nahi khula", Toast.LENGTH_SHORT).show();
-                }
+                openExternal(url);
                 return true;
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            // Naye panne wala link (target=_blank / window.open):
+            // WhatsApp, call, bahar ke link bahar ke app me khulein
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog,
+                                          boolean isUserGesture, Message resultMsg) {
+                WebView temp = new WebView(view.getContext());
+                temp.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                        openExternal(req.getUrl().toString());
+                        return true;
+                    }
+                });
+                WebView.WebViewTransport transport =
+                        (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(temp);
+                resultMsg.sendToTarget();
+                return true;
+            }
+
             // Logo/photo upload ke liye file chooser
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb,
@@ -129,6 +152,15 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void openExternal(String url) {
+        // WhatsApp / SMS / call / bahar ke link bahar ke app me khulein
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            Toast.makeText(this, "Link nahi khula", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     public class SmsBridge {
         @JavascriptInterface
         public boolean isApp() { return true; }
@@ -137,6 +169,42 @@ public class MainActivity extends Activity {
         public void sendSms(final String queueId, final String mobile,
                             final String message) {
             runOnUiThread(() -> doSendSms(queueId, mobile, message));
+        }
+
+        // WebView me navigator.share nahi hota — share sheet yahan se khulti hai
+        @JavascriptInterface
+        public void shareText(final String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, "Sajha kijiye"));
+            });
+        }
+
+        @JavascriptInterface
+        public boolean shareFile(final String base64, final String filename,
+                                 final String mime) {
+            try {
+                String name = new File(filename).getName();
+                File dir = new File(getCacheDir(), "shared");
+                if (!dir.exists()) dir.mkdirs();
+                File f = new File(dir, name);
+                FileOutputStream out = new FileOutputStream(f);
+                out.write(Base64.decode(base64, Base64.DEFAULT));
+                out.close();
+                Uri uri = Uri.parse("content://in.tathagatapsc.manage.files/" + name);
+                runOnUiThread(() -> {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType(mime != null && !mime.isEmpty() ? mime : "image/png");
+                    i.putExtra(Intent.EXTRA_STREAM, uri);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(i, "Sajha kijiye"));
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
     }
 

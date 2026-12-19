@@ -5063,10 +5063,24 @@ async function makeDocImageBlob() {
   try { return await toBlob(render(photo)); }
   catch (e) { return toBlob(render(null)); }  // photo se canvas band ho to bina photo
 }
+
+// App (WebView) me navigator.share nahi hota — wahan Android bridge se
+// share sheet khulti hai (WhatsApp chuna ja sakta hai). Browser me purana rasta.
+async function appShareFile(blob, name) {
+  if (!(window.AndroidSms && window.AndroidSms.shareFile)) return false;
+  const b64 = await new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1] || "");
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+  return !!window.AndroidSms.shareFile(b64, name, blob.type || "image/png");
+}
 window.shareDocImage = async btn => {
   if (btn) btn.disabled = true;
   try {
     const blob = await makeDocImageBlob();
+    if (await appShareFile(blob, docImageFilename())) return;
     const file = new File([blob], docImageFilename(), { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: window._lastDocTitle || "Tathagata PSC Academy" });
@@ -7583,6 +7597,9 @@ window.printReceipt = () => {
 };
 window.shareReceipt = async () => {
   const txt = window._lastReceiptText || "";
+  if (window.AndroidSms && window.AndroidSms.shareText) {
+    window.AndroidSms.shareText(txt); return;
+  }
   if (navigator.share) { try { await navigator.share({ text: txt }); return; } catch (e) { /* user ne band kiya */ } }
   try { await navigator.clipboard.writeText(txt); toast("Receipt copy हो गई — जहाँ चाहें paste कर दीजिए।"); }
   catch (e) { toast(txt); }
@@ -15063,12 +15080,15 @@ async function doBackup(share) {
   try {
     const { blob, name } = await buildBackupFile();
     if (share) {
+      if (await appShareFile(blob, name)) { /* app share sheet khul gayi */ }
+      else {
       const file = new File([blob], name, { type: blob.type });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: name });
       } else {
         downloadNamed(blob, name);
         toast("इस फ़ोन पर साझा नहीं हो पाया — प्रति उतारकर ड्राइव में रख दीजिए।");
+      }
       }
     } else downloadNamed(blob, name);
     err.textContent = "";
